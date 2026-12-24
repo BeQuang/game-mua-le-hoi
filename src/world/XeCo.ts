@@ -28,6 +28,7 @@ export class Xe {
   private wheels: T.Group[] = [];
   private rotor?: T.Object3D;
   private chan: { dui: T.Group; cang: T.Group }[] = [];
+  private tay: T.Mesh[] = [];
   private roll = 0;
   private hull: T.Mesh;
   readonly home: { x: number; z: number; ry: number };
@@ -40,6 +41,7 @@ export class Xe {
     if (id === 'taxi') this.root.add(soloMesh('bien-taxi'));
     for (const [wx, wy, wz] of s.wheels?.at ?? []) { const g = new T.Group(), w = soloMesh(s.wheels!.model); g.position.set(wx, wy, wz); g.add(w); this.wheels.push(g); this.root.add(g); }
     if (s.chan) for (const [x, z] of [[0.17, 0.62], [-0.17, 0.62], [0.18, -0.68], [-0.18, -0.68]]) { const dui = new T.Group(), cang = new T.Group(); dui.position.set(x, 1.08, z); cang.position.y = -0.5; dui.add(soloMesh(`${s.chan}-dui`), cang); cang.add(soloMesh(`${s.chan}-cang`)); this.chan.push({ dui, cang }); this.root.add(dui); }
+    for (const z of s.cheo ?? []) for (const b of [-1, 1]) { const m = soloMesh(b < 0 ? 'gn-cheo-t' : 'gn-cheo-p', tint); m.position.set(b * 0.27, 0.34, z); this.tay.push(m); this.root.add(m); }
     if (s.spin) { this.rotor = soloMesh(s.spin.model); this.rotor.position.set(...s.spin.at); this.root.add(this.rotor); }
     this.circle = world.collision.addMover(x, z, s.half + 0.3);
     this.circle.top = this.body.y + 2.2;
@@ -57,6 +59,7 @@ export class Xe {
     this.roll += (b.v / 0.4) * dt;
     this.wheels.forEach((w, k) => { w.children[0].rotation.x = this.roll; w.rotation.y = k < 2 ? -b.steer * 0.5 : 0; });
     if (this.chan.length) { this.phi(dt, time); if (s.pose === 'cuoi') this.driver?.gallop(this.roll * 0.36, Math.min(1, Math.abs(b.v) / 9)); }
+    const da = Math.min(1, Math.abs(b.v) / 6), nhip = this.roll * 0.17; this.tay.forEach((m, k) => m.rotation.set(da * (0.26 + Math.sin(nhip) * 0.42), 0, da * (k % 2 ? -0.1 : 0.1) * Math.cos(nhip)));
     if (this.rotor) this.rotor.rotation[s.spin!.axis] += Math.max(engine * 26, s.way === 'bay' ? Math.abs(b.v) * 0.8 : 0) * dt;
   }
   /** Bốn chân ngựa: đi thong thả thì chéo chân, chạy nhanh thì phi nước đại, thân nhấp nhô theo. */
@@ -73,7 +76,7 @@ export class Xe {
     this.lamps.forEach((m, k) => { m.scale.setScalar(Math.sin(time * 14) * (k ? 1 : -1) > 0 ? 1.25 : 0.4); });
   }
   calm() { for (const m of this.lamps) m.removeFromParent(); this.lamps = []; }
-  sight(d: number) { this.root.visible = d < 260; const near = d < 70; for (const w of this.wheels) w.visible = near; for (const c of this.chan) c.dui.visible = d < 130; this.hull.castShadow = d < 90; }
+  sight(d: number) { this.root.visible = d < 260; const near = d < 70; for (const w of this.wheels) w.visible = near; for (const m of this.tay) m.visible = d < 130; for (const c of this.chan) c.dui.visible = d < 130; this.hull.castShadow = d < 90; }
   seat(p: Person) { const [x, y, z] = this.spec.seat ?? [0, 0.35, 0]; p.position.set(x, y, z); p.rotation.set(0, 0, 0); }
   dispose() { this.root.removeFromParent(); this.world.collision.removeMover(this.circle); this.driver?.dispose(); }
 }

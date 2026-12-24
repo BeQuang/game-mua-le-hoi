@@ -282,6 +282,7 @@ function run(r: RongState, c: RongCommand, money: { coins: number; spendable: nu
       // Lên tới đỉnh Đường Lên Mây thì được tặng mây cưỡi.
       if (c.id === 'tia-hut' && c.score >= DIA_BAY_DIEM && !r.cars.includes('dia-bay')) r.cars.push('dia-bay');
       if (c.id === 'ruoc-loa' && c.score >= XE_LOA_DIEM && !r.cars.includes('xe-loa')) r.cars.push('xe-loa');
+      if (c.id === 'ghe-ngo' && c.score >= 70 && !r.cars.includes('ghe-ngo')) r.cars.push('ghe-ngo');
       if (c.id === 'duong-may' && c.score >= 100 && !r.cars.includes('can-dau-van')) r.cars.push('can-dau-van');
       // Điểm càng cao thưởng càng nhiều, phá kỷ lục được thêm.
       return Math.min(g.max, Math.floor(c.score / g.per)) + (c.score > old && c.score >= g.per ? 2 : 0);
