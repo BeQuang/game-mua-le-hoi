@@ -149,6 +149,9 @@ export class Sound {
   squirt() { this.hiss(0.09, 3200, 0.05); }
   pour() { this.hiss(0.5, 1400, 0.14); }
   wood() { if (this.ac) { this.drum(this.ac.currentTime, 0.25, 190); this.hiss(0.35, 700, 0.12); } }
+  /** Tiếng thú cưng: chó, mèo, vịt, nghé. */
+  pet(id: string) { if (id === 'cho') { this.bark(0); this.bark(0.17); } else this.seq(id === 'meo' ? [81, 85, 83, 78] : id === 'vit' ? [64, 63, 62] : [48, 52, 47], id === 'meo' ? 0.09 : 0.13, 0.08); }
+  private bark(at: number) { if (this.ac) { this.drum(this.ac.currentTime + at, 0.3, 420); this.drum(this.ac.currentTime + at + 0.02, 0.2, 260); } }
   cluck() { this.seq([86, 83, 90], 0.06, 0.06); }
   /** Năm chiếc chiêng từ trầm tới bổng, ngân dài. */
   gong(i: number) { if (this.ac) { const t = this.ac.currentTime, n = [50, 55, 57, 62, 67][i]; this.drum(t, 0.25, 90 + i * 25); this.pluck(n, t, 0.22, 2.6); this.pluck(n + 12.2, t, 0.07, 1.8); this.pluck(n + 19.1, t, 0.04, 1.2); } }

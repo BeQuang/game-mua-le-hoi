@@ -3,6 +3,9 @@ import { TRUYEN } from '../data/cot-truyen.ts';
 import { DOC, DOC_XA, DOC_THUONG, DOC_XU, TRO_CHOI, ANH, ANH_THUONG, ANH_XU, BIRDS, BIRD_BONUS, BIRD_PAY, BIRD_SET, FINE, GARA, HEROES, RACES, REGION_PAY, VIEC_XE, heroOf, raceOf, type ViecXe } from '../data/rong.ts';
 import { KET_DAY, NHA_DAT, nhaOf } from '../data/nha.ts';
 import { NGOC, NGOC_DU, NGOC_XU, RUONG, RUONG_XU } from '../data/lan-bien.ts';
+import { THA_GIAY, THA_XU, THU, thuOf, type ThuId } from '../data/thu-cung.ts';
+import { ANH_CHO } from '../data/mang.ts';
+import { dangBai, newMang, taiTro, restoreMang, type MangState } from './mang.ts';
 import { CA, CA_MOI, LAO_NGU, caOf, giaCa } from '../data/ca.ts';
 import { CHUYEN_PHU } from '../data/chuyen-phu.ts';
 import { NGAY_DU, NGAY_XU, VIEC_NGAY, viecNgay, type ViecNgay } from '../data/viec-ngay.ts';
@@ -41,6 +44,9 @@ export interface RongState {
   phu: string[];
   /** Ngọc trai và rương báu đã mò được dưới Vịnh Thuỷ Cung. */
   ngoc: number[];
+  /** Thú cưng đã nhận nuôi, con đang dẫn theo, lần gần nhất mèo tha xu về. */
+  thu: ThuId[]; theo: ThuId | ''; tha: number;
+  mang: MangState;
   /** Số lần giúp người dọc đường. */
   helped: number;
 }
@@ -58,10 +64,11 @@ export type RongCommand =
   | { type: 'chup-anh'; id: string }
   | { type: 'tro-choi'; id: string; score: number }
   | { type: 'bay-doc'; i: number; metres: number }
-  | { type: 'mua-nha'; id: string } | { type: 'lay-loi'; id: string } | { type: 'giup-nguoi'; id: SuKienId } | { type: 'chuyen-phu'; id: string } | { type: 'cau-ca'; id: string; kg: number } | { type: 'sang-ngay'; d: number } | { type: 'mo-ngoc'; i: number };
-export const RONG_TYPES = new Set(['xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi', 'bay-doc', 'mua-nha', 'lay-loi', 'giup-nguoi', 'chuyen-phu', 'cau-ca', 'sang-ngay', 'mo-ngoc']);
+  | { type: 'mua-nha'; id: string } | { type: 'lay-loi'; id: string } | { type: 'giup-nguoi'; id: SuKienId } | { type: 'chuyen-phu'; id: string } | { type: 'cau-ca'; id: string; kg: number } | { type: 'sang-ngay'; d: number } | { type: 'mo-ngoc'; i: number }
+  | { type: 'nhan-nuoi'; id: ThuId } | { type: 'dan-thu'; id: ThuId | '' } | { type: 'thu-tha' } | { type: 'dang-anh'; id: string } | { type: 'tai-tro' };
+export const RONG_TYPES = new Set(['xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi', 'bay-doc', 'mua-nha', 'lay-loi', 'giup-nguoi', 'chuyen-phu', 'cau-ca', 'sang-ngay', 'mo-ngoc', 'nhan-nuoi', 'dan-thu', 'thu-tha', 'dang-anh', 'tai-tro']);
 
-export const newRong = (): RongState => ({ trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null, story: [0, 0], photos: [], games: {}, jumps: [], leap: 0, time: 0, nha: [], loi: {}, helped: 0, phu: [], ngoc: [], ca: {}, ngay: { d: 0, n: {}, xong: [] } });
+export const newRong = (): RongState => ({ trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null, story: [0, 0], photos: [], games: {}, jumps: [], leap: 0, time: 0, nha: [], loi: {}, helped: 0, phu: [], ngoc: [], thu: [], theo: '', tha: 0, mang: newMang(), ca: {}, ngay: { d: 0, n: {}, xong: [] } });
 
 export const medalOf = (id: string, seconds: number | undefined) => { const r = raceOf(id); if (!r || !seconds) return 0; return seconds <= r.medal[0] ? 3 : seconds <= r.medal[1] ? 2 : seconds <= r.medal[2] ? 1 : 0; };
 /** Tiền lời đang nằm trong két của một tiệm. */
@@ -101,13 +108,35 @@ export const tuneOf = (r: RongState, x: XeId) => (r.cars.includes(x) ? 1 + (r.tu
 
 /** Trả về số xu được hoặc mất; null là lệnh không hợp lệ. */
 export function applyRong(r: RongState, c: RongCommand, money: { coins: number; spendable: number }): number | null {
-  const got = run(r, c, money), k = got === null ? null : c.type === 'xong-chuyen' ? 'chuyen' : c.type === 'xong-dua' ? (c.place <= 3 ? 'dua' : null) : c.type === 'tro-choi' ? (c.score > 0 ? 'tro' : null) : c.type === 'cau-ca' ? 'ca' : c.type === 'giup-nguoi' ? (got ? 'giup' : null) : c.type === 'bay-doc' ? (c.metres >= DOC_XA ? 'bay' : null) : null;
+  const known = c.type === 'cau-ca' && c.id in r.ca, record = c.type === 'tro-choi' ? r.games[c.id] ?? 0 : 0, got = run(r, c, money), k = got === null ? null : c.type === 'xong-chuyen' ? 'chuyen' : c.type === 'xong-dua' ? (c.place <= 3 ? 'dua' : null) : c.type === 'tro-choi' ? (c.score > 0 ? 'tro' : null) : c.type === 'cau-ca' ? 'ca' : c.type === 'giup-nguoi' ? (got ? 'giup' : null) : c.type === 'bay-doc' ? (c.metres >= DOC_XA ? 'bay' : null) : null;
+  if (got !== null) post(r, c, got, known, record);
   if (got === null || !k) return got;
   const q = r.ngay, job = viecNgay(q.d).find((v) => v.k === k);
   q.n[k] = (q.n[k] ?? 0) + 1;
   if (!job || q.xong.includes(k) || q.n[k]! < job.n) return got;
   q.xong.push(k);
   return got + NGAY_XU + (q.xong.length === 3 ? NGAY_DU : 0);
+}
+/** Chuyện nào đáng khoe thì tự lên mạng. */
+function post(r: RongState, c: RongCommand, got: number, known: boolean, record: number) {
+  const m = r.mang, t = r.time;
+  switch (c.type) {
+    case 'truyen': if (r.story[0] > c.ch) dangBai(m, 'truyen', TRUYEN[c.ch].ten, t); break;
+    case 'xong-dua': if (c.place <= 3) dangBai(m, 'dua', raceOf(c.race)!.name, t, c.place === 1 ? 1.3 : 0.6); break;
+    case 'toi-vung': dangBai(m, 'vung', REGIONS.find((q) => q.id === c.id)!.name, t); break;
+    case 'mua-xe': dangBai(m, 'xe', XE[c.xe].name, t); break;
+    case 'mua-nha': dangBai(m, 'nha', nhaOf(c.id)!.name, t); break;
+    case 'cau-ca': if (!known) dangBai(m, 'ca', caOf(c.id)!.name, t); break;
+    case 'giup-nguoi': if (got) dangBai(m, 'giup', '', t); break;
+    case 'chuyen-phu': dangBai(m, 'phu', CHUYEN_PHU.find((q) => q.id === c.id)!.ten, t); break;
+    case 'bay-doc': if (c.metres >= DOC_XA) dangBai(m, 'doc', String(Math.round(c.metres)), t); break;
+    case 'thoat-duoi': dangBai(m, 'thoat', '', t); break;
+    case 'nop-phat': dangBai(m, 'phat', '', t); break;
+    case 'mo-ngoc': dangBai(m, 'ngoc', c.i === RUONG ? 'rương báu' : 'viên ngọc trai', t); break;
+    case 'nhan-nuoi': dangBai(m, 'thu', thuOf(c.id)!.name, t); break;
+    case 'dang-anh': dangBai(m, 'anh', REGIONS.find((q) => q.id === c.id)?.name ?? 'ngoài khơi', t); break;
+    case 'tro-choi': if (record > 0 && c.score > record) dangBai(m, 'tro', TRO_CHOI[c.id].name, t); break;
+  }
 }
 /** Chơi được bao nhiêu phần của thế giới mở: từng mục có mấy trên mấy. */
 export const tienDo = (r: RongState): { name: string; have: number; all: number }[] => [
@@ -116,7 +145,7 @@ export const tienDo = (r: RongState): { name: string; have: number; all: number 
   { name: 'Cuộc đua về nhất', have: wins(r), all: RACES.length }, { name: 'Dốc bay xe', have: r.jumps.length, all: DOC.length },
   { name: 'Album ảnh', have: r.photos.length, all: ANH.length }, { name: 'Sổ cá', have: Object.keys(r.ca).length, all: CA.length },
   { name: 'Kho báu đáy biển', have: r.ngoc.length, all: NGOC.length }, { name: 'Trò chơi đã thử', have: Object.values(r.games).filter((n) => n > 0).length, all: Object.keys(TRO_CHOI).length }, { name: 'Nhà và tiệm', have: r.nha.length, all: NHA_DAT.length },
-  { name: 'Nhân vật đã mở', have: HEROES.filter((h) => heroOpen(r, h.id)).length, all: HEROES.length }, { name: 'Giúp người dọc đường', have: Math.min(HIEP_SI, r.helped), all: HIEP_SI },
+  { name: 'Thú cưng', have: r.thu.length, all: THU.length }, { name: 'Nhân vật đã mở', have: HEROES.filter((h) => heroOpen(r, h.id)).length, all: HEROES.length }, { name: 'Giúp người dọc đường', have: Math.min(HIEP_SI, r.helped), all: HIEP_SI },
 ];
 export const phanTram = (r: RongState) => { const l = tienDo(r); return Math.floor((l.reduce((s, q) => s + q.have / q.all, 0) / l.length) * 100); };
 function run(r: RongState, c: RongCommand, money: { coins: number; spendable: number }): number | null {
@@ -189,6 +218,11 @@ function run(r: RongState, c: RongCommand, money: { coins: number; spendable: nu
       if (!Number.isInteger(c.i) || c.i < 0 || c.i >= NGOC.length || r.ngoc.includes(c.i)) return null;
       r.ngoc.push(c.i);
       return (c.i === RUONG ? RUONG_XU : NGOC_XU) + (r.ngoc.length === NGOC.length ? NGOC_DU : 0);
+    case 'nhan-nuoi': return r.thu.includes(c.id) ? null : buy(thuOf(c.id)?.price, () => { r.thu.push(c.id); r.theo = c.id; r.tha = r.time; });
+    case 'dan-thu': if ((c.id !== '' && !r.thu.includes(c.id)) || r.theo === c.id) return null; r.theo = c.id; r.tha = r.time; return 0;
+    case 'thu-tha': if (r.theo !== 'meo' || r.time - r.tha < THA_GIAY) return null; r.tha = r.time; return THA_XU;
+    case 'dang-anh': if (r.time - r.mang.anh < ANH_CHO) return null; r.mang.anh = r.time; return 0;
+    case 'tai-tro': return taiTro(r.mang);
     case 'sang-ngay': if (!Number.isInteger(c.d) || c.d < 0 || c.d === r.ngay.d) return null; r.ngay = { d: c.d, n: {}, xong: [] }; return 0;
     case 'nho-cho': if (!Number.isFinite(c.x) || !Number.isFinite(c.z)) return null; r.at = [Math.round(c.x), Math.round(c.z)]; return 0;
   }
@@ -211,6 +245,9 @@ export function restoreRong(raw: unknown): RongState {
   if (r.ngay && Number.isInteger(r.ngay.d) && r.ngay.d >= 0) base.ngay = { d: r.ngay.d, n: nums(r.ngay.n, (k) => Object.hasOwn(VIEC_NGAY, k)), xong: list<ViecNgay>(r.ngay.xong, (k) => Object.hasOwn(VIEC_NGAY, k)) };
   base.ca = nums(r.ca, (id) => !!caOf(id)); for (const id of Object.keys(base.ca)) base.ca[id] = Math.min(caOf(id)!.kg[1], base.ca[id]);
   base.phu = list<string>(r.phu, (id) => CHUYEN_PHU.some((q) => q.id === id));
+  base.thu = list<ThuId>(r.thu, (id) => !!thuOf(id)); if (r.theo && base.thu.includes(r.theo)) base.theo = r.theo;
+  if (typeof r.tha === 'number' && r.tha >= 0) base.tha = r.tha;
+  base.mang = restoreMang(r.mang);
   base.ngoc = list<number>(r.ngoc, (i) => Number.isInteger(i) && i >= 0 && i < NGOC.length);
   if (typeof r.hero === 'string' && heroOpen(base, r.hero)) base.hero = r.hero;
   if (Array.isArray(r.story) && Number.isInteger(r.story[0]) && r.story[0] >= 0 && r.story[0] <= TRUYEN.length) { const [ch, s] = r.story; base.story = [ch, Number.isInteger(s) && s >= 0 && s < (TRUYEN[ch]?.buoc.length ?? 1) ? s : 0]; }

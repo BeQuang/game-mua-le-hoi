@@ -9,6 +9,8 @@ import { soloMesh } from '../world/DaiLuc';
 import type { Xe } from '../world/XeCo';
 import { clockText, pick } from './chung';
 import type { Place, TroNho } from './KhuVui';
+import { thuOf } from '../data/thu-cung';
+import { ConThu } from './ThuCung';
 import type { TheGioi } from './TheGioi';
 
 const COLOR = ['#ff8a3d', '#4fc3ff', '#ffd23f', '#7de06a', '#ff7fc0', '#b79bff', '#5fe0cf', '#ff6b6b'], EMOTE = ['Vẫy tay', 'Nhảy vui', 'Nhảy hội', 'Múa quạt'], KEY = 'lang-mua-hoi.choi-chung';
@@ -22,7 +24,7 @@ interface Friend {
   id: string; name: string; color: string; person: Person; root: T.Group; look: string; xe: Xe | null; xeKey: string; tag: HTMLElement; tagText: string;
   x: number; y: number; z: number; ry: number; v: number; way: string; phase: number;
   to: { x: number; y: number; z: number; ry: number; vx: number; vz: number; at: number; pitch: number; roll: number; steer: number };
-  raw: string; ride: string; act: string; shot: number; gun: T.Object3D | null; chat: number; said: string; saidAt: number; emote: number; emoteId: number; emoteAt: number; dare: number; done: number;
+  pet: ConThu | null; raw: string; ride: string; act: string; shot: number; gun: T.Object3D | null; chat: number; said: string; saidAt: number; emote: number; emoteId: number; emoteAt: number; dare: number; done: number;
 }
 const now0 = () => performance.now() / 1000;
 interface Hunt { n: number; it: string }
@@ -177,7 +179,7 @@ export class ChoiChung implements TroNho {
   }
 
   // ----- Người khác trong phòng -----
-  private drop(f: Friend) { f.person.dispose(); f.root.removeFromParent(); f.tag.remove(); if (f.xe) this.w.xe.remove(f.xe); if (this.seat === f.id) this.getOff(); this.friends.delete(f.id); }
+  private drop(f: Friend) { f.pet?.root.removeFromParent(); f.person.dispose(); f.root.removeFromParent(); f.tag.remove(); if (f.xe) this.w.xe.remove(f.xe); if (this.seat === f.id) this.getOff(); this.friends.delete(f.id); }
   private hear() {
     const here = new Set<string>(), { ui, sound } = this.w.d;
     for (const q of this.line!.list()) {
@@ -191,7 +193,7 @@ export class ChoiChung implements TroNho {
         const x = num(p[0], -960, 960), y = num(p[1], -20, 400), z = num(p[2], -960, 960), ry = num(p[3], -99, 99);
         let h = 0; for (const c of q.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
         const root = new T.Group(), person = new Person(lookOf('ba-ba')); root.add(person); this.group.add(root);
-        f = { id: q.id, name, color: COLOR[h % COLOR.length], person, root, look: '', xe: null, xeKey: '', tag, tagText: '', x, y, z, ry, v: 0, way: 'bo', phase: 0, to: { x, y, z, ry, vx: 0, vz: 0, at: 0, pitch: 0, roll: 0, steer: 0 }, raw: '', ride: '', act: '', gun: null, shot: num(arr(d.s)[0], 0, 1e9), chat: num(arr(d.c)[0], 0, 1e9), said: '', saidAt: -99, emote: num(arr(d.e)[0], 0, 1e9), emoteId: 0, emoteAt: -99, dare: num(arr(d.d)[0], 0, 1e9), done: num(arr(d.f)[0], 0, 1e9) };
+        f = { id: q.id, name, color: COLOR[h % COLOR.length], person, root, look: '', xe: null, xeKey: '', tag, tagText: '', x, y, z, ry, v: 0, way: 'bo', phase: 0, to: { x, y, z, ry, vx: 0, vz: 0, at: 0, pitch: 0, roll: 0, steer: 0 }, pet: null, raw: '', ride: '', act: '', gun: null, shot: num(arr(d.s)[0], 0, 1e9), chat: num(arr(d.c)[0], 0, 1e9), said: '', saidAt: -99, emote: num(arr(d.e)[0], 0, 1e9), emoteId: 0, emoteAt: -99, dare: num(arr(d.d)[0], 0, 1e9), done: num(arr(d.f)[0], 0, 1e9) };
         tag.style.color = f.color; this.friends.set(q.id, f);
         sound.good(); ui.toast(`${name} vào chơi cùng!`, 3);
       }
@@ -212,6 +214,8 @@ export class ChoiChung implements TroNho {
     f.act = text(d.a, 6); f.ride = text(d.r, 40);
     const look = `${text(d.h, 16)}|${text(d.o, 16)}`;
     if (look !== f.look) { f.look = look; const h = heroOf(text(d.h, 16)), o = OUTFIT_SAMPLES.some((s) => s.id === d.o) ? String(d.o) : 'ba-ba'; f.person.removeFromParent(); f.person.dispose(); f.person = new Person(h.look ?? lookOf(o)); f.root.add(f.person); }
+    const pet = thuOf(text(d.t, 8))?.id;
+    if (pet !== f.pet?.spec.id) { f.pet?.root.removeFromParent(); f.pet = pet ? new ConThu(pet) : null; if (f.pet) { f.pet.place(f.x, f.y, f.z); this.group.add(f.pet.root); } }
     const x = arr(d.x), id = text(x[0], 20), tint = /^#[0-9a-f]{6}$/i.test(String(x[1])) ? String(x[1]) : undefined, key = Object.hasOwn(XE, id) ? `${id}${tint ?? ''}` : '';
     if (key !== f.xeKey) { f.xeKey = key; if (f.xe) this.w.xe.remove(f.xe); f.xe = null; if (key) { f.xe = this.w.xe.add(id as XeId, f.x, f.z, f.ry, tint); f.xe.guard = true; f.xe.solid(false); } }
     const [cn, ct] = arr(d.c); if (num(cn, 0, 1e9) > f.chat) { f.chat = num(cn, 0, 1e9); f.said = text(ct, 90); f.saidAt = performance.now() / 1000; if (f.said) { this.log(f.name, f.color, f.said); sound.talk(); } }
@@ -233,7 +237,7 @@ export class ChoiChung implements TroNho {
     this.wait = 1 / 12;
     const { player } = this.w.d, b = player.body, x = this.w.driving, q = x?.body, r2 = (v: number) => Math.round(v * 100) / 100, s = this.w.state;
     const p = q ? [r2(q.x), r2(q.y), r2(q.z), r2(q.heading), r2(q.pitch), r2(q.roll), r2(q.steer)] : [r2(b.x), r2(b.y), r2(b.z), r2(b.heading), ...(this.w.vui.sung.on ? [r2(this.w.d.view.pitch)] : [])];
-    const say = { p, a: x ? 'xe' : player.chute ? 'du' : b.swim ? 'boi' : player.riding ? 'dap' : this.w.vui.sung.on ? (this.w.vui.sung.firing ? 'ban' : 'sung') : !b.grounded ? 'nhay' : '', r: this.seat || null, x: x ? [x.id, x.tint] : null, h: s.rong.hero, o: s.outfit }, key = JSON.stringify(say);
+    const say = { p, a: x ? 'xe' : player.chute ? 'du' : b.swim ? 'boi' : player.riding ? 'dap' : this.w.vui.sung.on ? (this.w.vui.sung.firing ? 'ban' : 'sung') : !b.grounded ? 'nhay' : '', r: this.seat || null, x: x ? [x.id, x.tint] : null, h: s.rong.hero, o: s.outfit, t: s.rong.theo || null }, key = JSON.stringify(say);
     if (key !== this.sent || (this.slow += this.wait) > 2) { this.sent = key; this.slow = 0; this.push(say); }
   }
   update(dt: number, time: number) {
@@ -268,6 +272,7 @@ export class ChoiChung implements TroNho {
         }
         if (f.gun && (host || f.xe)) f.gun.visible = false;
       }
+      if (f.pet) { f.pet.root.visible = f.root.visible && !f.xe && !host && d < 90 && f.act !== 'du' && f.y > -2; if (f.pet.root.visible) f.pet.follow(dt, time, { x: f.x, y: f.y, z: f.z, heading: f.ry }, this.w.d.world); }
       // Tên nổi trên đầu, kèm lời vừa nói.
       const say = now - f.saidAt < 7 ? f.said : '', label = `${this.hunt.it === f.id ? 'ĐANG ĐUỔI · ' : ''}${f.name}${say ? `: ${say}` : d > 60 ? ` · ${Math.round(d)} m` : ''}`;
       V.copy(f.root.position).setY(f.root.position.y + (f.xe && !host ? 3.2 : 2.35)).project(view.camera);

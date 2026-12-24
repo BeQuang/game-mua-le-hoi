@@ -15,6 +15,8 @@ import type { Command, PlayerState } from '../shared/game';
 import { BIRDS, DOC, RACES, REGION_PAY, heroOf, VIEC_XE, viecOfXe } from '../data/rong';
 import { lookOf } from '../data/trang-phuc-mau';
 import { NHA_DAT } from '../data/nha';
+import { MOC, NOI_TIENG } from '../data/mang';
+import { thuOf } from '../data/thu-cung';
 import { heroOpen, tuneOf } from '../shared/rong';
 import { HEROES } from '../data/rong';
 import { soloMesh } from '../world/DaiLuc';
@@ -31,6 +33,7 @@ import { DuaXe } from './DuaXe';
 import { KhuVui } from './KhuVui';
 import { Gara } from './Gara';
 import { LamViec } from './LamViec';
+import { pick } from './chung';
 import { TruyDuoi } from './TruyDuoi';
 import type { UI } from '../ui';
 import type { Thing } from '../village/Village';
@@ -112,7 +115,7 @@ export class TheGioi {
   /** Bảng chọn dùng chung: trạm xe buýt, gara, chọn nhân vật... */
   picker(title: string, note: string, items: Item[]) {
     const e = $('picker');
-    e.hidden = false;
+    e.hidden = false; e.classList.remove('mang');
     e.querySelector('h2')!.textContent = title;
     e.querySelector('p')!.textContent = note;
     e.querySelector('ul')!.replaceChildren(...items.map((i) => {
@@ -188,7 +191,7 @@ export class TheGioi {
     this.d.ui.toast('Bung dù! WASD để lái, giữ Shift để xuống nhanh.', 4);
   }
   /** Mặc đồ và nhận tài riêng của nhân vật đang chọn. */
-  dress() { const h = heroOf(this.state.rong.hero), { player } = this.d; player.wear(this.truyen?.role ? VAI[this.truyen.role] : h.look ?? lookOf(this.state.outfit)); player.gift = { run: h.run ?? 1, jump: h.jump ?? 1, swim: h.swim ?? 1 }; }
+  dress() { const h = heroOf(this.state.rong.hero), { player } = this.d; player.wear(this.truyen?.role ? VAI[this.truyen.role] : h.look ?? lookOf(this.state.outfit)); const pet = thuOf(this.state.rong.theo); player.gift = { run: (h.run ?? 1) * (pet?.run ?? 1), jump: h.jump ?? 1, swim: (h.swim ?? 1) * (pet?.swim ?? 1) }; }
   send = (c: Command) => {
     const was = this.state.rong.ngay.xong.length, ok = this.d.send(c), q = this.state.rong.ngay;
     if (q.xong.length > was) this.good = { left: 4.5, text: q.xong.length === 3 ? `Xong cả ba việc hôm nay! +${NGAY_XU + NGAY_DU} xu` : `Xong việc hôm nay: ${VIEC_NGAY[q.xong.at(-1)!].name(viecNgay(q.d).find((v) => v.k === q.xong.at(-1))?.n ?? 1).toLowerCase()}. +${NGAY_XU} xu (${q.xong.length}/3)` };
@@ -238,7 +241,7 @@ export class TheGioi {
     if (this.xe.driving) return Math.abs(this.xe.driving.body.v) < 6 ? races : [];
     const p = this.d.player.pos, list: Thing[] = races;
     for (const q of POIS) if (q.bus && Math.hypot(q.bus[0] - p.x, q.bus[1] - p.z) < 5) list.push({ x: q.bus[0], z: q.bus[1], reach: 3.6, label: 'Đón xe buýt', act: () => this.bus() });
-    for (const w of this.nguoi.list) if (Math.hypot(w.x - p.x, w.z - p.z) < 2.4) list.push({ x: w.x, z: w.z, reach: 2.4, chat: true, label: 'Bắt chuyện', act: () => { this.speak(w, this.nguoi.line(w)); this.d.sound.talk(); } });
+    for (const w of this.nguoi.list) if (Math.hypot(w.x - p.x, w.z - p.z) < 2.4) list.push({ x: w.x, z: w.z, reach: 2.4, chat: true, label: 'Bắt chuyện', act: () => { this.speak(w, this.state.rong.mang.fan >= 500 && Math.random() < 0.35 ? pick(NOI_TIENG) : this.nguoi.line(w)); this.d.sound.talk(); } });
     return list;
   }
   hint(): string | null {
@@ -306,6 +309,8 @@ export class TheGioi {
     this.duoi.update(dt, time);
     this.truyen.update(dt, time);
     if (this.state.village.days !== this.state.rong.ngay.d) this.send({ type: 'sang-ngay', d: this.state.village.days });
+    const m = this.state.rong.mang, moc = MOC[m.moc];
+    if (!this.good && moc && m.fan >= moc[0] && this.send({ type: 'tai-tro' })) this.good = { left: 5, text: `${moc[0].toLocaleString('vi-VN')} người theo dõi trên Buôn Làng! ${moc[2]} tài trợ ${moc[1]} xu` };
     if (this.good && (this.good.left -= dt) <= 0) { this.d.ui.toast(this.good.text, 4); this.d.sound.win(); this.good = null; }
     this.vui.update(dt, time, this.night);
     this.bayDoc.update(dt);
