@@ -225,6 +225,11 @@ export class Person extends T.Group {
     for (const i of [0, 1] as const) { this.turn(`dui_${i}`, -0.75, 0, (i ? 1 : -1) * 0.62); this.turn(`goi_${i}`, 0.85); }
   }
   /** Đạp xe; phase đứng yên là ngồi xe máy. */
+  /** Ngồi tàu lượn: tay nắm thanh chắn, `tay` = 1 là giơ hết hai tay lên trời. */
+  ngoiTau(time: number, tay: number) {
+    this.sit(time, 0.9); if (tay <= 0) return;
+    for (const i of [0, 1] as const) { this.turn(`vai_${i}`, -0.7 - tay * 2.2 + Math.sin(time * 9 + i) * 0.08, 0, (i ? 1 : -1) * 0.22, 30); this.turn(`khuyu_${i}`, -0.6 * (1 - tay), 0, 0, 30); }
+  }
   ride(phase: number) {
     this.shift(0, -0.2);
     this.turn('hong', 0.12);

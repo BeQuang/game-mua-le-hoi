@@ -325,7 +325,7 @@ export class TheGioi {
     const { player, input, view, sound, world, ui } = this.d, x = this.xe.driving, pos = player.pos;
     this.horn -= dt;
     if (this.said && (this.said.left -= dt) <= 0) this.said = null;
-    this.viec.update(dt, time);
+    this.viec.update(dt, time); this.phone.chupBai();
     this.dua.update(dt, time);
     this.duoi.update(dt, time);
     this.truyen.update(dt, time);

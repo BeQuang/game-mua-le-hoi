@@ -13,6 +13,8 @@ export class ChupAnh {
   private flash = 0;
   /** Vẽ một khung hình rồi trả về ảnh, do `main.ts` gắn vào. */
   shoot: () => string = () => '';
+  /** Ảnh nhỏ cho bài đăng Buôn Làng. */
+  nho: () => string = () => '';
   constructor(private w: TheGioi) { $('shutter').onclick = () => this.take(); $('camclose').onclick = () => this.toggle(false); }
 
   toggle(on = !this.on) {

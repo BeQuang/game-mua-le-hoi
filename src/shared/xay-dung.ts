@@ -5,6 +5,7 @@ import type { Collision } from './Collision.ts';
 import { bigHeight, field, inVillage, noise, roadGap, toSegment, type Road } from './dia-hinh.ts';
 import { addPlatform } from './san.ts';
 import { DAT } from './xay.ts';
+import { GA_TL } from './tau-luon.ts';
 import { MAU_DOI_CO, SAN_CO, VAT_CAN, deCo } from './cuop-co.ts';
 import { CUA } from './hang.ts';
 import { COT, HC, NEM } from './hoi-cho.ts';
@@ -358,12 +359,15 @@ function build(): Layout {
   { const y = bigHeight(BAI.x, BAI.z); put('bai-dap', BAI.x, BAI.z, 0, { y }); addPlatform({ x: BAI.x, z: BAI.z, w: 9, d: 9, ry: 0, y: y + 0.2, round: true }); put('cot-song', BAI.x - 3, BAI.z - 8, 0.4, { round: 0.9 }); taken.add(BAI.x, BAI.z, 9); taken.add(CHUONG.x, CHUONG.z, CHUONG.r + 3);
     for (let i = 0; i < 20; i++) { const a = ((i + 0.5) / 20) * Math.PI * 2, r = CHUONG.r + 0.6; if (Math.abs(a - Math.PI * 1.5) > 0.3) put('rao-go', CHUONG.x + Math.sin(a) * r, CHUONG.z + Math.cos(a) * r, a, { box: [2.6, 0.2, 1.1] }); } for (const l of THU_LAC) taken.add(l.x, l.z, 2.5); }
   // Hội Chợ Đêm cạnh Nhà Truyền Thống: cổng phía bắc, sân khấu lô tô phía nam, cột múa lân phía đông, quầy ném vòng phía tây.
-  { const { x: X, z: Z } = HC, y = bigHeight(X, Z); put('cong-hoi-cho', X, Z - 20, 0, { round: 0.01 }); for (const s of [-1, 1]) put('thung-rac', X + s * 4.2, Z - 20, 0, { s: 0.01, round: 0.5 });
+  { const { x: X, z: Z } = HC, y = bigHeight(X, Z); put('cong-hoi-cho', X, Z - 20, Math.PI, { round: 0.01 }); for (const s of [-1, 1]) put('thung-rac', X + s * 4.2, Z - 20, 0, { s: 0.01, round: 0.5 });
     put('san-khau-lo-to', X, Z + 13, Math.PI, { y, box: [10, 5.4, 5] }); addPlatform({ x: X, z: Z + 13, w: 10, d: 5, ry: 0, y: y + 0.75 }); put('gia-long', X - 1.5, Z + 12.4, Math.PI, { y: y + 0.75, round: 0.9 });
     put('quay-nem', NEM.x, NEM.z, Math.PI, { y: bigHeight(NEM.x - 3, NEM.z) }); for (const [x, w, d] of [[0.75, 0.6, 4.6], [5, 3.6, 4.8]]) put('thung-rac', NEM.x - x, NEM.z, 0, { s: 0.01, box: [w, 3, d] });
     put('ban-ghe-nhua', X - 11, Z + 12, 0, { s: 1.35, round: 0.6 }); put('xe-keo-bong', X + 7, Z - 12, 0.5, { round: 1 }); put('loc-do', COT[12].x + 1.1, COT[12].z + 1.1, 0.7, { y: bigHeight(COT[12].x, COT[12].z) + 1.6, round: 0.2 }); for (const c of COT) put('thung-rac', c.x, c.z, 0, { s: 0.01, round: 0.35 });
     for (let i = 0; i < 4; i++) put('day-den-long', X - 9 + i * 6, Z - 8, HALF_PI, { s: 1 }); for (let i = 0; i < 3; i++) for (const s of [-1, 1]) put('day-den-long', X + s * 6, Z - 3 + i * 6.4 - 1, 0, { s: 0.95 }); taken.add(X, Z, HC.r); taken.add(X, Z - 32, 9); }
   // Bãi Đất Trống: chừa trống cả bãi, chỉ có tấm bảng ở mép bắc.
+  { // Nhà ga tàu lượn Rồng Lửa: hai sân cao và cầu thang phía tây.
+    const { x: X, z: Z, san: Y } = GA_TL; put('tl-ga', X, Z, 0, { y: 1.75, round: 0.01 }); for (const s of [-1, 1]) addPlatform({ x: X + s * 2.75, z: Z, w: 3.1, d: 20, ry: 0, y: Y }); for (let i = 0; i < 11; i++) addPlatform({ x: X - 4.6 - i * 0.5, z: Z, w: 0.56, d: 3, ry: 0, y: 1.75 + 3.06 - i * 0.3 });
+    put('tl-cong', X - 13, Z, -HALF_PI, { round: 0.01 }); taken.add(X, Z, 12); taken.add(X - 11, Z, 5); for (const [x, z, r] of [[-227, 222, 7], [-227, 240, 7], [-227, 258, 6], [-227, 275, 7], [-228, 290, 7], [-218, 302, 8], [-240, 207, 7], [-240, 247, 5]]) taken.add(x, z, r); }
   { // Công viên Té Nước: tường hơi, đế cờ, rào phao quanh sân, cổng ở phía tây.
     const { x: X, z: Z, rong: R, dai: D } = SAN_CO; for (const v of VAT_CAN) put(v.m, X + v.x, Z + v.z, v.ry ?? 0, { tint: v.tint, ...(v.tron ? { round: v.tron } : { box: v.ry ? [v.d, v.w, v.cao] : [v.w, v.d, v.cao] }) });
     for (const d of [0, 1] as const) put('cc-de', X, Z + deCo(d).z, 0, { tint: MAU_DOI_CO[d] });

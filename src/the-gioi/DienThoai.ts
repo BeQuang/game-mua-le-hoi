@@ -35,7 +35,7 @@ const ICON: Record<string, string> = {
 };
 
 const NHOM = [
-  { ten: 'Chơi được với bạn bè', co: /Bóng Đá Xe|Đường Lên Mây|Bida|Tranh Quà|Trốn Tìm|Đất Trống|Tiến lên|Cướp Cờ|súng nước|Cứu Hộ/i },
+  { ten: 'Chơi được với bạn bè', co: /Bóng Đá Xe|Đường Lên Mây|Bida|Tranh Quà|Trốn Tìm|Đất Trống|Tiến lên|Cướp Cờ|Tàu lượn|súng nước|Cứu Hộ/i },
   { ten: 'Đua và so tài', co: /Bắn ná|rước khách|Sân Gôn|Sút|Cưỡi ngựa|Cẩu hàng|Lái tàu|Hứng sao|Lướt cùng|Lươn Máy|Vịt Vàng|hiện vật|Thi|Phi Vụ/i },
   { ten: 'Hội làng và âm nhạc', co: /Nhạc|chiêng|còn|niêu|Kéo co|Rước|né lân|cờ tướng|Hội Chợ|Mai Hoa|cổ chai|Karaoke/i },
   { ten: 'Câu cá, nông trại, thú cưng', co: /Câu cá|Nông trại|Nhận nuôi|phở/i },
@@ -144,6 +144,12 @@ export class DienThoai {
   }
   /** Ảnh đã tự đăng trong lần chơi này, theo giây đăng. */
   private posted = new Map<number, string>();
+  /** Bài mới tự đăng thì chụp luôn cảnh đang diễn ra làm ảnh bài. */
+  private baiCuoi = -1;
+  chupBai() {
+    const b = this.w.state.rong.mang.bai[0], t = b?.t ?? 0; if (this.baiCuoi < 0) { this.baiCuoi = t; return; } if (!b || t === this.baiCuoi) return;
+    this.baiCuoi = t; if (b.k === 'anh' || this.posted.has(t)) return; this.posted.set(t, this.w.anh.nho()); if (this.posted.size > 16) this.posted.delete(this.posted.keys().next().value!);
+  }
   /** Mạng xã hội Buôn Làng: bài của mình xen với bài của bà con. */
   private social() {
     this.close();

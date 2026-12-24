@@ -95,6 +95,8 @@ export class ChoiChung implements TroNho {
     return false;
   }
   get count() { return this.friends.size; }
+  /** Bạn bè đang đứng đâu. */
+  cho() { return [...this.friends.values()].map((f) => ({ x: f.x, y: f.y, z: f.z })); }
   hud(): string | null {
     if (this.seat) return `Đang đi nhờ xe ${this.friends.get(this.seat)?.name ?? ''} · bấm E để xuống`;
     if (!this.hunt.it) return null;

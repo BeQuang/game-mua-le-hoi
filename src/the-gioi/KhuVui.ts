@@ -25,6 +25,7 @@ import { BaiDat } from './BaiDat';
 import { QuanBida } from './QuanBida';
 import { TienLen } from './TienLen';
 import { CuopCo } from './CuopCo';
+import { TauLuon } from './TauLuon';
 import { RuocLoa } from './RuocLoa';
 import { GonCanhCo } from './GonCanhCo';
 import { TranhQua } from './TranhQua';
@@ -99,6 +100,7 @@ export class KhuVui {
   readonly dat: BaiDat;
   readonly bai: TienLen;
   readonly co: CuopCo;
+  readonly luotTau: TauLuon;
   readonly tia: DiaBay;
   readonly hang: HangSonRong;
   readonly gon: GonCanhCo;
@@ -108,9 +110,9 @@ export class KhuVui {
   /** Đang chơi một trò nào đó, không kể đi nhờ xe. */
   get playing() { return !!this.play || !!this.ride || this.more.some((m) => m.busy); }
   constructor(private w: TheGioi) {
-    this.nha = new NhaRieng(w); this.lut = new CuuLut(w); this.ngua = new KyXa(w); this.bong = new BongXe(w); this.vit = new VitVang(w); this.qua = new TranhQua(w); this.may = new DuongMay(w); this.bida = new QuanBida(w); this.cho = new HoiCho(w); this.loa = new RuocLoa(w); this.dat = new BaiDat(w); this.bai = new TienLen(w); this.co = new CuopCo(w); this.tia = new DiaBay(w); this.hang = new HangSonRong(w); this.gon = new GonCanhCo(w); this.bao = new BaoTang(w); this.nong = new NongTrai(w); this.thi = new ThiTrang(w); this.tron = new TronTim(w); this.su = new SuKien(w); this.chung = new ChoiChung(w); this.sung = new SungNuoc(w); this.luon = new LuonMay(w); this.lan = new LanBien(w); this.thu = new ThuCung(w); this.trang = new MatTrang(w); this.ao = new TiemAo(w); this.phim = new PhimTruong(w); this.tau = new DuongSat(w);
+    this.nha = new NhaRieng(w); this.lut = new CuuLut(w); this.ngua = new KyXa(w); this.bong = new BongXe(w); this.vit = new VitVang(w); this.qua = new TranhQua(w); this.may = new DuongMay(w); this.bida = new QuanBida(w); this.cho = new HoiCho(w); this.loa = new RuocLoa(w); this.dat = new BaiDat(w); this.bai = new TienLen(w); this.co = new CuopCo(w); this.luotTau = new TauLuon(w); this.tia = new DiaBay(w); this.hang = new HangSonRong(w); this.gon = new GonCanhCo(w); this.bao = new BaoTang(w); this.nong = new NongTrai(w); this.thi = new ThiTrang(w); this.tron = new TronTim(w); this.su = new SuKien(w); this.chung = new ChoiChung(w); this.sung = new SungNuoc(w); this.luon = new LuonMay(w); this.lan = new LanBien(w); this.thu = new ThuCung(w); this.trang = new MatTrang(w); this.ao = new TiemAo(w); this.phim = new PhimTruong(w); this.tau = new DuongSat(w);
     this.dat.banBe = () => this.chung.dats(); this.bai.mang = () => this.chung.bai(); this.co.banBe = () => this.chung.coBan();
-    this.more = [new SanBong(w), new NhayDam(w), new CapTreo(w), new CongChieng(w), new CauHang(w), new CauCa(w), new NemCon(w), new DapNieu(w), new KeoCo(w), new TrangRam(w), new CoTuong(w), new Karaoke(w), new NauPho(w), new PhiVu(w), this.nha, this.ngua, this.bong, this.vit, this.qua, this.may, this.gon, this.bida, this.cho, this.loa, this.dat, this.bai, this.co, this.tia, this.hang, this.bao, this.nong, this.thi, this.lut, this.tron, this.su, this.chung, this.luon, this.lan, this.trang, this.ao, this.phim, this.tau, this.thu, this.sung];
+    this.more = [new SanBong(w), new NhayDam(w), new CapTreo(w), new CongChieng(w), new CauHang(w), new CauCa(w), new NemCon(w), new DapNieu(w), new KeoCo(w), new TrangRam(w), new CoTuong(w), new Karaoke(w), new NauPho(w), new PhiVu(w), this.nha, this.ngua, this.bong, this.vit, this.qua, this.may, this.gon, this.bida, this.cho, this.loa, this.dat, this.bai, this.co, this.luotTau, this.tia, this.hang, this.bao, this.nong, this.thi, this.lut, this.tron, this.su, this.chung, this.luon, this.lan, this.trang, this.ao, this.phim, this.tau, this.thu, this.sung];
     for (const m of this.more) { this.places.push(...m.places); if (m.group) this.outer.add(m.group); }
     const y = w.d.world.height(WHEEL.x, WHEEL.z), rim = soloMesh('vong-quay-banh');
     this.wheel.add(rim);

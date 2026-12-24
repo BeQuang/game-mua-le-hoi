@@ -75,6 +75,8 @@ const wide = new TheGioi({ state, send: (c) => send(c), world, player, ui, sound
 village.outside = () => wide.bubble();
 wide.fade = (text, half) => village.ui.fade(text, half);
 wide.reward = (title, coins, note) => { sound.win(); village.ui.pass(title, coins, true, note); };
+const anhNho = document.createElement('canvas'); anhNho.width = 480; anhNho.height = 270;
+wide.anh.nho = () => { renderer.render(scene, view.camera); const c = renderer.domElement, k = Math.min(c.width / 16, c.height / 9), w = k * 16, h = k * 9; anhNho.getContext('2d')!.drawImage(c, (c.width - w) / 2, (c.height - h) / 2, w, h, 0, 0, 480, 270); return anhNho.toDataURL('image/jpeg', 0.8); };
 wide.anh.shoot = () => { renderer.render(scene, view.camera); return renderer.domElement.toDataURL('image/jpeg', 0.9); };
 wide.celebrate = () => effects.fireworks(24);
 // Mở game là đứng lại đúng chỗ lần trước.
