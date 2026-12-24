@@ -20,6 +20,7 @@ import { GOC_VIT, gocVitOf } from '../data/vit-vang.ts';
 import { LAO_NONG } from '../data/nong-trai.ts';
 import { HIEP_SI, SU_KIEN, type SuKienId } from '../data/su-kien.ts';
 import { XE, type XeId } from '../data/xe.ts';
+import { XE_LOA_DIEM } from './ruoc-loa.ts';
 import { DIA_BAY_DIEM } from './tia-hut.ts';
 import { NHU, NHU_DU, NHU_XU } from './hang.ts';
 
@@ -269,6 +270,7 @@ function run(r: RongState, c: RongCommand, money: { coins: number; spendable: nu
       r.games[c.id] = Math.max(old, c.score);
       // Lên tới đỉnh Đường Lên Mây thì được tặng mây cưỡi.
       if (c.id === 'tia-hut' && c.score >= DIA_BAY_DIEM && !r.cars.includes('dia-bay')) r.cars.push('dia-bay');
+      if (c.id === 'ruoc-loa' && c.score >= XE_LOA_DIEM && !r.cars.includes('xe-loa')) r.cars.push('xe-loa');
       if (c.id === 'duong-may' && c.score >= 100 && !r.cars.includes('can-dau-van')) r.cars.push('can-dau-van');
       // Điểm càng cao thưởng càng nhiều, phá kỷ lục được thêm.
       return Math.min(g.max, Math.floor(c.score / g.per)) + (c.score > old && c.score >= g.per ? 2 : 0);

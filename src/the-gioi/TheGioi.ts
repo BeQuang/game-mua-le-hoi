@@ -339,7 +339,7 @@ export class TheGioi {
     this.vo.update(dt);
     this.anh.update(dt);
     this.collect(dt, time);
-    this.aim = this.dua.aim ?? this.viec.aim ?? this.vui.lut.aim ?? this.vui.su.aim ?? this.vui.tia.aim() ?? (this.truyen.follow && !this.truyen.fresh ? this.truyen.aim : null);
+    this.aim = this.dua.aim ?? this.viec.aim ?? this.vui.lut.aim ?? this.vui.su.aim ?? this.vui.tia.aim() ?? this.vui.loa.aim() ?? (this.truyen.follow && !this.truyen.fresh ? this.truyen.aim : null);
     if (!locked && x && input.hit('KeyQ')) ui.toast(`Đài: ${sound.tune()}`, 2);
     if (!x && sound.station) sound.tune(-sound.station);
     this.xe.crowd = this.dua.active ? 6 : this.busyRoad;

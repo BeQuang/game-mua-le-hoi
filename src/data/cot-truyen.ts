@@ -3,7 +3,7 @@ import type { CanhId } from './phim.ts';
 import type { ThoiTietId } from './thoi-tiet.ts';
 import type { XeId } from './xe.ts';
 
-/** CỐT TRUYỆN bảy phần, 45 chương đi qua khắp các vùng: Trống đồng mất tích, Bốn linh vật, Ba người một phi vụ, Mảnh sao rơi, Bóng đen trên mái điện, Tấm vé Vịt Vàng, Người khách từ sao Hôm. Thêm chương, sửa lời thoại ở đây. */
+/** CỐT TRUYỆN tám phần, 50 chương đi qua khắp các vùng: Trống đồng mất tích, Bốn linh vật, Ba người một phi vụ, Mảnh sao rơi, Bóng đen trên mái điện, Tấm vé Vịt Vàng, Người khách từ sao Hôm, Tiếng rao trở về. Thêm chương, sửa lời thoại ở đây. */
 export type Diem = [x: number, z: number];
 export interface Chung {
   /** Dòng nhắc việc hiện trên màn hình. */
@@ -56,6 +56,11 @@ export type Buoc = Chung & (
 export interface Chuong { ten: string; mo: string; xu: number; xe?: XeId; buoc: Buoc[] }
 
 export const VAI: Record<string, Look> = {
+  'Má Bảy Lô Tô': { outfit: 'ao-dai', top: '#b3203a', bottom: '#1e1b22', accent: '#ffd23f', hair: 'bui', hairColor: '#d8d2c8', hat: 'hoa', hatColor: '#ffd23f', face: 'nu' },
+  'Kim Sa': { outfit: 'ao-dai', top: '#e0338a', bottom: '#fffaf0', accent: '#ffd23f', hair: 'dai', hat: 'hoa', hatColor: '#ffd23f' },
+  'Phát Loa': { outfit: 'vest', top: '#d9a441', bottom: '#2b2b34', accent: '#d8362f', hat: 'tai-nghe', hatColor: '#23252e' },
+  'Bác Hai Đuốc': { top: '#e8722a', bottom: '#3a4660', hat: 'bao-hiem', hatColor: '#ffd23f', beard: true },
+  'Ông Địa Tám Bụng': { outfit: 'ngu-than', top: '#e8a01f', bottom: '#d92b3a', accent: '#d92b3a', hat: 'khan', hatColor: '#d92b3a', scarf: 'ran' },
   'Cô Lan thuyết minh': { outfit: 'ao-dai', top: '#7c1f23', bottom: '#f6f1e4', hair: 'dai', glasses: 'tron' },
   'Tí Sao': { outfit: 'hoodie', top: '#7a5fd0', bottom: '#3a4160', accent: '#ffd23f', skin: '#9fdcb0', hat: 'an-ten', hair: 'dung', hairColor: '#4fae7a' },
   'Cô Ba': { outfit: 'ba-ba', top: '#c8487a', bottom: '#1e1b22', hair: 'dai' },
@@ -361,5 +366,37 @@ export const TRUYEN: Chuong[] = [
     { k: 'thu-tu', dem: true, at: [[-424, -72], [-444, -76], [-456, -58], [-440, -42]], ten: ['cột đèn Hôm', 'cột đèn Bắc Cực', 'cột đèn Mai', 'cột đèn Ngân Hà'], dung: [0, 3, 1, 2], model: 'den-ong-sao', task: 'Bật đèn gọi mẹ Tí Sao: Hôm, Ngân Hà, Bắc Cực, Mai', sau: { who: 'Tí Sao', lines: ['Mẹ trả lời rồi! Mẹ nói... mẹ nói cho em ở chơi tới hết Tết, miễn là mỗi tối phải nháy đèn một lần cho mẹ yên tâm.', 'Vậy mình bay lên cao nháy đèn cho mẹ thấy đi!'] } },
     { k: 'bay', dem: true, muon: { xe: 'dia-bay', at: [-430, -56, 1.57] }, qua: [[-380, -100, 30], [-300, -150, 60], [-210, -90, 90], [-120, 20, 110], [-40, 60, 70]], task: 'Lái đĩa bay qua các vòng sáng, nháy đèn chào sao Hôm', sau: { who: 'Tí Sao', lines: ['Nhìn kìa! Sao Hôm nháy lại hai cái. Mẹ em đó!'] } },
     { k: 'gap', dem: true, who: 'Tí Sao', at: [1, 9], task: 'Đáp xuống sân đình gặp Tí Sao', lines: ['Hồi rớt xuống em sợ lắm. Giờ em biết rồi, ở đâu có người mời mình ăn xôi thì ở đó không có gì phải sợ.', 'Chiếc đĩa bay này em cho anh chị mượn hoài luôn. Bấm G là nó tới, bấm E là hút được cả xe lam!', 'Hút xong nhớ thả nhẹ tay nha. Mẹ em dặn vậy đó.'] },
+  ] },
+  // ----- PHẦN TÁM: TIẾNG RAO TRỞ VỀ -----
+  { ten: 'Hội chợ im re', mo: 'Đèn vẫn sáng, lồng cầu vẫn quay, chỉ thiếu mỗi tiếng rao.', xu: 48, buoc: [
+    { k: 'gap', dem: true, who: 'Má Bảy Lô Tô', at: [388, 146], task: 'Tới Hội Chợ Đêm ở Phố Thị', lines: ['Con tới coi lô tô hả? Ngồi đó đi, mà đừng kỳ vọng nghen con.', 'Kim Sa nhà má mất tiếng ba bữa nay rồi. Nó rao hay nhất đoàn, con nít nghe nó kêu số mà thuộc bảng cửu chương luôn đó.', 'Bữa nay má kêu thế. Má rao dở òm, con ráng ngồi một ván cho má đỡ quê.'] },
+    { k: 'tro', id: 'lo-to', diem: 12, at: [382, 167], task: 'Chơi một ván lô tô, dò trúng ít nhất hai số một hàng', sau: { who: 'Má Bảy Lô Tô', lines: ['Con chơi vui dữ! Vậy mà nhìn quanh coi, có mấy ai đâu.', 'Má thấy kỳ lắm. Kim Sa đâu có bệnh gì. Con ra sau sân khấu ngó giùm má một vòng.'] } },
+    { k: 'lam', dem: true, at: [[375, 181], [382, 182], [389, 181]], label: 'Tìm quanh', task: 'Tìm manh mối sau sân khấu lô tô', thay: ['Một ly chanh đào mật ong còn đầy. Có người lo cho Kim Sa lắm.', 'Cuốn sổ rao của đoàn đâu mất, chỉ còn cái hộp trống và một cọng dây thun.', 'Một tấm danh thiếp mạ vàng: "PHÁT LOA. Rao thay người, không cần uống nước."'] },
+    { k: 'gap', dem: true, who: 'Kim Sa', at: [376, 146], task: 'Hỏi chuyện Kim Sa', lines: ['(Kim Sa viết lên bảng) Em không đau họng. Em chỉ... há miệng ra là không nghe tiếng nào hết.', '(Kim Sa viết tiếp) Ông Phát Loa mượn cuốn sổ rao của bà ngoại em, nói để chụp hình. Ổng trả lời em là: "Thời nay ai còn nghe người rao nữa em ơi."', '(Kim Sa gạch chân hai lần) Từ bữa đó em nín luôn.'] },
+  ] },
+  { ten: 'Cái loa biết nói dóc', mo: 'Rao thay người, không cần uống nước.', xu: 50, buoc: [
+    { k: 'gap', who: 'Tèo Giao Hàng', at: [398, -12], task: 'Hỏi Tèo về Phát Loa', lines: ['Phát Loa hả? Biết chớ! Em giao cho ổng cả trăm cục pin tuần này.', 'Kìa, xe tải của ổng sắp chạy kìa! Lấy chiếc xe con bên kia theo coi, đừng sát quá ổng nghi.'] },
+    { k: 'theo', xe: 'xe-tai', tu: [405, 0], den: [286, -262], muon: { xe: 'xe-con', at: [396, 2, 1.57] }, task: 'Bám theo xe tải của Phát Loa', sau: { who: 'Bạn', lines: ['Hắn dừng gần Sân Bay. Trên thùng xe toàn loa là loa.'] } },
+    { k: 'chon', who: 'Phát Loa', at: [292, -256], task: 'Nói chuyện với Phát Loa', hoi: ['Chào quý khách! Loa Thông Minh Phát Loa đây! Kêu số một ngày hai mươi bốn tiếng, không mệt, không đòi tăng lương!', 'Cuốn sổ hả? Tôi đọc vô máy hết trơn rồi. Khổ cái... máy đọc y chang mà không ai cười. Tôi cũng không hiểu nó thiếu cái gì.'], chon: [['Thiếu người. Trả sổ lại đi anh', ['Thiếu người... Nói vậy thì tôi bán loa cho ai?', 'Thôi được, cậu nói tôi mới dám kể: cuốn sổ tôi làm rớt rồi. Bữa chở loa đi thử tiếng vọng trong Hang Sơn Rồng đó.']], ['Để tôi nghe thử cái máy coi', ['Nghe nè: "CON. MẤY. SỐ. NĂM. MƯƠI. TÁM." ... Thấy chưa, đúng chính tả mà nghe buồn ngủ ghê.', 'Thiệt tình thì cuốn sổ tôi làm rớt rồi. Bữa chở loa đi thử tiếng vọng trong Hang Sơn Rồng đó.']]] },
+    { k: 'do', who: 'Phát Loa', at: [292, -256], task: 'Hỏi cho ra chỗ rớt cuốn sổ', hoi: ['Tôi nhớ mang máng thôi: chỗ đó tối, có năm thanh đá gõ vô kêu như chuông.', 'Mà cậu biết trong hang la lên một tiếng, sao nó nhại lại không?'], chon: ['Có con rồng nhại giọng', 'Tiếng đụng vách đá rồi dội về', 'Tại hang có bắt loa sẵn'], dung: 1, sai: 'Nghe cũng vui, mà tôi bán loa mười năm, tôi biết không phải vậy.', sau: { who: 'Phát Loa', lines: ['Phải rồi, là tiếng vọng. Đi tìm Bác Hai Đuốc ở miệng hang đi, bác giữ chìa khoá xe goòng.', 'Mà cho tôi gởi lời xin lỗi con bé Kim Sa nghen. Hôm đó tôi nói câu nghe ác quá.'] } },
+  ] },
+  { ten: 'Tiếng vọng Sơn Rồng', mo: 'Muốn tìm lại giọng mình, tới chỗ biết trả lời.', xu: 54, buoc: [
+    { k: 'gap', who: 'Bác Hai Đuốc', at: [-268, -243], task: 'Tới miệng Hang Sơn Rồng', lines: ['Cuốn sổ bìa đỏ hả? Có! Bữa hổm nó nằm trên đường ray, gió hút cái vèo xuống tuốt dưới sâu.', 'Lên xe goòng chạy một vòng là thấy. Nhớ cúi đầu chỗ thạch nhũ, bác chạy ba chục năm rồi mà trán còn u một cục nè.'] },
+    { k: 'tro', id: 'xe-goong', diem: 150, at: [-275, -245], task: 'Vào hang, chạy xe goòng được 150 điểm trở lên', sau: { who: 'Bạn', lines: ['Kia rồi! Cuốn sổ bìa đỏ mắc trên một mỏm đá, sát bên dàn đàn đá.', 'Trang cuối có dòng chữ run run: "Con rao nhỏ cũng được, miễn là con rao." Bà ngoại của Kim Sa viết.'] } },
+    { k: 'tro', id: 'dan-da', diem: 24, at: [-275, -245], task: 'Gõ đàn đá trong hang, đúng bốn nốt trở lên', sau: { who: 'Bác Hai Đuốc', lines: ['Nghe không? Con gõ một tiếng, hang trả lại ba tiếng. Trong này không ai nói một mình bao giờ.', 'Chở con bé mất tiếng tới đây coi. Biết đâu nó cần một chỗ biết trả lời.'] } },
+    { k: 'cho', who: 'Kim Sa', at: [376, 146], den: [-262, -238], muon: { xe: 'xe-jeep', at: [382, 135, 1.57] }, task: 'Chở Kim Sa tới Hang Sơn Rồng', noi: ['(Kim Sa ôm cuốn sổ, lật từng trang, không nói gì.)', '(Kim Sa viết) Bà ngoại rao từ hồi chưa có điện. Bà nói rao là để người ta biết có người ở đây.', '(Kim Sa viết) Lỡ em rao mà không ai trả lời thì sao?', '(Kim Sa nhìn ra cửa sổ, môi mấp máy theo nhịp bánh xe.)'], sau: { who: 'Kim Sa', lines: ['...Con mấy...', '(Hang đáp: con mấy, con mấy, con mấy...)', 'Nó trả lời em kìa! CON MẤY GÌ ĐÂY! Ha ha, nghe chưa? Tiếng của em đó!'] } },
+  ] },
+  { ten: 'Hái lộc trên cột cao', mo: 'Muốn rước lộc về, phải có người dám leo cột.', xu: 56, buoc: [
+    { k: 'gap', who: 'Ông Địa Tám Bụng', at: [391, 143], task: 'Gặp Ông Địa ở hội chợ', lines: ['Kim Sa có giọng lại rồi, giờ thiếu có mỗi khách thôi! Tối mai mở hội lớn, mà lệ xưa là phải hái được lộc trên cột cuối thì hội mới đông.', 'Con lân của tôi khoẻ lắm, mà người múa đầu lân bữa nay đau lưng. Cậu vô thế nghen!', 'Té thì có tôi đỡ. Bụng tôi êm lắm.'] },
+    { k: 'tro', id: 'mai-hoa', diem: 30, at: [388, 147], task: 'Múa lân Mai Hoa Thung được 30 điểm trở lên', sau: { who: 'Ông Địa Tám Bụng', lines: ['Hay! Bà con đứng coi mà nín thở, tôi nghe được luôn đó!', 'Giờ phải làm sao cho cả phố biết mà tới. Để coi ai đang chạy tới kìa...'] } },
+    { k: 'gap', who: 'Phát Loa', at: [372, 142], task: 'Nghe Phát Loa nói', lines: ['Tôi... tôi đem cái này tới. Loa của tôi, gắn lên xe tải, sơn lại màu hội chợ rồi.', 'Tôi nghĩ mấy bữa nay. Loa đâu có thay người được. Loa là để tiếng người ta đi xa hơn thôi.', 'Kim Sa đứng trên xe rao, cậu lái. Tôi xin một chân... bơm bánh xe.'] },
+    { k: 'tro', id: 'ruoc-loa', diem: 36, at: [388, 138], task: 'Lái xe loa rước khách về hội, được chín người trở lên', sau: { who: 'Kim Sa', lines: ['Họ nhảy theo xe mình kìa! Bà cụ kia tám chục tuổi mà nhảy dẻo hơn em nữa!'] } },
+  ] },
+  { ten: 'Đêm rao năm mươi con số', mo: 'Một người rao, cả phố trả lời.', xu: 200, xe: 'xe-loa', buoc: [
+    { k: 'gap', dem: true, who: 'Má Bảy Lô Tô', at: [388, 146], task: 'Gặp Má Bảy trước giờ mở hội', lines: ['Trời ơi khách kéo tới nườm nượp luôn con ơi! Mà đèn của má cháy hết năm cái rồi, sân tối thui.', 'Bà con quanh đây nói cho mượn đèn ông sao, để sẵn trước ngõ đó. Con đi gom giùm má nghen, chừa một cái cho con bé nhà Tư Lém.'] },
+    { k: 'nhat', dem: true, at: [[352, 113, 0.6], [313, 192, 0.6], [370, 47, 0.6], [413, 111, 0.6], [309, 267, 0.6]], model: 'den-ong-sao', task: 'Gom năm chiếc đèn ông sao bà con cho mượn', sau: { who: 'Má Bảy Lô Tô', lines: ['Mỗi nhà cho mượn một cái đèn. Người ta nói: "Trả hồi nào cũng được, miễn tối nay nghe Kim Sa rao."'] } },
+    { k: 'thu-tu', dem: true, at: [[376, 152], [388, 152], [376, 160], [388, 160]], ten: ['đèn Hội', 'đèn Chợ', 'đèn Đêm', 'đèn Vui'], dung: [3, 0, 1, 2], model: 'den-ong-sao', task: 'Thắp đèn theo câu rao của Kim Sa: Vui, Hội, Chợ, Đêm' },
+    { k: 'gap', dem: true, who: 'Kim Sa', at: [382, 170], task: 'Nghe Kim Sa rao', lines: ['Bà con cô bác ơi! Cờ ra con mấy, con mấy gì đây?', 'Con số năm mươi! Năm mươi chương dài, đi hết một vòng, về đây ngồi lại!', 'Bà ngoại ơi, con rao to lắm luôn. Bà có nghe không?'] },
+    { k: 'gap', dem: true, who: 'Má Bảy Lô Tô', at: [388, 146], task: 'Gặp Má Bảy trước khi về', lines: ['Con coi kìa, hết chỗ ngồi luôn! Ông Phát Loa bưng nước mía muốn rụng tay.', 'Đời má đi khắp nơi, má biết một điều: chỗ nào có người rao và có người trả lời, chỗ đó là hội.', 'Chiếc xe loa đoàn tặng con. Bấm G là nó tới. Đi tới đâu thì mở nhạc lên, cho người ta biết là có mình ở đây.'] },
   ] },
 ];

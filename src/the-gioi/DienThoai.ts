@@ -36,7 +36,7 @@ const ICON: Record<string, string> = {
 
 const NHOM = [
   { ten: 'Chơi được với bạn bè', co: /Bóng Đá Xe|Đường Lên Mây|Bida|Tranh Quà|Trốn Tìm|súng nước|Cứu Hộ/i },
-  { ten: 'Đua và so tài', co: /Bắn ná|Sân Gôn|Sút|Cưỡi ngựa|Cẩu hàng|Lái tàu|Hứng sao|Lướt cùng|Lươn Máy|Vịt Vàng|hiện vật|Thi|Phi Vụ/i },
+  { ten: 'Đua và so tài', co: /Bắn ná|rước khách|Sân Gôn|Sút|Cưỡi ngựa|Cẩu hàng|Lái tàu|Hứng sao|Lướt cùng|Lươn Máy|Vịt Vàng|hiện vật|Thi|Phi Vụ/i },
   { ten: 'Hội làng và âm nhạc', co: /Nhạc|chiêng|còn|niêu|Kéo co|Rước|né lân|cờ tướng|Hội Chợ|Mai Hoa|cổ chai|Karaoke/i },
   { ten: 'Câu cá, nông trại, thú cưng', co: /Câu cá|Nông trại|Nhận nuôi|phở/i },
   { ten: 'Ngắm cảnh và đi chơi', co: /./ },
@@ -97,7 +97,7 @@ export class DienThoai {
   private story() {
     this.close();
     const w = this.w, [ch] = w.state.rong.story;
-    w.picker(ch < 10 ? 'Phần một: Trống đồng mất tích' : ch < 17 ? 'Phần hai: Bốn linh vật' : ch < 24 ? 'Phần ba: Ba người một phi vụ' : ch < 30 ? 'Phần bốn: Mảnh sao rơi' : ch < 35 ? 'Phần năm: Bóng đen trên mái điện' : ch < 40 ? 'Phần sáu: Tấm vé Vịt Vàng' : 'Phần bảy: Người khách từ sao Hôm', w.truyen.done ? 'Bạn đã mang tiếng trống về làng, đưa bốn linh vật về núi, rủ được Bà Nguyệt đi hội, thắp lại ngọn đèn trên Mặt Trăng giữ vững mái điện Kinh Thành, mở lại công viên Vịt Vàng và đưa Tí Sao liên lạc được với mẹ. Cảm ơn bạn đã chơi hết câu chuyện!' : w.truyen.task + '.', [
+    w.picker(ch < 10 ? 'Phần một: Trống đồng mất tích' : ch < 17 ? 'Phần hai: Bốn linh vật' : ch < 24 ? 'Phần ba: Ba người một phi vụ' : ch < 30 ? 'Phần bốn: Mảnh sao rơi' : ch < 35 ? 'Phần năm: Bóng đen trên mái điện' : ch < 40 ? 'Phần sáu: Tấm vé Vịt Vàng' : ch < 45 ? 'Phần bảy: Người khách từ sao Hôm' : 'Phần tám: Tiếng rao trở về', w.truyen.done ? 'Bạn đã mang tiếng trống về làng, đưa bốn linh vật về núi, rủ được Bà Nguyệt đi hội, thắp lại ngọn đèn trên Mặt Trăng giữ vững mái điện Kinh Thành, mở lại công viên Vịt Vàng, đưa Tí Sao liên lạc được với mẹ và trả lại tiếng rao cho Hội Chợ Đêm. Cảm ơn bạn đã chơi hết câu chuyện!' : w.truyen.task + '.', [
       ...(w.truyen.done ? [] : [{ text: w.truyen.title, note: w.truyen.follow ? 'Đang theo: ngôi sao đỏ trên bản đồ là nơi cần tới' : 'Đang tạm gác lại', tag: w.truyen.follow ? 'Tạm gác' : 'Theo tiếp', act: () => { w.truyen.follow = !w.truyen.follow; if (w.truyen.follow) w.pinTo(null); w.closePicker(); } }]),
       ...TRUYEN.map((c, i) => ({ text: `Chương ${i + 1}: ${i <= ch ? c.ten : '???'}`, note: i <= ch ? c.mo : 'Chơi hết chương trước để mở', tag: i < ch ? 'Xong' : i === ch ? 'Đang chơi' : 'Khoá', off: true, act: () => {} })),
     ]);
