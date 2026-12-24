@@ -84,7 +84,7 @@ export class DuaXe {
 
   update(dt: number, time: number) {
     const r = this.run, p = this.w.d.player.pos;
-    for (const { race, mark } of this.posts) { mark.visible = !r && Math.hypot(race.at[0] - p.x, race.at[1] - p.z) < 220; if (mark.visible) mark.rotation.y = time; }
+    for (const { race, mark } of this.posts) { mark.visible = !r && !this.w.vui.busy && Math.hypot(race.at[0] - p.x, race.at[1] - p.z) < 220; if (mark.visible) mark.rotation.y = time; }
     this.now.visible = this.next.visible = this.rings[0].visible = this.rings[1].visible = false;
     if (!r) return;
     const { ui, sound } = this.w.d, x = this.w.driving, air = r.race.way !== 'bo';

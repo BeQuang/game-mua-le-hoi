@@ -216,6 +216,11 @@ export class Person extends T.Group {
     this.turn('ta_sau2', 0);
     this.alive(0.8, 0.1);
   }
+  /** Cưỡi ngựa: hai chân kẹp hai bên, tay cầm cương, người nhún theo nước chạy. */
+  gallop(phase: number, hard: number) {
+    this.sit(0, 1.1); this.shift(Math.abs(Math.sin(phase)) * 0.05 * hard); this.turn('lung', 0.1 + hard * 0.22);
+    for (const i of [0, 1] as const) { this.turn(`dui_${i}`, -0.75, 0, (i ? 1 : -1) * 0.62); this.turn(`goi_${i}`, 0.85); }
+  }
   /** Đạp xe; phase đứng yên là ngồi xe máy. */
   ride(phase: number) {
     this.shift(0, -0.2);
@@ -307,6 +312,12 @@ export class Person extends T.Group {
     this.turn('lung', 0.04 + pitch * 0.2);
     this.turn('vai_0', -1.18 + pitch * 0.8, 0, -0.1, 30); this.turn('khuyu_0', -0.42, 0, 0, 30);
     this.turn('vai_1', -1.05 + pitch * 0.8, 0, -0.42, 30); this.turn('khuyu_1', -0.5, 0, 0, 30);
+  }
+  /** Giương cung: `xoay` là góc vặn mình sang bên, `keo` 0 đến 1 là kéo dây cung tới đâu. */
+  bow(pitch: number, xoay: number, keo: number) {
+    this.turn('lung', pitch * 0.3, xoay * 0.62); this.turn('dau', pitch * 0.4, xoay * 0.38, 0, 20);
+    this.turn('vai_0', -1.5 + pitch * 0.7, 0, -0.25, 30); this.turn('khuyu_0', -0.08, 0, 0, 30);
+    this.turn('vai_1', -1.42 + pitch * 0.7, 0, 0.25 - keo * 0.9, 30); this.turn('khuyu_1', -0.7 - keo * 1.35, 0, 0, 30);
   }
   wave(time: number) {
     this.turn('vai_1', -0.25, 0, 2.55 + Math.sin(time * 7) * 0.12, 18);

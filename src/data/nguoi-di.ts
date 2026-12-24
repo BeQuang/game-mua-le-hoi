@@ -25,7 +25,12 @@ const cold: Look[] = [
   { outfit: 'hoodie', top: '#2f6fd0', bottom: '#2b2b38', accent: '#ffffff', hat: 'len', hatColor: '#d92b3a', scarf: 'ran' }, { outfit: 'hoodie', top: '#d92b3a', bottom: '#33405c', accent: '#ffffff', hat: 'len', hatColor: '#f5f1e6', hair: 'dai', face: 'nu' },
   { top: '#d9483b', bottom: '#2b2b38', hat: 'pieu', scarf: 'ran', hair: 'dai' }, { top: '#2f7fd6', bottom: '#2b2b38', scarf: 'ran' }, { top: '#3f9f6a', bottom: '#33405c', scarf: 'ran', hair: 'bui' }, { top: '#d92b3a', bottom: '#d92b3a', beard: true, accent: '#ffffff' }, ...hill.slice(1, 3)];
 const port: Look[] = [{ top: '#ff9a2e', bottom: '#2f3a55', hat: 'bao-hiem', hatColor: '#ffd23f' }, { top: '#2f7fd6', bottom: '#2b2b38', hat: 'bao-hiem', hatColor: '#f2f0ea' }, { top: '#ff9a2e', bottom: '#33405c', hat: 'bao-hiem', hatColor: '#d9483b', hair: 'dai' }];
-export const LOOKS: Partial<Record<RegionId, Look[]>> = { 'pho-thi': city, 'san-bay': city, 'pho-co': old, 'ban-may': hill, 'doi-che': [...river.slice(2, 4), ...hill.slice(1, 2), city[4]], 'rung-thap': [...hill.slice(0, 2), city[1], city[3]], 'mien-tay': river, bien: beach, 'dinh-tuyet': cold, 'cao-nguyen': hill, 'doi-cat': [...beach, ...river.slice(0, 2)], cang: port, 'dao-ngoc': [...beach, city[2], city[3]], 'dao-lua': beach, 'dao-trang': [...old, ...beach.slice(0, 2), city[2]], vinh: [...river.slice(0, 2), ...beach.slice(0, 2)] };
+const court: Look[] = [
+  { outfit: 'ngu-than', top: '#2f4a8a', bottom: '#f5f1e6', accent: '#f0c14b', hat: 'khan', hatColor: '#1f2a4a' }, { outfit: 'ngu-than', top: '#b3261e', bottom: '#f5f1e6', accent: '#ffd23f', hat: 'canh-chuon', hatColor: '#22242c', face: 'rau' },
+  { outfit: 'ao-dai', top: '#f0b429', bottom: '#f5f1e6', accent: '#b3261e', hat: 'vuong-mien', hatColor: '#ffd23f', hair: 'dai' }, { outfit: 'ngu-than', top: '#2f7f5f', bottom: '#f5f1e6', accent: '#ffe08a', hat: 'khan', hatColor: '#22242c', hair: 'bui' },
+  { outfit: 'ngu-than', top: '#8a2f6f', bottom: '#2b2b38', accent: '#ffd23f', hat: 'canh-chuon', hatColor: '#2b1a3a' }, { outfit: 'ao-dai', top: '#c86aa0', bottom: '#fbf7ee', accent: '#ffe0ec', hat: 'khan', hatColor: '#8a2f6f', hair: 'dai' }, ...city.slice(8, 11),
+];
+export const LOOKS: Partial<Record<RegionId, Look[]>> = { 'kinh-thanh': court, 'pho-thi': city, 'san-bay': city, 'pho-co': old, 'ban-may': hill, 'doi-che': [...river.slice(2, 4), ...hill.slice(1, 2), city[4]], 'rung-thap': [...hill.slice(0, 2), city[1], city[3]], 'mien-tay': river, bien: beach, 'dinh-tuyet': cold, 'cao-nguyen': hill, 'doi-cat': [...beach, ...river.slice(0, 2)], cang: port, 'dao-ngoc': [...beach, city[2], city[3]], 'dao-lua': beach, 'dao-trang': [...old, ...beach.slice(0, 2), city[2]], vinh: [...river.slice(0, 2), ...beach.slice(0, 2)] };
 export const looksFor = (r?: RegionId) => LOOKS[r ?? 'pho-thi'] ?? city;
 
 const common = ['Chào bạn, đi đâu đó?', 'Hôm nay trời đẹp ghê.', 'Nghe nói trên Đỉnh Cờ nhìn thấy cả thế giới.', 'Bấm N mà xem bản đồ, khỏi lạc.', 'Đi bộ mỏi chân thì mượn tạm chiếc xe nào đó đi.'];
@@ -45,6 +50,7 @@ const LINES: Partial<Record<RegionId, string[]>> = {
   'dao-ngoc': ['Biệt thự ở đây đang bán đó, có tiền là mua được.', 'Hoàng hôn trên cầu đẹp mê.', 'Đi xe điện vòng quanh đảo cho mát.', 'Xuống bể bơi chút không?'],
   'dao-trang': ['Trung Thu ở đây ngày nào cũng có!', 'Mua cho bé cái đèn ông sao đi bạn.', 'Chú Cuội ngồi gốc đa kìa, thấy chưa?', 'Vô mê cung nhớ đánh dấu đường nha, tôi lạc cả tiếng đó.', 'Tối trăng sáng lên đẹp mê hồn.', 'Bánh nướng hay bánh dẻo?'],
   'dao-lua': ['Núi này lâu lâu lại ho một cái.', 'Đừng lại gần miệng núi lửa nha!'],
+  'kinh-thanh': ['Trống điểm canh rồi, vô thành mau!', 'Muốn làm Trạng Nguyên thì gặp quan chủ khảo.', 'Ngựa trong thành cưỡi được đó, nhớ xin phép ngựa.', 'Chín cái đỉnh kia mỗi cái một dáng, đếm thử coi.', 'Đi chậm thôi, giày thêu dễ dơ lắm.', 'Nghe nói đêm đêm có bóng người trên mái điện...'],
   vinh: ['Đảo này nhỏ xíu mà có kho báu đó.', 'Cẩn thận đá ngầm nghen.', 'Tôm cá ở đây tươi rói.'],
 };
 export const linesFor = (r?: RegionId) => [...(LINES[r ?? 'pho-thi'] ?? []), ...common];

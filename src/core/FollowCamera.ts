@@ -18,6 +18,8 @@ export class FollowCamera {
   /** Ngắm qua vai: máy quay sát sau lưng, lệch phải, nhìn thẳng tới trước. */
   aim = false;
   readonly shoulder = 4.4;
+  /** Ngồi trên lưng ngựa thì máy quay ngắm nâng cao thêm bấy nhiêu mét. */
+  cao = 0;
   /** Tự xoay chầm chậm, dùng cho đu quay. */
   sweep = 0;
   /** 0 là ngoài trời, 1 là trong nhà: máy quay nâng lên nhìn từ trên xuống. */
@@ -54,7 +56,7 @@ export class FollowCamera {
     }
     if (this.aim) {
       this.yaw -= input.dragX * 0.0032; this.pitch = T.MathUtils.clamp(this.pitch + input.dragY * 0.0026, -0.75, 0.8);
-      const c = Math.cos(this.pitch), s = Math.sin(this.yaw), k = Math.cos(this.yaw), dir = new T.Vector3(s * c, Math.sin(this.pitch), k * c), eye = target.clone().add(new T.Vector3(k * 0.85, 1.72, -s * 0.85));
+      const c = Math.cos(this.pitch), s = Math.sin(this.yaw), k = Math.cos(this.yaw), dir = new T.Vector3(s * c, Math.sin(this.pitch), k * c), eye = target.clone().add(new T.Vector3(k * 0.85, 1.72 + this.cao, -s * 0.85));
       let d = this.shoulder;
       for (let i = 1; i <= 8; i++) if (world.blocksView(eye.clone().addScaledVector(dir, (this.shoulder * i) / 8), world.room(target)?.id)) { d = Math.max(0.5, (this.shoulder * (i - 1)) / 8); break; }
       this.actual += (d - this.actual) * (1 - Math.exp(-14 * dt));

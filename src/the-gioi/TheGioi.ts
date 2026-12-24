@@ -48,6 +48,7 @@ export interface Deps { state: PlayerState; send: (c: Command) => boolean; world
 export interface Item { text: string; note?: string; tag?: string; off?: boolean; act: () => void }
 
 const HOW: Record<string, string> = {
+  chan: 'W phi · S lùi · A D rẽ · Space ghìm cương · F xuống ngựa',
   bo: 'W ga · S lùi · A D lái · Space phanh tay · H còi · F xuống xe', nuoc: 'W tiến · S lùi · A D lái · F lên bờ', bay: 'W tăng ga · Space ngóc mũi lên · Shift chúi xuống · A D nghiêng cánh',
   'len-thang': 'Space bay lên · Shift hạ xuống · W S tiến lùi · A D xoay', luon: 'Chạy lấy đà bằng W cho tới mép núi · Shift chúi lấy tốc độ · Space ngóc lên · A D lượn',
 };
@@ -159,7 +160,7 @@ export class TheGioi {
     player.mount = x;
     sound.door();
     const way = x.spec.way, job = viecOfXe(x.id);
-    if (!this.told.has(way)) { this.told.add(way); ui.toast(`${x.spec.name}: ${HOW[way]}${job ? ` · J ${VIEC_XE[job].name.toLowerCase()}` : ''}`, 7); } else ui.toast(job ? `${x.spec.name} · bấm J để ${VIEC_XE[job].name.toLowerCase()}` : x.spec.name, 2.5);
+    const how = x.spec.chan ? 'chan' : way; if (!this.told.has(how)) { this.told.add(how); ui.toast(`${x.spec.name}: ${HOW[x.spec.chan ? 'chan' : way]}${job ? ` · J ${VIEC_XE[job].name.toLowerCase()}` : ''}`, 7); } else ui.toast(job ? `${x.spec.name} · bấm J để ${VIEC_XE[job].name.toLowerCase()}` : x.spec.name, 2.5);
   }
   leave(at?: Spot) {
     const x = this.xe.driving, { player, world, sound } = this.d;
@@ -333,6 +334,7 @@ export class TheGioi {
       const e = x.step({ gas, steer: locked ? 0 : input.moveX, up, down, boost: this.boost(x, down) }, dt);
       x.draw(dt, time, 1);
       x.solid(false);
+      if (!locked && input.hit('KeyH') && x.spec.chan) { sound.neigh(); this.horn = 0.6; }
       if (!locked && input.hit('KeyH') && x.spec.hum) { sound.horn(); this.horn = 0.6; }
       this.onEvent(e, x);
     }
@@ -351,7 +353,7 @@ export class TheGioi {
     $('trip').hidden = !hud;
     if (hud && $('trip').textContent !== hud) $('trip').textContent = hud;
     $('nitro').hidden = !q || q.spec.way !== 'bo' || !(this.state.rong.nitro.includes(q.id) || this.dua.active);
-    $('nitro').style.setProperty('--n', String(this.nitro));
+    $('nitro').style.setProperty('--n', String(this.nitro)); $('nitro').textContent = q?.spec.chan ? 'Sức ngựa' : 'Ni-tơ';
     $('speed').classList.toggle('fast', this.fast);
     $('speed').hidden = !q;
     if (b) { const kmh = String(Math.round(Math.abs(b.v) * 3.6)), up = Math.round(b.y - Math.max(SEA, world.height(b.x, b.z))); if ($('speed').firstElementChild!.textContent !== kmh) $('speed').firstElementChild!.textContent = kmh; $('speed').lastElementChild!.textContent = `km/h${up > 3 ? ` · cao ${up} m` : ''}`; }

@@ -311,7 +311,7 @@ export class ChoiChung implements TroNho {
       f.root.visible = d < 160; look.position.set(0, 0, 0); look.rotation.set(0, 0, 0);
       if (f.root.visible) {
         const e = now - f.emoteAt; f.phase += f.v * dt * (f.v > 6 ? 1.65 : 2.1);
-        if (host) { this.place(host, f.root); look.visible = !!host.spec.seat; look.sit(0, 0.4); } else if (f.xe) { const s = f.xe.spec; look.visible = !!s.seat; if (s.seat) { look.position.set(...s.seat); look.rotation.x = s.pose === 'nam' ? 1.25 : 0; if (s.pose === 'lai') look.ride(s.hum ? 0 : f.phase * 0.4); else if (s.pose === 'ngoi') look.sit(0, 1); else if (s.pose === 'nam') look.pose(0, 0); else look.row(f.phase * 0.4, Math.min(1, f.v / 4)); } } else {
+        if (host) { this.place(host, f.root); look.visible = !!host.spec.seat; look.sit(0, 0.4); } else if (f.xe) { const s = f.xe.spec; look.visible = !!s.seat; if (s.seat) { look.position.set(...s.seat); look.rotation.x = s.pose === 'nam' ? 1.25 : 0; if (s.pose === 'lai') look.ride(s.hum ? 0 : f.phase * 0.4); else if (s.pose === 'cuoi') look.gallop(f.phase * 0.36, Math.min(1, f.v / 9)); else if (s.pose === 'ngoi') look.sit(0, 1); else if (s.pose === 'nam') look.pose(0, 0); else look.row(f.phase * 0.4, Math.min(1, f.v / 4)); } } else {
           look.visible = true;
           if (f.act === 'boi') { look.rotation.x = f.v > 0.5 ? 1.15 : 0; look.position.set(0, look.rotation.x * 0.95, -look.rotation.x * 0.7); look.swim(f.phase, f.v > 0.5); } else if (f.act === 'dap') look.ride(f.phase * 0.7); else if (e < 4 && f.v < 0.6) act(look, f.emoteId, e); else look.pose(f.phase, f.v > 0.4 ? (f.v > 6 ? 1 : 0.68) : 0, f.act === 'nhay' || f.act === 'du');
           const armed = f.act === 'sung' || f.act === 'ban';

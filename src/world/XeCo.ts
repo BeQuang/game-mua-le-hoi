@@ -27,6 +27,7 @@ export class Xe {
   private lamps: T.Mesh[] = [];
   private wheels: T.Group[] = [];
   private rotor?: T.Object3D;
+  private chan: { dui: T.Group; cang: T.Group }[] = [];
   private roll = 0;
   private hull: T.Mesh;
   readonly home: { x: number; z: number; ry: number };
@@ -38,6 +39,7 @@ export class Xe {
     this.root.add(this.hull);
     if (id === 'taxi') this.root.add(soloMesh('bien-taxi'));
     for (const [wx, wy, wz] of s.wheels?.at ?? []) { const g = new T.Group(), w = soloMesh(s.wheels!.model); g.position.set(wx, wy, wz); g.add(w); this.wheels.push(g); this.root.add(g); }
+    if (s.chan) for (const [x, z] of [[0.17, 0.62], [-0.17, 0.62], [0.18, -0.68], [-0.18, -0.68]]) { const dui = new T.Group(), cang = new T.Group(); dui.position.set(x, 1.08, z); cang.position.y = -0.5; dui.add(soloMesh(`${s.chan}-dui`), cang); cang.add(soloMesh(`${s.chan}-cang`)); this.chan.push({ dui, cang }); this.root.add(dui); }
     if (s.spin) { this.rotor = soloMesh(s.spin.model); this.rotor.position.set(...s.spin.at); this.root.add(this.rotor); }
     this.circle = world.collision.addMover(x, z, s.half + 0.3);
     this.circle.top = this.body.y + 2.2;
@@ -54,7 +56,14 @@ export class Xe {
     this.root.rotation.set(b.pitch + bob * 0.3, b.heading, b.roll + bob * 0.4);
     this.roll += (b.v / 0.4) * dt;
     this.wheels.forEach((w, k) => { w.children[0].rotation.x = this.roll; w.rotation.y = k < 2 ? -b.steer * 0.5 : 0; });
+    if (this.chan.length) { this.phi(dt, time); if (s.pose === 'cuoi') this.driver?.gallop(this.roll * 0.36, Math.min(1, Math.abs(b.v) / 9)); }
     if (this.rotor) this.rotor.rotation[s.spin!.axis] += Math.max(engine * 26, s.way === 'bay' ? Math.abs(b.v) * 0.8 : 0) * dt;
+  }
+  /** Bốn chân ngựa: đi thong thả thì chéo chân, chạy nhanh thì phi nước đại, thân nhấp nhô theo. */
+  private phi(dt: number, time: number) {
+    const v = Math.abs(this.body.v), k = Math.min(1, v / 1.2), g = Math.min(1, Math.max(0, (v - 5) / 4)), a = (this.roll * 0.4) / (0.42 + g * 0.42);
+    this.chan.forEach((c, i) => { const p = a + (i === 0 || i === 3 ? 0 : Math.PI) * (1 - g) + [0.5, 0, Math.PI + 0.4, Math.PI][i] * g, s = Math.sin(p); c.dui.rotation.x = s * (0.42 + g * 0.42) * k; c.cang.rotation.x = Math.max(0, Math.cos(p)) * (0.7 + g * 0.7) * k; });
+    this.hull.rotation.x = g ? Math.sin(a + 0.6) * 0.07 * g : Math.sin(time * 1.1 + this.home.x) * 0.012 * (1 - k); this.hull.position.y = Math.abs(Math.sin(a)) * 0.07 * k; void dt;
   }
   repaint(color: string) { const c = new T.Color(color), a = this.hull.geometry.getAttribute('iTint') as T.BufferAttribute; for (let i = 0; i < a.count; i++) a.setXYZ(i, c.r, c.g, c.b); a.needsUpdate = true; }
   /** Đèn chớp xanh đỏ trên nóc xe tuần tra. */
@@ -64,7 +73,7 @@ export class Xe {
     this.lamps.forEach((m, k) => { m.scale.setScalar(Math.sin(time * 14) * (k ? 1 : -1) > 0 ? 1.25 : 0.4); });
   }
   calm() { for (const m of this.lamps) m.removeFromParent(); this.lamps = []; }
-  sight(d: number) { this.root.visible = d < 260; const near = d < 70; for (const w of this.wheels) w.visible = near; this.hull.castShadow = d < 90; }
+  sight(d: number) { this.root.visible = d < 260; const near = d < 70; for (const w of this.wheels) w.visible = near; for (const c of this.chan) c.dui.visible = d < 130; this.hull.castShadow = d < 90; }
   seat(p: Person) { const [x, y, z] = this.spec.seat ?? [0, 0.35, 0]; p.position.set(x, y, z); p.rotation.set(0, 0, 0); }
   dispose() { this.root.removeFromParent(); this.world.collision.removeMover(this.circle); this.driver?.dispose(); }
 }

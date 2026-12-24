@@ -5,6 +5,7 @@ import type { Collision } from './Collision.ts';
 import { bigHeight, field, inVillage, noise, roadGap, toSegment, type Road } from './dia-hinh.ts';
 import { addPlatform } from './san.ts';
 import { TIEM_AO } from '../data/tu-do.ts';
+import { bayBia, duongNgua, KINH, MA_QUAN, QUAN_CHU_KHAO } from '../data/kinh-thanh.ts';
 import { BAY, DEM, MAI, PHIM } from '../data/phim.ts';
 import { BAN_CO, KARAOKE, XE_PHO } from '../data/pho-vui.ts';
 import { HAM } from '../data/phi-vu.ts';
@@ -300,6 +301,24 @@ function build(): Layout {
   for (const [x, z] of [[-502, -692], [-455, -692], [-450, -722], [-508, -724]] as const) { put('den-duong', x, z, 0, { round: 0.2 }); spots.push({ x: x + 1.5, z, region: 'phim' }); }
   taken.add(-480, -690, 14);
   for (const [x, z, ry] of TIEM_AO) big('tiem-ao', x, z, ry, 6, 4, 4);
+  // ===== KINH THÀNH MÂY VÀNG =====
+  {
+    const { x: X, z: Z, tuong: R } = KINH, kt = 'kinh-thanh' as const;
+    for (let i = 0; i < 14; i++) { const u = -52 + i * 8; for (const [x, z, ry] of [[u, -R, 0], [-R, u, HALF_PI], [R, u, HALF_PI], ...(Math.abs(u) > 20 ? [[u, R, 0]] : [])] as const) if (Math.abs(u) < 56) put('tuong-thanh', X + x, Z + z, ry, { box: [8, 1.9, 4] }); }
+    for (const s of [-1, 1]) { put('tuong-thanh', X + s * 20.4, Z + R, 0, { keo: [0.62, 1, 1], box: [5, 1.9, 4] }); for (const q of [-1, 1]) big('vong-canh', X + s * R, Z + q * R, 0, 5.4, 5.4, 4.1); }
+    put('ngo-mon', X, Z + R, 0); taken.add(X, Z + R, 19); for (const s of [-1, 1]) put('thung-rac', X + s * 10.4, Z + R, 0, { s: 0.01, box: [13.2, 9, 6.2] });
+    put('san-chau', X, Z + 20.2, 0); put('dien-thai-hoa', X, Z - 18, 0); taken.add(X, Z - 18, 21); addPlatform({ x: X, z: Z - 18, w: 34, d: 20, ry: 0, y: 4.25 }); addPlatform({ x: X, z: Z - 6.8, w: 8.6, d: 2.6, ry: Math.PI, y: 3.05, rise: 1.2 });
+    for (const [x, z, w, d] of [[0, -25.6, 29, 0.4], [-14.6, -19.6, 0.4, 12], [14.6, -19.6, 0.4, 12], ...[0, 1, 2, 5, 6, 7].map((i) => [-12.6 + i * 3.6, -13.6, 3, 0.3])]) put('thung-rac', X + x, Z + z, 0, { s: 0.01, box: [w, d, 6] });
+    for (let i = 0; i < 9; i++) for (const z of [-10.4, -13.6]) if (z < -11 || i !== 4) put('thung-rac', X - 14.4 + i * 3.6, Z + z, 0, { s: 0.01, round: 0.32 });
+    big('ky-dai', X + 38, Z + 90, 0, 18, 18, 8);
+    for (let i = 0; i < 9; i++) put('dinh-dong', X - 34, Z - 32 + i * 5.4, 0, { round: 0.85 }); taken.add(X - 34, Z - 10, 26);
+    for (let i = 0; i < 5; i++) for (const s of [-1, 1]) put('tuong-quan', X + s * 8.5, Z + 4 + i * 6.4, -s * HALF_PI, { round: 0.5 }); taken.add(X, Z + 16, 13);
+    put('nha-bat-giac', X + 31, Z - 26, 0); addPlatform({ x: X + 31, z: Z - 26, w: 8.8, d: 8.8, ry: 0, y: 3.8, round: true }); taken.add(X + 31, Z - 26, 6); big('binh-phong', X, Z - 36, Math.PI, 7.4, 1.1, 3.5);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) put('ban-thi', X + 24 + i * 3.4, Z + 8 - j * 3.4, 0, { box: [1.3, 0.6, 0.5] }); taken.add(QUAN_CHU_KHAO.x, QUAN_CHU_KHAO.z - 4, 10);
+    for (const [x, z] of [[-14, 30], [14, 30], [-24, 10], [22, -4], [-22, -14], [38, -40], [-38, 36]] as const) { put('den-duong', X + x, Z + z, 0, { round: 0.2 }); spots.push({ x: X + x + 1.6, z: Z + z, region: kt }); }
+    for (let i = 0; i < 6; i++) for (const s of [-1, 1]) put('phuong-nhe', X + s * (19 + (i % 2) * 5), Z + 34 - i * 5, i, { s: 1.1, round: 0.4, plant: true });
+    for (const s of [-1, 1]) spots.push({ x: X + s * 6, z: Z + 82, region: kt }); taken.add(MA_QUAN.x, MA_QUAN.z, 5); for (const b of [...bayBia(0), ...bayBia(1)]) { const p = duongNgua(b.s, b.lech); taken.add(p.x, p.z, 1.6); }
+  }
   // Đảo xa: vài thứ để người đi tới được có cái mà ngắm.
   put('ruong-bau', -66, 745, 0.4); put('leu-cat', -80, 735, 0, { tint: '#d9483b' }); taken.add(-73, 740, 8); put('thap-cham-2', 300, 652, 0, { box: [5.6, 5.6, 12] }); taken.add(300, 652, 6); put('hai-dang', -820, 60, 0, { round: 4.4 }); taken.add(-820, 60, 6); put('tuong-phat', 800, -330, -1.6, { round: 5.4 }); taken.add(800, -330, 7); put('coi-xay', 430, 770, 2.4, { round: 2.6 }); taken.add(430, 770, 5);
 
@@ -318,7 +337,7 @@ function build(): Layout {
   // ===== CÂY CỐI TỰ NHIÊN =====
   const TREES: Partial<Record<RegionId, { d: number; kinds: string[] }>> = {
     'ban-may': { d: 0.34, kinds: ['thong', 'thong', 'cay-nhe-2', 'cay-nhe-1', 'tre-nhe'] }, 'doi-che': { d: 0.22, kinds: ['cay-nhe-2', 'cay-nhe-1', 'thong'] }, 'rung-thap': { d: 0.78, kinds: ['cay-nhe-1', 'cay-nhe-2', 'tre-nhe', 'cay-nhe-1', 'co-thu'] },
-    'mien-tay': { d: 0.3, kinds: ['dua-nhe', 'cay-nhe-1', 'tre-nhe', 'dua-nhe'] }, bien: { d: 0.26, kinds: ['dua-nhe', 'dua-nhe', 'cay-nhe-1'] }, 'san-bay': { d: 0.16, kinds: ['cay-nhe-2', 'thong'] }, 'pho-co': { d: 0.3, kinds: ['cay-nhe-1', 'dua-nhe', 'phuong-nhe'] }, 'pho-thi': { d: 0.24, kinds: ['cay-nhe-1', 'phuong-nhe', 'cay-nhe-2'] }, 'dinh-tuyet': { d: 0.42, kinds: ['thong-tuyet'] }, 'cao-nguyen': { d: 0.2, kinds: ['cay-nhe-1', 'thong', 'cay-nhe-2', 'co-thu'] }, cang: { d: 0.03, kinds: ['cay-nhe-2'] }, 'dao-ngoc': { d: 0.3, kinds: ['dua-nhe', 'dua-nhe', 'phuong-nhe', 'dua-nhe'] }, 'dao-lua': { d: 0.3, kinds: ['dua-nhe', 'cay-nhe-1', 'tre-nhe'] }, 'dao-trang': { d: 0.3, kinds: ['phuong-nhe', 'tre-nhe', 'cay-nhe-1', 'cay-nhe-2'] }, vinh: { d: 0.5, kinds: ['dua-nhe', 'cay-nhe-1', 'tre-nhe'] },
+    'mien-tay': { d: 0.3, kinds: ['dua-nhe', 'cay-nhe-1', 'tre-nhe', 'dua-nhe'] }, bien: { d: 0.26, kinds: ['dua-nhe', 'dua-nhe', 'cay-nhe-1'] }, 'san-bay': { d: 0.16, kinds: ['cay-nhe-2', 'thong'] }, 'pho-co': { d: 0.3, kinds: ['cay-nhe-1', 'dua-nhe', 'phuong-nhe'] }, 'pho-thi': { d: 0.24, kinds: ['cay-nhe-1', 'phuong-nhe', 'cay-nhe-2'] }, 'dinh-tuyet': { d: 0.42, kinds: ['thong-tuyet'] }, 'cao-nguyen': { d: 0.2, kinds: ['cay-nhe-1', 'thong', 'cay-nhe-2', 'co-thu'] }, 'kinh-thanh': { d: 0.1, kinds: ['phuong-nhe', 'cay-nhe-1', 'thong'] }, cang: { d: 0.03, kinds: ['cay-nhe-2'] }, 'dao-ngoc': { d: 0.3, kinds: ['dua-nhe', 'dua-nhe', 'phuong-nhe', 'dua-nhe'] }, 'dao-lua': { d: 0.3, kinds: ['dua-nhe', 'cay-nhe-1', 'tre-nhe'] }, 'dao-trang': { d: 0.3, kinds: ['phuong-nhe', 'tre-nhe', 'cay-nhe-1', 'cay-nhe-2'] }, vinh: { d: 0.5, kinds: ['dua-nhe', 'cay-nhe-1', 'tre-nhe'] },
   };
   // Gieo xúc xắc riêng, mỗi ô luôn dùng đủ sáu số: sau này thêm vùng mới cũng không làm cây chỗ khác nhảy lung tung.
   rnd = dice(31);

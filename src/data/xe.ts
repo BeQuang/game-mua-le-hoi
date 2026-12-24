@@ -1,7 +1,7 @@
 import { RUNWAY } from './the-gioi.ts';
 
 /** XE CỘ: thông số lái và chỗ đậu sẵn trong thế giới. Đơn vị mét, giây. Mũi xe hướng +z. */
-export type XeId = 'xe-con' | 'xe-the-thao' | 'xe-jeep' | 'xe-cong-an' | 'taxi' | 'xe-tai' | 'xe-buyt' | 'xe-tay-ga' | 'xich-lo' | 'xe-lam' | 'ca-no' | 'ghe-ba-la' | 'ghe-hang' | 'thuyen-rong' | 'moto-nuoc' | 'xuong-cuu-ho' | 'may-bay' | 'truc-thang' | 'dieu-luon' | 'xe-trang' | 'xe-cuu-thuong' | 'xe-cuu-hoa' | 'khinh-khi-cau' | 'xe-dia-hinh' | 'xe-truot-tuyet' | 'xe-dien' | 'voi';
+export type XeId = 'xe-con' | 'xe-the-thao' | 'xe-jeep' | 'xe-cong-an' | 'taxi' | 'xe-tai' | 'xe-buyt' | 'xe-tay-ga' | 'xich-lo' | 'xe-lam' | 'ca-no' | 'ghe-ba-la' | 'ghe-hang' | 'thuyen-rong' | 'moto-nuoc' | 'xuong-cuu-ho' | 'may-bay' | 'truc-thang' | 'dieu-luon' | 'xe-trang' | 'xe-cuu-thuong' | 'xe-cuu-hoa' | 'khinh-khi-cau' | 'xe-dia-hinh' | 'xe-truot-tuyet' | 'xe-dien' | 'voi' | 'ngua' | 'bach-ma';
 export type Way = 'bo' | 'nuoc' | 'bay' | 'len-thang' | 'luon';
 export interface XeSpec {
   name: string; way: Way; model: string;
@@ -12,8 +12,10 @@ export interface XeSpec {
   /** Nửa dài và nửa rộng để tính va chạm. */
   long: number; half: number;
   /** Chỗ ngồi [x, y, z]; bỏ trống là ngồi kín trong xe. */
-  seat?: [number, number, number]; pose?: 'ngoi' | 'lai' | 'dung' | 'nam';
+  seat?: [number, number, number]; pose?: 'ngoi' | 'lai' | 'dung' | 'nam' | 'cuoi';
   wheels?: { model: 'banh-xe' | 'banh-to' | 'banh-trang'; at: [number, number, number][] };
+  /** Vật cưỡi bốn chân: tên mô hình thân, đùi và cẳng gập theo nước chạy. */
+  chan?: string;
   spin?: { model: string; at: [number, number, number]; axis: 'y' | 'z' };
   paint?: string[]; /** Máy quay lùi thêm bao xa. */ view: number;
   /** Tiếng máy: cao độ, 0 là không có máy. */ hum: number;
@@ -36,6 +38,8 @@ export const XE: Record<XeId, XeSpec> = {
   'xe-truot-tuyet': { ...CAR, name: 'Xe trượt tuyết', model: 'xe-truot-tuyet', top: 32, pull: 13, turn: 2.2, rough: 1, long: 1.4, half: 0.55, view: 8, seat: [0, 0.42, -0.25], pose: 'lai', paint: ['#d9483b', '#2f7fd6', '#ffd23f'], hum: 98 },
   'xe-dien': { ...CAR, name: 'Xe điện', model: 'xe-dien', top: 15, pull: 6, turn: 2, rough: 0.8, long: 1.6, half: 0.75, view: 8.5, seat: [-0.36, 0.42, -0.02], pose: 'ngoi', wheels: { model: 'banh-xe', at: four(0.66, 1.05, -1.05, 0.34) }, paint: ['#2fb8a6', '#f2f0ea', '#ffb02e'], hum: 30 },
   voi: { ...CAR, name: 'Voi buôn', model: 'voi', top: 8, pull: 4, turn: 1.3, rough: 1, long: 1.7, half: 0.9, view: 10, seat: [0, 2.42, -0.15], pose: 'ngoi', hum: 0 },
+  ngua: { ...CAR, name: 'Ngựa nâu', model: 'ngua', chan: 'ngua', top: 14, pull: 7, turn: 2.6, rough: 1, long: 1.2, half: 0.5, view: 8, seat: [0, 1.1, -0.02], pose: 'cuoi', hum: 0 },
+  'bach-ma': { ...CAR, name: 'Bạch mã', model: 'ngua-trang', chan: 'ngua-trang', top: 18, pull: 9, turn: 2.8, rough: 1, long: 1.2, half: 0.5, view: 8, seat: [0, 1.1, -0.02], pose: 'cuoi', hum: 0 },
   'xe-tay-ga': { ...CAR, name: 'Xe tay ga', model: 'xe-tay-ga', top: 24, pull: 10, turn: 2.5, rough: 0.7, long: 0.9, half: 0.4, view: 7, seat: [0, 0.28, -0.1], pose: 'lai', paint: PAINT, hum: 110 },
   'xich-lo': { ...CAR, name: 'Xích lô', model: 'xich-lo', top: 11, pull: 4, turn: 2, rough: 0.7, long: 1.3, half: 0.6, view: 7, seat: [0, 0.5, -0.75], pose: 'lai', paint: ['#d9483b', '#2f7fd6', '#3f9f6a'], hum: 0 },
   'xe-lam': { ...CAR, name: 'Xe lam', model: 'xe-lam', top: 17, pull: 6, turn: 2, rough: 0.7, long: 1.7, half: 0.8, view: 8, paint: ['#ffb02e', '#3f9f6a', '#d9483b'], hum: 85 },
@@ -75,6 +79,7 @@ export const PARKED: [XeId, number, number, number][] = [
   ['xe-dia-hinh', -548, 338, Math.PI], ['xe-dia-hinh', -552, 338, Math.PI], ['xe-dia-hinh', -640, 456, 0], ['xe-jeep', -466, 334, H], ['xe-dia-hinh', -500, 400, 2], ['dieu-luon', -590, 380, 0],
   ['xe-tai', 586, 40, H], ['xe-tai', 600, 40, H], ['xe-tai', 700, -44, -H], ['xe-con', 562, 10, 0], ['ca-no', 588, 104, H], ['truc-thang', 735, 50, 0],
   ['xe-dien', 566, 435, H], ['xe-dien', 574, 433, H], ['xe-dien', 697, 572, 0], ['xe-the-thao', 640, 421, H], ['xe-the-thao', 700, 560, 0], ['moto-nuoc', 486, 480, -H], ['moto-nuoc', 485, 487, -H], ['ca-no', 600, 668, H], ['truc-thang', 632, 504, 0],
+  ['ngua', 787, -674, H], ['ngua', 787, -678, H], ['bach-ma', 835, -750, H], ['ngua', 800, -606, 0], ['ngua', -548, -186, 0], ['ngua', 96, -300, 1], ['ngua', 262, 106, 0],
   ['ca-no', 440, -640, H], ['truc-thang', 640, -640, 0], ['ghe-ba-la', -140, 730, H],
   // Biển, vịnh.
   ['moto-nuoc', -203, 311, H], ['moto-nuoc', -199, 304, H], ['ca-no', -210, 321, H], ['xe-jeep', -262, 292, Math.PI], ['xe-the-thao', -300, 214, H], ['xe-tay-ga', -376, 262, H],

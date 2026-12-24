@@ -102,6 +102,8 @@ export function heroOpen(r: RongState, id: string): boolean {
     case 'noel': return medalOf('tuyet', r.best.tuyet) > 0;
     case 'ky-thu': return (r.games['co-tuong'] ?? 0) >= 14;
     case 'cuu-ho': return (r.games['cuu-lut'] ?? 0) >= 120;
+    case 'trang-nguyen': return (r.games['thi-trang'] ?? 0) >= 90;
+    case 'than-tien': return (r.games['ky-xa'] ?? 0) >= 180;
     case 'tac-ke': return (r.games['tron-tim'] ?? 0) >= 85;
     case 'ca-si': return (r.games.karaoke ?? 0) >= 90;
     case 'truong-tau': return (r.games['lai-tau'] ?? 0) >= 26;

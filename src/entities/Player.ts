@@ -124,6 +124,6 @@ export class Player {
     if (!s.seat) return;
     this.person.position.set(...s.seat);
     this.phase += Math.abs(q.v) * dt * 0.9;
-    if (s.pose === 'lai') this.person.ride(s.hum ? 0 : this.phase); else if (s.pose === 'ngoi') this.person.sit(0, 1); else if (s.pose === 'nam') this.person.pose(0, 0); else this.person.row(this.phase, Math.min(1, Math.abs(q.v) / 4));
+    if (this.gesture) this.gesture(this.person); else if (s.pose === 'lai') this.person.ride(s.hum ? 0 : this.phase); else if (s.pose === 'cuoi') this.person.gallop(this.phase * 0.9, Math.min(1, Math.abs(q.v) / 9)); else if (s.pose === 'ngoi') this.person.sit(0, 1); else if (s.pose === 'nam') this.person.pose(0, 0); else this.person.row(this.phase, Math.min(1, Math.abs(q.v) / 4));
   }
 }
