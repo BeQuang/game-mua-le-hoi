@@ -1,3 +1,4 @@
+import { PHIM } from '../data/phim.ts';
 import { CAO_VU_TRU, caoTrang } from './mat-trang.ts';
 import type { MapData } from '../data/map-thu-nghiem.ts';
 import { HALF, SEA } from '../data/the-gioi.ts';
@@ -25,7 +26,7 @@ export const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const CEILING = 330, EDGE = HALF - 30, SINK = -1.25;
 
 /** Đang chạy trên mặt đường cứng. */
-export const onPavement = (x: number, z: number) => (inVillage(x, z) ? Math.abs(z - 40) < 4 : roadGap(x, z) < -0.6 || !!deckHeight(x, z));
+export const onPavement = (x: number, z: number) => (inVillage(x, z) ? Math.abs(z - 40) < 4 : roadGap(x, z) < -0.6 || (Math.abs(z - PHIM.z) < 4.6 && Math.abs(x - PHIM.x) < 78) || !!deckHeight(x, z));
 
 export function stepXe(b: XeBody, i: XeInput, dt: number, m: MapData, c: Collision): XeEvent {
   const s = XE[b.id];

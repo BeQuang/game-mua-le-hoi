@@ -176,3 +176,7 @@ h3 { margin: 16px 0 4px; font-size: 17px; color: #ffd23f; }
 #tu .mau { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 6px; } #tu .mau button { flex: none; width: 22px; height: 22px; min-height: 0; min-width: 0; padding: 0; border-radius: 50%; border: 2px solid #0005; } #tu .mau button[aria-pressed=true] { outline: 2px solid #ffd23f; outline-offset: 1px; }
 #tu .row { position: sticky; bottom: -14px; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0 12px; background: #5c0f12; }
 body:has(#tu:not([hidden])) :is(#minimap, #speed) { visibility: hidden; }
+#canphim { position: fixed; inset: 0; pointer-events: none; z-index: 7; border: solid #000; border-width: 11vh 0; }
+#canphim b { position: absolute; left: 22px; top: 14px; font-size: 20px; text-shadow: 0 1px 4px #000; } #canphim b::before { content: ''; display: inline-block; width: 13px; height: 13px; margin-right: 9px; border-radius: 50%; background: #ff3a2a; }
+#canphim i { position: absolute; right: 22px; bottom: -8vh; font-style: normal; font-size: 14px; color: #fffc; }
+body:has(#canphim:not([hidden])) :is(#quest, #minimap, #speed, #trip, #region, #hint, #keys, #top, #toast, #nitro, #status, #bubble0, #bubble1) { visibility: hidden; }

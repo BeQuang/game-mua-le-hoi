@@ -27,6 +27,7 @@ export class FollowCamera {
   sky: { t: number; at: T.Vector3; half: (() => void) | null } | null = null;
   switchTo(half: () => void) { this.sky = { t: 0, at: this.camera.position.clone(), half }; }
   update(dt: number, target: T.Vector3, input: Input, world: World) {
+    if (this.film) return this.film(this.camera);
     this.track(dt, target, input, world);
     const s = this.sky; if (!s) return;
     s.t += dt;
@@ -37,6 +38,8 @@ export class FollowCamera {
     c.position.set(low.x, low.y + (top - low.y) * up, low.z);
     c.lookAt(low.x, 0, low.z - 1); c.quaternion.slerp(q, (1 - up) ** 2);
   }
+  /** Máy quay do nơi khác điều khiển, như lúc chiếu lại cảnh phim. */
+  film: ((camera: T.PerspectiveCamera) => void) | null = null;
   private track(dt: number, target: T.Vector3, input: Input, world: World) {
     const car = this.drive;
     if (this.first) {

@@ -5,10 +5,11 @@ import type { Collision } from './Collision.ts';
 import { bigHeight, field, inVillage, noise, roadGap, toSegment, type Road } from './dia-hinh.ts';
 import { addPlatform } from './san.ts';
 import { TIEM_AO } from '../data/tu-do.ts';
+import { BAY, DEM, MAI, PHIM } from '../data/phim.ts';
 import { PARKED } from '../data/xe.ts';
 
 /** Một vật đặt trong thế giới. `box`/`round` là vật cản; `tint` tô màu tường, sơn. */
-export interface Item { m: string; x: number; y: number; z: number; ry: number; s: number; tint?: string; box?: [number, number, number]; round?: number; /** Nghiêng theo dốc. */ lean?: boolean; /** Cây cối, cho lá đung đưa. */ plant?: boolean; /** Đồ nhỏ, chỉ vẽ khi ở gần. */ small?: boolean }
+export interface Item { m: string; x: number; y: number; z: number; ry: number; s: number; /** Kéo giãn riêng từng chiều, dùng thay `s`. */ keo?: [number, number, number]; tint?: string; box?: [number, number, number]; round?: number; /** Nghiêng theo dốc. */ lean?: boolean; /** Cây cối, cho lá đung đưa. */ plant?: boolean; /** Đồ nhỏ, chỉ vẽ khi ở gần. */ small?: boolean }
 
 const dice = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const WALLS = ['#f3dca0', '#e8b4a0', '#a9cfc9', '#f7ecd0', '#c9d9a5', '#d9b8d6', '#f2c879', '#9fc3dc', '#efe3c8', '#e9c1a0'];
@@ -173,7 +174,7 @@ function build(): Layout {
     'bay-bayT': { every: 40, chance: 0, kinds: [['pho-d', 5.6, 9, 6]] },
   };
   const walk = (r: Road, gap: number, each: (x: number, z: number, y: number, tx: number, tz: number, bridge: boolean, i: number) => void) => { let run = gap / 2, n = 0; for (let i = 1; i < r.line.length; i++) { const a = r.line[i - 1], b = r.line[i], l = Math.hypot(b.x - a.x, b.z - a.z); while (run < l) { const t = run / l; each(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, a.y + (b.y - a.y) * t, a.tx, a.tz, a.bridge || b.bridge, n++); run += gap; } run -= l; } };
-  const moon = (r: Road) => (rnd = /^(trang|den\d|vt)/.test(r.a) || r.b === 'vt1' || r.b.startsWith('trang') ? own : main);
+  const moon = (r: Road) => (rnd = /^(trang|den\d|vt|pt)/.test(r.a) || r.b === 'vt1' || r.b === 'pt1' || r.b.startsWith('trang') ? own : main);
   for (const r of field().roads) {
     moon(r);
     const spec = LINED[`${r.a}-${r.b}`];
@@ -284,6 +285,16 @@ function build(): Layout {
   big('nha-dieu-khien', 652, 807, Math.PI, 18, 10, 8.6); big('ang-ten', 677, 797, -2.2, 4.4, 4.4, 9); big('ang-ten', 627, 799, 2.4, 4.4, 4.4, 9); big('ang-ten', 623, 760, 0.8, 4.4, 4.4, 9);
   for (const [x, z] of [[664, 796], [640, 796], [668, 768], [636, 768]] as const) { put('den-duong', x, z, 0, { round: 0.2 }); spots.push({ x: x + 1.5, z: z + 1.5, region: 'vu-tru' }); }
   for (let i = 0; i < 5; i++) put('co-trang', 641 + i * 5.5, 744, 0, { s: 1.5, round: 0.2 });
+  // ===== PHIM TRƯỜNG SAO KHUYA =====
+  put('duong-dien', PHIM.x, PHIM.z, HALF_PI); put('doc-nhay', BAY.x, BAY.z, HALF_PI); addPlatform({ x: BAY.x, z: BAY.z, w: 4.4, d: 9, ry: HALF_PI, y: bigHeight(BAY.x, BAY.z), rise: 2.3 });
+  BAY.cars.forEach((x, i) => put('xe-con', x, BAY.z, 0, { tint: ['#d92b3a', '#ffcf3f', '#2f6fd0', '#3f9f5a', '#f5f1e6'][i], y: bigHeight(x, BAY.z) + 0.12, box: [1.9, 4.2, 1.35] })); put('vong-lua', BAY.ring, BAY.z, HALF_PI, { y: bigHeight(BAY.ring, BAY.z) - 1.5 });
+  big('truong-quay', -532, -704, 0, 26, 18, 11, { tint: '#e8dcc0' }); big('truong-quay', -480, -822, Math.PI, 26, 14, 11, { tint: '#cfd9e0', s: 0.8 }); put('cong-phim', -480, -672, 0); for (const s of [-1, 1]) put('thung-rac', -480 + s * 6.5, -672, 0, { s: 0.01, box: [1.4, 1.4, 7] });
+  for (const [m, x] of [['phong-nen-pho', -532], ['phong-nen-pho', -512], ['phong-nen-cung', -488], ['phong-nen-pho', -462], ['phong-nen-cung', -438]] as const) big(m, x, -767, Math.PI, 16, 0.6, 7);
+  put('dem-hoi', DEM.x, DEM.z, 0); addPlatform({ x: DEM.x, z: DEM.z, w: DEM.r * 2, d: DEM.r * 2, ry: 0, y: bigHeight(DEM.x, DEM.z) + DEM.y, round: true });
+  MAI.forEach(([x, z, w, d, h], i) => { const y = bigHeight(x, z); put('nha-dung', x, z, 0, { keo: [w, h, d], tint: ['#e8c46a', '#c96a4a', '#8fb8a0', '#d9a0a8', '#f0e2c4'][i % 5], box: [w - 0.3, d - 0.3, h - 0.25] }); addPlatform({ x, z, w, d, ry: 0, y: y + h }); });
+  for (const [m, x, z, ry] of [['may-quay', -474, -711, 0.6], ['may-quay', -489, -736, 2.6], ['may-quay', -470, -737, -2.4], ['may-quay', -500, -787, 0.2], ['den-phim', -470, -706, -0.8], ['den-phim', -505, -786, 0], ['den-phim', -460, -786, 0], ['ghe-dao-dien', -482.4, -705, 0], ['ghe-dao-dien', -484, -704, 0.3], ['bang-keo', -477, -703, -0.3]] as const) put(m, x, z, ry, { round: 0.35 });
+  for (const [x, z] of [[-502, -692], [-455, -692], [-450, -722], [-508, -724]] as const) { put('den-duong', x, z, 0, { round: 0.2 }); spots.push({ x: x + 1.5, z, region: 'phim' }); }
+  taken.add(-480, -690, 14);
   for (const [x, z, ry] of TIEM_AO) big('tiem-ao', x, z, ry, 6, 4, 4);
   // Đảo xa: vài thứ để người đi tới được có cái mà ngắm.
   put('ruong-bau', -66, 745, 0.4); put('leu-cat', -80, 735, 0, { tint: '#d9483b' }); taken.add(-73, 740, 8); put('thap-cham-2', 300, 652, 0, { box: [5.6, 5.6, 12] }); taken.add(300, 652, 6); put('hai-dang', -820, 60, 0, { round: 4.4 }); taken.add(-820, 60, 6); put('tuong-phat', 800, -330, -1.6, { round: 5.4 }); taken.add(800, -330, 7); put('coi-xay', 430, 770, 2.4, { round: 2.6 }); taken.add(430, 770, 5);

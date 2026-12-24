@@ -16,6 +16,7 @@ import type { Item, TheGioi } from './TheGioi';
 const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
 /** Hình vẽ của từng ô, nét trắng trên nền màu. */
 const ICON: Record<string, string> = {
+  phim: 'M4 8h16v12H4zM4 8l3-4h4L8 8M12 8l3-4h4l-3 4', tu: 'M12 7a2 2 0 1 1 1.500 2L12 10.500M12 10.500L3 17c-1 1 0 2 1 2h16c1 0 2-1 1-2z',
   sao: 'M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z', map: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14', xe: 'M3 14l2-6h14l2 6v4h-3M3 14v4h3M3 14h18M6 18h12M7 18a1.5 1.5 0 1 0 .1 0M17 18a1.5 1.5 0 1 0 .1 0',
   nguoi: 'M12 12a4 4 0 1 0-.1 0M4 21c0-4 4-6 8-6s8 2 8 6', dua: 'M5 21V4M5 4h14l-3 4 3 4H5', choi: 'M7 8h10a5 5 0 0 1 0 10c-2 0-3-2-5-2s-3 2-5 2A5 5 0 0 1 7 8M8 11v4M6 13h4M16 12h.1M18 14h.1',
   dai: 'M4 9h16v11H4zM4 9l12-5M8 14.5a2 2 0 1 0 .1 0M14 13h4M14 16h4', anh: 'M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0-.1 0', album: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.1', mua: 'M7 14a4 4 0 0 1 0-8 5 5 0 0 1 9.600 0A4 4 0 0 1 17 14zM8 17l-1 3M12 17l-1 3M16 17l-1 3',

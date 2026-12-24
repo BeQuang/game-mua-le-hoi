@@ -1,5 +1,5 @@
 /** MẠNG XÃ HỘI "Buôn Làng": bài tự đăng khi người chơi làm chuyện gì đó, người theo dõi, bài của bà con. */
-export type BaiId = 'truyen' | 'dua' | 'vung' | 'xe' | 'nha' | 'ca' | 'giup' | 'phu' | 'doc' | 'thoat' | 'ngoc' | 'thu' | 'anh' | 'phat' | 'tro' | 'pha-le';
+export type BaiId = 'truyen' | 'dua' | 'vung' | 'xe' | 'nha' | 'ca' | 'giup' | 'phu' | 'doc' | 'thoat' | 'ngoc' | 'thu' | 'anh' | 'phat' | 'tro' | 'pha-le' | 'phim';
 /** Mỗi loại bài: lời đăng (`{v}` là tên riêng), người theo dõi được thêm, vài lời bình. */
 export const BAI: Record<BaiId, { loi: string[]; fan: number; binh: string[] }> = {
   truyen: { loi: ['Vừa trải qua "{v}". Kể ra chắc không ai tin!', '"{v}": xong. Chân run mà miệng cười.'], fan: 90, binh: ['Trưởng làng: Giỏi lắm con!', 'Bà Tám: Kể lại từ đầu coi, tui pha trà rồi nè.', 'Bé Na: Cho con đi với lần sau nha!'] },
@@ -14,6 +14,7 @@ export const BAI: Record<BaiId, { loi: string[]; fan: number; binh: string[] }> 
   thoat: { loi: ['Xin lỗi mấy chú công an, cháu hứa không chạy ẩu nữa.', 'Tắt đèn, trốn trong hẻm, nín thở... rồi thoát!'], fan: 25, binh: ['Công an phường: Chúng tôi có đọc bài này nha.', 'Tèo: Dạy em với!'] },
   phat: { loi: ['Đóng phạt xong ví nhẹ hẳn. Lái xe nhớ nhường người đi bộ nha bà con.'], fan: 6, binh: ['Công an phường: Cảm ơn bạn đã chấp hành.'] },
   ngoc: { loi: ['Mò được {v} dưới Vịnh Thuỷ Cung!', 'Nín thở gần xỉu mới lấy được {v}.'], fan: 22, binh: ['Út Lục Bình: Bơi giỏi dữ!', 'Vua Thuỷ Tề: Trẫm cũng có xài mạng đó nha.'] },
+  phim: { loi: ['Vừa đóng xong cảnh "{v}". Tự làm hết, không cần kỹ xảo!', 'Hậu trường cảnh "{v}": tim vẫn còn đập thình thịch.'], fan: 30, binh: ['Đạo diễn Khuya: Diễn vậy mới là diễn!', 'Bé Na: Con cũng muốn đóng phim!', 'Anh Hải: Coi chừng trật giò nha.'] },
   'pha-le': { loi: ['Nhặt được pha lê trên MẶT TRĂNG. Không phải ghép hình đâu nha!', 'Gửi bà con chút ánh sáng từ Mặt Trăng.'], fan: 45, binh: ['Chú Cuội: Ủa, nhà cũ của ta kìa!', 'Giáo sư Cốc: Tín hiệu rất tốt, về ăn cơm.', 'Bé Na: Có gặp chị Hằng không?'] },
   thu: { loi: ['Nhà mình có thành viên mới: {v}!', 'Ai cũng hỏi {v} chứ không ai hỏi mình.'], fan: 60, binh: ['Bé Na: Cho con vuốt một cái!!!', 'Chị Mai: Dễ thương xỉu.'] },
   anh: { loi: ['Một tấm ở {v}. Không chỉnh màu nha.', '{v} hôm nay đẹp quá, phải chụp liền.'], fan: 30, binh: ['Chị Hoa: Tấm này in ra treo được đó.', 'Minh: Góc này ở đâu chỉ mình với!', 'Cậu Ba Đờn: Nhìn hình mà nghe ra tiếng nhạc.'] },

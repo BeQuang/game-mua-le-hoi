@@ -75,6 +75,7 @@ export class Player {
     if (act) act(this.person); else if (sit) this.person.sit(0, 0.4); else this.person.pose(0, 0);
   }
 
+  showChute(on: boolean) { this.canopy.visible = on; }
   reset() { this.body = spawnBody(this.world.map); }
 
   wear(look: Look) {

@@ -21,6 +21,8 @@ const C = {
 };
 const paved = (x: number, z: number) => {
   if ((x > 264 && x < 312 && z > 96 && z < 128) || (x > 544 && x < 742 && z > -74 && z < 60)) return 1;
+  // Phim trường: sân đạo diễn, đường chạy đà và bãi nổ.
+  if (x > -560 && x < -400 && z > -784 && z < -676) { if (Math.abs(z + 745) < 6 || (Math.abs(x + 480) < 24 && z > -716)) return 1; if (Math.abs(z + 777) < 6.5 && x > -543 && x < -420) return 2; }
   const a = FLATS[0], b = FLATS[2];
   if (x > a.x0 + 14 && x < a.x1 - 12 && z > a.z0 + 12 && z < a.z1 - 14 && !(Math.abs(x - 330) < 18 && Math.abs(z + 75) < 18)) return 1;
   return x > b.x0 + 12 && x < b.x1 - 10 && z > b.z0 + 10 && z < b.z1 - 8 ? 2 : 0;
@@ -99,7 +101,7 @@ class Kind {
     this.all = items.map((i, k) => {
       q.setFromAxisAngle(up, i.ry);
       if (i.lean) { const e = 1.5; nor.set(bigHeight(i.x - e, i.z) - bigHeight(i.x + e, i.z), 2 * e, bigHeight(i.x, i.z - e) - bigHeight(i.x, i.z + e)).normalize(); q.premultiply(tilt.setFromUnitVectors(up, nor)); }
-      const m = new T.Matrix4().compose(new T.Vector3(i.x, i.y, i.z), q, new T.Vector3(i.s, i.s, i.s)), r = ball.radius * i.s;
+      const m = new T.Matrix4().compose(new T.Vector3(i.x, i.y, i.z), q, i.keo ? new T.Vector3(...i.keo) : new T.Vector3(i.s, i.s, i.s)), r = ball.radius * (i.keo ? Math.max(...i.keo) : i.s);
       const tint = i.tint ? new T.Color(i.tint) : this.plant ? new T.Color(1 + Math.sin(k * 12.9) * 0.1, 1 + Math.sin(k * 7.3) * 0.07, 1 + Math.cos(k * 5.1) * 0.1) : new T.Color(1, 1, 1);
       return { m, at: ball.center.clone().applyMatrix4(m), r, far: i.small ? 75 : Math.min(560, 70 + r * (plant ? 52 : 46)), tint };
     });

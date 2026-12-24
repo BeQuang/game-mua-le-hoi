@@ -22,7 +22,7 @@ export class TruyDuoi {
   get stars() { return Math.ceil(Math.max(0, this.heat - 0.4)); }
 
   /** Làm chuyện không hay: cộng thêm mức truy đuổi. */
-  add(k: number, why?: string) {
+  add(k: number, why?: string) { if (this.w.vui?.phim.busy) return;
     if ((this.w.xe.siren && k < 0.6) || this.w.dua.active || this.w.truyen.chasing || inVillage(this.w.d.player.pos.x, this.w.d.player.pos.z)) return;
     const was = this.stars;
     this.heat = Math.min(5, this.heat + k);
