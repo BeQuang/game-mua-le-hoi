@@ -113,7 +113,7 @@ export class DienThoai {
   private progress() {
     this.close();
     const r = this.w.state.rong, p = phanTram(r);
-    this.w.picker(`Đã khám phá ${p}%`, p >= 100 ? 'Trọn vẹn cả thế giới! Bạn là huyền thoại của Làng Mùa Hội.' : 'Mỗi mục góp một phần bằng nhau. Mục nào thấp thì tới đó chơi tiếp.', tienDo(r).map((q) => ({ text: q.name, note: `${'▰'.repeat(Math.round((q.have / q.all) * 12))}${'▱'.repeat(12 - Math.round((q.have / q.all) * 12))}`, tag: `${q.have}/${q.all}`, off: true, act: () => {} })));
+    this.w.picker(`Đã khám phá ${p}%`, p >= 100 ? 'Trọn vẹn cả thế giới! Bạn là huyền thoại của Làng Mùa Hội.' : 'Mỗi mục góp một phần bằng nhau. Tới Nhà Truyền Thống ở Phố Thị để lãnh thưởng theo mốc.', tienDo(r).map((q) => ({ text: q.name, note: `${'▰'.repeat(Math.round((q.have / q.all) * 12))}${'▱'.repeat(12 - Math.round((q.have / q.all) * 12))}`, tag: `${q.have}/${q.all}`, off: true, act: () => {} })));
   }
   private skills() {
     this.close();

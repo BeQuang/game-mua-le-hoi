@@ -66,7 +66,7 @@ export class Collision {
   /** Khối chắn tầm nhìn máy quay. */
   insideBox(p: { x: number; y: number; z: number }) {
     return !!this.grid.get(key(p.x, p.z))?.boxes.some((b) => {
-      if (b.thin || p.y >= b.top || p.x <= b.x0 || p.x >= b.x1 || p.z <= b.z0 || p.z >= b.z1) return false;
+      if (b.thin || p.y >= b.top || (b.base !== undefined && p.y < b.base) || p.x <= b.x0 || p.x >= b.x1 || p.z <= b.z0 || p.z >= b.z1) return false;
       const t = b.turn;
       if (!t) return true;
       const dx = p.x - t.x, dz = p.z - t.z;

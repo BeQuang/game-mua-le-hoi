@@ -4,6 +4,7 @@ import { MC, RAO } from './me-cung.ts';
 import type { Collision } from './Collision.ts';
 import { bigHeight, field, inVillage, noise, roadGap, toSegment, type Road } from './dia-hinh.ts';
 import { addPlatform } from './san.ts';
+import { BAO_TANG, BE } from '../data/bao-tang.ts';
 import { BOM, CAN, CHO, GIENG, KHO_THOC, TRAI } from '../data/nong-trai.ts';
 import { BAO_CAT, GOC_VIT } from '../data/vit-vang.ts';
 import { SAN_XE } from './bong-xe.ts';
@@ -346,6 +347,13 @@ function build(): Layout {
 
   // ===== GÓC VUI TRONG PHỐ =====
   big('ham-phi-vu', HAM.x, HAM.z, 0, 7, 3, 2.9);
+  {
+    const { x: X, z: Z, dat, san, w, d } = BAO_TANG, y = dat, vach = (x: number, z: number, a: number, b: number, h = 7) => put('thung-rac', X + x, Z + z, 0, { y, s: 0.01, box: [a, b, h] });
+    put('bao-tang', X, Z, 0, { y }); taken.add(X, Z, 19); addPlatform({ x: X, z: Z, w: w + 1.6, d: d + 1.6, ry: 0, y: san }); addPlatform({ x: X, z: Z + d / 2 + 1.5, w: 8, d: 1.4, ry: Math.PI, y: dat, rise: san - dat });
+    vach(0, -d / 2, w, 0.4); for (const s of [-1, 1]) { vach(s * w / 2, 0, 0.4, d); vach(s * 9.3, d / 2, 11.5, 0.5); for (const q of [-1, 1]) put('thung-rac', X + s * 4.6, Z + q * 3.4, 0, { y, s: 0.01, round: 0.3 }); }
+    for (const [x, z, ry] of BE) put('be-trung-bay', X + x, Z + z, ry, { y: san, box: [1.3, 1.3, 1] }); put('be-tuong', X, Z, 0, { y: san, round: 1.8 });
+    for (const [x, z] of [[-7, 15], [7, 15]] as const) { put('den-duong', X + x, Z + z, 0, { round: 0.2 }); spots.push({ x: X + x * 0.6, z: Z + z + 2, region: 'pho-thi' }); }
+  }
   put('ban-co', BAN_CO.x, BAN_CO.z, 0, { round: 0.85 }); taken.add(BAN_CO.x, BAN_CO.z, 3); big('karaoke', KARAOKE.x, KARAOKE.z, KARAOKE.ry, 9, 6, 5.4); big('xe-pho', XE_PHO.x, XE_PHO.z, XE_PHO.ry, 3.6, 1.1, 2.6);
 
   // ===== ĐƯỜNG SẮT TRÊN CAO =====
