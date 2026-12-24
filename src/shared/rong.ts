@@ -136,6 +136,7 @@ export function heroOpen(r: RongState, id: string): boolean {
     case 'su-gia': return r.moc.includes(MOC_NGUOI);
     case 'co-thu': return (r.games.bida ?? 0) >= 80;
     case 'ong-dia': return (r.games['mai-hoa'] ?? 0) >= 90;
+    case 'cam-chich': return (r.games['ghe-ngo'] ?? 0) >= 85;
     case 'gan-day': return (r.games['tau-luon'] ?? 0) >= 80;
     case 'doi-truong': return (r.games['cuop-co'] ?? 0) >= 80;
     case 'vua-bai': return (r.games['tien-len'] ?? 0) >= 70;
