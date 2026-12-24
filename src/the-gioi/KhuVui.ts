@@ -3,6 +3,9 @@ import { Person } from '../entities/Person';
 import type { Thing } from '../village/Village';
 import { soloMesh } from '../world/DaiLuc';
 import { CapTreo } from './CapTreo';
+import { CauHang } from './CauHang';
+import { CongChieng } from './CongChieng';
+import { NhaRieng } from './NhaRieng';
 import { NhayDam } from './NhayDam';
 import { SanBong } from './SanBong';
 import type { TheGioi } from './TheGioi';
@@ -36,8 +39,10 @@ export class KhuVui {
   private keeper = new Person({ outfit: 'ba-ba', top: '#d92b3a', bottom: '#1e1b22', hat: 'non', hair: 'bui' });
 
   private more: TroNho[];
+  readonly nha: NhaRieng;
   constructor(private w: TheGioi) {
-    this.more = [new SanBong(w), new NhayDam(w), new CapTreo(w)];
+    this.nha = new NhaRieng(w);
+    this.more = [new SanBong(w), new NhayDam(w), new CapTreo(w), new CongChieng(w), new CauHang(w), this.nha];
     for (const m of this.more) { this.places.push(...m.places); if (m.group) this.outer.add(m.group); }
     const y = w.d.world.height(WHEEL.x, WHEEL.z), rim = soloMesh('vong-quay-banh');
     this.wheel.add(rim);

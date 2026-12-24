@@ -108,11 +108,14 @@ class Kind {
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     this.mesh.count = 0;
   }
+  /** Tạm cất một vật (vừa bị xe húc văng). */
+  hide(k: number, off: boolean) { if (off) this.off.add(k); else this.off.delete(k); this.shown = '?'; }
+  private off = new Set<number>();
   update(eye: T.Vector3, view: T.Frustum, scale: number, ball: T.Sphere) {
     const keep: number[] = [];
     for (let i = 0; i < this.all.length; i++) {
       const a = this.all[i], d = a.at.distanceTo(eye) - a.r;
-      if (d > a.far * scale || (d > 48 && !view.intersectsSphere(ball.set(a.at, a.r)))) continue;
+      if (this.off.has(i) || d > a.far * scale || (d > 48 && !view.intersectsSphere(ball.set(a.at, a.r)))) continue;
       keep.push(i);
     }
     const key = keep.join();
@@ -135,6 +138,7 @@ export class DaiLuc {
   reach = 1;
   private chunks: Chunk[] = [];
   private kinds: Kind[] = [];
+  private named = new Map<string, { k: Kind; items: Item[] }>();
   private soil: T.MeshLambertMaterial;
   private sea: T.ShaderMaterial;
   private spin: { mesh: T.Object3D; axis: 'x' | 'y' | 'z'; speed: number }[] = [];
@@ -175,7 +179,7 @@ export class DaiLuc {
     this.group.add(buildRoads(collision));
     const by = new Map<string, Item[]>();
     for (const i of layout().items) by.set(i.m, [...(by.get(i.m) ?? []), i]);
-    for (const [name, items] of by) { const k = new Kind(name, items, !!items[0].plant); this.kinds.push(k); this.group.add(k.mesh); }
+    for (const [name, items] of by) { const k = new Kind(name, items, !!items[0].plant); this.kinds.push(k); this.named.set(name, { k, items }); this.group.add(k.mesh); }
     this.sea = waterMaterial('#6fded0', '#1f86b0', 1);
     this.group.add(this.water());
     this.moving();
@@ -184,6 +188,7 @@ export class DaiLuc {
     for (const t of this.tufts) this.group.add(t.mesh);
   }
 
+  hide(item: Item, off: boolean) { const q = this.named.get(item.m); if (q) q.k.hide(q.items.indexOf(item), off); }
   private low(x: number, z: number) { return Math.abs(x - this.map.center.x) < 72 && Math.abs(z - this.map.center.z) < 72; }
 
   /** Một mảnh đất; `skip` là bỏ bớt mấy ô lưới, 1 là mịn nhất. Viền gập xuống để che khe giữa hai mức mịn. */

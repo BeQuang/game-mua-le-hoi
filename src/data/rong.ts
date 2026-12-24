@@ -22,10 +22,11 @@ export const KHACH = {
 /** Bến giao hàng trên nước. */
 export const BEN: { name: string; x: number; z: number }[] = [
   { name: 'Bến câu làng', x: 8, z: 92 }, { name: 'Chợ Nổi', x: -356, z: 34 }, { name: 'Đảo Kho Báu', x: 44, z: 326 }, { name: 'Bãi Biển Nắng', x: -198, z: 312 }, { name: 'Nhà nổi giữa vịnh', x: 84, z: 336 },
+  { name: 'Cảng Rồng', x: 620, z: 100 }, { name: 'Đảo Ngọc', x: 489, z: 468 }, { name: 'Đảo Hoang', x: -50, z: 668 }, { name: 'Đảo Hoả Sơn', x: 501, z: -532 }, { name: 'Bờ Đồi Cát', x: -369, z: 416 },
   { name: 'Đảo phía nam', x: 0, z: 505 }, { name: 'Bờ Phố Thị', x: 176, z: 60 }, { name: 'Cửa sông miền Tây', x: -130, z: -20 }, { name: 'Đảo Đá Tây', x: -64, z: 392 },
 ];
 
-export interface Race { id: string; name: string; way: 'bo' | 'nuoc' | 'bay' | 'luon'; note: string; at: [number, number, number]; /** Xe cho mượn. */ xe: XeId; /** Cổng phải qua lần lượt: [x, z] hoặc [x, z, độ cao so với mặt đất]. */ gates: ([number, number] | [number, number, number])[]; laps?: number; /** Mốc giây cho vàng, bạc, đồng. */ medal: [number, number, number]; pay: number }
+export interface Race { id: string; name: string; way: 'bo' | 'nuoc' | 'bay' | 'luon'; note: string; at: [number, number, number]; /** Xe cho mượn. */ xe: XeId; /** Xe của ba đối thủ. */ doi?: XeId[]; /** Cổng phải qua lần lượt: [x, z] hoặc [x, z, độ cao so với mặt đất]. */ gates: ([number, number] | [number, number, number])[]; laps?: number; /** Mốc giây cho vàng, bạc, đồng. */ medal: [number, number, number]; pay: number }
 export const RACES: Race[] = [
   { id: 'pho', name: 'Vòng phố đêm', way: 'bo', note: 'Hai vòng quanh Phố Thị, bốn tay đua', at: [380, 50, -Math.PI / 2], xe: 'xe-the-thao', gates: [[355, 50], [305, 50], [255, 50], [255, 0], [255, -50], [305, -50], [355, -50], [405, -50], [455, -50], [455, 0], [455, 50], [405, 50]], laps: 2, medal: [75, 95, 125], pay: 24 },
   { id: 'deo', name: 'Leo đèo Cổng Trời', way: 'bo', note: 'Đường đất khúc khuỷu từ Bản Mây lên chùa', at: [-34, -290, 0], xe: 'xe-jeep', gates: [[-85, -312], [-12, -345], [-98, -372], [-28, -402], [-92, -432]], medal: [44, 58, 78], pay: 26 },
@@ -34,6 +35,12 @@ export const RACES: Race[] = [
   { id: 'song', name: 'Đua ghe sông nước', way: 'nuoc', note: 'Từ cửa sông vào chợ nổi rồi vòng về', at: [-120, -36, -Math.PI / 2], xe: 'ca-no', gates: [[-160, -23], [-210, -8], [-262, 6], [-318, 14], [-352, 30], [-378, 92], [-420, 135], [-352, 30], [-318, 14], [-262, 6], [-190, -14], [-130, -32]], medal: [48, 57, 78], pay: 28 },
   { id: 'troi', name: 'Vòng trời Cánh Cò', way: 'bay', note: 'Bay qua những chiếc vòng quanh thế giới', at: [356, -268, Math.PI / 2], xe: 'may-bay', gates: [[500, -200, 60], [430, -20, 95], [330, 60, 60], [270, 285, 45], [100, 372, 40], [-30, 330, 45], [-250, 280, 45], [-350, 30, 40], [-245, -270, 60], [-60, -400, 60], [60, -372, 60], [215, -310, 50], [372, -268, 40]], medal: [62, 76, 100], pay: 40 },
   { id: 'luon', name: 'Thả diều Đỉnh Cờ', way: 'luon', note: 'Nhảy khỏi đỉnh núi, lượn qua từng vòng', at: [-44, -488, 0], xe: 'dieu-luon', gates: [[-24, -430, 34], [30, -372, 40], [10, -320, 32], [-20, -262, 26], [-20, -205, 14]], medal: [24, 30, 42], pay: 24 },
+  { id: 'tuyet', name: 'Đổ đèo Đỉnh Tuyết', way: 'bo', note: 'Xe trượt tuyết lao từ đỉnh núi xuống Làng Noel', at: [57, -806, Math.PI], xe: 'xe-truot-tuyet', gates: [[18, -862], [152, -782], [-8, -756], [128, -706], [-12, -664], [112, -606]], medal: [58, 74, 96], pay: 34, doi: ['xe-truot-tuyet', 'xe-truot-tuyet', 'xe-truot-tuyet'] },
+  { id: 'cat', name: 'Rally Đồi Cát', way: 'bo', note: 'Một vòng quanh sa mạc, cát bay mù trời', at: [-474, 322, -Math.PI / 2], xe: 'xe-dia-hinh', gates: [[-560, 330], [-690, 318], [-738, 430], [-650, 556], [-512, 505], [-470, 322]], medal: [52, 66, 88], pay: 32, doi: ['xe-dia-hinh', 'xe-jeep', 'xe-dia-hinh'] },
+  { id: 'ngoc', name: 'Vòng Đảo Ngọc', way: 'bo', note: 'Hai vòng ven biển, đường nhựa mịn', at: [560, 427, 1.9], xe: 'xe-the-thao', gates: [[628, 408], [716, 478], [716, 572], [628, 600], [536, 560], [548, 432]], laps: 2, medal: [62, 80, 105], pay: 36, doi: ['xe-the-thao', 'xe-the-thao', 'xe-con'] },
+  { id: 'cang', name: 'Cảng đêm', way: 'bo', note: 'Ba vòng giữa rừng thùng hàng', at: [562, 34, Math.PI / 2], xe: 'xe-con', gates: [[724, 34], [724, -50], [556, -50], [556, 34]], laps: 3, medal: [92, 115, 145], pay: 34 },
+  { id: 'voi', name: 'Hội đua voi', way: 'bo', note: 'Voi chạy chậm mà vui, cả buôn ra cổ vũ', at: [-590, -198, -Math.PI / 2], xe: 'voi', gates: [[-656, -224], [-722, -262]], medal: [24, 30, 42], pay: 26, doi: ['voi', 'voi', 'voi'] },
+  { id: 'lua', name: 'Vòng lửa Hoả Sơn', way: 'bay', note: 'Lượn quanh miệng núi lửa đang bốc khói', at: [356, -268, Math.PI / 2], xe: 'may-bay', gates: [[500, -330, 60], [600, -480, 70], [690, -640, 60], [560, -760, 60], [440, -640, 60], [540, -500, 80], [440, -330, 60]], medal: [58, 74, 98], pay: 38 },
 ];
 export const raceOf = (id: string) => RACES.find((r) => r.id === id);
 
@@ -56,13 +63,17 @@ export const HEROES: Hero[] = [
   { id: 'ba-don', name: 'Cậu Ba Đờn', note: 'Nghệ sĩ Phố Cổ, đi đâu cũng có người mến', gift: 'Được trả công nhiều hơn 25%', need: 'Ghé đủ 10 vùng', pay: 1.25, look: { outfit: 'ngu-than', top: '#1f6f5a', bottom: '#f5f1e6', accent: '#f0c14b', hat: 'khan', hatColor: '#16213d' } },
   { id: 'co', name: 'Cơ trưởng Cánh Cò', note: 'Bay từ thuở sân bay còn là ruộng', gift: 'Máy bay, trực thăng, diều nhanh hơn', need: 'Có huy chương ở Vòng trời Cánh Cò', troi: 1.2, look: { top: '#f2f0ea', bottom: '#1f2a44', hat: 'canh-chuon', hatColor: '#1f2a44', beard: true } },
   { id: 'bay', name: 'Bảy Lì', note: 'Tay đua về hưu, giờ mở gara', gift: 'Công an nguôi giận nhanh gấp đôi', need: 'Thắng 4 cuộc đua', bo: 1.08, calm: 2, look: { top: '#2b2b38', bottom: '#2b2b38', hat: 'bao-hiem', hatColor: '#d92b3a' } },
+  { id: 'chieng', name: 'Y Điêu', note: 'Tay chiêng trẻ của Buôn Nhà Dài', gift: 'Chạy bền, nhảy cao, lái voi nhanh', need: 'Đánh đúng 6 bài cồng chiêng', run: 1.2, jump: 1.3, bo: 1.05, look: { outfit: 'thai', top: '#20203a', bottom: '#1a1a24', accent: '#c9304b', sash: '#ffd23f' } },
+  { id: 'rong', name: 'Thuyền trưởng Rồng', note: 'Đi khắp các bến, tay lái cẩu cừ nhất cảng', gift: 'Thuyền chạy rất nhanh, bơi khoẻ', need: 'Đạt 25 điểm ở Cẩu hàng Cảng Rồng', swim: 1.6, nuoc: 1.3, look: { top: '#1f3f6a', bottom: '#f2f0ea', hat: 'canh-chuon', hatColor: '#f2f0ea', beard: true } },
+  { id: 'noel', name: 'Ông già Noel', note: 'Lạc tuần lộc nên đi xe trượt tuyết', gift: 'Được trả công nhiều hơn 15%, lái xe bốc', need: 'Có huy chương ở Đổ đèo Đỉnh Tuyết', bo: 1.1, pay: 1.15, look: { top: '#d92b3a', bottom: '#d92b3a', hat: 'khan', hatColor: '#d92b3a', beard: true } },
+  { id: 'dai-gia', name: 'Đại gia Hội An', note: 'Đi đâu cũng có người chào', gift: 'Trả công nhiều hơn 30%', need: 'Sở hữu 6 nhà hoặc tiệm', pay: 1.3, look: { outfit: 'ngu-than', top: '#7a1f6b', bottom: '#f5f1e6', accent: '#ffd23f', hat: 'khan', hatColor: '#3a0f2a' } },
   { id: 'teu', name: 'Chú Tễu', note: 'Nhân vật múa rối nước, bước ra từ sân khấu', gift: 'Giỏi mỗi thứ một chút, và luôn cười', need: 'Tìm đủ 48 chim Lạc', run: 1.35, jump: 1.6, swim: 1.6, bo: 1.1, nuoc: 1.15, troi: 1.1, pay: 1.15, look: { outfit: 'ba-ba', top: '#d92b3a', bottom: '#d92b3a', accent: '#ffd23f', skin: '#ffbf98', shorts: true } },
 ];
 export const heroOf = (id: string) => HEROES.find((h) => h.id === id) ?? HEROES[0];
 
 /** Trò chơi nhỏ ở các vùng: cứ `per` điểm được 1 xu, tối đa `max` xu một lượt. */
 export const TRO_CHOI: Record<string, { name: string; per: number; max: number }> = {
-  'ban-na': { name: 'Bắn ná', per: 30, max: 14 }, 'sut-phat': { name: 'Sút phạt đền', per: 1, max: 10 }, 'nhay-dam': { name: 'Nhảy ở quảng trường', per: 60, max: 14 },
+  'ban-na': { name: 'Bắn ná', per: 30, max: 14 }, 'sut-phat': { name: 'Sút phạt đền', per: 1, max: 10 }, 'cong-chieng': { name: 'Đánh cồng chiêng', per: 1, max: 14 }, 'cau-hang': { name: 'Cẩu hàng', per: 4, max: 15 }, 'nhay-dam': { name: 'Nhảy ở quảng trường', per: 60, max: 14 },
 };
 /** Dốc nhảy xe: [x, z, hướng phóng]. Bay xa từ `DOC_XA` mét trở lên và đáp xuống an toàn thì được tính. */
 export const DOC: [number, number, number][] = [
@@ -76,13 +87,16 @@ export const ANH: Anh[] = [
   { id: 'dinh', name: 'Đình làng', x: 0, z: -14, y: 4, far: 60 }, { id: 'thap-sen', name: 'Tháp Búp Sen', x: 380, z: -75, y: 34, far: 260 }, { id: 'nha-tho', name: 'Nhà thờ Gạch Đỏ', x: 280, z: -25, y: 10, far: 90 },
   { id: 'chua-cau', name: 'Chùa Cầu', x: 211, z: 290, y: 3, far: 60 }, { id: 'nha-rong', name: 'Nhà rông Bản Mây', x: -2, z: -300, y: 7, far: 90 }, { id: 'dinh-co', name: 'Cột cờ Đỉnh Cờ', x: -60, z: -500, y: 9, far: 130 },
   { id: 'cong-troi', name: 'Chùa Cổng Trời', x: -118, z: -444, y: 5, far: 90 }, { id: 'thap-co', name: 'Tháp cổ trong rừng', x: -245, z: -272, y: 8, far: 80 }, { id: 'cho-noi', name: 'Chợ Nổi', x: -354, z: 28, y: 2, far: 70 },
+  { id: 'lang-noel', name: 'Cây thông Làng Noel', x: 112, z: -640, y: 9, far: 90 }, { id: 'dinh-tuyet', name: 'Nhà gỗ Đỉnh Tuyết', x: 48, z: -814, y: 4, far: 120 }, { id: 'nha-dai', name: 'Buôn Nhà Dài', x: -625, z: -160, y: 4, far: 80 },
+  { id: 'bien-ho', name: 'Biển Hồ', x: -655, z: -300, y: 0, far: 110 }, { id: 'thac', name: 'Thác Mây', x: -451, z: -284, y: 3, far: 80 }, { id: 'lau-dai-cat', name: 'Lâu đài cát', x: -482, z: 347, y: 6, far: 80 },
+  { id: 'cang', name: 'Cẩu Cảng Rồng', x: 642, z: 79, y: 14, far: 170 }, { id: 'dao-ngoc', name: 'Cổng chào Đảo Ngọc', x: 539, z: 425, y: 5, far: 90 }, { id: 'hoa-son', name: 'Hoả Sơn', x: 560, z: -640, y: 45, far: 420 },
   { id: 'hai-dang', name: 'Hải đăng Gió Lớn', x: -385, z: 275, y: 16, far: 150 }, { id: 'vong-quay', name: 'Vòng quay Bãi Biển', x: -319, z: 310, y: 15, far: 170 }, { id: 'rap-xiec', name: 'Rạp xiếc Sao Băng', x: 30, z: 491, y: 5, far: 120 },
 ];
 export const ANH_XU = 3, ANH_THUONG = 20;
 
 /** Gara Tám Tốc Độ: giá xe riêng và giá độ xe. */
 export const GARA: { price: Partial<Record<XeId, number>>; paint: number; tune: number[]; nitro: number } = {
-  price: { 'xe-tay-ga': 30, 'xich-lo': 18, 'xe-lam': 35, 'xe-con': 60, 'xe-jeep': 75, 'xe-tai': 80, 'xe-the-thao': 140 }, paint: 4, tune: [15, 28, 45], nitro: 30,
+  price: { 'xe-tay-ga': 30, 'xich-lo': 18, 'xe-lam': 35, 'xe-con': 60, 'xe-jeep': 75, 'xe-tai': 80, 'xe-the-thao': 140, 'xe-dien': 25, 'xe-dia-hinh': 48, 'xe-truot-tuyet': 45 }, paint: 4, tune: [15, 28, 45], nitro: 30,
 };
 /** Mức truy đuổi: phạt bao nhiêu xu mỗi sao. */
 export const FINE = 4;

@@ -1,6 +1,8 @@
+import type { Item } from './xay-dung.ts';
+
 /** Hộp chắn; `turn` có khi nhà xoay góc lẻ, lúc đó x0..z1 chỉ là khung bao. */
 export interface Box { x0: number; x1: number; z0: number; z1: number; top: number; /** Đáy vật cản, ví dụ lan can cầu: thuyền đi bên dưới không vướng. */ base?: number; /** Vách mỏng: chặn người, không chặn máy quay. */ thin?: boolean; turn?: { x: number; z: number; w: number; d: number; c: number; s: number } }
-export interface Circle { x: number; z: number; r: number; /** Đỉnh vật cản, bỏ trống là cao vô hạn. */ top?: number }
+export interface Circle { x: number; z: number; r: number; /** Đỉnh vật cản, bỏ trống là cao vô hạn. */ top?: number; /** Đồ nhẹ: xe chạy từ tốc độ này trở lên thì húc văng. */ soft?: { item: Item; speed: number; drag: number; gone: boolean } }
 
 const CELL = 16, PAD = 2.6;
 const key = (x: number, z: number) => (Math.floor(x / CELL) + 2000) * 5000 + Math.floor(z / CELL) + 2000;
@@ -47,6 +49,20 @@ export class Collision {
 
   removeMover(c: Circle) { const i = this.movers.indexOf(c); if (i >= 0) this.movers.splice(i, 1); }
 
+  /** Có đồ nhẹ bị húc văng. */
+  onSmash: (item: Item, speed: number) => void = () => {};
+  /** Xe lao qua: hất văng đồ nhẹ trên đường đi, trả về phần tốc độ bị mất. */
+  smash(x: number, z: number, r: number, y: number, speed: number): number {
+    let lost = 0;
+    for (const c of this.grid.get(key(x, z))?.circles ?? []) {
+      if (!c.soft || c.soft.gone || speed < c.soft.speed || y > c.top! || Math.hypot(x - c.x, z - c.z) > c.r + r) continue;
+      c.soft.gone = true; lost = Math.max(lost, c.soft.drag);
+      this.onSmash(c.soft.item, speed);
+    }
+    return lost;
+  }
+  mend(item: Item) { for (const c of this.circles) if (c.soft?.item === item) c.soft.gone = false; }
+
   /** Khối chắn tầm nhìn máy quay. */
   insideBox(p: { x: number; y: number; z: number }) {
     return !!this.grid.get(key(p.x, p.z))?.boxes.some((b) => {
@@ -62,7 +78,7 @@ export class Collision {
   resolve(x: number, z: number, r: number, y = -99): [number, number] {
     const cell = this.grid.get(key(x, z));
     for (const list of [this.movers, cell?.circles]) if (list) for (const c of list) {
-      if (c.top !== undefined && y > c.top) continue;
+      if ((c.top !== undefined && y > c.top) || c.soft?.gone) continue;
       const dx = x - c.x, dz = z - c.z, l = Math.hypot(dx, dz), min = c.r + r;
       if (l < min && l > 0) { x = c.x + (dx / l) * min; z = c.z + (dz / l) * min; }
     }

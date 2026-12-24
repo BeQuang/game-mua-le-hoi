@@ -1,6 +1,7 @@
 import { REGIONS } from '../data/the-gioi.ts';
 import { TRUYEN } from '../data/cot-truyen.ts';
 import { DOC, DOC_THUONG, DOC_XU, TRO_CHOI, ANH, ANH_THUONG, ANH_XU, BIRDS, BIRD_BONUS, BIRD_PAY, BIRD_SET, FINE, GARA, HEROES, RACES, REGION_PAY, VIEC_XE, heroOf, raceOf, type ViecXe } from '../data/rong.ts';
+import { KET_DAY, NHA_DAT, nhaOf } from '../data/nha.ts';
 import { XE, type XeId } from '../data/xe.ts';
 
 /** Luật thế giới mở: việc theo xe, đua, chim Lạc, gara, nhân vật, tiền phạt. Không dùng Three.js. */
@@ -25,6 +26,8 @@ export interface RongState {
   games: Record<string, number>;
   /** Dốc nhảy xe đã chinh phục, và cú bay xa nhất (mét). */
   jumps: number[]; leap: number;
+  /** Số giây đã chơi, nhà và tiệm đã mua, lần lấy lời gần nhất của từng tiệm. */
+  time: number; nha: string[]; loi: Record<string, number>;
 }
 export type RongCommand =
   | { type: 'xong-chuyen'; viec: ViecXe; metres: number; care: number }
@@ -39,12 +42,15 @@ export type RongCommand =
   | { type: 'truyen'; ch: number; step: number }
   | { type: 'chup-anh'; id: string }
   | { type: 'tro-choi'; id: string; score: number }
-  | { type: 'bay-doc'; i: number; metres: number };
-export const RONG_TYPES = new Set(['xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi', 'bay-doc']);
+  | { type: 'bay-doc'; i: number; metres: number }
+  | { type: 'mua-nha'; id: string } | { type: 'lay-loi'; id: string };
+export const RONG_TYPES = new Set(['xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi', 'bay-doc', 'mua-nha', 'lay-loi']);
 
-export const newRong = (): RongState => ({ trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null, story: [0, 0], photos: [], games: {}, jumps: [], leap: 0 });
+export const newRong = (): RongState => ({ trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null, story: [0, 0], photos: [], games: {}, jumps: [], leap: 0, time: 0, nha: [], loi: {} });
 
 export const medalOf = (id: string, seconds: number | undefined) => { const r = raceOf(id); if (!r || !seconds) return 0; return seconds <= r.medal[0] ? 3 : seconds <= r.medal[1] ? 2 : seconds <= r.medal[2] ? 1 : 0; };
+/** Tiền lời đang nằm trong két của một tiệm. */
+export const loiOf = (r: RongState, id: string) => (r.nha.includes(id) ? Math.floor(((nhaOf(id)?.loi ?? 0) * Math.min(KET_DAY, Math.max(0, r.time - (r.loi[id] ?? 0)))) / 600) : 0);
 const wins = (r: RongState) => RACES.filter((q) => r.place[q.id] === 1).length;
 /** Đã mở nhân vật này chưa. */
 export function heroOpen(r: RongState, id: string): boolean {
@@ -56,6 +62,10 @@ export function heroOpen(r: RongState, id: string): boolean {
     case 'ba-don': return r.seen.length >= 10;
     case 'co': return medalOf('troi', r.best.troi) > 0;
     case 'bay': return wins(r) >= 4;
+    case 'chieng': return (r.games['cong-chieng'] ?? 0) >= 6;
+    case 'rong': return (r.games['cau-hang'] ?? 0) >= 25;
+    case 'noel': return medalOf('tuyet', r.best.tuyet) > 0;
+    case 'dai-gia': return r.nha.length >= 6;
     case 'teu': return r.birds.length >= BIRDS.length;
     default: return false;
   }
@@ -124,6 +134,8 @@ export function applyRong(r: RongState, c: RongCommand, money: { coins: number; 
       r.jumps.push(c.i);
       return DOC_XU + (r.jumps.length === DOC.length ? DOC_THUONG : 0);
     }
+    case 'mua-nha': return r.nha.includes(c.id) ? null : buy(nhaOf(c.id)?.price, () => { r.nha.push(c.id); r.loi[c.id] = r.time; });
+    case 'lay-loi': { const n = loiOf(r, c.id); if (!n) return null; r.loi[c.id] = r.time; return n; }
     case 'nho-cho': if (!Number.isFinite(c.x) || !Number.isFinite(c.z)) return null; r.at = [Math.round(c.x), Math.round(c.z)]; return 0;
   }
 }
@@ -147,7 +159,10 @@ export function restoreRong(raw: unknown): RongState {
   base.photos = list<string>(r.photos, (id) => ANH.some((a) => a.id === id));
   base.games = nums(r.games, (k) => Object.hasOwn(TRO_CHOI, k));
   base.jumps = list<number>(r.jumps, (i) => Number.isInteger(i) && i >= 0 && i < DOC.length);
+  if (typeof r.time === 'number' && r.time >= 0 && Number.isFinite(r.time)) base.time = r.time;
+  base.nha = list<string>(r.nha, (id) => NHA_DAT.some((n) => n.id === id));
+  base.loi = nums(r.loi, (id) => base.nha.includes(id));
   if (typeof r.leap === 'number' && r.leap > 0 && r.leap < 400) base.leap = Math.round(r.leap);
-  if (Array.isArray(r.at) && r.at.length === 2 && r.at.every((v) => Number.isFinite(v) && Math.abs(v) < 620)) base.at = [r.at[0], r.at[1]];
+  if (Array.isArray(r.at) && r.at.length === 2 && r.at.every((v) => Number.isFinite(v) && Math.abs(v) < 950)) base.at = [r.at[0], r.at[1]];
   return base;
 }

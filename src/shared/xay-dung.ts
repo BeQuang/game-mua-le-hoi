@@ -290,10 +290,12 @@ export function paddy(x: number, z: number): number {
 }
 
 /** Thêm vật cản của mọi công trình vào bộ va chạm. */
+/** Đồ xe húc văng được: tốc độ tối thiểu (m/s) và phần đà bị mất. */
+const NHE: Record<string, [number, number]> = { 'thung-rac': [4, 0.05], 'ban-ghe-nhua': [4, 0.05], 'quay-via-he': [8, 0.16], 'nguoi-tuyet': [4, 0.06], 'den-pho': [11, 0.28], 'den-duong': [11, 0.28], 'den-giao-thong': [11, 0.28] };
 export function addWorldCollision(c: Collision) {
   for (const i of layout().items) {
     if (i.box) c.addBox(i.x, i.z, i.box[0], i.box[1], i.ry, i.y + i.box[2]);
-    if (i.round) c.addCircle(i.x, i.z, i.round * (i.m.startsWith('nui') ? 1 : i.s), i.y + (i.plant ? 6 : i.m === 'hai-dang' ? 24 : i.m.startsWith('nui') ? 36 * i.s : 8));
+    if (i.round) { const q = c.addCircle(i.x, i.z, i.round * (i.m.startsWith('nui') ? 1 : i.s), i.y + (i.plant ? 6 : i.m === 'hai-dang' ? 24 : i.m.startsWith('nui') ? 36 * i.s : 8)); if (NHE[i.m] && i.round < 5) q.soft = { item: i, speed: NHE[i.m][0], drag: NHE[i.m][1], gone: false }; }
   }
   c.addCircle(380, -75, 5.5, 97);
   // Vách gara ba mặt.

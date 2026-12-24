@@ -6,7 +6,7 @@ import { layout, paddy } from './shared/xay-dung';
 import type { Line } from './shared/chi-duong';
 
 const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
-export interface Mark { x: number; z: number; kind: 'viec' | 'dich' | 'xe' | 'dua' | 'sao' | 'chim' | 'cong-an' | 'doc'; name?: string }
+export interface Mark { x: number; z: number; kind: 'viec' | 'dich' | 'xe' | 'dua' | 'sao' | 'chim' | 'cong-an' | 'doc' | 'nha' | 'ban'; name?: string }
 export interface MapView { x: number; z: number; heading: number; yaw: number; speed: number; route: Line | null; pin: Spot | null; marks: Mark[]; time: number }
 
 const ICON: Record<PlaceIcon, [string, string]> = {
@@ -144,12 +144,13 @@ export class BanDo {
     g.fillStyle = '#fff'; g.fill(p); g.restore();
   }
   private mark(g: CanvasRenderingContext2D, m: Mark, x: number, y: number, s: number, time: number) {
-    const color = { viec: '#ffd23f', dich: '#ff4d3d', xe: '#54c7f2', dua: '#ff9f2e', sao: '#ff5a5a', chim: '#ffe28a', doc: '#e0763a', 'cong-an': Math.sin(time * 9) > 0 ? '#ff3b30' : '#2f6fff' }[m.kind];
+    const color = { viec: '#ffd23f', dich: '#ff4d3d', xe: '#54c7f2', dua: '#ff9f2e', sao: '#ff5a5a', chim: '#ffe28a', doc: '#e0763a', nha: '#1f9f6a', ban: '#7c8fa6', 'cong-an': Math.sin(time * 9) > 0 ? '#ff3b30' : '#2f6fff' }[m.kind];
     g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = color; g.strokeStyle = m.kind === 'viec' ? '#4a0c0e' : '#fff'; g.lineWidth = 2;
     g.beginPath();
     if (m.kind === 'xe' || m.kind === 'chim' || m.kind === 'doc' || m.kind === 'cong-an') g.arc(0, 0, m.kind === 'cong-an' ? 6 : 4.5, 0, 7); else g.arc(0, 0, m.kind === 'dich' ? 8 + Math.sin(time * 5) * 1.5 : 9, 0, 7);
     g.fill(); g.stroke();
     if (m.kind === 'viec') { g.fillStyle = '#4a0c0e'; g.fillRect(-1.5, -5.500, 3, 6.500); g.fillRect(-1.5, 2.8, 3, 2.8); }
+    if (m.kind === 'nha' || m.kind === 'ban') { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-5.5, 0); g.lineTo(0, -5.5); g.lineTo(5.5, 0); g.lineTo(3.8, 0); g.lineTo(3.8, 4.5); g.lineTo(-3.8, 4.5); g.lineTo(-3.8, 0); g.fill(); }
     if (m.kind === 'dua') { g.fillStyle = '#3a1800'; g.fillRect(-4, -4, 4, 4); g.fillRect(0, 0, 4, 4); }
     g.restore();
   }
@@ -195,7 +196,8 @@ export class BanDo {
     g.setTransform(1, 0, 0, 1, 0, 0);
     const u = d * Math.min(1.5, 0.75 + this.zoom * 0.35);
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-    const label = (t: string, x: number, y: number, size: number, color = '#fff') => { g.font = `700 ${size * d}px "Be Vietnam Pro", "Segoe UI", sans-serif`; g.lineWidth = size * 0.28 * d; g.strokeStyle = '#1f1530cc'; g.fillStyle = color; g.strokeText(t, x, y); g.fillText(t, x, y); };
+    // Tên nào đè lên tên đã ghi thì bỏ, phóng to sẽ thấy.
+    const used: number[][] = [], label = (t: string, x: number, y: number, size: number, color = '#fff') => { g.font = `700 ${size * d}px "Be Vietnam Pro", "Segoe UI", sans-serif`; const w = g.measureText(t).width / 2, h = size * 0.6 * d; if (used.some((q) => Math.abs(q[0] - x) < q[2] + w && Math.abs(q[1] - y) < q[3] + h)) return; used.push([x, y, w, h]); g.lineWidth = size * 0.28 * d; g.strokeStyle = '#1f1530cc'; g.fillStyle = color; g.strokeText(t, x, y); g.fillText(t, x, y); };
     if (this.zoom < 2.2) for (const r of REGIONS) { const [x, y] = to(r.x, r.z); label(r.name, x, y + (r.id === 'lang' ? 30 * d : r.r * 0.42 * s), 15, '#ffe9b0'); }
     for (const p of POIS) { const [x, y] = to(p.x, p.z); this.icon(g, p.icon, x, y, u); if (this.zoom > 1.1) label(p.name, x, y + 19 * u, 12); }
     if (this.zoom > 3) for (const [t, x, z] of [['Ao', 20, 21], ['Ruộng', 36, -5], ['Sân bóng', 38, 22], ['Bến câu', 0, 74], ['Chợ', -40, 41], ['Nhà mình', -36, 11], ['Phở', -25, 33], ['Tạp hoá', -13, 33], ['Net', 12, 33], ['Cà phê', 25, 33], ['Xe', -9.2, 48.5], ['Bánh mì', 5, 50.5]] as const) label(t, ...to(x, z), 12);

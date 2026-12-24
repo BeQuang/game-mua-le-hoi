@@ -8,7 +8,8 @@ import { XE } from '../data/xe.ts';
 import { apply, newPlayer, restore } from './game.ts';
 import { isWater } from './dia-hinh.ts';
 import { buildCollision } from './layout.ts';
-import { applyRong, heroOpen, medalOf, newRong, restoreRong } from './rong.ts';
+import { KET_DAY, NHA_DAT } from '../data/nha.ts';
+import { applyRong, loiOf, heroOpen, medalOf, newRong, restoreRong } from './rong.ts';
 import { floorHeight } from './terrain.ts';
 import { onPavement } from './xe.ts';
 import { addWorldCollision } from './xay-dung.ts';
@@ -78,4 +79,17 @@ test('mặt dốc cao dần theo hướng phóng', () => {
   addPlatform({ x: 9000, z: 9000, w: 4, d: 8, ry: Math.PI / 2, y: 1, rise: 2 });
   assert.ok(platformAt(8997, 9000)! < platformAt(9000, 9000)! && platformAt(9000, 9000)! < platformAt(9003, 9000)!);
   assert.equal(platformAt(9003, 9000, 1.2), null);
+});
+test('nhà đất: mua một lần, tiệm sinh lời theo giờ chơi, két đầy thì thôi, lưu lại được', () => {
+  const r = newRong(), rich2 = { coins: 999, spendable: 999 }, shop = NHA_DAT.find((n) => n.loi)!, home = NHA_DAT.find((n) => !n.loi)!;
+  assert.equal(applyRong(r, { type: 'mua-nha', id: shop.id }, { coins: 5, spendable: 5 }), null);
+  assert.equal(applyRong(r, { type: 'mua-nha', id: shop.id }, rich2), -shop.price);
+  assert.equal(applyRong(r, { type: 'mua-nha', id: shop.id }, rich2), null);
+  assert.equal(applyRong(r, { type: 'mua-nha', id: 'cung-trang' }, rich2), null);
+  assert.equal(applyRong(r, { type: 'mua-nha', id: home.id }, rich2), -home.price);
+  assert.equal(applyRong(r, { type: 'lay-loi', id: shop.id }, rich2), null);
+  r.time += 600; assert.equal(loiOf(r, shop.id), shop.loi); assert.equal(loiOf(r, home.id), 0);
+  r.time += 99999; assert.equal(applyRong(r, { type: 'lay-loi', id: shop.id }, rich2), (shop.loi! * KET_DAY) / 600);
+  assert.equal(loiOf(r, shop.id), 0);
+  assert.deepEqual(restoreRong(JSON.parse(JSON.stringify(r))).nha, r.nha);
 });

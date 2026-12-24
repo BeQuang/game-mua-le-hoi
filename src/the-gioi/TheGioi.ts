@@ -13,6 +13,7 @@ import type { XeEvent } from '../shared/xe';
 import type { Command, PlayerState } from '../shared/game';
 import { BIRDS, DOC, RACES, REGION_PAY, heroOf, VIEC_XE, viecOfXe } from '../data/rong';
 import { lookOf } from '../data/trang-phuc-mau';
+import { NHA_DAT } from '../data/nha';
 import { heroOpen, tuneOf } from '../shared/rong';
 import { HEROES } from '../data/rong';
 import { soloMesh } from '../world/DaiLuc';
@@ -23,6 +24,7 @@ import { CanhVat } from './CanhVat';
 import { ChupAnh } from './ChupAnh';
 import { CotTruyen } from './CotTruyen';
 import { DienThoai } from './DienThoai';
+import { DoVo } from './DoVo';
 import { DuaXe } from './DuaXe';
 import { KhuVui } from './KhuVui';
 import { Gara } from './Gara';
@@ -59,6 +61,7 @@ export class TheGioi {
   readonly vui: KhuVui;
   readonly bayDoc: BayDoc;
   readonly canh: CanhVat;
+  readonly vo: DoVo;
   readonly troi = new ThoiTiet();
   readonly state: PlayerState;
   private birds: T.Mesh[];
@@ -90,16 +93,18 @@ export class TheGioi {
     this.nguoi.onScare = (w, hit) => { this.speak(w, this.nguoi.scared()); this.duoi.add(hit ? 0.5 : 0.12, 'Chạy ẩu làm bà con hoảng!'); };
     this.beam = new T.Mesh(new T.CylinderGeometry(1.6, 1.6, 90, 20, 1, true).translate(0, 45, 0), new T.MeshBasicMaterial({ color: '#d75cff', transparent: true, opacity: 0.22, side: T.DoubleSide, depthWrite: false, fog: false }));
     this.beam.visible = false;
-    this.viec = new LamViec(this); this.dua = new DuaXe(this); this.duoi = new TruyDuoi(this); this.gara = new Gara(this); this.truyen = new CotTruyen(this); this.vui = new KhuVui(this); this.bayDoc = new BayDoc(this); this.canh = new CanhVat(this); this.anh = new ChupAnh(this); this.phone = new DienThoai(this);
+    this.viec = new LamViec(this); this.dua = new DuaXe(this); this.duoi = new TruyDuoi(this); this.gara = new Gara(this); this.truyen = new CotTruyen(this); this.vui = new KhuVui(this); this.bayDoc = new BayDoc(this); this.canh = new CanhVat(this); this.vo = new DoVo(this); this.anh = new ChupAnh(this); this.phone = new DienThoai(this);
     this.troi.onThunder = (far) => d.sound.thunder(far);
     this.birds = BIRDS.map(([x, z, up]) => { const m = soloMesh('chim-lac'); m.position.set(x, Math.max(d.world.floor(x, z), SEA) + up, z); m.visible = false; return m; });
     this.opened = new Set(HEROES.filter((h) => heroOpen(this.state.rong, h.id)).map((h) => h.id));
     this.dress();
-    this.group.add(this.xe.group, this.nguoi.group, this.beam, this.viec.group, this.dua.group, this.duoi.group, this.truyen.group, this.vui.group, this.vui.outer, this.canh.group, this.troi.group, ...this.birds);
+    this.group.add(this.xe.group, this.nguoi.group, this.beam, this.viec.group, this.dua.group, this.duoi.group, this.truyen.group, this.vui.group, this.vui.outer, this.canh.group, this.vo.group, this.troi.group, ...this.birds);
     $('picker').querySelector('button')!.onclick = () => this.closePicker();
   }
   get busy() { return this.ban.open || !$('picker').hidden || this.phone.open || this.anh.on; }
   get driving(): Xe | null { return this.xe.driving; }
+  /** Đang đua, đang làm việc hay đang chơi dở thì không được dịch chuyển. */
+  get busyNow() { return this.dua.active || !!this.viec.job || this.vui.busy || this.duoi.stars > 0; }
   escape() { if (this.ban.open) this.ban.toggle(false); this.closePicker(); this.phone.close(); if (this.anh.on) this.anh.toggle(false); }
 
   /** Bảng chọn dùng chung: trạm xe buýt, gara, chọn nhân vật... */
@@ -261,7 +266,7 @@ export class TheGioi {
 
   marks(): Mark[] {
     const p = this.d.player.pos;
-    return [...RACES.map((r) => ({ x: r.at[0], z: r.at[1], kind: 'dua' as const, name: r.name })).filter((r) => this.ban.open || Math.hypot(r.x - p.x, r.z - p.z) < 170), ...(this.ban.open ? DOC.map(([x, z], i) => ({ x, z, kind: 'doc' as const, name: this.state.rong.jumps.includes(i) ? 'Dốc bay (xong)' : 'Dốc bay' })) : []), ...this.duoi.marks(), ...this.truyen.marks(), ...this.xe.parked.filter((x) => x !== this.xe.driving && !x.guard && !x.driver && Math.hypot(x.body.x - p.x, x.body.z - p.z) < 130).map((x) => ({ x: x.body.x, z: x.body.z, kind: 'xe' as const }))];
+    return [...RACES.map((r) => ({ x: r.at[0], z: r.at[1], kind: 'dua' as const, name: r.name })).filter((r) => this.ban.open || Math.hypot(r.x - p.x, r.z - p.z) < 170), ...(this.ban.open ? DOC.map(([x, z], i) => ({ x, z, kind: 'doc' as const, name: this.state.rong.jumps.includes(i) ? 'Dốc bay (xong)' : 'Dốc bay' })) : []), ...NHA_DAT.filter((n) => this.ban.open || Math.hypot(n.x - p.x, n.z - p.z) < 130).map((n) => ({ x: n.x, z: n.z, kind: this.state.rong.nha.includes(n.id) ? 'nha' as const : 'ban' as const, name: n.name })), ...this.duoi.marks(), ...this.truyen.marks(), ...this.xe.parked.filter((x) => x !== this.xe.driving && !x.guard && !x.driver && Math.hypot(x.body.x - p.x, x.body.z - p.z) < 130).map((x) => ({ x: x.body.x, z: x.body.z, kind: 'xe' as const }))];
   }
 
   /** Thời tiết: gọi riêng vì cần biết trời sáng hay tối. */
@@ -292,6 +297,7 @@ export class TheGioi {
     this.truyen.update(dt, time);
     this.vui.update(dt, time, this.night);
     this.bayDoc.update(dt);
+    this.vo.update(dt);
     this.anh.update(dt);
     this.collect(dt, time);
     this.aim = this.dua.aim ?? this.viec.aim ?? (this.truyen.follow && !this.truyen.fresh ? this.truyen.aim : null);

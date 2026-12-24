@@ -149,6 +149,8 @@ export class Sound {
   pour() { this.hiss(0.5, 1400, 0.14); }
   wood() { if (this.ac) { this.drum(this.ac.currentTime, 0.25, 190); this.hiss(0.35, 700, 0.12); } }
   cluck() { this.seq([86, 83, 90], 0.06, 0.06); }
+  /** Năm chiếc chiêng từ trầm tới bổng, ngân dài. */
+  gong(i: number) { if (this.ac) { const t = this.ac.currentTime, n = [50, 55, 57, 62, 67][i]; this.drum(t, 0.25, 90 + i * 25); this.pluck(n, t, 0.22, 2.6); this.pluck(n + 12.2, t, 0.07, 1.8); this.pluck(n + 19.1, t, 0.04, 1.2); } }
   kick() { if (this.ac) this.drum(this.ac.currentTime, 0.35, 210); }
   horn() { this.seq([76, 76], 0.16, 0.08); }
   cricket() { this.seq([98, 98, 98], 0.07, 0.012); }

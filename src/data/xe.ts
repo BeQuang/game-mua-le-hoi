@@ -69,10 +69,10 @@ export const PARKED: [XeId, number, number, number][] = [
   ['ghe-ba-la', -288, 7, H], ['ghe-hang', -357, 4, 0.4], ['ghe-hang', -364, 26, 2], ['ghe-hang', -338, 31, 4], ['ca-no', -349, -4, 1], ['xe-lam', -283, 55, H], ['xe-tay-ga', -302, 66, 0], ['xe-tai', -430, -14, 0], ['ghe-ba-la', -262, -30, 0],
   // Đất mới: Đỉnh Tuyết, cao nguyên, Đồi Cát Bay, Cảng Rồng, Đảo Ngọc, Hoả Sơn.
   ['xe-truot-tuyet', 88, -624, 0], ['xe-truot-tuyet', 92, -624, 0], ['xe-truot-tuyet', 70, -816, 2], ['xe-truot-tuyet', 66, -816, 2], ['xe-jeep', 128, -612, -H], ['dieu-luon', 52, -820, 0], ['truc-thang', 140, -616, 0],
-  ['voi', -604, -200, H], ['voi', -612, -206, H], ['voi', -650, -254, 1], ['xe-jeep', -580, -202, 0], ['xe-dia-hinh', -520, -160, H],
+  ['voi', -606, -193, H], ['voi', -616, -197, H], ['voi', -650, -254, 1], ['xe-jeep', -580, -202, 0], ['xe-dia-hinh', -520, -160, H],
   ['xe-dia-hinh', -548, 338, Math.PI], ['xe-dia-hinh', -552, 338, Math.PI], ['xe-dia-hinh', -640, 456, 0], ['xe-jeep', -466, 334, H], ['xe-dia-hinh', -500, 400, 2], ['dieu-luon', -590, 380, 0],
   ['xe-tai', 586, 40, H], ['xe-tai', 600, 40, H], ['xe-tai', 700, -44, -H], ['xe-con', 562, 10, 0], ['ca-no', 588, 104, H], ['truc-thang', 735, 50, 0],
-  ['xe-dien', 566, 427, H], ['xe-dien', 574, 427, H], ['xe-dien', 700, 580, 0], ['xe-the-thao', 640, 416, H], ['xe-the-thao', 700, 560, 0], ['moto-nuoc', 486, 480, -H], ['moto-nuoc', 485, 487, -H], ['ca-no', 600, 668, H], ['truc-thang', 632, 504, 0],
+  ['xe-dien', 566, 435, H], ['xe-dien', 574, 433, H], ['xe-dien', 697, 572, 0], ['xe-the-thao', 640, 421, H], ['xe-the-thao', 700, 560, 0], ['moto-nuoc', 486, 480, -H], ['moto-nuoc', 485, 487, -H], ['ca-no', 600, 668, H], ['truc-thang', 632, 504, 0],
   ['ca-no', 440, -640, H], ['truc-thang', 640, -640, 0], ['ghe-ba-la', -140, 730, H],
   // Biển, vịnh.
   ['moto-nuoc', -203, 311, H], ['moto-nuoc', -199, 304, H], ['ca-no', -210, 321, H], ['xe-jeep', -262, 292, Math.PI], ['xe-the-thao', -300, 214, H], ['xe-tay-ga', -376, 262, H],

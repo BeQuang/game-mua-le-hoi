@@ -36,6 +36,7 @@ export function stepXe(b: XeBody, i: XeInput, dt: number, m: MapData, c: Collisi
 function shift(b: XeBody, s: XeSpec, dx: number, dz: number, c: Collision, ok: (x: number, z: number) => boolean): number {
   const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.45)), sin = Math.sin(b.heading), cos = Math.cos(b.heading), arm = Math.max(0, s.long - s.half), y = b.y + 0.4;
   let hit = 0;
+  if (Math.abs(b.v) > 4 && s.way === 'bo') for (const e of [arm, -arm]) { const lost = c.smash(b.x + dx + sin * e, b.z + dz + cos * e, s.half + 0.15, y, Math.abs(b.v)); if (lost) b.v *= 1 - lost; }
   for (let k = 0; k < n; k++) {
     let x = b.x + dx / n, z = b.z + dz / n;
     if (!ok(x, z)) {

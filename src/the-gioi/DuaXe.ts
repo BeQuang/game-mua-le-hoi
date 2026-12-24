@@ -56,7 +56,7 @@ export class DuaXe {
     for (const g of gates) { const l = r.way === 'bo' ? wayTo(from.x, from.z, g.x, g.z).line : r.way === 'nuoc' ? waterWay(from.x, from.z, g.x, g.z).line : [[from.x, from.z], [g.x, g.z]]; for (const [px, pz] of l.slice(path.length ? 1 : 0)) { const last = path.at(-1); if (!last || Math.hypot(px - last.x, pz - last.z) > 2) path.push(new T.Vector3(px, 0, pz)); } marks.push(path.length - 1); from = g; }
     for (let i = 1; i < path.length; i++) far.push(far[i - 1] + path[i].distanceTo(path[i - 1]));
     const total = far.at(-1)!, rivals: Rival[] = r.way === 'bo' || r.way === 'nuoc' ? NAMES.map((name, k) => {
-      const side = (k - 1) * 2.4 || 1.2, xe = w.xe.add(r.way === 'bo' ? (['xe-the-thao', 'xe-con', 'xe-jeep'] as const)[k] : (['ca-no', 'moto-nuoc', 'ca-no'] as const)[k], x, z, ry);
+      const side = (k - 1) * 2.4 || 1.2, xe = w.xe.add(r.doi?.[k] ?? (r.way === 'bo' ? (['xe-the-thao', 'xe-con', 'xe-jeep'] as const)[k] : (['ca-no', 'moto-nuoc', 'ca-no'] as const)[k]), x, z, ry);
       if (xe.spec.seat) { xe.driver = new Person(RIDERS[k]); xe.seat(xe.driver); xe.root.add(xe.driver); }
       return { xe, at: -6 - k * 5, v: 0, pace: total / (r.medal[1] * [0.98, 1.06, 1.16][k]), side, done: 0, name };
     }) : [];
