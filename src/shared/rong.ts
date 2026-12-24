@@ -124,6 +124,7 @@ export function heroOpen(r: RongState, id: string): boolean {
     case 'trang-nguyen': return (r.games['thi-trang'] ?? 0) >= 90;
     case 'than-tien': return (r.games['ky-xa'] ?? 0) >= 180;
     case 'su-gia': return r.moc.includes(MOC_NGUOI);
+    case 'co-thu': return (r.games.bida ?? 0) >= 80;
     case 'gon-thu': return (r.games.gon ?? 0) >= 60;
     case 'te-thien': return (r.games['duong-may'] ?? 0) >= 100;
     case 'keo-gay': return (r.games['tranh-qua'] ?? 0) >= 40;

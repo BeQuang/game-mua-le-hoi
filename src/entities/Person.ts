@@ -316,6 +316,11 @@ export class Person extends T.Group {
     this.turn('vai_0', -1.18 + pitch * 0.8, 0, -0.1, 30); this.turn('khuyu_0', -0.42, 0, 0, 30);
     this.turn('vai_1', -1.05 + pitch * 0.8, 0, -0.42, 30); this.turn('khuyu_1', -0.5, 0, 0, 30);
   }
+  /** Cúi người cầm cơ bida, `k` là 1 lúc vừa thọc cơ. */
+  bida(k: number) {
+    this.pose(0, 0); this.turn('lung', 0.85, 0.2); this.turn('dau', -0.6, 0, 0, 12); this.turn('dui_0', -0.35); this.turn('goi_0', 0.3); this.turn('dui_1', 0.3);
+    this.turn('vai_1', -1.75, 0, 0.1, 20); this.turn('khuyu_1', -0.1); this.turn('vai_0', -0.2 - k * 0.5, 0, -0.15, 40); this.turn('khuyu_0', -1.5 + k * 0.5, 0, 0, 40);
+  }
   /** Đánh gôn: hai tay chụm trước bụng, `g` là góc gậy, âm lúc đưa gậy lên. */
   gon(g: number) {
     this.pose(0, 0); this.shift(-0.05);

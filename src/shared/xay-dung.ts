@@ -347,6 +347,8 @@ function build(): Layout {
   // Sân Tranh Quà Noel: vòng kẹo gậy, đèn và chỗ ông già Noel đứng.
   for (let i = 0; i < 16; i++) { const a = (i + 0.5) * (Math.PI / 8), r = SAN_QUA.r + 1.6; put('keo-gay', SAN_QUA.x + Math.sin(a) * r, SAN_QUA.z + Math.cos(a) * r, a + HALF_PI, { round: 0.25 }); }
   taken.add(SAN_QUA.x, SAN_QUA.z, SAN_QUA.r + 2);
+  // Quán Bida Cô Ba ở Phố Thị: nhà trống, sàn cao một bậc, bàn chắn đường.
+  { const X = 280, Z = -72, y = bigHeight(X, Z); put('quan-bida', X, Z, 0, { y, tint: '#d9483b' }); addPlatform({ x: X, z: Z, w: 9.4, d: 8.4, ry: 0, y: y + 0.15 }); put('ban-bida', X, Z, 0, { y: y + 0.15, box: [3, 1.75, 0.9] }); put('thung-rac', X, Z - 3.9, 0, { y, s: 0.01, box: [8.4, 0.3, 3] }); taken.add(X, Z, 7); }
   // Sân Gôn Cánh Cò: nhà câu lạc bộ, bảng ở chỗ phát, cây trồng hai bên đường bóng.
   big('nha-gon', NHA_GON.x, NHA_GON.z, NHA_GON.ry, 13, 9.4, 5, { tint: '#1f5f3a', box: [11, 5.6, 5] }); put('tui-gay', QUAY.x + 1.4, QUAY.z, 0.4, { round: 0.25 }); addPlatform({ x: NHA_GON.x, z: NHA_GON.z, w: 13, d: 9.4, ry: 0, y: bigHeight(NHA_GON.x, NHA_GON.z) + 0.4 });
   for (const l of LO) { const a = Math.atan2(l.lo[0] - l.phat[0], l.lo[1] - l.phat[1]); put('bang-lo', l.phat[0] - Math.cos(a) * 2.6, l.phat[1] + Math.sin(a) * 2.6, a + Math.PI, { tint: '#1f5f3a', round: 0.4 }); taken.add(...l.phat, 4); taken.add(...l.lo, l.r + 1); for (const c of l.cat) taken.add(...c); }

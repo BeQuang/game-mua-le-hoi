@@ -34,7 +34,7 @@ const ICON: Record<string, string> = {
 };
 
 const NHOM = [
-  { ten: 'Chơi được với bạn bè', co: /Bóng Đá Xe|Đường Lên Mây|Tranh Quà|Trốn Tìm|súng nước|Cứu Hộ/i },
+  { ten: 'Chơi được với bạn bè', co: /Bóng Đá Xe|Đường Lên Mây|Bida|Tranh Quà|Trốn Tìm|súng nước|Cứu Hộ/i },
   { ten: 'Đua và so tài', co: /Bắn ná|Sân Gôn|Sút|Cưỡi ngựa|Cẩu hàng|Lái tàu|Hứng sao|Lướt cùng|Lươn Máy|Vịt Vàng|hiện vật|Thi|Phi Vụ/i },
   { ten: 'Hội làng và âm nhạc', co: /Nhạc|chiêng|còn|niêu|Kéo co|Rước|né lân|cờ tướng|Karaoke/i },
   { ten: 'Câu cá, nông trại, thú cưng', co: /Câu cá|Nông trại|Nhận nuôi|phở/i },
