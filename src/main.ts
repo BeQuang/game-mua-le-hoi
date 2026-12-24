@@ -267,7 +267,7 @@ function update(dt: number) {
   if (input.hit('KeyE')) interact();
   if (input.hit('KeyM')) toggleSound();
   if (input.hit('KeyF') && !busy() && midnight === null && !wide.toggle()) village.toggleBike();
-  if (input.hit('KeyB') && !ui.busy && !festival.busy && midnight === null) village.toggleBook();
+  if (input.hit('KeyB') && (village.ui.reading || !busy()) && midnight === null) village.toggleBook();
   if (input.hit('KeyN') && !ui.busy && !village.busy && !festival.busy) wide.ban.toggle();
   if (input.hit('Escape')) { ui.escape(); village.ui.escape(); festival.escape(); wide.escape(); }
   if (wide.anh.on && (input.hit('Enter') || input.hit('Space'))) wide.anh.take();

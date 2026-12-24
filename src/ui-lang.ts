@@ -32,6 +32,7 @@ export class VillageUI {
   }
 
   get busy() { return ['menu', 'stampbook', 'arcade', 'fade'].some((id) => !$(id).hidden); }
+  get reading() { return !$('stampbook').hidden; }
   private close(id: string) { $(id).hidden = true; $('c').focus(); }
   /** Phím Esc. */
   escape() {

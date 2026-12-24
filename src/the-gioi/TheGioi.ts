@@ -6,6 +6,7 @@ import type { Sound } from '../core/Sound';
 import type { Spot } from '../data/map-thu-nghiem';
 import { POIS, REGIONS, regionAt, SEA, type RegionId } from '../data/the-gioi';
 import type { Player } from '../entities/Player';
+import { NGAY_DU, NGAY_XU, VIEC_NGAY, viecNgay } from '../data/viec-ngay';
 import { wayTo, type Line } from '../shared/chi-duong';
 import { waterWay } from '../shared/duong-nuoc';
 import { inVillage, isWater } from '../shared/dia-hinh';
@@ -187,7 +188,13 @@ export class TheGioi {
   }
   /** Mặc đồ và nhận tài riêng của nhân vật đang chọn. */
   dress() { const h = heroOf(this.state.rong.hero), { player } = this.d; player.wear(h.look ?? lookOf(this.state.outfit)); player.gift = { run: h.run ?? 1, jump: h.jump ?? 1, swim: h.swim ?? 1 }; }
-  send = (c: Command) => this.d.send(c);
+  send = (c: Command) => {
+    const was = this.state.rong.ngay.xong.length, ok = this.d.send(c), q = this.state.rong.ngay;
+    if (q.xong.length > was) this.good = { left: 4.5, text: q.xong.length === 3 ? `Xong cả ba việc hôm nay! +${NGAY_XU + NGAY_DU} xu` : `Xong việc hôm nay: ${VIEC_NGAY[q.xong.at(-1)!].name(viecNgay(q.d).find((v) => v.k === q.xong.at(-1))?.n ?? 1).toLowerCase()}. +${NGAY_XU} xu (${q.xong.length}/3)` };
+    return ok;
+  };
+  /** Lời báo xong việc trong ngày, hiện sau bảng thưởng một chút. */
+  private good: { left: number; text: string } | null = null;
   /** Bảng báo xong việc giữa màn hình. */
   reward = (title: string, coins: number, note: string) => { this.d.ui.toast(`${title} +${coins} xu. ${note}`, 4); };
   shout(text: string) { this.said = { text, left: 3.2 }; }
@@ -220,7 +227,7 @@ export class TheGioi {
   }
   fade = (_text: string, half: () => void) => half();
 
-  private speak(who: Walker, text: string) { this.bubbles = this.bubbles.filter((b) => b.who !== who).slice(-2); this.bubbles.push({ who, text, left: 2.6 }); }
+  speak(who: Walker, text: string) { this.bubbles = this.bubbles.filter((b) => b.who !== who).slice(-2); this.bubbles.push({ who, text, left: 2.6 }); }
 
   things(): Thing[] {
     if (this.vui.busy) return [];
@@ -296,6 +303,8 @@ export class TheGioi {
     this.dua.update(dt, time);
     this.duoi.update(dt, time);
     this.truyen.update(dt, time);
+    if (this.state.village.days !== this.state.rong.ngay.d) this.send({ type: 'sang-ngay', d: this.state.village.days });
+    if (this.good && (this.good.left -= dt) <= 0) { this.d.ui.toast(this.good.text, 4); this.d.sound.win(); this.good = null; }
     this.vui.update(dt, time, this.night);
     this.bayDoc.update(dt);
     this.vo.update(dt);

@@ -146,6 +146,7 @@ export class Sound {
   good() { this.seq([74, 78, 81], 0.09, 0.12); }
   bad() { this.seq([57, 54], 0.12, 0.12); }
   win() { this.seq([74, 78, 81, 86, 81, 86], 0.13, 0.15); }
+  squirt() { this.hiss(0.09, 3200, 0.05); }
   pour() { this.hiss(0.5, 1400, 0.14); }
   wood() { if (this.ac) { this.drum(this.ac.currentTime, 0.25, 190); this.hiss(0.35, 700, 0.12); } }
   cluck() { this.seq([86, 83, 90], 0.06, 0.06); }

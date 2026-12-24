@@ -27,6 +27,7 @@ export class BanDo {
   private cz = 0;
   private zoom = 0.6;
   private last: MapView | null = null;
+  private next = 0;
   onPin = (_: Spot | null) => {};
 
   constructor(private data: MapData) {
@@ -126,10 +127,12 @@ export class BanDo {
     for (const s of m.market) block(s.x, s.z, 2.8, 2, 0, s.color);
   }
 
-  private paint(g: CanvasRenderingContext2D) {
-    g.drawImage(this.base, -HALF, -HALF, HALF * 2, HALF * 2);
+  /** Vẽ nền quanh (x, z), chỉ lấy đúng phần nhìn thấy trong bán kính `r` mét cho nhẹ. */
+  private paint(g: CanvasRenderingContext2D, x: number, z: number, r: number) {
+    const k = this.base.width / (HALF * 2), x0 = Math.max(-HALF, x - r), z0 = Math.max(-HALF, z - r), x1 = Math.min(HALF, x + r), z1 = Math.min(HALF, z + r);
+    if (x1 > x0 && z1 > z0) g.drawImage(this.base, (x0 + HALF) * k, (z0 + HALF) * k, (x1 - x0) * k, (z1 - z0) * k, x0, z0, x1 - x0, z1 - z0);
     const R = this.data.radius + 6, c = this.data.center;
-    g.drawImage(this.home, c.x - R, c.z - R, R * 2, R * 2);
+    if (Math.hypot(c.x - x, c.z - z) < R + r * 1.42) g.drawImage(this.home, c.x - R, c.z - R, R * 2, R * 2);
   }
   private line(g: CanvasRenderingContext2D, l: Line, w: number) {
     for (const [c, k] of [['#3b1560', 1.7], ['#d75cff', 1]] as const) { g.strokeStyle = c; g.lineWidth = w * k; g.lineCap = g.lineJoin = 'round'; g.beginPath(); l.forEach(([x, z], i) => g[i ? 'lineTo' : 'moveTo'](x, z)); g.stroke(); }
@@ -163,14 +166,17 @@ export class BanDo {
 
   update(v: MapView) {
     this.last = v;
-    if (this.open) this.draw();
+    // Bản đồ nhỏ vẽ 30 lần mỗi giây, bản đồ lớn 10 lần là đủ mượt.
+    if (v.time < this.next) return;
+    this.next = v.time + 0.03;
+    if (this.open) { this.next = v.time + 0.1; this.draw(); }
     const c = this.mini, g = c.getContext('2d')!, W = c.width, s = (inVillage(v.x, v.z) ? 3.5 : 2.4) / (1 + Math.min(1.1, v.speed * 0.028)), a = v.yaw, cos = Math.cos(a), sin = Math.sin(a), mid = W * 0.5, low = W * 0.6;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.fillStyle = '#2284a4'; g.fillRect(0, 0, W, W);
     // Hướng máy quay nhìn luôn là phía trên.
     const put = () => { g.setTransform(1, 0, 0, 1, mid, low); g.scale(s, s); g.rotate(a); g.translate(-v.x, -v.z); };
     put();
-    this.paint(g);
+    this.paint(g, v.x, v.z, (W * 0.8) / s);
     if (v.route) this.line(g, v.route, 5 / s * 1.6);
     g.setTransform(1, 0, 0, 1, 0, 0);
     const to = (x: number, z: number, stick: boolean): [number, number] | null => {
@@ -193,7 +199,7 @@ export class BanDo {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.fillStyle = '#2284a4'; g.fillRect(0, 0, W, H);
     g.setTransform(s, 0, 0, s, W / 2 - this.cx * s, H / 2 - this.cz * s);
-    this.paint(g);
+    this.paint(g, this.cx, this.cz, Math.max(W, H) / 2 / s);
     if (v.route) this.line(g, v.route, 4 / this.zoom);
     g.setTransform(1, 0, 0, 1, 0, 0);
     const u = d * Math.min(1.5, 0.75 + this.zoom * 0.35);

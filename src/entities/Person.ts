@@ -287,6 +287,12 @@ export class Person extends T.Group {
     this.turn('vai_0', -0.62 - back * 0.5, 0, -0.02); this.turn('khuyu_0', -0.85 - back * 0.5);
     this.turn('vai_1', -0.5 - back * 0.4, 0, -0.3); this.turn('khuyu_1', -1.15 - back * 0.4);
   }
+  /** Cầm súng nước bằng hai tay, `pitch` dương là chúi xuống. Gọi sau `pose` để chân vẫn bước. */
+  aim(pitch: number) {
+    this.turn('lung', 0.04 + pitch * 0.2);
+    this.turn('vai_0', -1.18 + pitch * 0.8, 0, -0.1, 30); this.turn('khuyu_0', -0.42, 0, 0, 30);
+    this.turn('vai_1', -1.05 + pitch * 0.8, 0, -0.42, 30); this.turn('khuyu_1', -0.5, 0, 0, 30);
+  }
   wave(time: number) {
     this.turn('vai_1', -0.25, 0, 2.55 + Math.sin(time * 7) * 0.12, 18);
     this.turn('khuyu_1', 0, 0, 0.35 + Math.sin(time * 7) * 0.4, 18);

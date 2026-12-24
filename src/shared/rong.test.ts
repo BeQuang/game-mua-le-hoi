@@ -12,7 +12,8 @@ import { CA_MOI, NUOC, caCan, type Nuoc } from '../data/ca.ts';
 import { CHUYEN_PHU, VAI_PHU } from '../data/chuyen-phu.ts';
 import { VAI } from '../data/cot-truyen.ts';
 import { KET_DAY, NHA_DAT } from '../data/nha.ts';
-import { applyRong, loiOf, heroOpen, medalOf, newRong, restoreRong } from './rong.ts';
+import { NGAY_XU, viecNgay } from '../data/viec-ngay.ts';
+import { applyRong, loiOf, heroOpen, medalOf, newRong, phanTram, restoreRong, tienDo } from './rong.ts';
 import { floorHeight } from './terrain.ts';
 import { onPavement } from './xe.ts';
 import { addWorldCollision } from './xay-dung.ts';
@@ -71,6 +72,7 @@ test('cổng đua, bến thuyền, chim Lạc đặt đúng chỗ tới được
 
 test('dốc bay: mỗi dốc trả một lần, đủ bộ được thưởng, nhớ cú xa nhất', () => {
   const r = newRong(), m = { coins: 0, spendable: 0 };
+  r.ngay.d = [...Array(99).keys()].find((d) => !viecNgay(d).some((v) => v.k === 'bay'))!;
   assert.equal(applyRong(r, { type: 'bay-doc', i: 0, metres: 20 }, m), DOC_XU);
   assert.equal(applyRong(r, { type: 'bay-doc', i: 0, metres: 31.4 }, m), 0);
   assert.equal(applyRong(r, { type: 'bay-doc', i: -1, metres: NaN }, m), null);
@@ -119,4 +121,25 @@ test('sổ cá: cân nặng phải hợp lý, loài mới được thưởng, n�
   assert.equal(r.ca['ca-loc'], 2);
   for (const o of Object.keys(NUOC) as Nuoc[]) for (const night of [true, false]) for (const k of [0, 0.5, 0.999]) assert.ok(caCan(o, night, false, () => k).o.includes(o));
   assert.equal(restoreRong({ ca: { 'ca-loc': 99999, x: 1 } }).ca['ca-loc'], 3);
+});
+
+test('việc mỗi ngày: đủ ba việc khác nhau, đủ số lần mới thưởng, sang ngày thì làm lại', () => {
+  for (let d = 0; d < 200; d++) assert.equal(new Set(viecNgay(d).map((v) => v.k)).size, 3);
+  const d = [...Array(200).keys()].find((i) => viecNgay(i).some((v) => v.k === 'ca'))!, n = viecNgay(d).find((v) => v.k === 'ca')!.n, r = newRong(), money = { coins: 0, spendable: 0 };
+  applyRong(r, { type: 'sang-ngay', d }, money);
+  const pay = () => applyRong(r, { type: 'cau-ca', id: 'ca-nuc', kg: 0.5 }, money)!;
+  pay();
+  const plain = n > 2 ? pay() : 0;
+  for (let i = 2; i < n - 1; i++) assert.equal(pay(), plain);
+  assert.equal(pay(), plain + NGAY_XU);
+  assert.equal(pay(), plain);
+  assert.deepEqual(restoreRong(JSON.parse(JSON.stringify(r))).ngay, r.ngay);
+  assert.equal(applyRong(r, { type: 'sang-ngay', d }, money), null);
+  applyRong(r, { type: 'sang-ngay', d: d + 1 }, money);
+  assert.deepEqual(r.ngay.xong, []);
+});
+test('phần trăm khám phá đi từ gần 0 tới 100', () => {
+  const r = newRong();
+  assert.ok(phanTram(r) < 5);
+  for (const q of tienDo(r)) assert.ok(q.all > 0 && q.have <= q.all, q.name);
 });

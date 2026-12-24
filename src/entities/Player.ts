@@ -24,6 +24,8 @@ export class Player {
   private canopy = new T.Group();
   /** Tư thế riêng khi đang làm trò gì đó, thay cho dáng đi. */
   gesture: ((p: Person) => void) | null = null;
+  /** Luôn quay mặt về hướng này (lúc cầm súng nước), null là theo hướng đi. */
+  face: number | null = null;
   /** Đang ngồi trên xe, thuyền hay máy bay nào. */
   mount: Xe | null = null;
   riding: false | 'xe-dap' | 'xe-may' = false;
@@ -88,6 +90,7 @@ export class Player {
       dx: mx * cos + mz * sin, dz: -mx * sin + mz * cos,
       run: input.down('ShiftLeft', 'ShiftRight'), jump: !locked && !this.riding && input.hit('Space'), speed: this.speed * (this.body.swim ? this.gift.swim : this.gift.run), spring: this.spring * this.gift.jump,
     }, dt, this.world.map, this.world.collision);
+    if (this.face !== null) { b.heading = this.face; this.face = null; }
     // Chạy thì sải chân dài hơn nên nhịp chậm lại so với tốc độ.
     this.phase += b.speed * dt * (b.speed > 6 ? 1.65 : 2.1);
     this.pos.copy(b);

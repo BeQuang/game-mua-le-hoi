@@ -45,6 +45,7 @@ export class Festival {
   private finale: { t: number; great: boolean; done: () => void } | null = null;
   private saved = { yaw: 0, pitch: 0, distance: 0 };
 
+  private beating = (p: Person) => p.drum(this.arms[0], this.arms[1]);
   constructor(private d: Deps) {
     const { world, sound } = d;
     for (const h of this.hosts) {
@@ -263,7 +264,8 @@ export class Festival {
   private updateDance(dt: number, time: number, input: Input) {
     const { player, world, sound } = this.d, play = this.stage.play, floor = world.floor(FLOOR.x, FLOOR.z);
     this.arms = this.arms.map((a) => Math.max(0, a - dt * 7));
-    player.gesture = play ? (p) => p.drum(this.arms[0], this.arms[1]) : null;
+    // Chỉ gỡ tư thế do hội đặt, đừng đụng tới tư thế của trò khác.
+    if (play) player.gesture = this.beating; else if (player.gesture === this.beating) player.gesture = null;
     if (play) {
       const beat = (play.time - LEAD) / (60 / play.song.bpm), half = Math.floor(beat * 2);
       // Nhạc đệm: phách nhẹ và tiếng đàn, để vẫn nghe được nhịp khi lỡ nốt.

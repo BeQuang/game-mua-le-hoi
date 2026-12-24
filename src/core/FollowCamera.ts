@@ -14,6 +14,9 @@ export class FollowCamera {
   private free = 0;
   /** Nhìn bằng mắt nhân vật: lúc ngắm bắn hoặc chụp ảnh; số là góc nhìn (độ), 0 là tắt. */
   first = 0;
+  /** Ngắm qua vai: máy quay sát sau lưng, lệch phải, nhìn thẳng tới trước. */
+  aim = false;
+  readonly shoulder = 4.4;
   /** Tự xoay chầm chậm, dùng cho đu quay. */
   sweep = 0;
   /** 0 là ngoài trời, 1 là trong nhà: máy quay nâng lên nhìn từ trên xuống. */
@@ -29,6 +32,16 @@ export class FollowCamera {
       this.camera.position.set(target.x - Math.sin(this.yaw) * 0.45, target.y + (car ? 2.6 : 1.62), target.z - Math.cos(this.yaw) * 0.45);
       this.camera.lookAt(this.camera.position.x - Math.sin(this.yaw) * c, this.camera.position.y - Math.sin(this.pitch), this.camera.position.z - Math.cos(this.yaw) * c);
       if (this.camera.fov !== this.first) { this.camera.fov = this.first; this.camera.updateProjectionMatrix(); }
+      return;
+    }
+    if (this.aim) {
+      this.yaw -= input.dragX * 0.0032; this.pitch = T.MathUtils.clamp(this.pitch + input.dragY * 0.0026, -0.75, 0.8);
+      const c = Math.cos(this.pitch), s = Math.sin(this.yaw), k = Math.cos(this.yaw), dir = new T.Vector3(s * c, Math.sin(this.pitch), k * c), eye = target.clone().add(new T.Vector3(k * 0.85, 1.72, -s * 0.85));
+      let d = this.shoulder;
+      for (let i = 1; i <= 8; i++) if (world.blocksView(eye.clone().addScaledVector(dir, (this.shoulder * i) / 8), world.room(target)?.id)) { d = Math.max(0.5, (this.shoulder * (i - 1)) / 8); break; }
+      this.actual += (d - this.actual) * (1 - Math.exp(-14 * dt));
+      this.camera.position.copy(eye).addScaledVector(dir, this.actual); this.camera.lookAt(eye);
+      if (Math.abs(this.camera.fov - 55) > 0.05) { this.camera.fov = 55; this.camera.updateProjectionMatrix(); }
       return;
     }
     this.yaw -= this.sweep * dt;
