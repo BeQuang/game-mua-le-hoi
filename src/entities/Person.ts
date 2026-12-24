@@ -8,7 +8,6 @@ export interface Look {
   hat?: 'non' | 'khan' | 'man' | 'mo-qua' | 'pieu';
   hatColor?: string;
   beard?: boolean;
-  aoDai?: boolean;
   /** Trang phục truyền thống, xem `src/data/trang-phuc-mau.ts`. Bỏ trống là áo trơn. */
   outfit?: 'tu-than' | 'ngu-than' | 'ao-dai' | 'ba-ba' | 'thai';
   /** Màu phụ: yếm, hoa văn, viền. */
@@ -39,7 +38,6 @@ export class Person extends T.Group {
     if (look.hair === 'dai') b.box('#22181a', 0, 1.4, -0.22, 0.3, 0.62, 0.09, { rx: 0.08 });
     if (look.hair === 'bui') b.ball('#22181a', 0, 1.6, -0.3, 0.13);
     if (look.beard) b.add(new T.ConeGeometry(0.1, 0.34, 5), '#f4f4f4', { y: 1.35, z: 0.2, rx: Math.PI + 0.2 });
-    if (look.aoDai) for (const s of [-1, 1]) b.box(look.top, 0, 0.55, 0.16 * s, 0.4, 0.75, 0.05, { rx: -0.1 * s });
     headwear(b, look);
     if (look.scarf) scarf(b);
     this.add(b.build());

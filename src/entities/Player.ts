@@ -1,13 +1,14 @@
 import * as T from 'three';
 import type { Input } from '../core/Input';
 import type { World } from '../world/World';
+import { PLAYER_LOOK } from '../data/trang-phuc-mau';
 import { Person } from './Person';
 
 /** Chỉnh cảm giác điều khiển ở đây. */
 export const TUNING = { walk: 4.6, run: 7.6, wade: 0.7, jump: 6.6, gravity: 18, radius: 0.4, maxSlope: 1.25, deepest: -1.4 };
 
 export class Player {
-  readonly body = new Person({ top: '#e8442e', bottom: '#27364d', hat: 'non' });
+  readonly body = new Person(PLAYER_LOOK);
   readonly pos = new T.Vector3();
   speed = 0;
   grounded = true;

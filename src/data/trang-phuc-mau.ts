@@ -30,3 +30,9 @@ export const OUTFIT_SAMPLES: OutfitSample[] = [
     look: { outfit: 'thai', top: '#2b2f4f', bottom: '#1a1a24', accent: '#c9304b', sash: '#2fa36b', hat: 'pieu', hair: 'bui' },
   },
 ];
+
+const lookOf = (id: string) => OUTFIT_SAMPLES.find((s) => s.id === id)!.look;
+
+/** Trang phục đang dùng trong game. Đổi id để người chơi mặc bộ khác. */
+export const PLAYER_LOOK: Look = lookOf('ba-ba');
+export const ELDER_LOOK: Look = { ...lookOf('ngu-than'), top: '#14532d', beard: true };
