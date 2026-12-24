@@ -4,6 +4,7 @@ import { MC, RAO } from './me-cung.ts';
 import type { Collision } from './Collision.ts';
 import { bigHeight, field, inVillage, noise, roadGap, toSegment, type Road } from './dia-hinh.ts';
 import { addPlatform } from './san.ts';
+import { CAY_GON, LO, NHA_GON, QUAY } from './gon.ts';
 import { SAN_QUA } from './tranh-qua.ts';
 import { BAO_TANG, BE } from '../data/bao-tang.ts';
 import { BOM, CAN, CHO, GIENG, KHO_THOC, TRAI } from '../data/nong-trai.ts';
@@ -346,6 +347,10 @@ function build(): Layout {
   // Sân Tranh Quà Noel: vòng kẹo gậy, đèn và chỗ ông già Noel đứng.
   for (let i = 0; i < 16; i++) { const a = (i + 0.5) * (Math.PI / 8), r = SAN_QUA.r + 1.6; put('keo-gay', SAN_QUA.x + Math.sin(a) * r, SAN_QUA.z + Math.cos(a) * r, a + HALF_PI, { round: 0.25 }); }
   taken.add(SAN_QUA.x, SAN_QUA.z, SAN_QUA.r + 2);
+  // Sân Gôn Cánh Cò: nhà câu lạc bộ, bảng ở chỗ phát, cây trồng hai bên đường bóng.
+  big('nha-gon', NHA_GON.x, NHA_GON.z, NHA_GON.ry, 13, 9.4, 5, { tint: '#1f5f3a', box: [11, 5.6, 5] }); put('tui-gay', QUAY.x + 1.4, QUAY.z, 0.4, { round: 0.25 }); addPlatform({ x: NHA_GON.x, z: NHA_GON.z, w: 13, d: 9.4, ry: 0, y: bigHeight(NHA_GON.x, NHA_GON.z) + 0.4 });
+  for (const l of LO) { const a = Math.atan2(l.lo[0] - l.phat[0], l.lo[1] - l.phat[1]); put('bang-lo', l.phat[0] - Math.cos(a) * 2.6, l.phat[1] + Math.sin(a) * 2.6, a + Math.PI, { tint: '#1f5f3a', round: 0.4 }); taken.add(...l.phat, 4); taken.add(...l.lo, l.r + 1); for (const c of l.cat) taken.add(...c); }
+  for (const [m, x, z] of CAY_GON) { put(m, x, z, x, { s: 1, plant: true, round: 0.35, y: bigHeight(x, z) - 0.1 }); taken.add(x, z, 1); }
   // Đảo xa: vài thứ để người đi tới được có cái mà ngắm.
   put('ruong-bau', -66, 745, 0.4); put('leu-cat', -80, 735, 0, { tint: '#d9483b' }); taken.add(-73, 740, 8); put('thap-cham-2', 300, 652, 0, { box: [5.6, 5.6, 12] }); taken.add(300, 652, 6); put('hai-dang', -820, 60, 0, { round: 4.4 }); taken.add(-820, 60, 6); put('tuong-phat', 800, -330, -1.6, { round: 5.4 }); taken.add(800, -330, 7); put('coi-xay', 430, 770, 2.4, { round: 2.6 }); taken.add(430, 770, 5);
 

@@ -316,6 +316,12 @@ export class Person extends T.Group {
     this.turn('vai_0', -1.18 + pitch * 0.8, 0, -0.1, 30); this.turn('khuyu_0', -0.42, 0, 0, 30);
     this.turn('vai_1', -1.05 + pitch * 0.8, 0, -0.42, 30); this.turn('khuyu_1', -0.5, 0, 0, 30);
   }
+  /** Đánh gôn: hai tay chụm trước bụng, `g` là góc gậy, âm lúc đưa gậy lên. */
+  gon(g: number) {
+    this.pose(0, 0); this.shift(-0.05);
+    this.turn('lung', 0.3, g * 0.32, 0, 40); this.turn('dau', 0.28, -g * 0.3, 0, 30);
+    for (const i of [0, 1] as const) { const e = i ? 1 : -1; this.turn(`vai_${i}`, -0.62, 0, g * 0.6 - e * 0.28, 40); this.turn(`khuyu_${i}`, -0.12, 0, 0, 40); this.turn(`dui_${i}`, -0.18, 0, e * 0.12); this.turn(`goi_${i}`, 0.24); }
+  }
   /** Giương cung: `xoay` là góc vặn mình sang bên, `keo` 0 đến 1 là kéo dây cung tới đâu. */
   bow(pitch: number, xoay: number, keo: number) {
     this.turn('lung', pitch * 0.3, xoay * 0.62); this.turn('dau', pitch * 0.4, xoay * 0.38, 0, 20);

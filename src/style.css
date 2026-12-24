@@ -215,3 +215,7 @@ body:has(#bongxe:not([hidden])) :is(#quest, #keys, #top, #status, #speed) { visi
 #phimden { position: absolute; inset: 0; background: #000; opacity: 0; }
 #boquaphim { position: absolute; right: 3vw; bottom: 1.8vh; z-index: 1; pointer-events: auto; }
 @media (max-width: 700px) { #modau { background: #2a0a10a6; } }
+.lucgon { position: fixed; left: 50%; bottom: 92px; width: min(420px, 70vw); height: 20px; transform: translateX(-50%); z-index: 3; border-radius: 10px; background: linear-gradient(90deg, #2f6f3acc, #d9b22ecc 70%, #c8262ccc); box-shadow: 0 0 0 3px #fff6e4; pointer-events: none; overflow: visible; }
+.lucgon[hidden] { display: none; }
+.lucgon i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 10px; background: #fff6e4d9; }
+.lucgon b { position: absolute; top: -9px; bottom: -9px; width: 5px; margin-left: -2px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 2px #7a1520; }
