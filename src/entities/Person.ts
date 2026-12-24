@@ -133,6 +133,9 @@ export class Person extends T.Group {
     this.pose(0, 0);
   }
 
+  /** Đeo thêm món đồ vào một khớp; toạ độ tính từ gốc chân nhân vật lúc đứng thẳng. */
+  deo(o: T.Object3D, khop: 'dau' | 'hong', x: number, y: number, z: number) { const a = BONES.find((b) => b.name === khop)!.at; o.position.set(x - a[0], y - a[1], z - a[2]); this.bone[khop].add(o); }
+
   /** Ghi góc đích cho khớp; lúc vẽ mới xoay mềm dần tới đó, nên gọi nhiều tư thế trong một khung hình thì lần cuối thắng. */
   private turn(j: Joint, x = 0, y = 0, z = 0, quick = 14) {
     const g = (this.goal[j] ??= [0, 0, 0, 0]);

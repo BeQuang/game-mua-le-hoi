@@ -15,6 +15,7 @@ import { BAN_VU, TONG_VU, tienVu, vuOf, type BanId } from '../data/phi-vu.ts';
 import { CHUYEN_PHU } from '../data/chuyen-phu.ts';
 import { NGAY_DU, NGAY_XU, VIEC_NGAY, viecNgay, type ViecNgay } from '../data/viec-ngay.ts';
 import { applyVuon, newVuon, restoreVuon, VUON_TYPES, type VuonCommand, type VuonState } from './nong-trai.ts';
+import { GOC_VIT, gocVitOf } from '../data/vit-vang.ts';
 import { LAO_NONG } from '../data/nong-trai.ts';
 import { HIEP_SI, SU_KIEN, type SuKienId } from '../data/su-kien.ts';
 import { XE, type XeId } from '../data/xe.ts';
@@ -68,9 +69,12 @@ export interface RongState {
   nang: Partial<Record<NangId, number>>;
   /** Nông trại: luống đang trồng, kho nông sản. */
   vuon: VuonState;
+  /** Góc phố đã giành lại từ băng Vịt Vàng. */
+  pho: string[];
 }
 export type RongCommand =
   | VuonCommand
+  | { type: 'giai-phong'; id: string }
   | { type: 'luyen'; id: NangId; n: number }
   | { type: 'xong-chuyen'; viec: ViecXe; metres: number; care: number }
   | { type: 'hong-chuyen' }
@@ -87,9 +91,9 @@ export type RongCommand =
   | { type: 'bay-doc'; i: number; metres: number }
   | { type: 'mua-nha'; id: string } | { type: 'lay-loi'; id: string } | { type: 'giup-nguoi'; id: SuKienId } | { type: 'chuyen-phu'; id: string } | { type: 'phi-vu'; id: string; cach: string; sao: number; ban: BanId } | { type: 'cau-ca'; id: string; kg: number } | { type: 'sang-ngay'; d: number } | { type: 'mo-ngoc'; i: number }
   | { type: 'nhan-nuoi'; id: ThuId } | { type: 'dan-thu'; id: ThuId | '' } | { type: 'thu-tha' } | { type: 'dang-anh'; id: string } | { type: 'tai-tro' } | { type: 'mua-ve' } | { type: 'xong-canh'; id: CanhId; sao: number } | { type: 'mua-do'; ngan: Ngan; id: string } | { type: 'mac-do'; bo: BoDo | null } | { type: 'nhat-pha-le'; i: number };
-export const RONG_TYPES = new Set([...VUON_TYPES, 'luyen', 'phi-vu', 'xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi', 'bay-doc', 'mua-nha', 'lay-loi', 'giup-nguoi', 'chuyen-phu', 'cau-ca', 'sang-ngay', 'mo-ngoc', 'nhan-nuoi', 'dan-thu', 'thu-tha', 'dang-anh', 'tai-tro', 'mua-do', 'mac-do', 'xong-canh', 'mua-ve', 'nhat-pha-le']);
+export const RONG_TYPES = new Set([...VUON_TYPES, 'giai-phong', 'luyen', 'phi-vu', 'xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi', 'bay-doc', 'mua-nha', 'lay-loi', 'giup-nguoi', 'chuyen-phu', 'cau-ca', 'sang-ngay', 'mo-ngoc', 'nhan-nuoi', 'dan-thu', 'thu-tha', 'dang-anh', 'tai-tro', 'mua-do', 'mac-do', 'xong-canh', 'mua-ve', 'nhat-pha-le']);
 
-export const newRong = (): RongState => ({ vuon: newVuon(), nang: {}, vu: {}, trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null, story: [0, 0], photos: [], games: {}, jumps: [], leap: 0, time: 0, nha: [], loi: {}, helped: 0, phu: [], ngoc: [], phaLe: [], phim: {}, tu: { co: [], mac: null }, thu: [], theo: '', tha: 0, mang: newMang(), ca: {}, ngay: { d: 0, n: {}, xong: [] } });
+export const newRong = (): RongState => ({ vuon: newVuon(), pho: [], nang: {}, vu: {}, trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null, story: [0, 0], photos: [], games: {}, jumps: [], leap: 0, time: 0, nha: [], loi: {}, helped: 0, phu: [], ngoc: [], phaLe: [], phim: {}, tu: { co: [], mac: null }, thu: [], theo: '', tha: 0, mang: newMang(), ca: {}, ngay: { d: 0, n: {}, xong: [] } });
 
 export const medalOf = (id: string, seconds: number | undefined) => { const r = raceOf(id); if (!r || !seconds) return 0; return seconds <= r.medal[0] ? 3 : seconds <= r.medal[1] ? 2 : seconds <= r.medal[2] ? 1 : 0; };
 /** Tiền lời đang nằm trong két của một tiệm. */
@@ -115,6 +119,7 @@ export function heroOpen(r: RongState, id: string): boolean {
     case 'cuu-ho': return (r.games['cuu-lut'] ?? 0) >= 120;
     case 'trang-nguyen': return (r.games['thi-trang'] ?? 0) >= 90;
     case 'than-tien': return (r.games['ky-xa'] ?? 0) >= 180;
+    case 'dai-ca-vit': return r.pho.length >= GOC_VIT.length;
     case 'lao-nong': return r.vuon.gat >= LAO_NONG;
     case 'tien-dao': return (r.games['bong-xe'] ?? 0) >= 54;
     case 'tac-ke': return (r.games['tron-tim'] ?? 0) >= 85;
@@ -198,6 +203,11 @@ function run(r: RongState, c: RongCommand, money: { coins: number; spendable: nu
       r.trips[c.viec] = (r.trips[c.viec] ?? 0) + 1;
       r.streak++;
       return pay;
+    }
+    case 'giai-phong': {
+      const g = gocVitOf(c.id); if (!g || r.pho.includes(g.id)) return null;
+      r.pho.push(g.id); if (r.pho.length === GOC_VIT.length && !r.cars.includes('xe-vit')) r.cars.push('xe-vit');
+      return Math.round(g.xu * congTra(r));
     }
     case 'gieo': case 'tuoi': case 'gat': case 'ban-nong': case 'mo-luong': case 'mua-bom': return applyVuon(r.vuon, c, r.time, r.ngay.d, buy);
     case 'hong-chuyen': r.streak = 0; return 0;
@@ -309,6 +319,7 @@ export function restoreRong(raw: unknown): RongState {
   base.seen = [...new Set(['lang', ...list<string>(r.seen, (id) => REGIONS.some((q) => q.id === id))])];
   for (const k of ['streak', 'fines', 'escapes', 'helped'] as const) if (Number.isInteger(r[k]) && r[k]! >= 0) base[k] = r[k]!;
   if (r.ngay && Number.isInteger(r.ngay.d) && r.ngay.d >= 0) base.ngay = { d: r.ngay.d, n: nums(r.ngay.n, (k) => Object.hasOwn(VIEC_NGAY, k)), xong: list<ViecNgay>(r.ngay.xong, (k) => Object.hasOwn(VIEC_NGAY, k)) };
+  base.pho = list<string>(r.pho, (id) => !!gocVitOf(id));
   base.vuon = restoreVuon(r.vuon);
   base.nang = nums(r.nang, (k) => KY_NANG.some((q) => q.id === k)); for (const k of KY_NANG) if (base.nang[k.id]) base.nang[k.id] = Math.min(canDiem(k.id, BAC), base.nang[k.id]!);
   base.ca = nums(r.ca, (id) => !!caOf(id)); for (const id of Object.keys(base.ca)) base.ca[id] = Math.min(caOf(id)!.kg[1], base.ca[id]);

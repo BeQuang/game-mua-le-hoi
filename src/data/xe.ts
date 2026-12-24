@@ -1,7 +1,7 @@
 import { RUNWAY } from './the-gioi.ts';
 
 /** XE CỘ: thông số lái và chỗ đậu sẵn trong thế giới. Đơn vị mét, giây. Mũi xe hướng +z. */
-export type XeId = 'xe-con' | 'xe-the-thao' | 'xe-jeep' | 'xe-cong-an' | 'taxi' | 'xe-tai' | 'xe-buyt' | 'xe-tay-ga' | 'xich-lo' | 'xe-lam' | 'ca-no' | 'ghe-ba-la' | 'ghe-hang' | 'thuyen-rong' | 'moto-nuoc' | 'xuong-cuu-ho' | 'may-bay' | 'truc-thang' | 'dieu-luon' | 'xe-trang' | 'xe-cuu-thuong' | 'xe-cuu-hoa' | 'khinh-khi-cau' | 'xe-dia-hinh' | 'xe-truot-tuyet' | 'xe-dien' | 'voi' | 'ngua' | 'bach-ma';
+export type XeId = 'xe-con' | 'xe-the-thao' | 'xe-jeep' | 'xe-cong-an' | 'taxi' | 'xe-tai' | 'xe-buyt' | 'xe-tay-ga' | 'xich-lo' | 'xe-lam' | 'ca-no' | 'ghe-ba-la' | 'ghe-hang' | 'thuyen-rong' | 'moto-nuoc' | 'xuong-cuu-ho' | 'may-bay' | 'truc-thang' | 'dieu-luon' | 'xe-trang' | 'xe-cuu-thuong' | 'xe-cuu-hoa' | 'khinh-khi-cau' | 'xe-dia-hinh' | 'xe-truot-tuyet' | 'xe-dien' | 'voi' | 'ngua' | 'bach-ma' | 'xe-vit';
 export type Way = 'bo' | 'nuoc' | 'bay' | 'len-thang' | 'luon';
 export interface XeSpec {
   name: string; way: Way; model: string;
@@ -40,6 +40,7 @@ export const XE: Record<XeId, XeSpec> = {
   voi: { ...CAR, name: 'Voi buôn', model: 'voi', top: 8, pull: 4, turn: 1.3, rough: 1, long: 1.7, half: 0.9, view: 10, seat: [0, 2.42, -0.15], pose: 'ngoi', hum: 0 },
   ngua: { ...CAR, name: 'Ngựa nâu', model: 'ngua', chan: 'ngua', top: 14, pull: 7, turn: 2.6, rough: 1, long: 1.2, half: 0.5, view: 8, seat: [0, 1.1, -0.02], pose: 'cuoi', hum: 0 },
   'bach-ma': { ...CAR, name: 'Bạch mã', model: 'ngua-trang', chan: 'ngua-trang', top: 18, pull: 9, turn: 2.8, rough: 1, long: 1.2, half: 0.5, view: 8, seat: [0, 1.1, -0.02], pose: 'cuoi', hum: 0 },
+  'xe-vit': { ...CAR, name: 'Xe Vịt', model: 'xe-vit', top: 33, pull: 13, turn: 2.3, rough: 0.9, long: 1.8, half: 0.95, view: 9, seat: [0, 0.7, -0.5], pose: 'ngoi', wheels: { model: 'banh-xe', at: four(0.84, 1.1, -1.2) }, paint: ['#ffd21f'], hum: 88 },
   'xe-tay-ga': { ...CAR, name: 'Xe tay ga', model: 'xe-tay-ga', top: 24, pull: 10, turn: 2.5, rough: 0.7, long: 0.9, half: 0.4, view: 7, seat: [0, 0.28, -0.1], pose: 'lai', paint: PAINT, hum: 110 },
   'xich-lo': { ...CAR, name: 'Xích lô', model: 'xich-lo', top: 11, pull: 4, turn: 2, rough: 0.7, long: 1.3, half: 0.6, view: 7, seat: [0, 0.5, -0.75], pose: 'lai', paint: ['#d9483b', '#2f7fd6', '#3f9f6a'], hum: 0 },
   'xe-lam': { ...CAR, name: 'Xe lam', model: 'xe-lam', top: 17, pull: 6, turn: 2, rough: 0.7, long: 1.7, half: 0.8, view: 8, paint: ['#ffb02e', '#3f9f6a', '#d9483b'], hum: 85 },
