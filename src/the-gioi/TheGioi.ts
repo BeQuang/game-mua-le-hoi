@@ -16,7 +16,13 @@ import { lookOf } from '../data/trang-phuc-mau';
 import { heroOpen, tuneOf } from '../shared/rong';
 import { HEROES } from '../data/rong';
 import { soloMesh } from '../world/DaiLuc';
+import { ThoiTiet } from '../world/ThoiTiet';
+import { wetRoads } from '../world/DuongLon';
+import { ChupAnh } from './ChupAnh';
+import { CotTruyen } from './CotTruyen';
+import { DienThoai } from './DienThoai';
 import { DuaXe } from './DuaXe';
+import { KhuVui } from './KhuVui';
 import { Gara } from './Gara';
 import { LamViec } from './LamViec';
 import { TruyDuoi } from './TruyDuoi';
@@ -45,6 +51,11 @@ export class TheGioi {
   readonly dua: DuaXe;
   readonly duoi: TruyDuoi;
   readonly gara: Gara;
+  readonly truyen: CotTruyen;
+  readonly phone: DienThoai;
+  readonly anh: ChupAnh;
+  readonly vui: KhuVui;
+  readonly troi = new ThoiTiet();
   readonly state: PlayerState;
   private birds: T.Mesh[];
   private boxes: { mesh: T.Object3D; vy: number; left: number }[] = [];
@@ -75,16 +86,17 @@ export class TheGioi {
     this.nguoi.onScare = (w, hit) => { this.speak(w, this.nguoi.scared()); this.duoi.add(hit ? 0.5 : 0.12, 'Chạy ẩu làm bà con hoảng!'); };
     this.beam = new T.Mesh(new T.CylinderGeometry(1.6, 1.6, 90, 20, 1, true).translate(0, 45, 0), new T.MeshBasicMaterial({ color: '#d75cff', transparent: true, opacity: 0.22, side: T.DoubleSide, depthWrite: false, fog: false }));
     this.beam.visible = false;
-    this.viec = new LamViec(this); this.dua = new DuaXe(this); this.duoi = new TruyDuoi(this); this.gara = new Gara(this);
+    this.viec = new LamViec(this); this.dua = new DuaXe(this); this.duoi = new TruyDuoi(this); this.gara = new Gara(this); this.truyen = new CotTruyen(this); this.vui = new KhuVui(this); this.anh = new ChupAnh(this); this.phone = new DienThoai(this);
+    this.troi.onThunder = (far) => d.sound.thunder(far);
     this.birds = BIRDS.map(([x, z, up]) => { const m = soloMesh('chim-lac'); m.position.set(x, Math.max(d.world.floor(x, z), SEA) + up, z); m.visible = false; return m; });
     this.opened = new Set(HEROES.filter((h) => heroOpen(this.state.rong, h.id)).map((h) => h.id));
     this.dress();
-    this.group.add(this.xe.group, this.nguoi.group, this.beam, this.viec.group, this.dua.group, this.duoi.group, ...this.birds);
+    this.group.add(this.xe.group, this.nguoi.group, this.beam, this.viec.group, this.dua.group, this.duoi.group, this.truyen.group, this.vui.group, this.troi.group, ...this.birds);
     $('picker').querySelector('button')!.onclick = () => this.closePicker();
   }
-  get busy() { return this.ban.open || !$('picker').hidden; }
+  get busy() { return this.ban.open || !$('picker').hidden || this.phone.open || this.anh.on; }
   get driving(): Xe | null { return this.xe.driving; }
-  escape() { if (this.ban.open) this.ban.toggle(false); this.closePicker(); }
+  escape() { if (this.ban.open) this.ban.toggle(false); this.closePicker(); this.phone.close(); if (this.anh.on) this.anh.toggle(false); }
 
   /** Bảng chọn dùng chung: trạm xe buýt, gara, chọn nhân vật... */
   picker(title: string, note: string, items: Item[]) {
@@ -109,6 +121,7 @@ export class TheGioi {
   /** Phím F. Trả về true nếu đã xử lý. */
   toggle(): boolean {
     const { player, ui } = this.d;
+    if (this.vui.busy || player.chute) return true;
     if (this.xe.driving) {
       const b = this.xe.driving.body, way = this.xe.driving.spec.way;
       if (this.dua.active) { ui.toast('Đang đua mà! Bấm J nếu muốn bỏ cuộc.'); return true; }
@@ -201,7 +214,8 @@ export class TheGioi {
   private speak(who: Walker, text: string) { this.bubbles = this.bubbles.filter((b) => b.who !== who).slice(-2); this.bubbles.push({ who, text, left: 2.6 }); }
 
   things(): Thing[] {
-    const races = this.dua.things(), p0 = this.d.player.pos;
+    if (this.vui.busy) return [];
+    const races = [...this.dua.things(), ...this.truyen.things(), ...this.vui.things()], p0 = this.d.player.pos;
     if (Math.hypot(p0.x - 380, p0.z - 27) < 8) races.push({ x: 380, z: 27, reach: 8, weight: 3, label: 'Vào Gara Tám Tốc Độ', act: () => this.gara.open() });
     if (this.xe.driving) return Math.abs(this.xe.driving.body.v) < 6 ? races : [];
     const p = this.d.player.pos, list: Thing[] = races;
@@ -242,18 +256,36 @@ export class TheGioi {
 
   marks(): Mark[] {
     const p = this.d.player.pos;
-    return [...RACES.map((r) => ({ x: r.at[0], z: r.at[1], kind: 'dua' as const, name: r.name })).filter((r) => this.ban.open || Math.hypot(r.x - p.x, r.z - p.z) < 170), ...this.duoi.marks(), ...this.xe.parked.filter((x) => x !== this.xe.driving && !x.guard && !x.driver && Math.hypot(x.body.x - p.x, x.body.z - p.z) < 130).map((x) => ({ x: x.body.x, z: x.body.z, kind: 'xe' as const }))];
+    return [...RACES.map((r) => ({ x: r.at[0], z: r.at[1], kind: 'dua' as const, name: r.name })).filter((r) => this.ban.open || Math.hypot(r.x - p.x, r.z - p.z) < 170), ...this.duoi.marks(), ...this.truyen.marks(), ...this.xe.parked.filter((x) => x !== this.xe.driving && !x.guard && !x.driver && Math.hypot(x.body.x - p.x, x.body.z - p.z) < 130).map((x) => ({ x: x.body.x, z: x.body.z, kind: 'xe' as const }))];
   }
 
+  /** Thời tiết: gọi riêng vì cần biết trời sáng hay tối. */
+  weather(dt: number, night: number) {
+    const { player, view, world, sound } = this.d, inside = !!world.room(player.pos), t = this.troi, story = this.truyen.weather;
+    if (story && t.now !== story) t.set(story, 5);
+    t.update(dt, view.camera.position, player.pos, inside, night);
+    const wet = t.level.mua;
+    if (Math.abs(wet - this.wet) > 0.01) { this.wet = wet; wetRoads(Math.min(1, wet * 1.3)); }
+    sound.rainfall(wet * (inside ? 0.35 : 1));
+  }
+  private wet = 0;
+  /** Xong cốt truyện: bắn pháo hoa ăn mừng. */
+  celebrate = () => {};
+
   update(dt: number, time: number, locked: boolean, camera: T.Camera) {
-    const { player, input, view, sound, world } = this.d, x = this.xe.driving, pos = player.pos;
+    const { player, input, view, sound, world, ui } = this.d, x = this.xe.driving, pos = player.pos;
     this.horn -= dt;
     if (this.said && (this.said.left -= dt) <= 0) this.said = null;
     this.viec.update(dt, time);
     this.dua.update(dt, time);
     this.duoi.update(dt, time);
+    this.truyen.update(dt, time);
+    this.vui.update(dt, time, 0);
+    this.anh.update(dt);
     this.collect(dt, time);
-    this.aim = this.dua.aim ?? this.viec.aim ?? this.wish;
+    this.aim = this.dua.aim ?? this.viec.aim ?? (this.truyen.follow && !this.truyen.fresh ? this.truyen.aim : null);
+    if (!locked && x && input.hit('KeyQ')) ui.toast(`Đài: ${sound.tune()}`, 2);
+    if (!x && sound.station) sound.tune(-sound.station);
     this.xe.crowd = this.dua.active ? 6 : this.busyRoad;
     if (x) {
       const gas = locked ? 0 : -input.moveZ, up = !locked && input.down('Space'), down = !locked && input.down('ShiftLeft', 'ShiftRight');
@@ -272,7 +304,7 @@ export class TheGioi {
     world.land.lights = lit.map((k) => ({ x: k.body.x, y: k.body.y, z: k.body.z, ry: k.body.heading }));
     this.steer(dt, time);
     this.titles(dt);
-    const stars = this.duoi.stars, e = $('wanted'), hud = this.dua.hud() ?? this.viec.hud();
+    const stars = this.duoi.stars, e = $('wanted'), hud = this.vui.hud() ?? this.dua.hud() ?? this.viec.hud() ?? (this.truyen.fresh ? null : this.truyen.hud());
     e.hidden = !stars;
     if (stars && e.dataset.n !== String(stars)) { e.dataset.n = String(stars); e.textContent = '★'.repeat(stars) + '☆'.repeat(5 - stars); }
     $('trip').hidden = !hud;
@@ -294,8 +326,6 @@ export class TheGioi {
   private fast = false;
   /** Số xe ngoài đường lúc bình thường. */
   busyRoad = 20;
-  /** Nơi cốt truyện muốn người chơi tới. */
-  wish: Spot | null = null;
 
   /** Chim Lạc, thùng quà đang rơi, nhớ chỗ đứng, báo nhân vật mới mở. */
   private collect(dt: number, time: number) {

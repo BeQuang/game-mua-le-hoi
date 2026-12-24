@@ -57,6 +57,20 @@ export const HEROES: Hero[] = [
 ];
 export const heroOf = (id: string) => HEROES.find((h) => h.id === id) ?? HEROES[0];
 
+/** Trò chơi nhỏ ở các vùng: cứ `per` điểm được 1 xu, tối đa `max` xu một lượt. */
+export const TRO_CHOI: Record<string, { name: string; per: number; max: number }> = {
+  'ban-na': { name: 'Bắn ná', per: 30, max: 14 }, 'sut-phat': { name: 'Sút phạt đền', per: 1, max: 10 }, 'nhay-dam': { name: 'Nhảy ở quảng trường', per: 60, max: 14 }, 'di-canh': { name: 'Trượt xe địa hình', per: 40, max: 14 }, 'cuu-thuong': { name: 'Cứu thương', per: 1, max: 20 },
+};
+/** Album ảnh: đứng trong khoảng [gần, xa] mét và ngắm trúng thì được tính. `y` là độ cao điểm ngắm so với mặt đất. */
+export interface Anh { id: string; name: string; x: number; z: number; y: number; far: number }
+export const ANH: Anh[] = [
+  { id: 'dinh', name: 'Đình làng', x: 0, z: -14, y: 4, far: 60 }, { id: 'thap-sen', name: 'Tháp Búp Sen', x: 380, z: -75, y: 34, far: 260 }, { id: 'nha-tho', name: 'Nhà thờ Gạch Đỏ', x: 280, z: -25, y: 10, far: 90 },
+  { id: 'chua-cau', name: 'Chùa Cầu', x: 211, z: 290, y: 3, far: 60 }, { id: 'nha-rong', name: 'Nhà rông Bản Mây', x: -2, z: -300, y: 7, far: 90 }, { id: 'dinh-co', name: 'Cột cờ Đỉnh Cờ', x: -60, z: -500, y: 9, far: 130 },
+  { id: 'cong-troi', name: 'Chùa Cổng Trời', x: -118, z: -444, y: 5, far: 90 }, { id: 'thap-co', name: 'Tháp cổ trong rừng', x: -245, z: -272, y: 8, far: 80 }, { id: 'cho-noi', name: 'Chợ Nổi', x: -354, z: 28, y: 2, far: 70 },
+  { id: 'hai-dang', name: 'Hải đăng Gió Lớn', x: -385, z: 275, y: 16, far: 150 }, { id: 'vong-quay', name: 'Vòng quay Bãi Biển', x: -319, z: 310, y: 15, far: 170 }, { id: 'rap-xiec', name: 'Rạp xiếc Sao Băng', x: 30, z: 491, y: 5, far: 120 },
+];
+export const ANH_XU = 3, ANH_THUONG = 20;
+
 /** Gara Tám Tốc Độ: giá xe riêng và giá độ xe. */
 export const GARA: { price: Partial<Record<XeId, number>>; paint: number; tune: number[]; nitro: number } = {
   price: { 'xe-tay-ga': 30, 'xich-lo': 18, 'xe-lam': 35, 'xe-con': 60, 'xe-jeep': 75, 'xe-tai': 80, 'xe-the-thao': 140 }, paint: 4, tune: [15, 28, 45], nitro: 30,

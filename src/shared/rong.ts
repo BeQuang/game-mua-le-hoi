@@ -1,5 +1,6 @@
 import { REGIONS } from '../data/the-gioi.ts';
-import { BIRDS, BIRD_BONUS, BIRD_PAY, BIRD_SET, FINE, GARA, HEROES, RACES, REGION_PAY, VIEC_XE, heroOf, raceOf, type ViecXe } from '../data/rong.ts';
+import { TRUYEN } from '../data/cot-truyen.ts';
+import { TRO_CHOI, ANH, ANH_THUONG, ANH_XU, BIRDS, BIRD_BONUS, BIRD_PAY, BIRD_SET, FINE, GARA, HEROES, RACES, REGION_PAY, VIEC_XE, heroOf, raceOf, type ViecXe } from '../data/rong.ts';
 import { XE, type XeId } from '../data/xe.ts';
 
 /** Luật thế giới mở: việc theo xe, đua, chim Lạc, gara, nhân vật, tiền phạt. Không dùng Three.js. */
@@ -16,6 +17,12 @@ export interface RongState {
   fines: number; escapes: number;
   /** Chỗ đứng lần trước, để mở game là chơi tiếp tại đó. */
   at: [number, number] | null;
+  /** Cốt truyện: đang ở chương mấy, bước mấy. Chương bằng tổng số chương là đã xong. */
+  story: [number, number];
+  /** Nơi đã chụp cho album. */
+  photos: string[];
+  /** Điểm cao nhất của các trò chơi nhỏ. */
+  games: Record<string, number>;
 }
 export type RongCommand =
   | { type: 'xong-chuyen'; viec: ViecXe; metres: number; care: number }
@@ -26,10 +33,13 @@ export type RongCommand =
   | { type: 'chon-nguoi'; id: string }
   | { type: 'toi-vung'; id: string }
   | { type: 'nop-phat'; stars: number } | { type: 'thoat-duoi' }
-  | { type: 'nho-cho'; x: number; z: number };
-export const RONG_TYPES = new Set(['xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho']);
+  | { type: 'nho-cho'; x: number; z: number }
+  | { type: 'truyen'; ch: number; step: number }
+  | { type: 'chup-anh'; id: string }
+  | { type: 'tro-choi'; id: string; score: number };
+export const RONG_TYPES = new Set(['xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi']);
 
-export const newRong = (): RongState => ({ trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null });
+export const newRong = (): RongState => ({ trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null, story: [0, 0], photos: [], games: {} });
 
 export const medalOf = (id: string, seconds: number | undefined) => { const r = raceOf(id); if (!r || !seconds) return 0; return seconds <= r.medal[0] ? 3 : seconds <= r.medal[1] ? 2 : seconds <= r.medal[2] ? 1 : 0; };
 const wins = (r: RongState) => RACES.filter((q) => r.place[q.id] === 1).length;
@@ -86,6 +96,24 @@ export function applyRong(r: RongState, c: RongCommand, money: { coins: number; 
     case 'toi-vung': if (!REGIONS.some((q) => q.id === c.id) || r.seen.includes(c.id)) return null; r.seen.push(c.id); return REGION_PAY;
     case 'nop-phat': if (!(c.stars >= 1 && c.stars <= 5)) return null; r.fines++; return -Math.min(money.coins, Math.ceil(c.stars) * FINE);
     case 'thoat-duoi': r.escapes++; return 0;
+    case 'truyen': {
+      // Chỉ đi tới đúng bước kế tiếp; xong bước cuối thì sang chương sau và nhận thưởng.
+      const [ch, step] = r.story, q = TRUYEN[ch];
+      if (!q || c.ch !== ch || c.step !== step) return null;
+      if (step + 1 < q.buoc.length) { r.story = [ch, step + 1]; return 0; }
+      r.story = [ch + 1, 0];
+      if (q.xe && !r.cars.includes(q.xe)) r.cars.push(q.xe);
+      return Math.round(q.xu * (heroOf(r.hero).pay ?? 1));
+    }
+    case 'chup-anh': if (!ANH.some((a) => a.id === c.id) || r.photos.includes(c.id)) return null; r.photos.push(c.id); return ANH_XU + (r.photos.length === ANH.length ? ANH_THUONG : 0);
+    case 'tro-choi': {
+      const g = Object.hasOwn(TRO_CHOI, c.id) ? TRO_CHOI[c.id] : undefined;
+      if (!g || !Number.isInteger(c.score) || c.score < 0) return null;
+      const old = r.games[c.id] ?? 0;
+      r.games[c.id] = Math.max(old, c.score);
+      // Điểm càng cao thưởng càng nhiều, phá kỷ lục được thêm.
+      return Math.min(g.max, Math.floor(c.score / g.per)) + (c.score > old && c.score >= g.per ? 2 : 0);
+    }
     case 'nho-cho': if (!Number.isFinite(c.x) || !Number.isFinite(c.z)) return null; r.at = [Math.round(c.x), Math.round(c.z)]; return 0;
   }
 }
@@ -105,6 +133,9 @@ export function restoreRong(raw: unknown): RongState {
   base.seen = [...new Set(['lang', ...list<string>(r.seen, (id) => REGIONS.some((q) => q.id === id))])];
   for (const k of ['streak', 'fines', 'escapes'] as const) if (Number.isInteger(r[k]) && r[k]! >= 0) base[k] = r[k]!;
   if (typeof r.hero === 'string' && heroOpen(base, r.hero)) base.hero = r.hero;
+  if (Array.isArray(r.story) && Number.isInteger(r.story[0]) && r.story[0] >= 0 && r.story[0] <= TRUYEN.length) { const [ch, s] = r.story; base.story = [ch, Number.isInteger(s) && s >= 0 && s < (TRUYEN[ch]?.buoc.length ?? 1) ? s : 0]; }
+  base.photos = list<string>(r.photos, (id) => ANH.some((a) => a.id === id));
+  base.games = nums(r.games, (k) => Object.hasOwn(TRO_CHOI, k));
   if (Array.isArray(r.at) && r.at.length === 2 && r.at.every((v) => Number.isFinite(v) && Math.abs(v) < 620)) base.at = [r.at[0], r.at[1]];
   return base;
 }

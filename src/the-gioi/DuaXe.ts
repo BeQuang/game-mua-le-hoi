@@ -5,15 +5,14 @@ import { Person } from '../entities/Person';
 import { wayTo } from '../shared/chi-duong';
 import { waterWay } from '../shared/duong-nuoc';
 import { medalOf, racePay } from '../shared/rong';
-import { angle } from '../shared/xe';
 import type { Thing } from '../village/Village';
 import { RIDERS, type Xe } from '../world/XeCo';
-import { clockText, column, hoop } from './chung';
+import { clockText, column, follow, hoop } from './chung';
 import type { TheGioi } from './TheGioi';
 
 interface Rival { xe: Xe; at: number; v: number; pace: number; side: number; done: number; name: string }
 interface Run { race: Race; gates: T.Vector3[]; i: number; time: number; ready: number; path: T.Vector3[]; far: number[]; marks: number[]; rivals: Rival[]; loan: Xe | null; lost: number }
-const NAMES = ['Tư Phóng', 'Hai Lốp', 'Chị Năm Ga'], MEDAL = ['', 'huy chương đồng', 'huy chương bạc', 'huy chương vàng'], V = new T.Vector3();
+const NAMES = ['Tư Phóng', 'Hai Lốp', 'Chị Năm Ga'], MEDAL = ['', 'huy chương đồng', 'huy chương bạc', 'huy chương vàng'];
 
 /** Các cuộc đua: xe trên đường, thuyền trên nước, máy bay và diều trên trời. */
 export class DuaXe {
@@ -27,6 +26,7 @@ export class DuaXe {
     this.group.add(this.now, this.next, ...this.rings);
     this.posts = RACES.map((race) => { const mark = column('#ff9f2e', 3, 6), [x, z] = race.at; mark.position.set(x, race.way === 'nuoc' ? SEA : w.d.world.floor(x, z), z); this.group.add(mark); return { race, mark }; });
   }
+  spotOf(id: string) { const r = RACES.find((q) => q.id === id)!; return { x: r.at[0], z: r.at[1] }; }
   get active() { return !!this.run; }
 
   things(): Thing[] {
@@ -73,20 +73,7 @@ export class DuaXe {
     if (text) this.w.d.ui.toast(text, 4);
   }
 
-  private move(q: Rival, dt: number, time: number) {
-    const r = this.run!, b = q.xe.body, d = Math.max(0, Math.min(r.far.at(-1)! - 0.1, q.at));
-    let i = 1;
-    while (i < r.far.length - 1 && r.far[i] < d) i++;
-    const a = r.path[i - 1], c = r.path[i], t = (d - r.far[i - 1]) / (r.far[i] - r.far[i - 1]), face = Math.atan2(c.x - a.x, c.z - a.z), back = Math.min(0, q.at);
-    V.set(a.x + (c.x - a.x) * t - Math.cos(face) * q.side + Math.sin(face) * back, 0, a.z + (c.z - a.z) * t + Math.sin(face) * q.side + Math.cos(face) * back);
-    const k = dt ? 1 - Math.exp(-5 * dt) : 1, turn = angle(face - b.heading), y0 = b.y;
-    b.x += (V.x - b.x) * k; b.z += (V.z - b.z) * k;
-    b.y = q.xe.spec.way === 'nuoc' ? SEA : this.w.d.world.floor(b.x, b.z, b.y + 2);
-    if (dt) b.pitch += (-Math.atan2(b.y - y0, Math.max(0.1, q.v * dt)) - b.pitch) * Math.min(1, 6 * dt);
-    b.heading += turn * (dt ? 1 - Math.exp(-6 * dt) : 1); b.v = q.v; b.steer = Math.max(-1, Math.min(1, -turn * 3));
-    q.xe.solid(q.xe.spec.way !== 'nuoc'); q.xe.draw(dt, time);
-    if (q.xe.driver) q.xe.driver.ride(0);
-  }
+  private move(q: Rival, dt: number, time: number) { follow(this.w, q.xe, this.run!, q.at, q.v, q.side, dt, time); }
   /** Người chơi đã đi được bao xa trên đường đua. */
   private progress() { const r = this.run!, b = this.w.driving?.body, g = r.gates[r.i], end = r.far[r.marks[r.i]] ?? 0, start = r.i ? r.far[r.marks[r.i - 1]] : 0; return !b || !g ? start : Math.max(start, end - Math.hypot(g.x - b.x, g.z - b.z)); }
   get place() { const r = this.run; if (!r) return 1; const me = this.progress(); return 1 + r.rivals.filter((q) => q.at > me).length; }
@@ -139,6 +126,7 @@ export class DuaXe {
     const medal = medalOf(r.race.id, r.time), place = r.rivals.length ? 1 + r.rivals.filter((q) => q.done).length : 4 - medal, before = this.w.state.coins, old = this.w.state.rong.best[r.race.id];
     this.w.send({ type: 'xong-dua', race: r.race.id, seconds: r.time, place });
     this.quit();
+    this.w.truyen.onRace(r.race.id, place);
     this.w.reward(r.rivals.length ? (place === 1 ? 'Về nhất!' : `Về thứ ${place}`) : medal ? 'Hoàn thành!' : 'Tới đích!', this.w.state.coins - before, `${clockText(r.time)}${medal ? ` · ${MEDAL[medal]}` : ''}${old && r.time < old ? ' · kỷ lục mới' : ''}`);
   }
 }

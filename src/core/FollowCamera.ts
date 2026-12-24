@@ -12,11 +12,26 @@ export class FollowCamera {
   /** Đang lái thì máy quay tự vòng ra sau xe; kéo chuột thì nhường người chơi một lúc. */
   drive: { heading: number; speed: number; back: number; up: number; tilt: number } | null = null;
   private free = 0;
+  /** Nhìn bằng mắt nhân vật: lúc ngắm bắn hoặc chụp ảnh; số là góc nhìn (độ), 0 là tắt. */
+  first = 0;
+  /** Tự xoay chầm chậm, dùng cho đu quay. */
+  sweep = 0;
   /** 0 là ngoài trời, 1 là trong nhà: máy quay nâng lên nhìn từ trên xuống. */
   private indoor = 0;
 
   update(dt: number, target: T.Vector3, input: Input, world: World) {
     const car = this.drive;
+    if (this.first) {
+      this.first = T.MathUtils.clamp(this.first + input.wheel * 0.03, 14, 62);
+      const k = this.first / 55;
+      this.yaw -= input.dragX * 0.0042 * k; this.pitch = T.MathUtils.clamp(this.pitch + input.dragY * 0.0036 * k, -1.1, 1.1);
+      const c = Math.cos(this.pitch);
+      this.camera.position.set(target.x - Math.sin(this.yaw) * 0.45, target.y + (car ? 2.6 : 1.62), target.z - Math.cos(this.yaw) * 0.45);
+      this.camera.lookAt(this.camera.position.x - Math.sin(this.yaw) * c, this.camera.position.y - Math.sin(this.pitch), this.camera.position.z - Math.cos(this.yaw) * c);
+      if (this.camera.fov !== this.first) { this.camera.fov = this.first; this.camera.updateProjectionMatrix(); }
+      return;
+    }
+    this.yaw -= this.sweep * dt;
     if (input.dragX || input.dragY) this.free = 2.2; else this.free -= dt;
     if (car && this.free <= 0) {
       const turn = car.heading + (car.speed < -2 ? 0 : Math.PI) - this.yaw, k = 1 - Math.exp(-(1.2 + Math.min(2.6, Math.abs(car.speed) * 0.14)) * dt);

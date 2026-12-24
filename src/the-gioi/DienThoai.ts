@@ -1,0 +1,103 @@
+import { STATIONS } from '../core/Sound';
+import { TRUYEN } from '../data/cot-truyen';
+import { ANH, BIRDS, RACES, TRO_CHOI } from '../data/rong';
+import { THOI_TIET } from '../data/thoi-tiet';
+import { medalOf } from '../shared/rong';
+import { clockText } from './chung';
+import type { Item, TheGioi } from './TheGioi';
+
+const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
+/** Hình vẽ của từng ô, nét trắng trên nền màu. */
+const ICON: Record<string, string> = {
+  sao: 'M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z', map: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14', xe: 'M3 14l2-6h14l2 6v4h-3M3 14v4h3M3 14h18M6 18h12M7 18a1.5 1.5 0 1 0 .1 0M17 18a1.5 1.5 0 1 0 .1 0',
+  nguoi: 'M12 12a4 4 0 1 0-.1 0M4 21c0-4 4-6 8-6s8 2 8 6', dua: 'M5 21V4M5 4h14l-3 4 3 4H5', choi: 'M7 8h10a5 5 0 0 1 0 10c-2 0-3-2-5-2s-3 2-5 2A5 5 0 0 1 7 8M8 11v4M6 13h4M16 12h.1M18 14h.1',
+  dai: 'M4 9h16v11H4zM4 9l12-5M8 14.5a2 2 0 1 0 .1 0M14 13h4M14 16h4', anh: 'M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0-.1 0', album: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.1', mua: 'M7 14a4 4 0 0 1 0-8 5 5 0 0 1 9.600 0A4 4 0 0 1 17 14zM8 17l-1 3M12 17l-1 3M16 17l-1 3',
+  cai: 'M12 15a3 3 0 1 0-.1 0M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2 2M16.400 16.400l2 2M5.600 18.400l2-2M16.400 7.600l2-2', giup: 'M9 9a3 3 0 1 1 4 3c-1 .6-1 1.200-1 2M12 18h.1M12 21a9 9 0 1 0-.1 0',
+};
+
+/** Điện thoại (phím T): nơi mở nhanh mọi thứ của thế giới mở. */
+export class DienThoai {
+  /** Các mức cài đặt do `main.ts` cung cấp. */
+  settings: () => Item[] = () => [];
+  constructor(private w: TheGioi) {
+    const g = $('apps'), app = (icon: string, name: string, color: string, act: () => void) => {
+      const b = document.createElement('button');
+      b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[icon]}"/></svg>`;
+      b.style.setProperty('--c', color);
+      b.append(name);
+      b.onclick = () => { w.d.sound.coin(); act(); };
+      g.append(b);
+    };
+    app('sao', 'Cốt truyện', '#d9483b', () => this.story());
+    app('map', 'Bản đồ', '#3f9a5a', () => { this.close(); w.ban.toggle(true); });
+    app('xe', 'Gọi xe', '#2f7fd6', () => { this.close(); w.gara.call(); });
+    app('nguoi', 'Nhân vật', '#8a5fd0', () => { this.close(); w.gara.heroes(); });
+    app('dua', 'Đường đua', '#e8782a', () => this.races());
+    app('choi', 'Trò chơi', '#d64f8c', () => this.games());
+    app('anh', 'Máy ảnh', '#3a3f55', () => { this.close(); w.anh.toggle(true); });
+    app('album', 'Album', '#c9922a', () => this.album());
+    app('dai', 'Đài', '#2a9d95', () => this.radio());
+    app('mua', 'Thời tiết', '#4b86c2', () => this.weather());
+    app('cai', 'Cài đặt', '#6b7280', () => { this.close(); this.w.picker('Cài đặt', 'Máy chạy giật thì giảm bớt ở đây.', this.settings()); });
+    app('giup', 'Phím tắt', '#5a6b3a', () => this.keys());
+    $('closephone').onclick = () => this.close();
+  }
+  get open() { return !$('phone').hidden; }
+  close() { if (this.open) { $('phone').hidden = true; $('c').focus(); } }
+  toggle() {
+    if (this.open) return this.close();
+    const s = this.w.state, h = s.village.clock, m = Math.floor((h % 1) * 60);
+    $('phonetime').textContent = `${String(Math.floor(h)).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    $('phonenote').textContent = `${this.w.troi.name} · ${s.coins} xu`;
+    $('phonetask').textContent = this.w.truyen.done ? 'Đã đi hết cốt truyện. Thế giới vẫn còn nhiều trò lắm!' : `${this.w.truyen.title}. ${this.w.truyen.task}.`;
+    $('phone').hidden = false;
+    ($('apps').firstElementChild as HTMLElement).focus();
+  }
+  private pin(x: number, z: number, name: string) { this.w.closePicker(); this.w.pinTo({ x, z }); this.w.d.ui.toast(`Đã ghim ${name}. Đi theo vạch tím trên bản đồ nhỏ.`, 3); }
+
+  private story() {
+    this.close();
+    const w = this.w, [ch] = w.state.rong.story;
+    w.picker('Trống đồng mất tích', w.truyen.done ? 'Bạn đã mang tiếng trống về làng. Cảm ơn bạn đã chơi hết câu chuyện!' : w.truyen.task + '.', [
+      ...(w.truyen.done ? [] : [{ text: w.truyen.title, note: w.truyen.follow ? 'Đang theo: ngôi sao đỏ trên bản đồ là nơi cần tới' : 'Đang tạm gác lại', tag: w.truyen.follow ? 'Tạm gác' : 'Theo tiếp', act: () => { w.truyen.follow = !w.truyen.follow; if (w.truyen.follow) w.pinTo(null); w.closePicker(); } }]),
+      ...TRUYEN.map((c, i) => ({ text: `Chương ${i + 1}: ${i <= ch ? c.ten : '???'}`, note: i <= ch ? c.mo : 'Chơi hết chương trước để mở', tag: i < ch ? 'Xong' : i === ch ? 'Đang chơi' : 'Khoá', off: true, act: () => {} })),
+    ]);
+  }
+  private races() {
+    this.close();
+    const r = this.w.state.rong;
+    this.w.picker('Đường đua', 'Thắng 4 cuộc sẽ mở nhân vật Bảy Lì.', RACES.map((q) => { const best = r.best[q.id], m = medalOf(q.id, best); return { text: q.name, note: `${q.note}. ${best ? `Kỷ lục ${clockText(best)}${m ? `, huy chương ${['', 'đồng', 'bạc', 'vàng'][m]}` : ''}` : 'Chưa đua'}`, tag: 'Dẫn đường', act: () => this.pin(q.at[0], q.at[1], q.name) }; }));
+  }
+  private games() {
+    this.close();
+    const g = this.w.state.rong.games;
+    this.w.picker('Trò chơi', 'Mỗi trò một chỗ. Tới nơi bấm E để chơi.', this.w.vui.places.map((p) => ({ text: p.name, note: `${p.note}${p.game && g[p.game] ? `. Kỷ lục: ${g[p.game]}` : ''}`, tag: 'Dẫn đường', act: () => this.pin(p.x, p.z, p.name) })));
+    void TRO_CHOI;
+  }
+  private album() {
+    this.close();
+    const got = this.w.state.rong.photos, w = this.w;
+    w.picker('Album ảnh', `Đã chụp ${got.length}/${ANH.length} nơi nổi tiếng. Đủ album được thưởng lớn. Bấm C để mở máy ảnh.`, [
+      ...w.anh.shots.slice(0, 6).map((s, i) => ({ text: `Ảnh vừa chụp: ${s.name}`, note: 'Lưu về máy của bạn', tag: 'Lưu', act: () => { const a = document.createElement('a'); a.href = s.url; a.download = `lang-mua-hoi-${i + 1}.jpg`; a.click(); } })),
+      ...ANH.map((a) => ({ text: a.name, note: got.includes(a.id) ? 'Đã có trong album' : 'Chưa chụp', tag: got.includes(a.id) ? 'Có rồi' : 'Dẫn đường', off: got.includes(a.id), act: () => this.pin(a.x, a.z, a.name) })),
+    ]);
+  }
+  private radio() {
+    this.close();
+    const s = this.w.d.sound;
+    this.w.picker('Đài phát thanh', 'Khi lái xe bấm Q để đổi đài. Nhạc do game tự đánh.', STATIONS.map((name, i) => ({ text: name, tag: s.station === i ? 'Đang nghe' : 'Nghe', off: s.station === i, act: () => { s.tune(i - s.station); this.radio(); } })));
+  }
+  private weather() {
+    this.close();
+    const t = this.w.troi;
+    this.w.picker('Thời tiết', 'Để tự nhiên thì trời đổi vài phút một lần, tuỳ vùng.', [
+      { text: 'Để tự nhiên', tag: t.hold ? 'Chọn' : 'Đang bật', off: !t.hold, act: () => { t.hold = null; this.weather(); } },
+      ...THOI_TIET.map((q) => ({ text: q.name, tag: t.hold === q.id ? 'Đang giữ' : 'Giữ', off: t.hold === q.id, act: () => { t.hold = q.id; this.weather(); } })),
+    ]);
+  }
+  private keys() {
+    this.close();
+    const rows: [string, string][] = [['WASD', 'Đi, lái xe'], ['Shift · Space', 'Chạy · Nhảy, phanh tay'], ['E', 'Nói chuyện, tương tác'], ['F', 'Lên xuống xe; đang bay thì nhảy dù'], ['J', 'Nhận việc theo xe, bỏ việc, bỏ cuộc đua'], ['G', 'Gọi xe riêng'], ['P', 'Đổi nhân vật'], ['T', 'Điện thoại'], ['N', 'Bản đồ lớn'], ['B', 'Sổ tay làng'], ['C', 'Máy ảnh'], ['Q', 'Đổi đài khi lái xe'], ['H', 'Bấm còi'], ['M', 'Tắt, bật tiếng']];
+    this.w.picker('Phím tắt', `Chim Lạc vàng đã tìm: ${this.w.state.rong.birds.length}/${BIRDS.length}.`, rows.map(([tag, text]) => ({ text, tag, off: true, act: () => {} })));
+  }
+}

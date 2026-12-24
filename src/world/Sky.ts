@@ -11,6 +11,10 @@ export class Sky {
   readonly sun = new T.DirectionalLight();
   night = 0;
   target = 0;
+  /** Thời tiết: mây che (0 tới 1), sương mù và chớp sáng. */
+  gloom = 0;
+  haze = 0;
+  flash = 0;
   private hemi = new T.HemisphereLight();
   /** Màu sáng chung cho mặt nước và màu chân trời để nước phản chiếu. */
   readonly light = new T.Color();
@@ -25,6 +29,7 @@ export class Sky {
   private offset = new T.Vector3(35, 60, 30);
   private background = new T.Color();
   private a = new T.Color();
+  private b = new T.Color();
 
   constructor(scene: T.Scene, plazaY: number) {
     scene.background = this.background;
@@ -78,7 +83,14 @@ export class Sky {
     mix(this.zenith, from.zenith, to.zenith);
     mix(this.vapor.color, from.cloud, to.cloud);
     mix(this.light, from.water, to.water);
-    this.glow.copy(this.sun.color).multiplyScalar(1 - n * n);
+    if (this.gloom > 0.01 || this.flash > 0.01) {
+      const g = this.gloom, f = this.flash * 0.55;
+      this.background.lerp(this.a.set('#a4b2b9').lerp(this.b.set('#161d33'), n), g * 0.85).lerp(this.a.set('#dfe8ff'), f);
+      this.zenith.lerp(this.a.set('#73838f').lerp(this.b.set('#0c1122'), n), g * 0.9).lerp(this.a.set('#c8d6ff'), f);
+      this.vapor.color.lerp(this.a.set('#8b979f').lerp(this.b.set('#20283f'), n), g * 0.9);
+      this.light.lerp(this.a.set('#9fb0b4').lerp(this.b.set('#26335c'), n), g * 0.8);
+    }
+    this.glow.copy(this.sun.color).multiplyScalar((1 - n * n) * (1 - this.gloom));
     this.vapor.emissive.copy(this.vapor.color).multiplyScalar(0.38);
     // Mây trôi theo gió, ra xa thì vòng lại từ phía đầu gió.
     for (const c of this.clouds) { c.position.x += dt * (0.9 + c.scale.x * 0.12); for (const k of ['x', 'z'] as const) { if (c.position[k] > center[k] + 480) c.position[k] -= 960; if (c.position[k] < center[k] - 480) c.position[k] += 960; } }
@@ -86,10 +98,10 @@ export class Sky {
     mix(this.sun.color, from.sun, to.sun);
     mix(this.hemi.color, from.top, to.top);
     mix(this.hemi.groundColor, from.ground, to.ground);
-    this.sun.intensity = T.MathUtils.lerp(from.power, to.power, k);
-    this.hemi.intensity = T.MathUtils.lerp(from.fill, to.fill, k);
+    this.sun.intensity = T.MathUtils.lerp(from.power, to.power, k) * (1 - this.gloom * 0.72);
+    this.hemi.intensity = T.MathUtils.lerp(from.fill, to.fill, k) * (1 + this.gloom * 0.12) + this.flash * 3;
     this.lamp.intensity = n * 34;
-    const dark = T.MathUtils.smoothstep(n, 0.6, 1);
+    const dark = T.MathUtils.smoothstep(n, 0.6, 1) * (1 - this.gloom);
     (this.stars.material as T.PointsMaterial).opacity = dark;
     this.stars.visible = dark > 0;
     this.stars.position.set(center.x, 0, center.z);
@@ -98,5 +110,5 @@ export class Sky {
   }
 
   /** Scene copy màu sương mù từ nền, nên gọi sau `update`. */
-  syncFog(scene: T.Scene) { (scene.fog as T.Fog).color.copy(this.background); }
+  syncFog(scene: T.Scene) { const f = scene.fog as T.Fog; f.color.copy(this.background); f.near = T.MathUtils.lerp(110, 6, this.haze); f.far = T.MathUtils.lerp(560, 130, this.haze ** 0.7); }
 }

@@ -5,6 +5,10 @@ export class Input {
   dragX = 0;
   dragY = 0;
   wheel = 0;
+  /** Vừa bấm chuột trong khung hình này. */
+  clicked = false;
+  /** Đang ngắm: rê chuột là xoay, không cần giữ nút. */
+  free = false;
 
   constructor(canvas: HTMLCanvasElement) {
     addEventListener('keydown', (e) => {
@@ -14,8 +18,8 @@ export class Input {
     });
     addEventListener('keyup', (e) => this.held.delete(e.code));
     addEventListener('blur', () => this.held.clear());
-    canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); canvas.focus(); });
-    canvas.addEventListener('pointermove', (e) => { if (e.buttons) { this.dragX += e.movementX; this.dragY += e.movementY; } });
+    canvas.addEventListener('pointerdown', (e) => { this.clicked = true; canvas.setPointerCapture(e.pointerId); canvas.focus(); });
+    canvas.addEventListener('pointermove', (e) => { if (e.buttons || this.free) { this.dragX += e.movementX; this.dragY += e.movementY; } });
     canvas.addEventListener('wheel', (e) => { this.wheel += e.deltaY; }, { passive: true });
   }
 
@@ -25,5 +29,5 @@ export class Input {
   get moveX() { return +this.down('KeyD', 'ArrowRight') - +this.down('KeyA', 'ArrowLeft'); }
   get moveZ() { return +this.down('KeyS', 'ArrowDown') - +this.down('KeyW', 'ArrowUp'); }
   /** Gọi ở cuối mỗi khung hình. */
-  endFrame() { this.pressed.clear(); this.dragX = this.dragY = this.wheel = 0; }
+  endFrame() { this.pressed.clear(); this.clicked = false; this.dragX = this.dragY = this.wheel = 0; }
 }

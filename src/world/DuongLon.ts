@@ -30,11 +30,15 @@ class Quads {
   get empty() { return !this.p.length; }
 }
 
+const flat = (k: number) => new T.MeshPhongMaterial({ vertexColors: true, side: T.DoubleSide, specular: '#000000', shininess: 38, polygonOffset: true, polygonOffsetFactor: -k, polygonOffsetUnits: -k * 2 });
+const ground = flat(1), paint = flat(3);
+/** Trời mưa thì mặt đường sẫm và bóng lên. */
+export function wetRoads(k: number) { for (const m of [ground, paint]) { m.color.setScalar(1 - 0.4 * k); m.specular.set('#aebccc').multiplyScalar(k * 0.9); } }
+
 /** Mặt đường, vỉa hè, vạch sơn, cầu, đường băng. Mỗi con đường một mesh để khuất thì khỏi vẽ. */
 export function buildRoads(collision: Collision): T.Group {
   const group = new T.Group(), { roads } = field();
-  const flat = (k: number) => { const m = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -k, polygonOffsetUnits: -k * 2 }); return m; };
-  const ground = flat(1), paint = flat(3), solid = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
+  const solid = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
   // Mỗi ngã rẽ: đường nào đi vào, để cắt vỉa hè và vạch sơn đúng chỗ.
   const ends = new Map<string, Road[]>();
   for (const r of roads) for (const n of [r.a, r.b]) ends.set(n, [...(ends.get(n) ?? []), r]);

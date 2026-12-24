@@ -103,3 +103,33 @@ h3 { margin: 16px 0 4px; font-size: 17px; color: #ffd23f; }
 @keyframes dim { from { opacity: 0; } }
 @media (max-width: 740px) { #boil { top: auto; bottom: 150px; } }
 @media (prefers-reduced-motion: reduce) { .shake, #stack i { animation: none; } }
+/* Điện thoại */
+#phone { position: fixed; right: 26px; bottom: 26px; width: 318px; padding: 16px 16px 14px; border: 3px solid #0b0d16; border-radius: 34px; background: linear-gradient(165deg, #2b3566, #7a2f55 70%, #c9573f); box-shadow: 0 0 0 5px #23273a, 0 18px 50px #000a; animation: rise 0.22s ease-out; z-index: 5; }
+@keyframes rise { from { transform: translateY(60px); opacity: 0; } }
+#phone header { display: flex; justify-content: space-between; align-items: baseline; padding: 0 6px; }
+#phonetime { font-size: 26px; font-variant-numeric: tabular-nums; }
+#phonenote { font-size: 13px; }
+#phonetask { margin: 8px 0 12px; padding: 9px 12px; border-radius: 14px; background: #0006; font-size: 14px; line-height: 1.4; }
+#apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; margin-bottom: 12px; }
+#apps button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 0; padding: 0; border: 0; border-radius: 14px; background: none; color: #fff; font-size: 12px; font-weight: 500; line-height: 1.2; }
+#apps svg { width: 50px; height: 50px; padding: 11px; border-radius: 15px; background: var(--c); fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#apps button:hover svg { filter: brightness(1.18); }
+#phone > button { display: block; margin: 0 auto; }
+/* Máy ảnh */
+.photo :is(#quest, #top, #keys, #hint, #speed, #region, #trip, #wanted, #nitro, #toast, .bubble, #minimap, #status) { visibility: hidden; }
+#camera > i { position: fixed; inset: 9% 14%; border: 2px solid #fff9; border-radius: 6px; background: linear-gradient(#fff3, #fff3) 33.3% 0 / 1px 100% no-repeat, linear-gradient(#fff3, #fff3) 66.6% 0 / 1px 100% no-repeat, linear-gradient(#fff3, #fff3) 0 33.3% / 100% 1px no-repeat, linear-gradient(#fff3, #fff3) 0 66.6% / 100% 1px no-repeat; pointer-events: none; }
+#camera.lock > i { border-color: #ffd23f; box-shadow: 0 0 0 2px #ffd23f66; }
+#aimname { position: fixed; left: 50%; top: 4%; transform: translateX(-50%); margin: 0; padding: 4px 16px; border-radius: 10px; background: #0009; font-weight: 600; pointer-events: none; }
+#camera .row { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; }
+#polaroid { position: fixed; right: 30px; bottom: 90px; margin: 0; padding: 10px 10px 6px; width: 250px; background: #fffaf0; color: #3a2a20; text-align: center; font-weight: 600; font-size: 14px; box-shadow: 0 10px 30px #0009; rotate: 4deg; animation: drop 3.4s ease both; pointer-events: none; }
+#polaroid img { display: block; width: 100%; margin-bottom: 4px; }
+@keyframes drop { 0% { transform: translateY(80px); opacity: 0; } 12%, 85% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+#flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+/* Tên chương */
+#chapter { position: fixed; left: 0; right: 0; top: 24%; display: grid; justify-items: center; gap: 4px; padding: 22px 20px 26px; text-align: center; background: linear-gradient(90deg, #0000, #1a0a12e0 25%, #1a0a12e0 75%, #0000); animation: title 5.5s ease both; pointer-events: none; }
+#chapter small { font-size: 18px; color: #ffd98a; }
+#chapter b { font-size: 44px; line-height: 1.15; color: #ffd23f; }
+#chapter span { max-width: 560px; font-size: 17px; }
+@keyframes title { 0% { opacity: 0; transform: translateY(14px); } 9%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; visibility: hidden; } }
+#cross { display: none; position: fixed; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 4px #000; background: radial-gradient(#ff4d3d 2px, #0000 3px); pointer-events: none; }
+.aim #cross { display: block; }

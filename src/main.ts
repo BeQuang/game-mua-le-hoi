@@ -72,6 +72,8 @@ const wide = new TheGioi({ state, send: (c) => send(c), world, player, ui, sound
 village.outside = () => wide.bubble();
 wide.fade = (text, half) => village.ui.fade(text, half);
 wide.reward = (title, coins, note) => { sound.win(); village.ui.pass(title, coins, true, note); };
+wide.anh.shoot = () => { renderer.render(scene, view.camera); return renderer.domElement.toDataURL('image/jpeg', 0.9); };
+wide.celebrate = () => effects.fireworks(24);
 // Mở game là đứng lại đúng chỗ lần trước.
 if (state.rong.at) wide.warp(...state.rong.at);
 /** Có bảng nào đang mở, của mùa Tết, của phố làng hoặc của hội làng. */
@@ -225,7 +227,7 @@ const nearest = () => things().filter((t) => near(t) < t.reach)
 function interact() {
   sound.unlock();
   if (ui.talking) ui.next();
-  else if (!busy() && midnight === null && !village.hook()) nearest()?.act();
+  else if (!busy() && midnight === null && !wide.vui.hook() && !village.hook()) nearest()?.act();
 }
 
 /** Những nơi cần tới, để đặt mũi tên chỉ đường. */
@@ -268,7 +270,10 @@ function update(dt: number) {
   if (input.hit('KeyB') && !ui.busy && !festival.busy && midnight === null) village.toggleBook();
   if (input.hit('KeyN') && !ui.busy && !village.busy && !festival.busy) wide.ban.toggle();
   if (input.hit('Escape')) { ui.escape(); village.ui.escape(); festival.escape(); wide.escape(); }
-  if (!busy() && midnight === null) { if (input.hit('KeyJ')) wide.jobKey(); if (input.hit('KeyG')) wide.gara.call(); if (input.hit('KeyP')) wide.gara.heroes(); }
+  if (wide.anh.on && (input.hit('Enter') || input.hit('Space'))) wide.anh.take();
+  if (input.hit('KeyC') && midnight === null && (wide.anh.on || (!busy() && !wide.vui.busy))) wide.anh.toggle();
+  if (input.hit('KeyT') && midnight === null && (wide.phone.open || !busy()) && !wide.vui.busy) wide.phone.toggle();
+  if (!busy() && !wide.vui.busy && midnight === null) { if (input.hit('KeyJ')) wide.jobKey(); if (input.hit('KeyG')) wide.gara.call(); if (input.hit('KeyP')) wide.gara.heroes(); }
   if (input.hit('KeyR') && !busy() && midnight === null) { if (wide.driving) wide.leave(); player.reset(); }
   if (input.hit('F3')) { showDebug = !showDebug; debugLines.visible = showDebug; ui.debug(showDebug ? '' : null); }
   for (let n = 1; n <= 7; n++) if (input.hit(`Digit${n}`)) ui.digit(n);
@@ -281,6 +286,8 @@ function update(dt: number) {
   world.update(dt, time, sky.night, player.pos, view.camera, sky.light, sky.horizon);
   view.update(dt, festival.focus ?? player.pos, input, world);
   sky.target = Math.max(darkness(state.village.clock), festival.dim);
+  wide.weather(dt, sky.night);
+  Object.assign(sky, { gloom: wide.troi.level.may, haze: wide.troi.level.suong, flash: wide.troi.flash });
   sky.update(dt, player.pos);
   sky.syncFog(scene);
   decor.update(time, sky.night);
@@ -353,21 +360,35 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 
-if (state.step === 'gap-ong' && !state.village.stamps.length) ui.toast('Muốn có xu thì giúp người có dấu ! trên đầu. Bấm N xem bản đồ.', 7);
+if (state.step === 'gap-ong' && !state.village.stamps.length) ui.toast('Muốn có xu thì giúp người có dấu ! trên đầu. Bấm N xem bản đồ, bấm T mở điện thoại.', 7);
 /** Máy yếu thì tự giảm dần: bớt cỏ và độ nét, rồi tắt bóng đổ. */
 function adapt(dt: number) {
   slow = fps < 34 && document.hasFocus() ? slow + dt : Math.max(0, slow - dt);
-  if (slow < 5 || !quality) return;
+  if (slow < 5 || !quality || !auto) return;
   slow = 0;
-  quality--;
-  world.nature.density(quality ? 0.55 : 0.2);
-  world.land.reach = quality ? 0.7 : 0.45;
-  sky.sun.shadow.mapSize.setScalar(1536);
-  sky.sun.castShadow = quality > 0;
+  setQuality(quality - 1);
+}
+
+/** Mức đồ hoạ 0 đến 2; `auto` là để máy tự giảm khi giật. */
+let auto = true;
+function setQuality(q: number) {
+  quality = q; slow = 0;
+  world.nature.density([0.2, 0.55, 1][q]);
+  world.land.reach = [0.45, 0.7, 1][q];
+  sky.sun.shadow.mapSize.setScalar(q === 2 ? 2048 : 1536);
+  sky.sun.castShadow = q > 0;
   sky.sun.shadow.map?.dispose();
   sky.sun.shadow.map = null;
   resize();
 }
+wide.phone.settings = () => {
+  const again = () => wide.picker('Cài đặt', 'Máy chạy giật thì giảm bớt ở đây.', wide.phone.settings());
+  return [
+    ...['Đồ hoạ nhẹ', 'Đồ hoạ vừa', 'Đồ hoạ đẹp'].map((text, q) => ({ text, note: ['Tắt bóng đổ, bớt cỏ, chạy nhẹ nhất', 'Bóng đổ vừa, cây cỏ vừa', 'Đủ bóng đổ, cỏ dày, nhìn xa'][q], tag: quality === q ? 'Đang dùng' : 'Chọn', off: quality === q, act: () => { auto = false; setQuality(q); again(); } })),
+    { text: 'Tự giảm khi máy chậm', note: `Đang chạy khoảng ${fps.toFixed(0)} hình một giây`, tag: auto ? 'Đang bật' : 'Đang tắt', act: () => { auto = !auto; again(); } },
+    ...([['Đường vắng', 8], ['Đường vừa', 20], ['Đường đông', 32]] as const).map(([text, n]) => ({ text, note: `${n} xe chạy quanh bạn`, tag: wide.busyRoad === n ? 'Đang dùng' : 'Chọn', off: wide.busyRoad === n, act: () => { wide.busyRoad = n; again(); } })),
+  ];
+};
 
 let last = performance.now();
 renderer.setAnimationLoop((now) => {

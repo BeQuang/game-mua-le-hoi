@@ -1,5 +1,8 @@
 /** Âm thanh tự tổng hợp bằng Web Audio, không cần tệp nhạc. */
 const SCALE = [62, 64, 66, 69, 71, 74, 76, 78, 81]; // Rê ngũ cung
+/** Đài phát thanh trên xe: mỗi đài một kiểu nhạc tự soạn. */
+export const STATIONS = ['Tắt đài', 'Dân Ca 88.8', 'Bolero Đêm 91', 'Vina Remix 99.9', 'Lofi Trà Đá 102'];
+const CHORDS: Record<number, number[]> = { 2: [57, 62, 64, 57], 3: [57, 53, 60, 55], 4: [62, 59, 55, 57] };
 const MELODY = [5, 4, 3, 4, 5, 7, 6, -1, 5, 6, 7, 8, 7, 5, -1, -1, 4, 5, 3, 2, 3, 4, 2, -1, 0, 2, 3, 4, 3, 2, 3, -1];
 
 export class Sound {
@@ -10,6 +13,10 @@ export class Sound {
   private beat = 0;
   private nextBeat = 0;
   private fire?: GainNode;
+  private rain?: GainNode;
+  /** Đài đang mở: 0 là tắt, chỉ nghe nhạc nền. */
+  station = 0;
+  private bar = 0;
 
   constructor() {
     try { this.muted = localStorage.getItem('lang-mua-hoi.tat-tieng') === '1'; } catch { this.muted = false; }
@@ -34,6 +41,10 @@ export class Sound {
       this.fire = ac.createGain();
       this.fire.gain.value = 0;
       src.connect(low).connect(this.fire).connect(this.out);
+      const high = ac.createBiquadFilter(), soft = ac.createBiquadFilter();
+      high.type = 'highpass'; high.frequency.value = 900; soft.type = 'lowpass'; soft.frequency.value = 6500;
+      this.rain = ac.createGain(); this.rain.gain.value = 0;
+      src.connect(high).connect(soft).connect(this.rain).connect(this.out);
       src.start();
     } catch { this.ac = undefined; }
   }
@@ -48,6 +59,7 @@ export class Sound {
   update(fire: number, festive: boolean, quiet = false) {
     if (!this.ac || this.ac.state !== 'running') return;
     this.fire?.gain.setTargetAtTime(fire * 0.05, this.ac.currentTime, 0.2);
+    if (this.station) { this.radio(); return; }
     if (quiet) { this.nextBeat = this.ac.currentTime + 0.3; return; }
     const t = this.ac.currentTime, step = festive ? 0.21 : 0.42;
     if (this.nextBeat < t - 1) this.nextBeat = t;
@@ -59,6 +71,49 @@ export class Sound {
       this.beat++;
       this.nextBeat += step;
     }
+  }
+
+  /** Tiếng mưa rơi đều, và sấm gần hay xa. */
+  rainfall(k: number) { if (this.ac && this.rain) this.rain.gain.setTargetAtTime(k * 0.085, this.ac.currentTime, 0.5); }
+  thunder(far: number) { if (this.ac) { const v = 0.5 / (0.6 + far); this.drum(this.ac.currentTime, v, 60); this.hiss(2.2, 420, v * 0.9); } }
+  tune(step = 1) { this.station = (this.station + step + STATIONS.length) % STATIONS.length; this.bar = 0; this.nextBeat = 0; this.hiss(0.25, 3000, 0.06); return STATIONS[this.station]; }
+  private radio() {
+    const t = this.ac!.currentTime, s = this.station, step = [0, 0.27, 0.36, 0.117, 0.19][s];
+    if (this.nextBeat < t - 1) this.nextBeat = t;
+    while (this.nextBeat < t + 0.12) {
+      const at = this.nextBeat + (s === 4 && this.bar % 2 ? 0.045 : 0), b = this.bar++, r = Math.abs(Math.sin((b % 64) * 12.9898 + s * 78.2) * 43758.5453) % 1, beat = b % 16, root = (CHORDS[s] ?? [62])[Math.floor(b / 16) % 4];
+      this.nextBeat += step;
+      if (s === 1) {
+        const n = MELODY[b % MELODY.length];
+        if (n >= 0) { this.pluck(SCALE[n], at, 0.075); if (r > 0.6) this.pluck(SCALE[Math.max(0, n - 2)], at + step / 2, 0.04, 0.6); }
+        if (beat % 8 === 0) this.pluck(50, at, 0.07, 2); if (beat % 4 === 2) this.drum(at, 0.05, 480);
+        continue;
+      }
+      const chord = [root, root + (root % 12 === 5 || root % 12 === 0 || root % 12 === 7 ? 4 : 3), root + 7];
+      if (s === 2) {
+        // Điệu bolero: bùm, chát chát bùm.
+        if ([0, 6, 8, 14].includes(beat)) this.drum(at, 0.16, 110);
+        if ([3, 4, 11, 12].includes(beat)) this.hiss(0.06, 5200, 0.035);
+        if (beat % 2 === 0) this.pluck(chord[(beat / 2) % 3], at, 0.05, 1.4);
+        if (beat % 4 === 0) this.pluck(root - 12, at, 0.07, 1.5);
+        if (r > 0.5 && beat % 2 === 0) this.pluck(chord[Math.floor(r * 30) % 3] + 12 + (r > 0.85 ? 2 : 0), at, 0.06, 1.8);
+      } else if (s === 3) {
+        if (beat % 4 === 0) this.drum(at, 0.4, 150); if (beat % 4 === 2) this.hiss(0.06, 9000, 0.06); if (beat % 8 === 4) this.hiss(0.14, 4200, 0.1);
+        if (beat % 4 !== 0) this.synth(root - 24, at, step * 0.9, 0.075, 420);
+        if ([0, 3, 6, 10, 12].includes(beat)) this.synth(chord[Math.floor(r * 30) % 3] + 12, at, step * 1.6, 0.032, 2600);
+      } else {
+        if ([0, 7, 10].includes(beat)) this.drum(at, 0.22, 95); if (beat === 4 || beat === 12) this.hiss(0.16, 2600, 0.07); if (beat % 2 === 0) this.hiss(0.03, 7000, 0.014);
+        if (beat === 0 || beat === 10) for (const c of chord) this.synth(c, at, step * 6, 0.02, 700);
+        if (r > 0.62) this.pluck(SCALE[Math.floor(r * 97) % 8], at, 0.045, 1.6);
+      }
+    }
+  }
+  private synth(note: number, at: number, length: number, volume: number, cut: number) {
+    const ac = this.ac!, o = ac.createOscillator(), f = ac.createBiquadFilter(), a = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.value = 440 * 2 ** ((note - 69) / 12);
+    f.type = 'lowpass'; f.frequency.setValueAtTime(cut, at); f.frequency.exponentialRampToValueAtTime(cut * 0.4, at + length);
+    a.gain.setValueAtTime(0.0001, at); a.gain.exponentialRampToValueAtTime(volume, at + 0.015); a.gain.exponentialRampToValueAtTime(0.0001, at + length);
+    o.connect(f).connect(a).connect(this.out!); o.start(at); o.stop(at + length + 0.05);
   }
 
   private motor?: { o: OscillatorNode; o2: OscillatorNode; g: GainNode; f: BiquadFilterNode };
@@ -79,6 +134,9 @@ export class Sound {
     m.g.gain.setTargetAtTime(hum ? 0.028 + k * 0.03 : 0, t, 0.12);
   }
   crash(force: number) { if (this.ac) { const v = Math.min(0.5, 0.08 + force * 0.018); this.drum(this.ac.currentTime, v, 120); this.hiss(0.3, 3200, v * 0.6); } }
+  shutter() { this.hiss(0.05, 6000, 0.18); if (this.ac) this.drum(this.ac.currentTime + 0.07, 0.12, 700); }
+  /** Nhạc hộp của đu quay. */
+  box(i: number) { if (this.ac) this.pluck([74, 78, 81, 78, 76, 79, 83, 79, 74, 81, 86, 81][((i % 12) + 12) % 12], this.ac.currentTime, 0.05, 0.9); }
   whistle() { this.seq([93, 95, 93], 0.12, 0.09); }
   siren(k: number) { if (this.ac) { this.pluck(79, this.ac.currentTime, 0.05 * k, 0.6); this.pluck(74, this.ac.currentTime + 0.55, 0.05 * k, 0.6); } }
   door() { if (this.ac) { this.drum(this.ac.currentTime, 0.18, 170); this.hiss(0.08, 1800, 0.08); } }

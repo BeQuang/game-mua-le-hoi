@@ -126,6 +126,14 @@ function build(): Layout {
   }
   for (const [x, z] of [[62, 330], [74, 342], [60, 348], [-52, 352], [-66, 344]]) { put('nha-noi', x, z, rnd() * 6, { y: SEA, round: 4.6 }); taken.add(x, z, 8); }
   put('ruong-bau', 4, 326, 0.4);
+  // Khu vui chơi Sóng Xanh: vòng quay và đu quay phần động nằm trong `KhuVui`.
+  big('vong-quay-chan', -319, 310, HALF_PI, 12, 4.4, 0.36, { box: [14, 0.36, 6.4] }); addPlatform({ x: -319, z: 310, w: 16, d: 7, ry: HALF_PI, y: bigHeight(-319, 310) + 0.36 });
+  taken.add(-319, 310, 10); taken.add(-303, 315, 8); taken.add(-306, 298, 7);
+  put('cong-vui', -294, 305, HALF_PI); taken.add(-294, 305, 7);
+  for (const s of [-1, 1]) put('cong-vui', -294, 305, HALF_PI, { m: 'den-pho', z: 305 + s * 7.6, s: 1, round: 0.3 });
+  for (const [x, z, ry] of [[-300, 302, 0.4], [-311, 319, 2.2], [-298, 309, 1.2]] as const) { put('xe-banh-mi', x, z, ry, { box: [1.8, 2, 1.1], small: true }); taken.add(x, z, 2); }
+  spots.push({ x: -302, z: 305, region: 'bien' }, { x: -309, z: 309, region: 'bien' }, { x: -307, z: 302, region: 'bien' });
+  big('rap-xiec', 30, 491, Math.PI * 0.75, 12, 12, 9, { box: undefined, round: 9.1 }); taken.add(30, 491, 12);
 
   // ===== ĐỒI CHÈ, SÂN BAY =====
   put('coi-xay', 262, -326, -0.6, { round: 2.6 }); taken.add(262, -326, 5); put('coi-xay', 172, -338, 0.4, { round: 2.6 }); taken.add(172, -338, 5);

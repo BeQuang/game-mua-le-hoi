@@ -17,6 +17,8 @@ export class Player {
   spring = 1;
   /** Tài riêng của nhân vật đang chọn. */
   gift = { run: 1, jump: 1, swim: 1 };
+  /** Đang ngồi trò chơi hoặc ngắm bắn: chỗ khác lo việc đặt vị trí. */
+  busy = false;
   /** Đang bung dù. */
   chute = false;
   private canopy = new T.Group();
@@ -59,6 +61,14 @@ export class Player {
     this.canopy.visible = this.chute;
   }
 
+  /** Giữ người chơi ở đúng một chỗ, đứng hoặc ngồi. */
+  hold(x: number, y: number, z: number, heading: number, sit = false) {
+    Object.assign(this.body, { x, y, z, heading, vy: 0, speed: 0, grounded: true });
+    this.pos.copy(this.body); this.root.position.copy(this.pos); this.root.rotation.set(0, heading, 0);
+    this.person.position.set(0, 0, 0); this.person.rotation.set(0, 0, 0);
+    if (sit) this.person.sit(0, 0.4); else this.person.pose(0, 0);
+  }
+
   reset() { this.body = spawnBody(this.world.map); }
 
   wear(look: Look) {
@@ -70,6 +80,7 @@ export class Player {
 
   update(dt: number, input: Input, cameraYaw: number, locked: boolean) {
     if (this.mount) return this.ride(dt);
+    if (this.busy) return;
     if (this.chute) return this.float(dt, input, cameraYaw, locked);
     const mx = locked ? 0 : input.moveX, mz = locked ? 0 : input.moveZ, sin = Math.sin(cameraYaw), cos = Math.cos(cameraYaw);
     const b = this.body;
