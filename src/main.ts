@@ -30,6 +30,7 @@ const sound = new Sound();
 const ui = new UI({ interact: () => interact(), mute: () => toggleSound() });
 const renderer = new T.WebGLRenderer({ canvas: ui.canvas, antialias: true });
 renderer.shadowMap.enabled = true;
+renderer.shadowMap.autoUpdate = false; // vòng lặp vẽ tự ra lệnh, hai khung hình một lần
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 const scene = new T.Scene();
@@ -382,7 +383,7 @@ function setQuality(q: number) {
   sky.sun.shadow.mapSize.setScalar(q === 2 ? 2048 : 1536);
   sky.sun.castShadow = q > 0;
   sky.sun.shadow.map?.dispose();
-  sky.sun.shadow.map = null;
+  sky.sun.shadow.map = null; renderer.shadowMap.needsUpdate = true;
   resize();
 }
 wide.phone.settings = () => {
@@ -394,15 +395,17 @@ wide.phone.settings = () => {
   ];
 };
 
-let last = performance.now();
+let last = performance.now(), khung = 0;
 renderer.setAnimationLoop((now) => {
   const real = Math.max(0.001, (now - last) / 1000);
   last = now;
   fps += (1 / real - fps) * 0.05;
   update(Math.min(0.05, real));
   adapt(Math.min(0.1, real));
+  // Bóng đổ vẽ lại cả làng thêm một lần nữa, nên chỉ làm ở khung hình lẻ, mắt không nhận ra.
+  renderer.shadowMap.needsUpdate ||= (khung++ & 1) === 0;
   renderer.render(scene, view.camera);
 });
 
 // Chỉ có khi phát triển: gõ `game` trong Console để thử nhanh.
-if (import.meta.env.DEV) Object.assign(window, { game: { wide, input, village, festival, sky, ui, player, view, renderer, world, state, send, chicken, update, things, targets, stop: () => renderer.setAnimationLoop(null), draw: () => renderer.render(scene, view.camera), info: renderer.info } });
+if (import.meta.env.DEV) Object.assign(window, { game: { wide, input, village, festival, sky, ui, player, view, renderer, world, state, send, chicken, update, things, targets, stop: () => renderer.setAnimationLoop(null), draw: () => (renderer.shadowMap.needsUpdate = true, renderer.render(scene, view.camera)), info: renderer.info } });

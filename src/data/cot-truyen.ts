@@ -1,8 +1,9 @@
 import type { Look } from '../entities/Person';
+import type { CanhId } from './phim.ts';
 import type { ThoiTietId } from './thoi-tiet.ts';
 import type { XeId } from './xe.ts';
 
-/** CỐT TRUYỆN ba phần, 24 chương đi qua khắp các vùng: Trống đồng mất tích, Bốn linh vật, Ba người một phi vụ. Thêm chương, sửa lời thoại ở đây. */
+/** CỐT TRUYỆN bốn phần, 30 chương đi qua khắp các vùng: Trống đồng mất tích, Bốn linh vật, Ba người một phi vụ, Mảnh sao rơi. Thêm chương, sửa lời thoại ở đây. */
 export type Diem = [x: number, z: number];
 export interface Chung {
   /** Dòng nhắc việc hiện trên màn hình. */
@@ -14,12 +15,21 @@ export interface Chung {
   troi?: ThoiTietId;
   /** Dựng cảnh ban đêm cho bước này, đồng hồ trong game vẫn chạy bình thường. */
   dem?: boolean;
+  /** Bước này diễn ra trên Mặt Trăng. */
+  trang?: boolean;
 }
 export type Buoc = Chung & (
   | { k: 'gap'; who: string; at: Diem; lines: string[] }
   | { k: 'toi'; at: Diem; r?: number; giay?: number; di?: 'bo' | 'nuoc' }
   | { k: 'lam'; at: Diem[]; label: string; thay: string[]; model?: string }
-  | { k: 'nhat'; at: [number, number, number][]; model: string }
+  /** Nhặt đồ lơ lửng cách mặt đất (hoặc mặt nước) bao nhiêu mét; `day` là tính từ đáy biển. */
+  | { k: 'nhat'; at: [number, number, number][]; model: string; day?: boolean }
+  /** Bay lên Mặt Trăng hoặc bay về. */
+  | { k: 'trang'; len: boolean }
+  /** Quay một cảnh đóng thế, được từ `sao` sao. */
+  | { k: 'phim'; canh: CanhId; sao: number }
+  /** Chơi một trò, được từ `diem` điểm. */
+  | { k: 'tro'; id: string; diem: number; at: Diem }
   | { k: 'theo'; xe: XeId; tu: Diem; den: Diem }
   | { k: 'duoi'; xe: XeId; tu: Diem; qua: Diem[]; giu: number }
   | { k: 'thoat'; sao: number }
@@ -60,6 +70,8 @@ export const VAI: Record<string, Look> = {
   'Bà Nguyệt': { outfit: 'ao-dai', top: '#4a2a6b', bottom: '#f5f1e6', accent: '#ffd23f', hair: 'bui' },
   'Bác Bảy Bảo Vệ': { top: '#2f3a55', bottom: '#1f2a44', hat: 'canh-chuon', hatColor: '#1f2a44', beard: true },
   'Sáu Lươn': { top: '#6b2f8a', bottom: '#1e1b22', hat: 'canh-chuon', hatColor: '#ffd23f', beard: true },
+  'Bông thợ máy': { top: '#ff8a5a', bottom: '#3a4660', hat: 'bao-hiem', hatColor: '#f4f2ec', hair: 'dai' },
+  'Chú Cuội': { outfit: 'ba-ba', top: '#7a5a3a', bottom: '#4a3826', hat: 'khan', hatColor: '#c9304b', sash: '#ffd23f' },
   'Đại uý Thắng': { top: '#5f8f4a', bottom: '#3f5f34', hat: 'bao-hiem', hatColor: '#5f8f4a' },
 };
 
@@ -200,5 +212,46 @@ export const TRUYEN: Chuong[] = [
     { k: 'cho', who: 'Bà Nguyệt', at: [214, 779], den: [32, 40], muon: { xe: 'xe-con', at: [206, 782, -1.9] }, task: 'Chở Bà Nguyệt về làng', noi: ['Lâu rồi tôi mới ngồi xe mà mở cửa kính như vầy.', 'Phố đèn đẹp quá. Tôi ở kế bên mà chưa bao giờ ra coi.', 'Tôi tính mở cửa mê cung cho con nít vô chơi, khỏi bán vé. Cậu thấy được không?', 'Kia là Phố Cổ hả? Lát nữa tôi ghé trả mặt nạ cho Ông Tám.', 'Nghe kìa... tiếng trống. Lần này tôi được nghe gần rồi.'] },
     { k: 'gap', who: 'Cụ Từ giữ đình', at: [6, 2], task: 'Đưa Bà Nguyệt tới gặp Cụ Từ', lines: ['Bà Nguyệt phải không? Ngày xưa bên kia sông có con bé hay đứng nghe trống, ông nhớ chớ.', 'Vô đây, ngồi mâm trên. Hội làng mà thiếu một người là chưa đủ vui.', 'Còn ba đứa cháu, một đứa lái xe, một đứa cầm bút, một đứa gan lì. Ông tự hào lắm!'] },
     { k: 'lam', at: [[2, 5]], label: 'Đánh trống', model: 'trong-dong', task: 'Đánh hồi trống khai hội', thay: ['TÙNG! TÙNG! TÙNG! Khèn, chiêng, trống cùng vang lên. Hội này đủ mặt mười bảy vùng.'] },
+  ] },
+  // ----- PHẦN BỐN: MẢNH SAO RƠI -----
+  { ten: 'Trăng nháy mắt', mo: 'Đêm rằm, mặt trăng chớp tắt ba cái. Cả làng tưởng mình hoa mắt.', xu: 34, buoc: [
+    { k: 'gap', who: 'Cụ Từ giữ đình', at: [6, 2], task: 'Cụ Từ thấy chuyện lạ trên trời', lines: ['Cháu coi kìa, tối qua mặt trăng chớp tắt y như bóng đèn sắp cháy! Tám mươi năm nay ông chưa thấy bao giờ.', 'Có ba vệt sáng rớt xuống nữa. Một vệt về phía đảo phim, một vệt xuống biển, còn một vệt rớt đâu bên bãi tên lửa.', 'Bên bãi phóng có cô thợ máy tên Bông, rành chuyện trên trời lắm. Cháu qua hỏi giùm ông nghen.'] },
+    { k: 'toi', at: [640, 742], r: 22, task: 'Qua Bãi Phóng Sao Vàng' },
+    { k: 'gap', who: 'Bông thợ máy', at: [637, 762], task: 'Gặp Bông thợ máy', lines: ['Bạn cũng thấy hả? Máy dò của mình kêu cả đêm. Có người trên Mặt Trăng đang gửi tín hiệu xuống!', 'Mà nghe được có khúc đầu: "Alô... dưới đó... có ai không..." rồi tắt ngúm. Chắc dây ăng ten bị vệt sáng làm đứt.', 'Bạn coi giúp mình ba chỗ dây quanh bãi nha, tìm được mảnh gì sáng sáng thì lụm luôn.'] },
+    { k: 'lam', at: [[668, 752], [676, 782], [630, 796]], label: 'Nối dây', task: 'Nối lại dây ăng ten', thay: ['Nối xong! Loa kêu rè rè.', 'Dây này bị cháy sém, còn ấm. Vệt sáng rớt gần lắm rồi.', 'Có một cái hố nhỏ, dưới đáy có gì lấp lánh!'] },
+    { k: 'nhat', at: [[627, 800, 0.5]], model: 'manh-sao', task: 'Lấy mảnh sao trong hố', sau: { who: 'Bông thợ máy', lines: ['Trời đất, mảnh sao thiệt! Cầm mà nó ấm như củ khoai nướng.', 'Khoan, loa có tiếng rồi: "Alô! Tui là Cuội đây! Cái cây đa của tui héo rồi, không có cây là trăng tắt luôn đó! Kiếm giùm tui ba mảnh sao với một cây đa con!"', 'Chú Cuội?! Cái ông trong chuyện cổ tích đó hả? Vậy là còn hai mảnh nữa. Mình ở đây sửa tên lửa, bạn đi tìm nha!'] } },
+  ] },
+  { ten: 'Ánh trăng đóng phim', mo: 'Có một mảnh sao đang làm đèn chiếu cho một cảnh quay.', xu: 36, buoc: [
+    { k: 'gap', who: 'Bầu Phi', at: [-470, -714], task: 'Ra đảo phim gặp Bầu Phi', lines: ['Ủa, người quen! Từ hồi bị cậu rượt chạy sút quần, tôi bỏ nghề mượn đồ, chuyển qua làm phim rồi.', 'Phim này tên "Cuội bay về trời". Mà may ghê, đêm kia tự nhiên có cục đèn từ trên trời rớt xuống, sáng đẹp mê hồn!', 'Cậu xin hả? Khó à nha. Diễn viên đóng thế của tôi mới bỏ về quê ăn cưới. Hay cậu đóng giùm hai cảnh, xong tôi đưa.'] },
+    { k: 'phim', canh: 'no', sao: 1, task: 'Gặp đạo diễn, quay cảnh Chạy qua bãi nổ' },
+    { k: 'phim', canh: 'mai', sao: 1, task: 'Gặp đạo diễn, quay cảnh Rượt trên mái nhà' },
+    { k: 'do', who: 'Bầu Phi', at: [-470, -714], task: 'Gặp Bầu Phi lấy mảnh sao', hoi: ['Diễn quá đã! Giờ thử coi cậu có thuộc chuyện không. Trong chuyện cổ tích, tại sao cây đa bay lên trời?'], chon: ['Vì gió bão thổi', 'Vì có người tưới nước không sạch', 'Vì chú Cuội gắn tên lửa'], dung: 1, sai: 'Trật rồi! Cây đa thần của Cuội phải tưới bằng nước sạch, nhớ chưa?', sau: { who: 'Bầu Phi', lines: ['Chính xác! Tưới bậy là cây bật gốc, Cuội níu rễ rồi bay theo luôn tới giờ.', 'Mảnh sao của cậu đây. Phim xong tôi mời cả làng coi, hai mươi đồng một vé... à thôi, coi miễn phí!'] } },
+  ] },
+  { ten: 'Đèn của Long Cung', mo: 'Dưới đáy vịnh, có ai đó vừa có thêm một ngọn đèn ngủ.', xu: 38, buoc: [
+    { k: 'gap', who: 'Chú Ba Khía', at: [-216, 298], task: 'Gặp Chú Ba Khía ở bến lặn', lines: ['Vệt sáng đó hả? Chú thấy rõ ràng, rớt xuống Vịnh Thuỷ Cung cái ùm, cá nhảy lên cả đàn.', 'Mà rớt xuống nước là nó bể làm ba, trôi tứ tán. Anh Sáu Lặn ở bến có thuyền chở ra đó.', 'Lặn thì nhớ canh hơi thở nghen. Gần hết hơi thì ghé mấy cột bọt khí mà thở ké.'] },
+    { k: 'nhat', day: true, at: [[-162, 602, 0.6], [-184, 590, 0.6], [-126, 600, 0.6]], model: 'manh-sao', task: 'Đi thuyền lặn, lặn xuống nhặt ba mảnh vỡ', sau: { who: 'Vua Thuỷ Tề', lines: ['Khoan! Ai lấy đèn ngủ của con gái trẫm đó?', 'À, của chú Cuội hả? Trẫm biết ổng. Hồi xưa ổng nói dóc với trẫm là trên trăng cũng có cá.', 'Thôi khách cứ cầm lên. Nhắn ổng: rằm nào trăng sáng thì nước mới lớn, đừng để đèn tắt.'] } },
+    { k: 'gap', who: 'Chú Ba Khía', at: [-216, 298], task: 'Lên bờ gặp lại Chú Ba Khía', lines: ['Ba mảnh vỡ ráp lại vừa khít kìa! Vậy là đủ ba mảnh sao rồi.', 'Còn cây đa con hả? Ngoài Đảo Trăng Rằm có cây đa cổ thụ, bà con hay chiết nhánh vô chậu. Bà Nguyệt coi vườn đó, cháu ra xin thử.'] },
+  ] },
+  { ten: 'Một chậu đa con', mo: 'Muốn trồng cây trên trăng, trước hết phải xin được cây dưới đất.', xu: 40, buoc: [
+    { k: 'gap', who: 'Bà Nguyệt', at: [118, 752], task: 'Gặp Bà Nguyệt ở cây đa Đảo Trăng Rằm', lines: ['Cậu đó à! Từ hôm đi hội về, chiều nào tôi cũng ra đây tưới cây, bà con ghé nói chuyện hoài, vui lắm.', 'Cây đa con cho Cuội? Tôi mới chiết được bốn chậu, mà lũ mèo hoang nó thấy chậu là nó nằm ngủ, đuổi không đi.', 'Cậu bắt giùm ba con mèo, tôi lựa cho cậu chậu đẹp nhất.'] },
+    { k: 'bat', con: 'meo', at: [[104, 742], [122, 738], [130, 756]], task: 'Bắt ba con mèo đang ngủ trên chậu cây' },
+    { k: 'nhat', at: [[121, 757, 0.05]], model: 'chau-da', task: 'Ôm chậu đa con', sau: { who: 'Bà Nguyệt', lines: ['Cầm cẩn thận nha, rễ nó còn non.', 'Hồi nhỏ tôi hay ngó trăng rồi tự hỏi Cuội có buồn không. Cậu gặp ổng thì nói giùm: dưới này có người nhớ ổng.'] } },
+    { k: 'cho', who: 'Bông thợ máy', at: [178, 612], den: [636, 752], muon: { xe: 'xe-jeep', at: [170, 607, 1.3] }, task: 'Chở Bông và chậu cây về bãi phóng', noi: ['Mình qua đón chậu cây nè! Chạy êm êm nha, nó say xe đó.', 'Tên lửa sửa xong rồi, mình nấu thêm nồi bánh chưng làm nhiên liệu dự phòng.', 'Bạn biết không, hồi nhỏ mình nói sẽ làm tên lửa, ai cũng cười. Trừ giáo sư Cốc.', 'Lên đó nhẹ hều, nhảy một cái là bay. Đừng có giỡn quá mà rớt chậu cây.', 'Kìa, thấy tên lửa rồi! Chuyến này giáo sư nói khỏi trả tiền vé.'] },
+  ] },
+  { ten: 'Gặp Chú Cuội', mo: 'Người nói dóc nổi tiếng nhất nước, lần này nói thật.', xu: 48, buoc: [
+    { k: 'gap', who: 'Bông thợ máy', at: [637, 762], task: 'Nghe Bông dặn dò', lines: ['Ba mảnh sao, một chậu đa, một người gan lì. Đủ đồ nghề rồi!', 'Lên tên lửa đi, gặp giáo sư Cốc là bay được liền. Lên tới nơi cứ đi về phía có đốm sáng xanh.'] },
+    { k: 'trang', len: true, task: 'Gặp giáo sư Cốc, bay lên Mặt Trăng' },
+    { k: 'gap', trang: true, who: 'Chú Cuội', at: [-746, 798], task: 'Gặp Chú Cuội', lines: ['Trời ơi có người lên thiệt! Tui ngồi đây một ngàn năm trăm năm... à không, ba trăm thôi. Tui quen miệng nói dóc.', 'Cây đa của tui héo rồi. Nó mà tắt là trăng tối thui, trẻ con dưới đó lấy gì rước đèn.', 'Mảnh sao phải chôn quanh gốc thì cây mới sống. Mà khổ cái, tối qua mưa sao băng rớt lung tung, tui cần thêm năm hạt bụi sao nữa. Nhảy cao lên mà chụp!'] },
+    { k: 'nhat', trang: true, at: [[-760, 786, 3.1], [-738, 812, 3.4], [-764, 812, 3.4], [-728, 790, 3.6], [-748, 776, 3.8]], model: 'manh-sao', task: 'Nhảy lên chụp bụi sao lơ lửng' },
+    { k: 'lam', trang: true, at: [[-752, 800], [-748, 806], [-756, 806]], label: 'Chôn mảnh sao', model: 'manh-sao', task: 'Chôn ba mảnh sao quanh gốc đa', thay: ['Mảnh sao lún xuống đất trăng, đất ấm dần lên.', 'Rễ non bắt đầu ngo ngoe rồi!', 'Chậu đa đặt vô giữa. Giờ chờ nó bén rễ.'], sau: { who: 'Chú Cuội', lines: ['Nó sống rồi! Nó sống rồi! Lần này tui nói thiệt đó!', 'Mà nó cần thêm một đêm sao băng nữa mới lớn hết. Chỗ trạm trăng có trò hứng sao, bạn hứng giùm tui một mớ nha.'] } },
+    { k: 'tro', trang: true, id: 'sao-bang', diem: 5, at: [-720, 740.5], task: 'Hứng sao băng ở trạm trăng, được 5 điểm trở lên' },
+  ] },
+  { ten: 'Đêm trăng sáng nhất', mo: 'Có những chuyện cổ tích cần người viết tiếp.', xu: 150, xe: 'truc-thang', buoc: [
+    { k: 'gap', trang: true, who: 'Chú Cuội', at: [-746, 798], task: 'Quay lại cây đa gặp Chú Cuội', lines: ['Bạn coi nè! Cây lớn cái vù, lá sáng trưng. Dưới đó chắc thấy trăng đẹp lắm!', 'Ba trăm năm nay tui ngồi đây kể chuyện cho đá nghe. Đá nghe giỏi lắm mà không có cười.'] },
+    { k: 'chon', trang: true, who: 'Chú Cuội', at: [-746, 798], task: 'Trả lời Chú Cuội', hoi: ['Bạn nè... giờ cây khoẻ rồi, tui có nên về dưới đó không?'], chon: [['Về chơi rồi lại lên, trăng cần chú', ['Ừ ha! Đi rồi về, có ai bắt mình chọn một đâu. Vậy mà tui nghĩ hoài ba trăm năm không ra.', 'Rằm tháng tám này tui xuống làng coi múa lân, tối lại về giữ cây.']], ['Ở lại, tụi con sẽ lên thăm chú', ['Nghe ấm bụng quá. Có hẹn thì chờ bao lâu cũng vui.', 'Vậy tui ở lại giữ đèn cho cả nhà. Mà nhớ đem theo bánh chưng nha!']]] },
+    { k: 'trang', len: false, task: 'Lên tên lửa về Trái Đất' },
+    { k: 'bay', dem: true, muon: { xe: 'truc-thang', at: [636, 742, -2.4] }, qua: [[600, 660, 50], [500, 560, 70], [380, 400, 80], [220, 200, 70], [80, 60, 50]], task: 'Lái trực thăng rải bụi sao dọc đường về làng' },
+    { k: 'gap', dem: true, who: 'Cụ Từ giữ đình', at: [6, 2], task: 'Về đình gặp Cụ Từ', lines: ['Cháu ngó lên trời coi! Chưa bao giờ trăng sáng dữ vậy, mà có cái cây xanh xanh trên đó nữa kìa!', 'Thằng Cuội nó khoẻ hả? Hồi nhỏ ông nội của ông nội ông kể, nó thiếu nhà ông một bữa cơm đó.', 'Cả làng chờ cháu thắp đèn. Đi thắp ba ngọn đèn trời đi, rồi mình rước đèn.'] },
+    { k: 'lam', dem: true, at: [[-6, 14], [2, 17], [10, 14]], label: 'Thắp đèn', model: 'den-ong-sao', task: 'Thắp ba ngọn đèn', thay: ['Ngọn thứ nhất cho người giữ biển.', 'Ngọn thứ hai cho người giữ đất.', 'Ngọn thứ ba cho người giữ trăng. Trên cao, mặt trăng chớp ba cái, như ai đó đang vẫy tay.'] },
   ] },
 ];

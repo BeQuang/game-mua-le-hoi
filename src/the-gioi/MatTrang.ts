@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { Person } from '../entities/Person';
+import { TRUYEN, VAI } from '../data/cot-truyen';
 import { BAI_DAP, CAO_VU_TRU, PHA_LE, TRAM, TRANG, VE_TAU, caoTrang, luoiTrang } from '../shared/mat-trang';
 import { bigHeight } from '../shared/dia-hinh';
 import type { Thing } from '../village/Village';
@@ -13,6 +14,9 @@ const LOI = [
   'Bíp bíp! Ở đây nhẹ tênh, nhảy một cái là lên tới nóc nhà luôn.', 'Bốp? Bạn đem bánh chưng lên hả? Bọn mình thèm lắm!', 'Pha lê mọc giữa mấy cái miệng hố đó. Cứ thấy ánh xanh là tới.', 'Trái đất nhìn từ đây tròn ghê. Cái chấm nhỏ xíu kia là làng của bạn đó.',
   'Hồi trước có ông tên Cuội ở đây, ngồi gốc cây nói dóc cả ngày. Giờ vắng ổng cũng buồn.', 'Tối nay có mưa sao băng nè. Hứng được thì ước, bíp!',
 ];
+/** Gốc đa của Chú Cuội, và chương truyện trồng xong cây. */
+const CAY_DA = { x: TRANG.x - 32, z: TRANG.z + 64, chuong: 28 };
+const CUOI = ['Hôm qua tui câu được con cá to bằng cái tên lửa. Thiệt mà!', 'Ngồi đây coi trái đất quay, thấy cái làng của bạn nhỏ như hạt đậu.', 'Lá đa này rụng xuống là thành sao băng đó. Lần này tui không nói dóc đâu.', 'Người sao thích nghe chuyện lắm, mà kể chuyện cười thì tụi nó bốp bốp cả buổi.', 'Tới rằm nhớ ngó lên, tui chớp trăng chào cho coi.'];
 type Chang = 'dem' | 'len' | 'cho' | 'dap';
 interface Sao { m: T.Mesh; ring: T.Mesh; x: number; z: number; y: number; floor: number; v: number }
 
@@ -36,6 +40,8 @@ export class MatTrang implements TroNho {
   private fly: { to: 'trang' | 'dat'; at: Chang; t: number; far: number; base: T.Vector3; y: number } | null = null;
   private game: { left: number; got: number; wait: number; list: Sao[] } | null = null;
   private said = 0;
+  private tree: T.Mesh = soloMesh('cay-da-trang');
+  private cuoi = new Person(VAI['Chú Cuội']);
   private pad: number;
   private seen = false;
 
@@ -68,7 +74,7 @@ export class MatTrang implements TroNho {
     const rocks = soMesh('da-mat-trang', 120), glows = soMesh('pha-le-trang', 40); let a = 0, b = 0;
     for (let k = 0; (a < 120 || b < 40) && k < 1200; k++) {
       const q = dice(k) * 6.283, r = Math.sqrt(dice(k + 0.37)) * 138, x = TRANG.x + Math.sin(q) * r, z = TRANG.z + Math.cos(q) * r, d = dice(k + 0.71);
-      if (Math.hypot(x - TRAM.x, z - TRAM.z) < 26 || Math.hypot(x - BAI_DAP.x, z - BAI_DAP.z) < 16 || PHA_LE.some(([u, v]) => Math.hypot(x - u, z - v) < 5)) continue;
+      if (Math.hypot(x - TRAM.x, z - TRAM.z) < 26 || Math.hypot(x - BAI_DAP.x, z - BAI_DAP.z) < 16 || Math.hypot(x - CAY_DA.x, z - CAY_DA.z) < 9 || PHA_LE.some(([u, v]) => Math.hypot(x - u, z - v) < 5)) continue;
       const crystal = k % 4 === 0; if (crystal ? b >= 40 : a >= 120) continue;
       const s = crystal ? 0.35 + d * 0.5 : 0.35 + d ** 3 * 3.2;
       (crystal ? glows : rocks).setMatrixAt(crystal ? b++ : a++, M.compose(V.set(x, caoTrang(x, z)! - s * 0.2, z), Q.setFromEuler(E.set(0, d * 40, 0)), S.setScalar(s)));
@@ -90,6 +96,8 @@ export class MatTrang implements TroNho {
     const halo = new T.Mesh(new T.SphereGeometry(98, 40, 24), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.BackSide, blending: T.AdditiveBlending, vertexShader: 'varying vec3 vN, vP; void main() { vN = normalize(normalMatrix * normal); vec4 p = modelViewMatrix * vec4(position, 1.0); vP = normalize(p.xyz); gl_Position = projectionMatrix * p; }', fragmentShader: 'varying vec3 vN, vP; void main() { float k = pow(max(dot(vN, vP), 0.0) * 2.6, 1.6); gl_FragColor = vec4(vec3(0.35, 0.7, 1.0) * k, k); }' }));
     this.earth.add(halo); this.moon.add(this.earth);
 
+    this.tree.material = new T.MeshBasicMaterial({ vertexColors: true, fog: false }); // cả cây tự phát sáng
+    this.tree.position.set(CAY_DA.x, caoTrang(CAY_DA.x, CAY_DA.z)!, CAY_DA.z); this.cuoi.position.set(CAY_DA.x + 5, caoTrang(CAY_DA.x + 5, CAY_DA.z - 4)!, CAY_DA.z - 4); this.moon.add(this.tree, this.cuoi);
     w.xe.add('xe-trang', TRAM.x + 17, TRAM.z + 14, 0.5);
     // Mũ kính và bình dưỡng khí, ra khỏi Trái Đất là tự đội.
     const glass = new T.Mesh(new T.SphereGeometry(0.42, 20, 14), new T.MeshLambertMaterial({ color: '#bfe6ff', transparent: true, opacity: 0.26, depthWrite: false })); glass.position.y = 1.5; this.helmet.add(soloMesh('mu-phi-hanh'), glass);
@@ -108,6 +116,7 @@ export class MatTrang implements TroNho {
     if (Math.hypot(p.x - BAI_DAP.x, p.z - BAI_DAP.z) < 7) out.push({ x: BAI_DAP.x, z: BAI_DAP.z, reach: 7, label: 'Lên tên lửa về Trái Đất', act: () => this.launch('dat') });
     this.stars.forEach((s, i) => { if (!this.w.state.rong.phaLe.includes(i) && Math.hypot(p.x - s.x, p.z - s.z) < 3.6 && p.y < s.y + 5) out.push({ x: s.x, z: s.z, reach: 3.6, weight: 3, label: 'Nhặt pha lê Mặt Trăng', act: () => this.take(i) }); });
     if (Math.hypot(p.x - TRAM.x, p.z - TRAM.z - 6.5) < 4) out.push({ x: TRAM.x, z: TRAM.z + 6.5, reach: 4, weight: 2, label: this.game ? 'Đang hứng sao băng' : 'Chơi hứng sao băng', act: () => this.start() });
+    if (this.cuoi.visible && Math.hypot(p.x - this.cuoi.position.x, p.z - this.cuoi.position.z) < 4) out.push({ x: this.cuoi.position.x, z: this.cuoi.position.z, reach: 3.5, weight: 2, label: 'Nghe Chú Cuội kể chuyện', act: () => ui.say('Chú Cuội', [CUOI[this.said++ % CUOI.length]]) });
     for (const f of this.folk) if (Math.hypot(p.x - f.m.position.x, p.z - f.m.position.z) < 2.6) out.push({ x: f.m.position.x, z: f.m.position.z, reach: 2.6, label: 'Nói chuyện với người sao', act: () => { this.w.d.sound.tickTock(); ui.say('Người sao Bíp Bốp', [LOI[this.said++ % LOI.length]]); } });
     return out;
   }
@@ -116,7 +125,7 @@ export class MatTrang implements TroNho {
   private ticket() {
     const w = this.w, n = w.state.rong.phaLe.length;
     w.picker('Giáo sư Cốc', n ? `Tên lửa nạp đầy nhiên liệu rồi. Trên đó còn ${PHA_LE.length - n} cụm pha lê chưa ai nhặt.` : 'Tôi ráp chiếc tên lửa này từ nồi bánh chưng với vỏ xe đạp. Bay thử rồi, có cháy một lần thôi!', [
-      { text: 'Bay lên Mặt Trăng', note: 'Khứ hồi, có đồ phi hành gia', tag: `${VE_TAU} xu`, off: w.state.coins < VE_TAU, act: () => { w.closePicker(); if (w.busyNow) return w.d.ui.toast('Đang dở việc, xong rồi hãy bay.'); if (w.send({ type: 'mua-ve' })) this.launch('trang'); } },
+      { text: 'Bay lên Mặt Trăng', note: 'Khứ hồi, có đồ phi hành gia', tag: w.truyen.needsMoon ? 'Miễn vé' : `${VE_TAU} xu`, off: !w.truyen.needsMoon && w.state.coins < VE_TAU, act: () => { w.closePicker(); if (w.busyNow) return w.d.ui.toast('Đang dở việc, xong rồi hãy bay.'); if (w.truyen.needsMoon || w.send({ type: 'mua-ve' })) this.launch('trang'); } },
       { text: 'Để hôm khác', note: 'Tên lửa vẫn đứng đây', tag: 'Thôi', act: () => w.closePicker() },
     ]);
   }
@@ -166,7 +175,7 @@ export class MatTrang implements TroNho {
     });
     if (g.left <= 0) this.finish();
   }
-  hud(): string | null { const f = this.fly, g = this.game; return g ? `Hứng sao băng · ${g.got} điểm · còn ${Math.ceil(g.left)}s` : f ? (f.at === 'dem' ? 'Chuẩn bị phóng' : f.at === 'dap' ? `Đang hạ cánh · cao ${Math.max(0, Math.round(f.y))} m` : `Đang bay · cao ${Math.round(f.y * (1 + f.t * 40))} m`) : this.up && !this.w.state.rong.phaLe.length && !this.w.driving ? 'Mặt Trăng · tìm pha lê sáng giữa các miệng hố' : null; }
+  hud(): string | null { const f = this.fly, g = this.game; return g ? `Hứng sao băng · ${g.got} điểm · còn ${Math.ceil(g.left)}s` : f ? (f.at === 'dem' ? 'Chuẩn bị phóng' : f.at === 'dap' ? `Đang hạ cánh · cao ${Math.max(0, Math.round(f.y))} m` : `Đang bay · cao ${Math.round(f.y * (1 + f.t * 40))} m`) : this.up && !(this.w.truyen.follow && !this.w.truyen.fresh && !this.w.truyen.done) && !this.w.state.rong.phaLe.length && !this.w.driving ? 'Mặt Trăng · tìm pha lê sáng giữa các miệng hố' : null; }
 
   update(dt: number, time: number) {
     const { player, world, view } = this.w.d, p = player.pos;
@@ -187,6 +196,10 @@ export class MatTrang implements TroNho {
     const b = this.w.driving?.body ?? player.body, dx = b.x - TRANG.x, dz = b.z - TRANG.z, d = Math.hypot(dx, dz);
     if (!this.fly && d > 124) { b.x = TRANG.x + (dx / d) * 124; b.z = TRANG.z + (dz / d) * 124; const y = caoTrang(b.x, b.z)!; if (b.y < y) b.y = y; }
     this.earth.position.set(view.camera.position.x + 260, view.camera.position.y + 215, view.camera.position.z - 560); this.earth.rotation.set(0.35, time * 0.02, 0.2);
+    // Cây lớn dần từ cành héo thành cây sáng, sau khi chơi tới chương trồng đa.
+    const [ch, step] = this.w.state.rong.story, big = ch > CAY_DA.chuong ? 1 : ch === CAY_DA.chuong && step >= 5 ? 0.35 : 0;
+    this.tree.visible = big > 0; this.tree.scale.setScalar(big + Math.sin(time * 0.8) * 0.006);
+    this.cuoi.visible = ch >= TRUYEN.length; if (this.cuoi.visible) { this.cuoi.pose(0, 0); this.cuoi.rotation.y = Math.atan2(p.x - this.cuoi.position.x, p.z - this.cuoi.position.z); if (Math.hypot(p.x - this.cuoi.position.x, p.z - this.cuoi.position.z) < 26) this.cuoi.wave(time); }
     const got = this.w.state.rong.phaLe;
     this.stars.forEach((s, i) => { s.m.visible = !got.includes(i); s.m.scale.setScalar(1.5 + Math.sin(time * 2.4 + i) * 0.08); });
     for (const f of this.folk) {

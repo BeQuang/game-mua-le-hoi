@@ -200,6 +200,7 @@ export class TheGioi {
   send = (c: Command) => {
     const was = this.state.rong.ngay.xong.length, ok = this.d.send(c), q = this.state.rong.ngay;
     if (q.xong.length > was) this.good = { left: 4.5, text: q.xong.length === 3 ? `Xong cả ba việc hôm nay! +${NGAY_XU + NGAY_DU} xu` : `Xong việc hôm nay: ${VIEC_NGAY[q.xong.at(-1)!].name(viecNgay(q.d).find((v) => v.k === q.xong.at(-1))?.n ?? 1).toLowerCase()}. +${NGAY_XU} xu (${q.xong.length}/3)` };
+    if (ok) this.truyen.onCommand(c);
     return ok;
   };
   /** Lời báo xong việc trong ngày, hiện sau bảng thưởng một chút. */

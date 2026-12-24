@@ -4,6 +4,7 @@ import { CELL, FLATS, HALF, LAKES, RUNWAY, SEA, regionAt } from '../data/the-gio
 import type { MapData } from '../data/map-thu-nghiem';
 import type { Collision } from '../shared/Collision';
 import { bigHeight, field, inVillage, N, noise, roadGap, smooth } from '../shared/dia-hinh';
+import { CAO_VU_TRU } from '../shared/mat-trang';
 import { groundHeight } from '../shared/terrain';
 import { addWorldCollision, layout, paddy, type Item } from '../shared/xay-dung';
 import { buildRoads } from './DuongLon';
@@ -331,7 +332,7 @@ export class DaiLuc {
   get cabinCount() { return this.cabins.length; }
 
   update(dt: number, time: number, dark: number, at: T.Vector3, camera: T.PerspectiveCamera, light: T.Color, sky: T.Color) {
-    night.value = smooth(dark, 0.35, 0.8);
+    night.value = at.y > CAO_VU_TRU ? 0.6 : smooth(dark, 0.35, 0.8); // trên Mặt Trăng trời đen nên đèn lúc nào cũng sáng
     const u = this.sea.uniforms;
     u.uTime.value = time; u.uLight.value.copy(light); u.uSky.value.copy(sky);
     camera.updateMatrixWorld();
