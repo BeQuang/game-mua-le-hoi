@@ -22,6 +22,7 @@ import { Effects } from './world/Effects';
 import { Sky } from './world/Sky';
 import { TetDecor } from './world/tet';
 import { World } from './world/World';
+import { gonNhe } from './world/GonNhe';
 
 await loadModels();
 
@@ -83,6 +84,7 @@ const busy = () => ui.busy || village.busy || festival.busy || wide.busy;
 const debugLines = world.debugLines();
 debugLines.visible = false;
 scene.add(sky.group, world.group, decor.group, effects.group, village.group, festival.group, wide.group, player.root, chicken, arrow, debugLines, ...villagers.map((v) => v.person), ...kids, ...markers);
+gonNhe(scene);
 
 // ----- Trạng thái chơi -----
 /** Số giây đã trôi của cảnh đếm ngược và pháo hoa; null là không có cảnh nào. */

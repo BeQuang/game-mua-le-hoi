@@ -4,6 +4,7 @@ import { MC, RAO } from './me-cung.ts';
 import type { Collision } from './Collision.ts';
 import { bigHeight, field, inVillage, noise, roadGap, toSegment, type Road } from './dia-hinh.ts';
 import { addPlatform } from './san.ts';
+import { BOM, CAN, CHO, GIENG, KHO_THOC, TRAI } from '../data/nong-trai.ts';
 import { SAN_XE } from './bong-xe.ts';
 import { TIEM_AO } from '../data/tu-do.ts';
 import { bayBia, duongNgua, KINH, MA_QUAN, QUAN_CHU_KHAO } from '../data/kinh-thanh.ts';
@@ -302,6 +303,9 @@ function build(): Layout {
   for (const [x, z] of [[-502, -692], [-455, -692], [-450, -722], [-508, -724]] as const) { put('den-duong', x, z, 0, { round: 0.2 }); spots.push({ x: x + 1.5, z, region: 'phim' }); }
   taken.add(-480, -690, 14);
   for (const [x, z, ry] of TIEM_AO) big('tiem-ao', x, z, ry, 6, 4, 4);
+  // ===== NÔNG TRẠI DÌ TƯ =====
+  big('kho-thoc', KHO_THOC.x, KHO_THOC.z, -HALF_PI, 9, 7, 5); put('sap-can', CAN.x, CAN.z, Math.PI, { box: [3.8, 1.1, 1.2] }); put('sap-can', CHO.x, CHO.z - 2.4, 0, { box: [3.8, 1.1, 1.2] }); taken.add(CHO.x, CHO.z - 2, 5);
+  put('gieng-nuoc', GIENG.x, GIENG.z, 0.3, { round: 1 }); put('bu-nhin', -505, -118.5, Math.PI, { round: 0.2 }); put('dong-rom', -481, -122, 1, { round: 1.5 }); put('dong-rom', -478, -119, 2.4, { s: 0.8, round: 1.2 }); taken.add(TRAI.x, TRAI.z, 27); taken.add(-485, -130, 14); taken.add(BOM.x, BOM.z, 3);
   // ===== SÂN BÓNG XE =====
   {
     const { x: X, z: Z, dai: D, rong: R, goc: G } = SAN_XE, vach = (x: number, z: number, ry: number, l: number) => put('vach-san', X + x, Z + z, ry, { keo: [l / 8, 1, 1], box: [l, 0.5, 4.6] });

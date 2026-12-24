@@ -22,7 +22,7 @@ const ICON: Record<string, string> = {
   nguoi: 'M12 12a4 4 0 1 0-.1 0M4 21c0-4 4-6 8-6s8 2 8 6', dua: 'M5 21V4M5 4h14l-3 4 3 4H5', choi: 'M7 8h10a5 5 0 0 1 0 10c-2 0-3-2-5-2s-3 2-5 2A5 5 0 0 1 7 8M8 11v4M6 13h4M16 12h.1M18 14h.1',
   dai: 'M4 9h16v11H4zM4 9l12-5M8 14.5a2 2 0 1 0 .1 0M14 13h4M14 16h4', anh: 'M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0-.1 0', album: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.1', mua: 'M7 14a4 4 0 0 1 0-8 5 5 0 0 1 9.600 0A4 4 0 0 1 17 14zM8 17l-1 3M12 17l-1 3M16 17l-1 3',
   mang: 'M12 20c-9-6-9-14-4-14 2 0 3 1 4 3 1-2 2-3 4-3 5 0 5 8-4 14z', thu: 'M12 13c-3 0-5 3-5 5s2 2 5 2 5 0 5-2-2-5-5-5zM5 9.500a1.500 2 0 1 0 .1 0M9.500 5a1.500 2 0 1 0 .1 0M14.500 5a1.500 2 0 1 0 .1 0M19 9.500a1.500 2 0 1 0 .1 0',
-  nang: 'M4 20V14M9 20V10M14 20V6M19 20V3M2 21h20',
+  nong: 'M12 21v-9M12 14c-5 0-7-3-7-7 5 0 7 3 7 7zM12 12c0-5 3-7 7-7 0 5-3 7-7 7zM5 21h14', nang: 'M4 20V14M9 20V10M14 20V6M19 20V3M2 21h20',
   ngay: 'M5 5h14v15H5zM5 9h14M9 3v4M15 3v4M8.5 14l2.5 2.5 4.500-4.500',
   dich: 'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.500 5M17 6h3c0 3-1 5-3.500 5M12 14v3M8 20h8M9 17h6',
   ca: 'M2 12c4-6 11-6 15 0-4 6-11 6-15 0zM17 12l5-4v8zM7 11v.2',
@@ -62,6 +62,7 @@ export class DienThoai {
     app('nang', 'Kỹ năng', '#2f8f4f', () => this.skills());
     app('ca', 'Sổ cá', '#1f8fa8', () => this.fish());
     app('ban', 'Chơi chung', '#e2574c', () => { this.close(); w.vui.chung.open(); });
+    app('nong', 'Nông trại', '#6f9a2f', () => { this.close(); w.vui.nong.xem(); });
     app('nha', 'Nhà đất', '#1f7f5a', () => { this.close(); w.vui.nha.list(); });
     app('dai', 'Đài', '#2a9d95', () => this.radio());
     app('mua', 'Thời tiết', '#4b86c2', () => this.weather());

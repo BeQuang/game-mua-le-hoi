@@ -306,6 +306,8 @@ export class TheGioi {
     sound.rainfall(wet * (inside ? 0.35 : 1));
   }
   private wet = 0;
+  /** Đang mưa to cỡ nào, 0 là tạnh. */
+  get mua() { return this.wet; }
   /** Xong cốt truyện: bắn pháo hoa ăn mừng. */
   celebrate = () => {};
 
