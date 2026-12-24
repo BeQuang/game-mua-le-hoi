@@ -140,6 +140,7 @@ export function heroOpen(r: RongState, id: string): boolean {
     case 'su-gia': return r.moc.includes(MOC_NGUOI);
     case 'co-thu': return (r.games.bida ?? 0) >= 80;
     case 'ong-dia': return (r.games['mai-hoa'] ?? 0) >= 90;
+    case 'do-vat': return (r.games['dau-vat'] ?? 0) >= 85 && (r.games['du-tien'] ?? 0) >= 85;
     case 'vua-ky': return (r.games.bowling ?? 0) >= 90 && (r.games['xep-gach'] ?? 0) >= 1000;
     case 'quen-pho': return Object.values(r.than).filter((n) => n >= TIM_DAY).length >= 4;
     case 'bat-ma': return (r.games['nha-ma'] ?? 0) >= 85;

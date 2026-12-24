@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { BOWLING, QUAN_GAME } from '../data/pho-bien';
+import { HX } from '../shared/hoi-xuan';
 import { model } from '../core/models';
 import { CELL, FLATS, HALF, LAKES, RUNWAY, SEA, regionAt } from '../data/the-gioi';
 import type { MapData } from '../data/map-thu-nghiem';
@@ -425,6 +426,7 @@ class Tufts {
       const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453, a = s - Math.floor(s), s2 = Math.sin(i * 269.5 + j * 183.3) * 43758.5453, b = s2 - Math.floor(s2), x = (i + a) * g, z = (j + b) * g;
       if (n >= max || Math.hypot(x - at.x, z - at.z) > r || inVillage(x, z)) continue;
       const y = bigHeight(x, z), crop = paddy(x, z);
+      if (Math.hypot(x - HX.vat.x, z - HX.vat.z) < 4.7) continue;
       if (x < -770 && [BOWLING, QUAN_GAME].some((h) => Math.abs(x - h.x) < h.d / 2 + 0.3 && Math.abs(z - h.z) < h.w / 2 + 0.3)) continue;
       if (Math.hypot(x - BAI.x, z - BAI.z) < 6 || Math.hypot(x - CHUONG.x, z - CHUONG.z) < CHUONG.r + 1) continue;
       if (this.what === 'lua' ? crop < 1 : crop >= 0 || y < 0.75 || bare(x, z, y) || roadGap(x, z) < 0.6 || paved(x, z) || (Math.abs(x - SAN_XE.x) < SAN_XE.dai + 1 && Math.abs(z - SAN_XE.z) < SAN_XE.rong + 1) || (x > RUNWAY.x0 - 8 && x < RUNWAY.x1 + 8 && z > -280 && z < -230) || (x > 355 && x < 500 && z < -290 && z > -356 && LO.some((_, n) => matCo(n, x, z) !== 'ram')) || LAKES.some((l) => Math.hypot(x - l.x, z - l.z) < l.r) || noise(x * 0.09, z * 0.09) < 0.25) continue;

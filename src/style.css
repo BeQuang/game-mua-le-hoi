@@ -233,3 +233,10 @@ body:has(#bongxe:not([hidden])) :is(#quest, #keys, #top, #status, #speed) { visi
 .maygame h3 { margin: 0 0 8px; font-size: 22px; letter-spacing: .04em; color: #ffe45c; }
 .maygame canvas { display: block; height: min(64vh, 640px); aspect-ratio: 3 / 4; border-radius: 10px; }
 .maygame p { margin: 9px 0 0; font-size: 14px; font-weight: 700; max-width: min(48vh, 480px); }
+.thevat { background: linear-gradient(90deg, #c8262ccc, #d9b22ecc 50%, #2f8f4acc); }
+.thevat i { width: 0 !important; }
+.nutdon { position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.nutdon[hidden] { display: none; }
+.nutdon b { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; font-size: 40px; color: #7a1520; background: radial-gradient(#fff6e4 58%, transparent 59%), conic-gradient(#ffc93a var(--c), #7a152088 0); }
+.nutdon span { padding: 5px 12px; border-radius: 10px; background: #7a1520d9; color: #fff6e4; font-weight: 700; font-size: 15px; }
+.thevat.thang { background: linear-gradient(90deg, #c8262ccc, #2f8f4acc 38% 62%, #c8262ccc); }

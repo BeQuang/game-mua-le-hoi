@@ -338,6 +338,18 @@ export class Person extends T.Group {
     this.turn('vai_0', -1.5 + pitch * 0.7, 0, -0.25, 30); this.turn('khuyu_0', -0.08, 0, 0, 30);
     this.turn('vai_1', -1.42 + pitch * 0.7, 0, 0.25 - keo * 0.9, 30); this.turn('khuyu_1', -0.7 - keo * 1.35, 0, 0, 30);
   }
+  /** Đứng nắm hai dây đu, nhún gối `k` 0 tới 1. */
+  du(k: number) {
+    this.shift(-k * 0.22); this.turn('hong', 0); this.turn('lung', -0.05 + k * 0.25); this.turn('nguc', 0);
+    for (const i of [0, 1] as const) { const n = i ? 1 : -1; this.turn(`dui_${i}`, -k * 0.95); this.turn(`goi_${i}`, k * 1.5); this.turn(`chan_${i}`, -k * 0.5); this.turn(`vai_${i}`, -2.0, 0, n * 0.42, 20); this.turn(`khuyu_${i}`, -0.75); }
+    this.turn('ta_truoc', -k * 0.5); this.turn('ta_sau', 0.15); this.alive(0.4, 0);
+  }
+  /** Thế vật: hạ tấn, hai tay ôm tới trước; `day` là đang ủi tới hay bị đẩy lùi. */
+  vat(time: number, day: number) {
+    const r = Math.sin(time * 9) * 0.03; this.shift(-0.16); this.turn('hong', 0.1); this.turn('lung', 0.42 + day * 0.18); this.turn('nguc', 0.1);
+    for (const i of [0, 1] as const) { const n = i ? 1 : -1; this.turn(`dui_${i}`, i ? -0.85 : 0.35, 0, n * 0.22); this.turn(`goi_${i}`, i ? 0.95 : 0.55); this.turn(`chan_${i}`, i ? -0.1 : 0.2); this.turn(`vai_${i}`, -1.35 + r * n, 0, -n * 0.1, 18); this.turn(`khuyu_${i}`, -0.5 + r, 0, 0, 18); }
+    this.turn('ta_truoc', -0.6); this.turn('ta_sau', 0.3); this.alive(0.3, -0.3);
+  }
   wave(time: number) {
     this.turn('vai_1', -0.25, 0, 2.55 + Math.sin(time * 7) * 0.12, 18);
     this.turn('khuyu_1', 0, 0, 0.35 + Math.sin(time * 7) * 0.4, 18);

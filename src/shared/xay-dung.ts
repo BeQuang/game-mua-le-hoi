@@ -18,6 +18,7 @@ import { BOM, CAN, CHO, GIENG, KHO_THOC, TRAI } from '../data/nong-trai.ts';
 import { BAO_CAT, GOC_VIT } from '../data/vit-vang.ts';
 import { SAN_XE } from './bong-xe.ts';
 import { TIEM_AO } from '../data/tu-do.ts';
+import { HX } from './hoi-xuan.ts';
 import { BOWLING, CAU_TAU, KHACH_SAN, NHA_PB, PB, QUAN_GAME, TU_GAME, tuNha } from '../data/pho-bien.ts';
 import { bayBia, duongNgua, KINH, MA_QUAN, QUAN_CHU_KHAO } from '../data/kinh-thanh.ts';
 import { BAY, DEM, MAI, PHIM } from '../data/phim.ts';
@@ -384,6 +385,9 @@ function build(): Layout {
     put('quay-nem', NEM.x, NEM.z, Math.PI, { y: bigHeight(NEM.x - 3, NEM.z) }); for (const [x, w, d] of [[0.75, 0.6, 4.6], [5, 3.6, 4.8]]) put('thung-rac', NEM.x - x, NEM.z, 0, { s: 0.01, box: [w, 3, d] });
     put('ban-ghe-nhua', X - 11, Z + 12, 0, { s: 1.35, round: 0.6 }); put('xe-keo-bong', X + 7, Z - 12, 0.5, { round: 1 }); put('loc-do', COT[12].x + 1.1, COT[12].z + 1.1, 0.7, { y: bigHeight(COT[12].x, COT[12].z) + 1.6, round: 0.2 }); for (const c of COT) put('thung-rac', c.x, c.z, 0, { s: 0.01, round: 0.35 });
     for (let i = 0; i < 4; i++) put('day-den-long', X - 9 + i * 6, Z - 8, HALF_PI, { s: 1 }); for (let i = 0; i < 3; i++) for (const s of [-1, 1]) put('day-den-long', X + s * 6, Z - 3 + i * 6.4 - 1, 0, { s: 0.95 }); taken.add(X, Z, HC.r); taken.add(X, Z - 32, 9); }
+  { // Bãi Hội Xuân cạnh Hội Chợ Đêm: cây đu, sới vật, đường đua cà kheo.
+    const { du: D, vat: V, kheo: K, trong: R } = HX; put('du-tien', D.x, D.z, 0); for (const s of [-1, 1]) for (const q of [-1, 1]) put('thung-rac', D.x + s * 1.85, D.z + q * 1.9, 0, { s: 0.01, round: 0.2 }); put('cot-giai', D.x, D.z + D.giai, 0, { round: 0.2 }); put('soi-vat', V.x, V.z, 0); addPlatform({ x: V.x, z: V.z, w: 8.8, d: 8.8, ry: 0, y: bigHeight(V.x, V.z) + 0.12, round: true });
+    put('trong-hoi', R.x, R.z, -HALF_PI, { round: 0.8 }); for (const z of [K.z0, K.z1]) { put('cong-dua', K.x, z, 0); for (const s of [-1, 1]) put('thung-rac', K.x + s * 3.7, z, 0, { s: 0.01, round: 0.2 }); } taken.add(D.x, D.z, 8); taken.add(V.x, V.z, 7); for (let i = 0; i < 7; i++) taken.add(K.x, K.z1 + i * 6, 4.6); }
   // Bãi Đất Trống: chừa trống cả bãi, chỉ có tấm bảng ở mép bắc.
   { // Nhà ga tàu lượn Rồng Lửa: hai sân cao và cầu thang phía tây.
     const { x: X, z: Z, san: Y } = GA_TL; put('tl-ga', X, Z, 0, { y: 1.75, round: 0.01 }); for (const s of [-1, 1]) addPlatform({ x: X + s * 2.75, z: Z, w: 3.1, d: 20, ry: 0, y: Y }); for (let i = 0; i < 11; i++) addPlatform({ x: X - 4.6 - i * 0.5, z: Z, w: 0.56, d: 3, ry: 0, y: 1.75 + 3.06 - i * 0.3 });
