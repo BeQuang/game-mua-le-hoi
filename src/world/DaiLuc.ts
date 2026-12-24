@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { BOWLING, QUAN_GAME } from '../data/pho-bien';
 import { model } from '../core/models';
 import { CELL, FLATS, HALF, LAKES, RUNWAY, SEA, regionAt } from '../data/the-gioi';
 import type { MapData } from '../data/map-thu-nghiem';
@@ -50,6 +51,7 @@ function groundTone(x: number, z: number, y: number, slope: number, out: T.Color
   if (region === 'doi-cat') { const k = Math.min(1, (190 - Math.hypot(x + 595, z - 420)) / 50); out.lerp(tmp.copy(C.sand).lerp(C.dune, b), 0.95 * k); }
   out.lerp(region === 'dao-lua' ? C.ash : C.rock, smooth(slope, 0.75, 1.3));
   if (region === 'dinh-tuyet') out.lerp(C.snow, smooth(y + b * 5, 9, 17) * (1 - smooth(slope, 1.1, 1.9) * 0.7));
+  if (region === 'pho-bien' && x < -872.5) out.lerp(C.sand, 0.95 * Math.min(1, (-872.5 - x) / 2));
   const beach = region === 'bien' ? 1.6 : 0.62;
   out.lerp(C.sand, 1 - smooth(y + (b - 0.5) * 0.5, beach * 0.55, beach));
   return out.lerp(C.wet, 1 - smooth(y, -1.4, -0.35));
@@ -80,7 +82,7 @@ export function markedGeometry(name: string): T.BufferGeometry {
   let v = 0, i = 0;
   for (const q of parts) {
     p.set(q.position, v * 3); n.set(q.normal, v * 3); c.set(q.color, v * 3);
-    const count = q.position.length / 3, tint = +['tuong', 'mau'].includes(q.slot), glow = +['den', 'sang'].includes(q.slot);
+    const count = q.position.length / 3, tint = +['tuong', 'mau'].includes(q.slot), glow = q.slot === 'am' ? 0.2 : +['den', 'sang'].includes(q.slot);
     for (let j = 0; j < count; j++) { k[(v + j) * 2] = tint; k[(v + j) * 2 + 1] = glow; }
     for (const j of q.index) idx[i++] = j + v;
     v += count;
@@ -398,7 +400,7 @@ export function soloMesh(name: string, tint = '#ffffff') {
 }
 
 /** Chỗ không mọc cỏ: cát, tuyết, tro núi lửa. */
-const bare = (x: number, z: number, y: number) => { const r = regionAt(x, z)?.id; return r === 'doi-cat' || (r === 'dinh-tuyet' && y > 10) || (r === 'dao-lua' && y > 12); };
+const bare = (x: number, z: number, y: number) => { const r = regionAt(x, z)?.id; return r === 'doi-cat' || (r === 'pho-bien' && x < -872) || (r === 'dinh-tuyet' && y > 10) || (r === 'dao-lua' && y > 12); };
 /** Cỏ và lúa mọc quanh người chơi, đi tới đâu trồng tới đó. */
 class Tufts {
   readonly mesh: T.InstancedMesh;
@@ -421,6 +423,7 @@ class Tufts {
       const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453, a = s - Math.floor(s), s2 = Math.sin(i * 269.5 + j * 183.3) * 43758.5453, b = s2 - Math.floor(s2), x = (i + a) * g, z = (j + b) * g;
       if (n >= max || Math.hypot(x - at.x, z - at.z) > r || inVillage(x, z)) continue;
       const y = bigHeight(x, z), crop = paddy(x, z);
+      if (x < -770 && [BOWLING, QUAN_GAME].some((h) => Math.abs(x - h.x) < h.d / 2 + 0.3 && Math.abs(z - h.z) < h.w / 2 + 0.3)) continue;
       if (Math.hypot(x - BAI.x, z - BAI.z) < 6 || Math.hypot(x - CHUONG.x, z - CHUONG.z) < CHUONG.r + 1) continue;
       if (this.what === 'lua' ? crop < 1 : crop >= 0 || y < 0.75 || bare(x, z, y) || roadGap(x, z) < 0.6 || paved(x, z) || (Math.abs(x - SAN_XE.x) < SAN_XE.dai + 1 && Math.abs(z - SAN_XE.z) < SAN_XE.rong + 1) || (x > RUNWAY.x0 - 8 && x < RUNWAY.x1 + 8 && z > -280 && z < -230) || (x > 355 && x < 500 && z < -290 && z > -356 && LO.some((_, n) => matCo(n, x, z) !== 'ram')) || LAKES.some((l) => Math.hypot(x - l.x, z - l.z) < l.r) || noise(x * 0.09, z * 0.09) < 0.25) continue;
       const k = this.what === 'lua' ? 0.8 + crop * 0.22 + a * 0.3 : 0.7 + b * 0.8, t = a * 6.283, c = Math.cos(t) * k, q = Math.sin(t) * k;

@@ -30,7 +30,7 @@ const court: Look[] = [
   { outfit: 'ao-dai', top: '#f0b429', bottom: '#f5f1e6', accent: '#b3261e', hat: 'vuong-mien', hatColor: '#ffd23f', hair: 'dai' }, { outfit: 'ngu-than', top: '#2f7f5f', bottom: '#f5f1e6', accent: '#ffe08a', hat: 'khan', hatColor: '#22242c', hair: 'bui' },
   { outfit: 'ngu-than', top: '#8a2f6f', bottom: '#2b2b38', accent: '#ffd23f', hat: 'canh-chuon', hatColor: '#2b1a3a' }, { outfit: 'ao-dai', top: '#c86aa0', bottom: '#fbf7ee', accent: '#ffe0ec', hat: 'khan', hatColor: '#8a2f6f', hair: 'dai' }, ...city.slice(8, 11),
 ];
-export const LOOKS: Partial<Record<RegionId, Look[]>> = { 'kinh-thanh': court, 'pho-thi': city, 'san-bay': city, 'pho-co': old, 'ban-may': hill, 'doi-che': [...river.slice(2, 4), ...hill.slice(1, 2), city[4]], 'rung-thap': [...hill.slice(0, 2), city[1], city[3]], 'mien-tay': river, bien: beach, 'dinh-tuyet': cold, 'cao-nguyen': hill, 'doi-cat': [...beach, ...river.slice(0, 2)], cang: port, 'dao-ngoc': [...beach, city[2], city[3]], 'dao-lua': beach, 'dao-trang': [...old, ...beach.slice(0, 2), city[2]], vinh: [...river.slice(0, 2), ...beach.slice(0, 2)] };
+export const LOOKS: Partial<Record<RegionId, Look[]>> = { 'kinh-thanh': court, 'pho-thi': city, 'san-bay': city, 'pho-co': old, 'ban-may': hill, 'doi-che': [...river.slice(2, 4), ...hill.slice(1, 2), city[4]], 'rung-thap': [...hill.slice(0, 2), city[1], city[3]], 'mien-tay': river, bien: beach, 'pho-bien': [...beach, ...city.slice(0, 5)], 'dinh-tuyet': cold, 'cao-nguyen': hill, 'doi-cat': [...beach, ...river.slice(0, 2)], cang: port, 'dao-ngoc': [...beach, city[2], city[3]], 'dao-lua': beach, 'dao-trang': [...old, ...beach.slice(0, 2), city[2]], vinh: [...river.slice(0, 2), ...beach.slice(0, 2)] };
 export const looksFor = (r?: RegionId) => LOOKS[r ?? 'pho-thi'] ?? city;
 
 const common = ['Chào bạn, đi đâu đó?', 'Hôm nay trời đẹp ghê.', 'Nghe nói trên Đỉnh Cờ nhìn thấy cả thế giới.', 'Bấm N mà xem bản đồ, khỏi lạc.', 'Đi bộ mỏi chân thì mượn tạm chiếc xe nào đó đi.'];
@@ -51,6 +51,7 @@ const LINES: Partial<Record<RegionId, string[]>> = {
   'dao-trang': ['Trung Thu ở đây ngày nào cũng có!', 'Mua cho bé cái đèn ông sao đi bạn.', 'Chú Cuội ngồi gốc đa kìa, thấy chưa?', 'Vô mê cung nhớ đánh dấu đường nha, tôi lạc cả tiếng đó.', 'Tối trăng sáng lên đẹp mê hồn.', 'Bánh nướng hay bánh dẻo?'],
   'dao-lua': ['Núi này lâu lâu lại ho một cái.', 'Đừng lại gần miệng núi lửa nha!'],
   'kinh-thanh': ['Trống điểm canh rồi, vô thành mau!', 'Muốn làm Trạng Nguyên thì gặp quan chủ khảo.', 'Ngựa trong thành cưỡi được đó, nhớ xin phép ngựa.', 'Chín cái đỉnh kia mỗi cái một dáng, đếm thử coi.', 'Đi chậm thôi, giày thêu dễ dơ lắm.', 'Nghe nói đêm đêm có bóng người trên mái điện...'],
+  'pho-bien': ['Tối đèn ống bật lên là khỏi ngủ luôn!', 'Ra cuối cầu tàu ngắm hoàng hôn đi, đẹp nhức nách.', 'Làm vài lượt bowling không? Thua bao nước mía.', 'Quán game bên đường giữa có tủ Xếp Gạch xịn lắm.', 'Khách sạn Trăng Mật cao nhất phố đó.', 'Đại lộ này chạy xe mui trần là hết bài.'],
   vinh: ['Đảo này nhỏ xíu mà có kho báu đó.', 'Cẩn thận đá ngầm nghen.', 'Tôm cá ở đây tươi rói.'],
 };
 export const linesFor = (r?: RegionId) => [...(LINES[r ?? 'pho-thi'] ?? []), ...common];

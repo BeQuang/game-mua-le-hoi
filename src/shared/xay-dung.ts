@@ -18,6 +18,7 @@ import { BOM, CAN, CHO, GIENG, KHO_THOC, TRAI } from '../data/nong-trai.ts';
 import { BAO_CAT, GOC_VIT } from '../data/vit-vang.ts';
 import { SAN_XE } from './bong-xe.ts';
 import { TIEM_AO } from '../data/tu-do.ts';
+import { BOWLING, CAU_TAU, KHACH_SAN, NHA_PB, PB, QUAN_GAME, TU_GAME, tuNha } from '../data/pho-bien.ts';
 import { bayBia, duongNgua, KINH, MA_QUAN, QUAN_CHU_KHAO } from '../data/kinh-thanh.ts';
 import { BAY, DEM, MAI, PHIM } from '../data/phim.ts';
 import { BAN_CO, KARAOKE, XE_PHO } from '../data/pho-vui.ts';
@@ -50,7 +51,7 @@ export const layout = (): Layout => (made ??= build());
 function build(): Layout {
   // Đảo Trăng Rằm làm sau, dùng xúc xắc riêng để các vùng cũ giữ nguyên chỗ.
   let rnd: () => number;
-  const items: Item[] = [], spots: Layout['spots'] = [], main = dice(20270206), own = dice(8152026), taken = new Taken(), pick = <X>(a: readonly X[]) => a[Math.floor(rnd() * a.length)];
+  const items: Item[] = [], spots: Layout['spots'] = [], main = dice(20270206), own = dice(8152026), bien = dice(77145), taken = new Taken(), pick = <X>(a: readonly X[]) => a[Math.floor(rnd() * a.length)];
   rnd = main;
   const put = (m: string, x: number, z: number, ry = 0, o: Partial<Item> = {}) => { const it: Item = { m, x, z, y: bigHeight(x, z), ry, s: 1, ...o }; items.push(it); return it; };
   /** Công trình lớn: chiếm chỗ và chắn đường. */
@@ -192,7 +193,7 @@ function build(): Layout {
     'bay-bayT': { every: 40, chance: 0, kinds: [['pho-d', 5.6, 9, 6]] },
   };
   const walk = (r: Road, gap: number, each: (x: number, z: number, y: number, tx: number, tz: number, bridge: boolean, i: number) => void) => { let run = gap / 2, n = 0; for (let i = 1; i < r.line.length; i++) { const a = r.line[i - 1], b = r.line[i], l = Math.hypot(b.x - a.x, b.z - a.z); while (run < l) { const t = run / l; each(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, a.y + (b.y - a.y) * t, a.tx, a.tz, a.bridge || b.bridge, n++); run += gap; } run -= l; } };
-  const moon = (r: Road) => (rnd = /^(trang|den\d|vt|pt)/.test(r.a) || r.b === 'vt1' || r.b === 'pt1' || r.b.startsWith('trang') ? own : main);
+  const moon = (r: Road) => (rnd = r.a.startsWith('bd') || r.b.startsWith('bd') ? bien : /^(trang|den\d|vt|pt)/.test(r.a) || r.b === 'vt1' || r.b === 'pt1' || r.b.startsWith('trang') ? own : main);
   for (const r of field().roads) {
     moon(r);
     const spec = LINED[`${r.a}-${r.b}`];
@@ -351,6 +352,24 @@ function build(): Layout {
     for (let i = 0; i < 6; i++) for (const s of [-1, 1]) put('phuong-nhe', X + s * (19 + (i % 2) * 5), Z + 34 - i * 5, i, { s: 1.1, round: 0.4, plant: true });
     for (const s of [-1, 1]) spots.push({ x: X + s * 6, z: Z + 82, region: kt }); taken.add(MA_QUAN.x, MA_QUAN.z, 5); for (const b of [...bayBia(0), ...bayBia(1)]) { const p = duongNgua(b.s, b.lech); taken.add(p.x, p.z, 1.6); }
   }
+  // ===== PHỐ BIỂN ĐÈN MÀU =====
+  {
+    const T = -HALF_PI, pb = 'pho-bien' as const, cu = rnd; rnd = bien;
+    for (const [m, z, h, tint] of KHACH_SAN) big(m, -839.6, z, T, 17, 12, h, { tint }); const SON = ['#f9bfd0', '#ffd9a8', '#b4dcf7', '#fff0b0', '#aee6da', '#d6c4f4'];
+    for (const [i, [x, z, s]] of NHA_PB.entries()) big('nha-pho-bien', x, z, s * HALF_PI, 11, 9, 7, { tint: SON[(i * 5 + (i >> 2)) % 6] });
+    // Nhà bowling và quán game để trống bên trong: chỉ chắn vách.
+    const nha = (m: string, n: { x: number; z: number; w: number; d: number }, tint: string, san: number) => { const y = bigHeight(n.x, n.z); put(m, n.x, n.z, T, { y, tint }); taken.add(n.x, n.z, Math.hypot(n.w, n.d) / 2); addPlatform({ x: n.x, z: n.z, w: n.w, d: n.d, ry: T, y: y + san }); for (const s of [-1, 1]) { const [x, z] = tuNha(n, s * (n.w / 2 - 0.25), 0); put('thung-rac', x, z, T, { s: 0.01, box: [0.4, n.d, 4.5] }); } const [x, z] = tuNha(n, 0, -n.d / 2 + 0.2); put('thung-rac', x, z, T, { s: 0.01, box: [n.w, 0.4, 4.5] }); return y + san; };
+    nha('nha-bowling', BOWLING, '#ff8fbf', 0.15); const sg = nha('quan-game', QUAN_GAME, '#8f6bff', 0.14); { const [x, z] = tuNha(BOWLING, 0, -3); put('thung-rac', x, z, T, { s: 0.01, box: [12, 18.4, 0.7] }); }
+    for (const t of TU_GAME) { const [x, z] = tuNha(QUAN_GAME, t.x, t.z); put('may-game', x, z, T + t.ry, { y: sg, tint: t.mau, box: [0.9, 0.95, 2.1] }); } for (const [i, mau] of ['#ffb02e', '#38c6d8', '#b06bff', '#ff7ab8'].entries()) { const s = i % 2 ? 1 : -1, [x, z] = tuNha(QUAN_GAME, s * 6.2, -1.6 + (i >> 1) * 2.2); put('may-game', x, z, T - s * HALF_PI, { y: sg, tint: mau, box: [0.9, 0.95, 2.1] }); }
+    // Lối dạo ven biển: cột đèn ống, dừa, ghế; bãi cát có dù, chòi cứu hộ, cầu tàu.
+    for (let i = 0; i < 15; i++) { const z = -36 + i * 12.4; if (Math.abs(z - PB.ngang[1]) < 5) continue; put('cot-neon', -868.6, z, 0, { round: 0.2 }); if (i < 14 && Math.abs(z + 6.2 - PB.ngang[1]) > 5) put('dua-nhe', -870.5, z + 6.2, i, { plant: true, s: 1.15 + (i % 3) * 0.14, round: 0.35 }); if (i % 2) spots.push({ x: -866.5, z: z + 2, region: pb }); }
+    for (const z of [-22, 0, 21, 42, 79, 101]) put('dua-nhe', -849.2, z, z, { plant: true, s: 1.05, round: 0.3 });
+    for (const [z, tint] of [[0, '#ff9ac0'], [96, '#7fe0e8']] as const) { const x = -893; put('choi-cuu-ho', x, z, T, { tint, box: [2.8, 2.8, 4.4] }); taken.add(x, z, 4); }
+    for (let i = 0, t = 0; i < 26 && t < 900; t++) { const x = -881 - rnd() * 26, z = -38 + rnd() * 180, y = bigHeight(x, z); if (y < 0.35 || Math.abs(z - CAU_TAU.z) < 7 || !taken.free(x, z, 3.4)) continue; put('du-bien', x, z, T + (rnd() - 0.5) * 0.7, { tint: pick(['#ff5fa8', '#38d6e8', '#ffb347', '#8f6bff', '#4fbf6a']), round: 0.15 }); taken.add(x, z, 3.4); i++; if (i % 4 === 0) spots.push({ x: x + 2.6, z, region: pb }); }
+    for (let i = 0; i < CAU_TAU.doan; i++) { const x = CAU_TAU.x - 5 - i * 10; put('cau-tau-bien', x, CAU_TAU.z, 0, { y: CAU_TAU.y }); for (const s of [-1, 1]) put('thung-rac', x, CAU_TAU.z + s * 2.75, 0, { y: CAU_TAU.y - 0.2, s: 0.01, box: [10, 0.16, 1.3] }); }
+    addPlatform({ x: CAU_TAU.x - CAU_TAU.doan * 5, z: CAU_TAU.z, w: CAU_TAU.doan * 10, d: 5.4, ry: 0, y: CAU_TAU.y }); spots.push({ x: -906, z: 50, region: pb }, { x: -926, z: 51, region: pb });
+    for (const z of [-20, 44, 60, 124]) spots.push({ x: -808.5, z, region: pb }); for (const [x, z] of [[-771, 46], [-771, 54], [-771, -24], [-825, 124], [-750.500, 60]]) spots.push({ x, z, region: pb }); rnd = cu;
+  }
   // Sân Tranh Quà Noel: vòng kẹo gậy, đèn và chỗ ông già Noel đứng.
   for (let i = 0; i < 16; i++) { const a = (i + 0.5) * (Math.PI / 8), r = SAN_QUA.r + 1.6; put('keo-gay', SAN_QUA.x + Math.sin(a) * r, SAN_QUA.z + Math.cos(a) * r, a + HALF_PI, { round: 0.25 }); }
   taken.add(SAN_QUA.x, SAN_QUA.z, SAN_QUA.r + 2);
@@ -433,7 +452,7 @@ function build(): Layout {
 export function paddy(x: number, z: number): number {
   if (roadGap(x, z) < 3) return -1;
   const y = bigHeight(x, z);
-  if (x < -190 && z > -170 && z < 130 && y > 0.5) {
+  if (x < -190 && x > -660 && z > -170 && z < 130 && y > 0.5) {
     for (const r of RIVERS.slice(0, 4)) for (let i = 1; i < r.points.length; i++) if (toSegment(x, z, ...r.points[i - 1], ...r.points[i])[0] < r.w / 2 + 15) return -1;
     if (LAKES.some((l) => Math.hypot(x - l.x, z - l.z) < l.r + 14)) return -1;
     const i = Math.floor((x + (Math.floor(z / 17) % 2) * 9) / 26), j = Math.floor(z / 17), f = noise(i * 3.7, j * 5.1);

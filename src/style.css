@@ -228,3 +228,8 @@ body:has(#bongxe:not([hidden])) :is(#quest, #keys, #top, #status, #speed) { visi
 .xb-mau button { width: 26px; height: 22px; padding: 0; }
 .xb-mau .chon { outline: 3px solid #ffd23f; outline-offset: 1px; }
 .xaybang .xb-chu { display: block; margin: 0; white-space: pre-line; line-height: 1.55; opacity: .92; }
+.maygame { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; padding: 14px 18px 12px; border-radius: 18px; background: #2b2140; box-shadow: 0 0 0 4px #ff5fa8, 0 0 34px #ff5fa899, 0 20px 60px #0009; color: #fff6e4; text-align: center; }
+.maygame[hidden] { display: none; }
+.maygame h3 { margin: 0 0 8px; font-size: 22px; letter-spacing: .04em; color: #ffe45c; }
+.maygame canvas { display: block; height: min(64vh, 640px); aspect-ratio: 3 / 4; border-radius: 10px; }
+.maygame p { margin: 9px 0 0; font-size: 14px; font-weight: 700; max-width: min(48vh, 480px); }

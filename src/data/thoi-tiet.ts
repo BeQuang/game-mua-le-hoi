@@ -13,7 +13,7 @@ export const THOI_TIET: ThoiTietKind[] = [
 export const thoiTietOf = (id: ThoiTietId) => THOI_TIET.find((t) => t.id === id)!;
 /** Tỉ lệ gặp từng loại, theo thứ tự ở trên; vùng nào có tính riêng thì ghi thêm. */
 const THUONG = [58, 20, 4, 14, 4];
-const VUNG: Partial<Record<RegionId, number[]>> = { 'ban-may': [40, 18, 28, 12, 2], 'mien-tay': [44, 18, 4, 28, 6], 'rung-thap': [42, 20, 16, 18, 4], bien: [66, 16, 0, 10, 8], vinh: [52, 18, 12, 10, 8], 'doi-che': [50, 18, 20, 12, 0], 'dinh-tuyet': [60, 30, 10, 0, 0], 'doi-cat': [80, 14, 6, 0, 0], 'dao-ngoc': [70, 18, 0, 8, 4], 'dao-trang': [74, 16, 4, 6, 0], 'dao-lua': [30, 40, 30, 0, 0], 'cao-nguyen': [46, 20, 16, 16, 2] };
+const VUNG: Partial<Record<RegionId, number[]>> = { 'ban-may': [40, 18, 28, 12, 2], 'mien-tay': [44, 18, 4, 28, 6], 'rung-thap': [42, 20, 16, 18, 4], 'pho-bien': [74, 16, 0, 6, 4], bien: [66, 16, 0, 10, 8], vinh: [52, 18, 12, 10, 8], 'doi-che': [50, 18, 20, 12, 0], 'dinh-tuyet': [60, 30, 10, 0, 0], 'doi-cat': [80, 14, 6, 0, 0], 'dao-ngoc': [70, 18, 0, 8, 4], 'dao-trang': [74, 16, 4, 6, 0], 'dao-lua': [30, 40, 30, 0, 0], 'cao-nguyen': [46, 20, 16, 16, 2] };
 export function chonThoiTiet(region: RegionId | undefined, roll: number, last: ThoiTietId): ThoiTietId {
   const w = [...(VUNG[region ?? 'lang'] ?? THUONG)];
   // Vừa mưa xong thì trời tạnh, đỡ mưa dầm.

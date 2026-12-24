@@ -10,7 +10,7 @@ export const HALF = 960;
 export const CELL = 2;
 export const SEA = -0.6;
 
-export type RegionId = 'lang' | 'pho-thi' | 'pho-co' | 'ban-may' | 'doi-che' | 'san-bay' | 'rung-thap' | 'mien-tay' | 'bien' | 'vinh' | 'dinh-tuyet' | 'cao-nguyen' | 'doi-cat' | 'cang' | 'dao-ngoc' | 'dao-lua' | 'dao-trang' | 'thuy-cung' | 'vu-tru' | 'mat-trang' | 'hang' | 'phim' | 'kinh-thanh';
+export type RegionId = 'lang' | 'pho-thi' | 'pho-co' | 'ban-may' | 'doi-che' | 'san-bay' | 'rung-thap' | 'mien-tay' | 'bien' | 'vinh' | 'dinh-tuyet' | 'cao-nguyen' | 'doi-cat' | 'cang' | 'dao-ngoc' | 'dao-lua' | 'dao-trang' | 'thuy-cung' | 'vu-tru' | 'mat-trang' | 'hang' | 'phim' | 'kinh-thanh' | 'pho-bien';
 export interface Region { id: RegionId; name: string; note: string; x: number; z: number; r: number; /** Màu trên bản đồ. */ color: string }
 export const REGIONS: Region[] = [
   { id: 'lang', name: 'Làng Mùa Hội', note: 'Nơi mọi chuyện bắt đầu', x: 0, z: 14, r: 78, color: '#79b04a' },
@@ -34,6 +34,7 @@ export const REGIONS: Region[] = [
   { id: 'vu-tru', name: 'Bãi Phóng Sao Vàng', note: 'Năm, bốn, ba, hai, một...', x: 650, z: 780, r: 112, color: '#b9c0cc' },
   { id: 'phim', name: 'Phim Trường Sao Khuya', note: 'Máy chạy! Diễn!', x: -480, z: -745, r: 150, color: '#c9a3a0' },
   { id: 'kinh-thanh', name: 'Kinh Thành Mây Vàng', note: 'Ngói vàng, tường son, trống điểm canh', x: 812, z: -712, r: 128, color: '#e0b04a' },
+  { id: 'pho-bien', name: 'Phố Biển Đèn Màu', note: 'Nắng tắt là đèn lên', x: -810, z: 60, r: 132, color: '#ff9ac0' },
   // Mặt Trăng không nằm trên bản đồ: bán kính gần bằng 0 để đứng dưới biển không bị tính là đã tới.
   { id: 'mat-trang', name: 'Mặt Trăng', note: 'Nhảy một cái cao bốn mét', x: -720, z: 740, r: 0.01, color: '#c9ccd6' },
   // Hang Sơn Rồng cũng là cõi riêng, chỉ tới được qua cửa hang ở Rừng Tháp Cổ.
@@ -53,7 +54,7 @@ export const LAND: [x: number, z: number, r: number][] = [
   // Đất mới quanh rìa thế giới.
   [60, -740, 195], [-90, -700, 140], [160, -590, 90], [-630, -320, 195], [-490, -210, 130], [-600, 430, 180], [-470, 350, 115], [-690, 300, 110],
   [600, -10, 92], [685, -10, 92], [600, 480, 112], [690, 540, 92], [560, 565, 85], [398, 215, 62], [560, -640, 118],
-  [300, 650, 40], [-70, 740, 58], [-310, 640, 48], [430, 770, 44], [-820, 60, 46], [800, -330, 50],
+  [300, 650, 40], [-70, 740, 58], [-310, 640, 48], [430, 770, 44], [-810, 60, 122], [-820, 0, 90], [-820, 125, 90], [800, -330, 50],
   [170, 700, 122], [258, 690, 76], [92, 735, 70], [650, 780, 84], [-480, -745, 138], [812, -712, 121],
   // Đảo nhỏ trong vịnh.
   [0, 330, 34], [104, 372, 22], [-96, 392, 24], [30, 470, 26], [-150, 470, 20], [150, 470, 24], [-14, 210, 12],
@@ -67,7 +68,7 @@ export const PEAKS: { x: number; z: number; h: number; w: number }[] = [
   { x: 60, z: -815, h: 112, w: 78 }, { x: -85, z: -775, h: 74, w: 66 }, { x: -150, z: -690, h: 40, w: 50 }, { x: -20, z: -870, h: 60, w: 60 }, { x: 20, z: -600, h: 14, w: 60 },
   { x: -480, z: -318, h: 34, w: 40 }, { x: -760, z: -400, h: 42, w: 60 }, { x: -640, z: -470, h: 30, w: 55 }, { x: -790, z: -250, h: 26, w: 46 }, { x: -560, z: -290, h: 9, w: 60 },
   { x: 632, z: 505, h: 24, w: 34 }, { x: 560, z: -640, h: 118, w: 58 }, { x: 560, z: -640, h: -66, w: 19 }, { x: 610, z: -580, h: 14, w: 26 },
-  { x: 300, z: 650, h: 8, w: 18 }, { x: -70, z: 740, h: 18, w: 24 }, { x: -310, z: 640, h: 10, w: 20 }, { x: 430, z: 770, h: 9, w: 18 }, { x: -820, z: 60, h: 12, w: 20 }, { x: 800, z: -330, h: 11, w: 20 },
+  { x: 300, z: 650, h: 8, w: 18 }, { x: -70, z: 740, h: 18, w: 24 }, { x: -310, z: 640, h: 10, w: 20 }, { x: 430, z: 770, h: 9, w: 18 }, { x: 800, z: -330, h: 11, w: 20 },
   { x: 0, z: 330, h: 9, w: 16 }, { x: 104, z: 372, h: 5, w: 12 }, { x: -96, z: 392, h: 6, w: 12 }, { x: 30, z: 470, h: 8, w: 14 }, { x: 150, z: 470, h: 5, w: 12 },
 ];
 /** Đất phẳng để xây dựng: hình chữ nhật và độ cao mặt nền. */
@@ -83,6 +84,7 @@ export const FLATS: { x0: number; x1: number; z0: number; z1: number; y: number;
   { x0: -660, x1: -575, z0: -212, z1: -140, y: 7, soft: 18 }, { x0: 540, x1: 745, z0: -78, z1: 62, y: 2.2, soft: 16 }, { x0: 545, x1: 700, z0: 395, z1: 470, y: 3, soft: 14 }, { x0: 560, x1: 720, z0: 545, z1: 600, y: 2.6, soft: 14 },
   { x0: -505, x1: -445, z0: 300, z1: 350, y: 3.4, soft: 14 },
   { x0: 92, x1: 250, z0: 622, z1: 776, y: 3, soft: 16 }, { x0: 604, x1: 696, z0: 734, z1: 826, y: 3, soft: 14 }, { x0: -572, x1: -388, z0: -838, z1: -652, y: 3, soft: 16 },
+  { x0: -874, x1: -724, z0: -46, z1: 146, y: 2.2, soft: 12 },
   { x0: 734, x1: 890, z0: -790, z1: -606, y: 3, soft: 14 },
   { x0: -328, x1: -294, z0: 294, z1: 322, y: 2.2, soft: 9 }, { x0: 18, x1: 42, z0: 482, z1: 500, y: 1.1, soft: 9 },
 ];
@@ -135,6 +137,7 @@ export const CROSS: Record<string, [number, number]> = {
   cauN: [398, 214], ngoc1: [548, 432], ngoc2: [628, 408], ngoc3: [716, 478], ngoc4: [716, 572], ngoc5: [628, 600], ngoc6: [536, 560],
 };
 X.forEach((x, i) => Z.forEach((z, j) => { CROSS[`p${i}${j}`] = [x, z]; }));
+[-858, -800, -742].forEach((x, i) => [-30, 50, 130].forEach((z, j) => { CROSS[`bd${i}${j}`] = [x, z]; }));
 OX.forEach((x, i) => OZ.forEach((z, j) => { CROSS[`c${i}${j}`] = [x, z]; }));
 
 export interface Link { a: string; b: string; kind: RoadKind; /** Điểm uốn ở giữa. */ via?: [number, number][] }
@@ -172,6 +175,9 @@ export const LINKS_BIG: Link[] = [
   { a: 'bay', b: 'kt1', kind: 'cao-toc', via: [[530, -232], [590, -312], [664, -436], [752, -546]] }, { a: 'kt1', b: 'kt2', kind: 'gach' },
   { a: 'kt2', b: 'ktD', kind: 'gach', via: [[844, -665], [854.6, -669.4], [859, -680]] }, { a: 'ktD', b: 'ktB', kind: 'gach', via: [[859, -744], [854.6, -754.6], [844, -759]] },
   { a: 'ktB', b: 'ktT', kind: 'gach', via: [[780, -759], [769.4, -754.6], [765, -744]] }, { a: 'ktT', b: 'kt2', kind: 'gach', via: [[765, -680], [769.4, -669.4], [780, -665]] },
+  // Phố Biển Đèn Màu: đại lộ ven biển và cây cầu nối về Miền Tây.
+  { a: 'tayX', b: 'bd21', kind: 'cao-toc', via: [[-560, 14], [-650, 40]] },
+  ...[0, 1, 2].flatMap((i): Link[] => [...(i < 2 ? [0, 1, 2].map((j): Link => ({ a: `bd${i}${j}`, b: `bd${i + 1}${j}`, kind: 'pho' })) : []), ...[0, 1].map((j): Link => ({ a: `bd${i}${j}`, b: `bd${i}${j + 1}`, kind: i ? 'pho' : 'dai-lo' }))]),
 ];
 
 /** Đường băng: chỉ là mặt phẳng, máy bay cất cánh theo trục x. */
@@ -237,6 +243,7 @@ export const POIS: Poi[] = [
   { id: 'bai-phong', name: 'Bãi Phóng Sao Vàng', x: 652, z: 782, icon: 'thap', bus: [650, 718] },
   { id: 'phim-truong', name: 'Phim Trường Sao Khuya', x: -480, z: -704, icon: 'nui', bus: [-466, -664] },
   { id: 'ngo-mon', name: 'Ngọ Môn Kinh Thành', x: 812, z: -654, icon: 'dinh', bus: [818.5, -622] }, { id: 'dien-vang', name: 'Điện Mây Vàng', x: 812, z: -730, icon: 'chua' },
+  { id: 'pho-bien', name: 'Phố Biển Đèn Màu', x: -848, z: 43, icon: 'bien', bus: [-847, 42.5] }, { id: 'bowling', name: 'Bowling Ba Làn', x: -850, z: 114, icon: 'cho' }, { id: 'quan-game', name: 'Quán Game Thùng', x: -793, z: -13, icon: 'cho' },
   { id: 'dao-hoang', name: 'Đảo Hoang', x: -70, z: 740, icon: 'thuyen' },
   { id: 'dao-bau', name: 'Đảo Kho Báu', x: 0, z: 330, icon: 'thuyen' },
   { id: 'ben-tau', name: 'Bến tàu Vịnh', x: 0, z: 78, icon: 'thuyen' },
