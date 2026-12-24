@@ -83,6 +83,17 @@ function shapeOf(look: Look) {
   return g;
 }
 
+/** Bản nhẹ cho người đứng xa: gộp các đỉnh nằm chung một ô nhỏ, cùng khớp, cùng màu; dùng lại nguyên bộ đỉnh, chỉ thay danh sách mặt. */
+const xa = [new Map<T.BufferGeometry, T.BufferGeometry>(), new Map<T.BufferGeometry, T.BufferGeometry>()];
+function banNhe(g: T.BufferGeometry, muc: 0 | 1) {
+  const o = muc ? 0.085 : 0.042, m = muc ? 3 : 4; let r = xa[muc].get(g); if (r) return r;
+  const p = g.getAttribute('position'), c = g.getAttribute('color'), k = g.getAttribute('skinIndex'), cho = new Map<string, number>(), doi = new Uint32Array(p.count), mat: number[] = [];
+  for (let i = 0; i < p.count; i++) { const key = `${Math.round(p.getX(i) / o)} ${Math.round(p.getY(i) / o)} ${Math.round(p.getZ(i) / o)} ${k.getX(i)} ${Math.round(c.getX(i) * m)} ${Math.round(c.getY(i) * m)} ${Math.round(c.getZ(i) * m)}`, cu = cho.get(key); if (cu === undefined) cho.set(key, i); doi[i] = cu ?? i; }
+  const n = g.index?.count ?? p.count, dinh = (i: number) => doi[g.index ? g.index.getX(i) : i];
+  for (let i = 0; i < n; i += 3) { const a = dinh(i), b = dinh(i + 1), d = dinh(i + 2); if (a !== b && b !== d && a !== d) mat.push(a, b, d); }
+  r = new T.BufferGeometry(); for (const [ten, q] of Object.entries(g.attributes)) r.setAttribute(ten, q); r.setIndex(mat); r.boundingSphere = g.boundingSphere; r.boundingBox = g.boundingBox; xa[muc].set(g, r); return r;
+}
+
 /** Vải và da: thêm viền sáng nhẹ để nhân vật nổi khỏi nền. */
 const material = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
 material.onBeforeCompile = (s) => {
@@ -104,7 +115,9 @@ export class Person extends T.Group {
   static readonly eye = new T.Vector3();
   static reach = 75;
 
-  private mesh: T.SkinnedMesh;
+  /** Xa hơn chừng này mét thì vẽ bản nhẹ. */
+  static gan = 13;
+  private mesh: T.SkinnedMesh; private ro: T.BufferGeometry;
   private bone = {} as Record<Joint, T.Bone>;
   private goal: Partial<Record<Joint, [number, number, number, number]>> = {};
   private drop = new T.Vector3();
@@ -114,7 +127,7 @@ export class Person extends T.Group {
 
   constructor(look: Look) {
     super();
-    this.mesh = new T.SkinnedMesh(shapeOf(look), material);
+    this.ro = shapeOf(look); this.mesh = new T.SkinnedMesh(this.ro, material);
     const bones = BONES.map((s) => {
       const b = new T.Bone(), up = s.parent < 0 ? [0, 0, 0] : BONES[s.parent].at;
       b.position.set(s.at[0] - up[0], s.at[1] - up[1], s.at[2] - up[2]);
@@ -158,7 +171,7 @@ export class Person extends T.Group {
   override updateMatrixWorld(force?: boolean) {
     const e = this.matrixWorld.elements, d = Math.hypot(e[12] - Person.eye.x, e[13] - Person.eye.y, e[14] - Person.eye.z);
     this.mesh.visible = d < Person.reach;
-    this.mesh.castShadow = d < 26;
+    this.mesh.castShadow = d < 26; if (this.mesh.visible) this.mesh.geometry = d < Person.gan ? this.ro : banNhe(this.ro, d < Person.gan * 2.5 ? 0 : 1);
     if (this.visible && this.mesh.visible) this.ease();
     super.updateMatrixWorld(force);
   }
@@ -333,6 +346,10 @@ export class Person extends T.Group {
   vot(k: number) { const v = k > 0 ? Math.sin(Math.min(1, k) * Math.PI) : 0; this.turn('nguc', 0.05, -v * 0.45, 0, 30); this.turn('vai_1', -0.75 - v * 0.75, -0.2 - v * 0.6, 0.35 - v * 0.5, 34); this.turn('khuyu_1', -0.95 + v * 0.6, 0, 0, 34); this.turn('vai_0', -0.55, 0, -0.3); this.turn('khuyu_0', -0.8); }
   /** Ném bóng rổ: `k` 0 ôm bóng trước ngực, 1 đưa bóng qua đầu, hơn 1 là vẩy cổ tay. */
   nem(k: number) { const g = Math.min(1, k), v = Math.max(0, k - 1); this.shift(-0.12 * Math.sin(g * Math.PI)); this.turn('dau', -0.25); for (const i of [0, 1] as const) { const n = i ? 1 : -1; this.turn(`vai_${i}`, -0.75 - g * 1.75 - v * 0.3, 0, -n * 0.12, 24); this.turn(`khuyu_${i}`, -1.25 + v * 3, 0, 0, 24); this.turn(`dui_${i}`, -0.35 * Math.sin(g * Math.PI)); this.turn(`goi_${i}`, 0.6 * Math.sin(g * Math.PI)); } }
+  /** Rơi tự do: dang tay dang chân úp bụng; `lao` là khép tay chúi đầu. */
+  roiDu(time: number, lao: boolean) { const r = Math.sin(time * 23) * 0.05; this.shift(0); this.turn('hong', 0); this.turn('lung', -0.22); this.turn('nguc', -0.1); this.turn('dau', -0.65); for (const i of [0, 1] as const) { const n = i ? 1 : -1; this.turn(`vai_${i}`, lao ? 0.35 : -0.35, 0, n * (lao ? 0.25 : 1.75 + r), 10); this.turn(`khuyu_${i}`, lao ? -0.1 : -0.95 + r, 0, 0, 10); this.turn(`dui_${i}`, 0.15, 0, n * (lao ? 0.05 : 0.42), 10); this.turn(`goi_${i}`, lao ? 0.1 : 0.85 + r * n, 0, 0, 10); this.turn(`chan_${i}`, 0.6); } this.turn('ta_truoc', 0.2); this.turn('ta_sau', 0.7 + r); }
+  /** Treo dưới dù, hai tay nắm dây lái: kéo bên nào thì tay bên đó hạ xuống. */
+  treoDu(time: number, trai: number, phai: number, ham: boolean) { const r = Math.sin(time * 1.7) * 0.12; this.shift(0); this.turn('lung', 0.05); this.turn('dau', 0.3); for (const i of [0, 1] as const) { const n = i ? 1 : -1, keo = Math.max(ham ? 1 : 0, i ? trai : phai); this.turn(`vai_${i}`, -2.75 + keo * 1.1, 0, n * 0.22, 12); this.turn(`khuyu_${i}`, -0.35 - keo * 0.9, 0, 0, 12); this.turn(`dui_${i}`, -0.5 + r * n, 0, n * 0.1); this.turn(`goi_${i}`, 0.6 - r * n); this.turn(`chan_${i}`, 0.3); } }
   /** Đứng ván trượt, vai quay về hướng chạy: `k` 0 đứng thẳng, 1 co gối sát ván. */
   truot(k: number) { this.shift(-k * 0.34); this.turn('hong', 0); this.turn('lung', 0.12 + k * 0.4, 0, 0, 20); this.turn('nguc', 0.05); this.turn('dau', -0.1 - k * 0.2, 0.7, 0, 16); for (const i of [0, 1] as const) { const n = i ? 1 : -1; this.turn(`dui_${i}`, -k * 1.15, 0, n * (0.26 + k * 0.1), 22); this.turn(`goi_${i}`, 0.12 + k * 1.75, 0, 0, 22); this.turn(`chan_${i}`, -k * 0.6, 0, 0, 22); this.turn(`vai_${i}`, -0.15 - k * 0.4, 0, n * (0.75 + k * 0.35), 18); this.turn(`khuyu_${i}`, -0.35); } }
   /** Đánh gôn: hai tay chụm trước bụng, `g` là góc gậy, âm lúc đưa gậy lên. */

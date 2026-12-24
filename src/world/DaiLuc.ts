@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { BAI_DAP } from '../data/nhay-du';
 import { DT } from '../data/the-thao';
 import { KL } from '../data/khung-long';
 import { BOWLING, QUAN_GAME } from '../data/pho-bien';
@@ -431,6 +432,7 @@ class Tufts {
       if (n >= max || Math.hypot(x - at.x, z - at.z) > r || inVillage(x, z)) continue;
       const y = bigHeight(x, z), crop = paddy(x, z);
       if (Math.hypot(x - HX.vat.x, z - HX.vat.z) < 4.7) continue;
+      if (BAI_DAP.some((b) => Math.abs(x - b.x) < 9 && Math.hypot(x - b.x, z - b.z) < 9)) continue;
       if (z > 770 && x < -300 && x > -400 && ((Math.abs(z - DT.pk.z) < 9.4 && Math.min(Math.abs(x - DT.pk.x), Math.abs(x - DT.pk2.x)) < 5.4) || (Math.abs(x - DT.vt.x) < 5 && Math.abs(z - DT.vt.z) < 7.4))) continue;
       if (Math.abs(x - DT.br.x) < 8.2 && Math.abs(z - DT.br.z) < 7.2) continue;
       if (x < -700 && z < -600 && (Math.max(Math.abs(x - KL.ho.x), Math.abs(z - KL.ho.z)) < 4.4 || Math.hypot(x - KL.xuong.x, z - KL.xuong.z) < 3)) continue;

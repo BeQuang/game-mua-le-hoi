@@ -19,6 +19,7 @@ import { BAO_CAT, GOC_VIT } from '../data/vit-vang.ts';
 import { SAN_XE } from './bong-xe.ts';
 import { TIEM_AO } from '../data/tu-do.ts';
 import { HX } from './hoi-xuan.ts';
+import { CHOI_DU } from '../data/nhay-du.ts';
 import { DT } from '../data/the-thao.ts';
 import { KL } from '../data/khung-long.ts';
 import { BOWLING, CAU_TAU, KHACH_SAN, NHA_PB, PB, QUAN_GAME, TU_GAME, tuNha } from '../data/pho-bien.ts';
@@ -375,7 +376,7 @@ function build(): Layout {
   }
   { // ===== ĐẢO THỂ THAO =====
     const cu = rnd, tt = 'the-thao' as const, { cong: C, nha: N, duoc: Q, pk: P, pk2: P2, br: B, vt: V } = DT; rnd = bien; const chan = (x: number, z: number, w: number, d: number, h: number) => put('thung-rac', x, z, 0, { s: 0.01, box: [w, d, h] });
-    put('tt-cong', C.x, C.z, Math.PI); for (const s of [-1, 1]) put('thung-rac', C.x + s * 6.6, C.z, 0, { s: 0.01, round: 0.5 }); taken.add(C.x, C.z, 9); big('tt-nha', N.x, N.z, Math.PI, 16, 9, 7, { tint: '#ffe6c9' }); put('tt-duoc', Q.x, Q.z, 0, { round: 2.4 }); taken.add(Q.x, Q.z, 5);
+    chan(CHOI_DU.x, CHOI_DU.z, 4.4, 5.4, 2.8); put('tt-cong', C.x, C.z, Math.PI); for (const s of [-1, 1]) put('thung-rac', C.x + s * 6.6, C.z, 0, { s: 0.01, round: 0.5 }); taken.add(C.x, C.z, 9); big('tt-nha', N.x, N.z, Math.PI, 16, 9, 7, { tint: '#ffe6c9' }); put('tt-duoc', Q.x, Q.z, 0, { round: 2.4 }); taken.add(Q.x, Q.z, 5);
     for (const p of [P, P2]) { put('pk-san', p.x, p.z, 0); addPlatform({ x: p.x, z: p.z, w: 10, d: 18, ry: 0, y: bigHeight(p.x, p.z) + 0.05 }); chan(p.x, p.z, 7, 0.12, 0.95); taken.add(p.x, p.z - 4, 7); taken.add(p.x, p.z + 4, 7); }
     put('br-san', B.x, B.z, 0); addPlatform({ x: B.x, z: B.z, w: 15.6, d: 13.6, ry: 0, y: bigHeight(B.x, B.z) + 0.05 }); put('br-cot', B.x, B.z - 6.15, 0); chan(B.x, B.z - 6.5, 0.5, 0.5, 3.4); put('br-gia', B.x + 6.6, B.z + 5.4, 0.7, { round: 0.6 }); taken.add(B.x, B.z, 11);
     put('vt-mang', V.x, V.z, 0); for (const s of [-1, 1]) { chan(V.x, V.z + s * 5.6, 9, 4.4, 3.1); addPlatform({ x: V.x, z: V.z + s * 5.8, w: 9, d: 2.3, ry: 0, y: bigHeight(V.x, V.z) + 3.2 }); } taken.add(V.x, V.z, 10); for (const [x, z, ry] of [[-318, 838, HALF_PI], [-372, 842, -HALF_PI]] as const) { put('vt-doc', x, z, ry, { box: [3.4, 4, 0.5] }); taken.add(x, z, 4); }

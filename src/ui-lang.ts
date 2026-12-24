@@ -61,6 +61,7 @@ export class VillageUI {
   pass(title: string, coins: number, liked: boolean, note?: string) {
     const e = $('pass');
     e.hidden = false;
+    e.querySelector('b')!.textContent = /^(Thua|Bị|Hết xe|Hết lượt)/.test(title) ? 'Thua keo này!' : 'Xong việc!';
     e.querySelector('span')!.textContent = title;
     e.querySelector('i')!.textContent = note ? `${coins > 0 ? `+${coins} xu · ` : ''}${note}` : coins > 0 ? `+${coins} xu` : liked ? 'Được dân làng quý mến' : 'Lần này chưa có thưởng';
     clearTimeout(this.passTimer);
