@@ -1,0 +1,110 @@
+import { REGIONS } from '../data/the-gioi.ts';
+import { BIRDS, BIRD_BONUS, BIRD_PAY, BIRD_SET, FINE, GARA, HEROES, RACES, REGION_PAY, VIEC_XE, heroOf, raceOf, type ViecXe } from '../data/rong.ts';
+import { XE, type XeId } from '../data/xe.ts';
+
+/** Luật thế giới mở: việc theo xe, đua, chim Lạc, gara, nhân vật, tiền phạt. Không dùng Three.js. */
+export interface RongState {
+  /** Số chuyến đã xong của từng loại việc, và chuỗi chuyến liên tiếp hiện tại. */
+  trips: Partial<Record<ViecXe, number>>; streak: number;
+  /** Giây nhanh nhất và hạng cao nhất của từng cuộc đua. */
+  best: Record<string, number>; place: Record<string, number>;
+  birds: number[];
+  /** Xe riêng, cấp máy, xe đã gắn ni-tơ. */
+  cars: XeId[]; tune: Partial<Record<XeId, number>>; nitro: XeId[]; paint: Partial<Record<XeId, string>>;
+  hero: string;
+  seen: string[];
+  fines: number; escapes: number;
+  /** Chỗ đứng lần trước, để mở game là chơi tiếp tại đó. */
+  at: [number, number] | null;
+}
+export type RongCommand =
+  | { type: 'xong-chuyen'; viec: ViecXe; metres: number; care: number }
+  | { type: 'hong-chuyen' }
+  | { type: 'xong-dua'; race: string; seconds: number; place: number }
+  | { type: 'nhat-chim'; i: number }
+  | { type: 'mua-xe'; xe: XeId } | { type: 'do-may'; xe: XeId } | { type: 'gan-ni-to'; xe: XeId } | { type: 'son-xe'; xe: XeId; color: string }
+  | { type: 'chon-nguoi'; id: string }
+  | { type: 'toi-vung'; id: string }
+  | { type: 'nop-phat'; stars: number } | { type: 'thoat-duoi' }
+  | { type: 'nho-cho'; x: number; z: number };
+export const RONG_TYPES = new Set(['xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho']);
+
+export const newRong = (): RongState => ({ trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null });
+
+export const medalOf = (id: string, seconds: number | undefined) => { const r = raceOf(id); if (!r || !seconds) return 0; return seconds <= r.medal[0] ? 3 : seconds <= r.medal[1] ? 2 : seconds <= r.medal[2] ? 1 : 0; };
+const wins = (r: RongState) => RACES.filter((q) => r.place[q.id] === 1).length;
+/** Đã mở nhân vật này chưa. */
+export function heroOpen(r: RongState, id: string): boolean {
+  switch (id) {
+    case 'minh': return true;
+    case 'teo': return (r.trips['cho-khach'] ?? 0) >= 5;
+    case 'may': return r.birds.length >= 9;
+    case 'ut': return (r.trips.thuyen ?? 0) >= 4;
+    case 'ba-don': return r.seen.length >= REGIONS.length;
+    case 'co': return medalOf('troi', r.best.troi) > 0;
+    case 'bay': return wins(r) >= 4;
+    case 'teu': return r.birds.length >= BIRDS.length;
+    default: return false;
+  }
+}
+export const tripPay = (r: RongState, viec: ViecXe, metres: number, care: number) => {
+  const v = VIEC_XE[viec], full = v.base + (v.rate * Math.min(3000, Math.max(0, metres))) / 100;
+  return Math.max(1, Math.round(full * (0.6 + 0.4 * Math.min(1, Math.max(0, care))) * (1 + Math.min(5, r.streak) * 0.08) * (heroOf(r.hero).pay ?? 1)));
+};
+/** Tiền thưởng đua: về nhất lần đầu được đủ, thắng lại hoặc về sau thì ít hơn. */
+export const racePay = (r: RongState, id: string, place: number) => { const q = raceOf(id)!, first = r.place[id] !== 1; return place === 1 ? (first ? q.pay : Math.ceil(q.pay * 0.35)) : place === 2 ? Math.ceil(q.pay * 0.25) : place === 3 ? Math.ceil(q.pay * 0.12) : 0; };
+export const tuneOf = (r: RongState, x: XeId) => (r.cars.includes(x) ? 1 + (r.tune[x] ?? 0) * 0.07 : 1);
+
+/** Trả về số xu được hoặc mất; null là lệnh không hợp lệ. */
+export function applyRong(r: RongState, c: RongCommand, money: { coins: number; spendable: number }): number | null {
+  const buy = (price: number | undefined, act: () => void) => { if (price === undefined || money.spendable < price) return null; act(); return -price; };
+  switch (c.type) {
+    case 'xong-chuyen': {
+      if (!Object.hasOwn(VIEC_XE, c.viec) || !Number.isFinite(c.metres) || !Number.isFinite(c.care)) return null;
+      const pay = tripPay(r, c.viec, c.metres, c.care);
+      r.trips[c.viec] = (r.trips[c.viec] ?? 0) + 1;
+      r.streak++;
+      return pay;
+    }
+    case 'hong-chuyen': r.streak = 0; return 0;
+    case 'xong-dua': {
+      if (!raceOf(c.race) || !(c.seconds > 5) || !Number.isInteger(c.place) || c.place < 1) return null;
+      const pay = Math.round(racePay(r, c.race, c.place) * (heroOf(r.hero).pay ?? 1));
+      r.best[c.race] = Math.min(r.best[c.race] ?? Infinity, Math.round(c.seconds * 10) / 10);
+      r.place[c.race] = Math.min(r.place[c.race] ?? 99, c.place);
+      return pay;
+    }
+    case 'nhat-chim':
+      if (!Number.isInteger(c.i) || c.i < 0 || c.i >= BIRDS.length || r.birds.includes(c.i)) return null;
+      r.birds.push(c.i);
+      return BIRD_PAY + (r.birds.length % BIRD_SET ? 0 : BIRD_BONUS);
+    case 'mua-xe': return r.cars.includes(c.xe) ? null : buy(GARA.price[c.xe], () => r.cars.push(c.xe));
+    case 'do-may': { const k = r.tune[c.xe] ?? 0; return r.cars.includes(c.xe) ? buy(GARA.tune[k], () => { r.tune[c.xe] = k + 1; }) : null; }
+    case 'gan-ni-to': return !r.cars.includes(c.xe) || r.nitro.includes(c.xe) ? null : buy(GARA.nitro, () => r.nitro.push(c.xe));
+    case 'son-xe': return /^#[0-9a-f]{6}$/i.test(c.color) && Object.hasOwn(XE, c.xe) ? buy(GARA.paint, () => { if (r.cars.includes(c.xe)) r.paint[c.xe] = c.color; }) : null;
+    case 'chon-nguoi': if (!HEROES.some((h) => h.id === c.id) || !heroOpen(r, c.id) || r.hero === c.id) return null; r.hero = c.id; return 0;
+    case 'toi-vung': if (!REGIONS.some((q) => q.id === c.id) || r.seen.includes(c.id)) return null; r.seen.push(c.id); return REGION_PAY;
+    case 'nop-phat': if (!(c.stars >= 1 && c.stars <= 5)) return null; r.fines++; return -Math.min(money.coins, Math.ceil(c.stars) * FINE);
+    case 'thoat-duoi': r.escapes++; return 0;
+    case 'nho-cho': if (!Number.isFinite(c.x) || !Number.isFinite(c.z)) return null; r.at = [Math.round(c.x), Math.round(c.z)]; return 0;
+  }
+}
+
+export function restoreRong(raw: unknown): RongState {
+  const base = newRong(), r = raw as Partial<RongState> | null;
+  if (!r || typeof r !== 'object') return base;
+  const nums = (v: unknown, ok: (k: string) => boolean) => { const o: Record<string, number> = {}; if (v && typeof v === 'object') for (const [k, n] of Object.entries(v)) if (ok(k) && typeof n === 'number' && Number.isFinite(n) && n >= 0) o[k] = n; return o; };
+  const list = <X>(v: unknown, ok: (x: X) => boolean) => (Array.isArray(v) ? [...new Set(v as X[])].filter(ok) : []);
+  const isXe = (k: string) => Object.hasOwn(XE, k), isRace = (k: string) => !!raceOf(k);
+  base.trips = nums(r.trips, (k) => Object.hasOwn(VIEC_XE, k));
+  base.best = nums(r.best, isRace); base.place = nums(r.place, isRace);
+  base.birds = list<number>(r.birds, (i) => Number.isInteger(i) && i >= 0 && i < BIRDS.length);
+  base.cars = list<XeId>(r.cars, (x) => x in GARA.price); base.nitro = list<XeId>(r.nitro, (x) => base.cars.includes(x));
+  base.tune = nums(r.tune, isXe); for (const k of Object.keys(base.tune) as XeId[]) base.tune[k] = Math.min(GARA.tune.length, Math.floor(base.tune[k]!));
+  if (r.paint && typeof r.paint === 'object') for (const [k, v] of Object.entries(r.paint)) if (isXe(k) && /^#[0-9a-f]{6}$/i.test(String(v))) base.paint[k as XeId] = v;
+  base.seen = [...new Set(['lang', ...list<string>(r.seen, (id) => REGIONS.some((q) => q.id === id))])];
+  for (const k of ['streak', 'fines', 'escapes'] as const) if (Number.isInteger(r[k]) && r[k]! >= 0) base[k] = r[k]!;
+  if (typeof r.hero === 'string' && heroOpen(base, r.hero)) base.hero = r.hero;
+  if (Array.isArray(r.at) && r.at.length === 2 && r.at.every((v) => Number.isFinite(v) && Math.abs(v) < 620)) base.at = [r.at[0], r.at[1]];
+  return base;
+}

@@ -15,6 +15,11 @@ export class Player {
   /** Hệ số từ món ăn, do phố làng đặt. */
   speed = 1;
   spring = 1;
+  /** Tài riêng của nhân vật đang chọn. */
+  gift = { run: 1, jump: 1, swim: 1 };
+  /** Đang bung dù. */
+  chute = false;
+  private canopy = new T.Group();
   /** Tư thế riêng khi đang làm trò gì đó, thay cho dáng đi. */
   gesture: ((p: Person) => void) | null = null;
   /** Đang ngồi trên xe, thuyền hay máy bay nào. */
@@ -26,6 +31,32 @@ export class Player {
     this.root.add(this.person);
     this.body = spawnBody(world.map);
     this.pos.copy(this.body);
+    const dome = new T.SphereGeometry(2.6, 16, 6, 0, Math.PI * 2, 0, 1.15), c: number[] = [], n = dome.getAttribute('position');
+    for (let i = 0; i < n.count; i++) { const k = Math.floor(((Math.atan2(n.getZ(i), n.getX(i)) + Math.PI) / 6.284) * 8) % 2; c.push(...(k ? [0.85, 0.08, 0.1] : [1, 0.75, 0.12])); }
+    dome.setAttribute('color', new T.Float32BufferAttribute(c, 3));
+    const cloth = new T.Mesh(dome, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }));
+    cloth.position.y = 2.6; cloth.scale.y = 0.75; cloth.castShadow = true;
+    const cords: number[] = [];
+    for (let k = 0; k < 8; k++) cords.push(0, 1.4, 0, Math.sin(k * 0.785) * 2.3, 3.4, Math.cos(k * 0.785) * 2.3);
+    this.canopy.add(cloth, new T.LineSegments(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(cords, 3)), new T.LineBasicMaterial({ color: '#f4efe2' })));
+    this.canopy.visible = false;
+    this.root.add(this.canopy);
+  }
+  /** Dù rơi chậm, WASD để lái, Shift để xuống nhanh. */
+  private float(dt: number, input: Input, yaw: number, locked: boolean) {
+    const b = this.body, mx = locked ? 0 : input.moveX, mz = locked ? 0 : input.moveZ, sin = Math.sin(yaw), cos = Math.cos(yaw), dx = mx * cos + mz * sin, dz = -mx * sin + mz * cos, l = Math.hypot(dx, dz) || 1, v = 9;
+    const [x, z] = this.world.collision.resolve(b.x + (dx / l) * v * dt, b.z + (dz / l) * v * dt, 0.5, b.y);
+    b.x = x; b.z = z;
+    b.vy += ((input.down('ShiftLeft', 'ShiftRight') ? -11 : -4.6) - b.vy) * Math.min(1, 2.5 * dt);
+    b.y += b.vy * dt;
+    if (mx || mz) { const t = Math.atan2(dx, dz) - b.heading; b.heading += Math.atan2(Math.sin(t), Math.cos(t)) * Math.min(1, 4 * dt); }
+    const floor = this.world.floor(b.x, b.z, b.y + 1);
+    if (b.y <= Math.max(floor, -1.6)) { b.y = Math.max(floor, -1.6); b.vy = 0; this.chute = false; }
+    this.pos.copy(b);
+    this.root.position.copy(this.pos); this.root.rotation.set(0, b.heading, 0);
+    this.person.visible = true; this.person.position.set(0, 0, 0); this.person.rotation.x = 0;
+    this.person.pose(0, 0, true);
+    this.canopy.visible = this.chute;
   }
 
   reset() { this.body = spawnBody(this.world.map); }
@@ -39,11 +70,12 @@ export class Player {
 
   update(dt: number, input: Input, cameraYaw: number, locked: boolean) {
     if (this.mount) return this.ride(dt);
+    if (this.chute) return this.float(dt, input, cameraYaw, locked);
     const mx = locked ? 0 : input.moveX, mz = locked ? 0 : input.moveZ, sin = Math.sin(cameraYaw), cos = Math.cos(cameraYaw);
     const b = this.body;
     stepBody(b, {
       dx: mx * cos + mz * sin, dz: -mx * sin + mz * cos,
-      run: input.down('ShiftLeft', 'ShiftRight'), jump: !locked && !this.riding && input.hit('Space'), speed: this.speed, spring: this.spring,
+      run: input.down('ShiftLeft', 'ShiftRight'), jump: !locked && !this.riding && input.hit('Space'), speed: this.speed * (this.body.swim ? this.gift.swim : this.gift.run), spring: this.spring * this.gift.jump,
     }, dt, this.world.map, this.world.collision);
     // Chạy thì sải chân dài hơn nên nhịp chậm lại so với tốc độ.
     this.phase += b.speed * dt * (b.speed > 6 ? 1.65 : 2.1);

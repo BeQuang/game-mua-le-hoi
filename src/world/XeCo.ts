@@ -21,6 +21,9 @@ export class Xe {
   /** Vật cản để người và xe khác không đi xuyên qua. */
   readonly circle: Circle;
   driver: Person | null = null;
+  /** Xe tuần tra đang làm nhiệm vụ: không cho lên. */
+  guard = false;
+  private lamps: T.Mesh[] = [];
   private wheels: T.Group[] = [];
   private rotor?: T.Object3D;
   private roll = 0;
@@ -52,13 +55,19 @@ export class Xe {
     this.wheels.forEach((w, k) => { w.children[0].rotation.x = this.roll; w.rotation.y = k < 2 ? -b.steer * 0.5 : 0; });
     if (this.rotor) this.rotor.rotation[s.spin!.axis] += Math.max(engine * 26, s.way === 'bay' ? Math.abs(b.v) * 0.8 : 0) * dt;
   }
+  repaint(color: string) { const c = new T.Color(color), a = this.hull.geometry.getAttribute('iTint') as T.BufferAttribute; for (let i = 0; i < a.count; i++) a.setXYZ(i, c.r, c.g, c.b); a.needsUpdate = true; }
+  /** Đèn chớp xanh đỏ trên nóc xe tuần tra. */
+  blink(time: number) {
+    if (!this.lamps.length) for (const [s, c] of [[1, '#2f6fff'], [-1, '#ff3b30']] as const) { const m = new T.Mesh(new T.BoxGeometry(0.5, 0.2, 0.28), new T.MeshBasicMaterial({ color: c, fog: false })); m.position.set(s * 0.3, 1.74, -0.2); this.lamps.push(m); this.root.add(m); }
+    this.lamps.forEach((m, k) => { m.scale.setScalar(Math.sin(time * 14) * (k ? 1 : -1) > 0 ? 1.25 : 0.4); });
+  }
   sight(d: number) { this.root.visible = d < 260; const near = d < 70; for (const w of this.wheels) w.visible = near; this.hull.castShadow = d < 90; }
   seat(p: Person) { const [x, y, z] = this.spec.seat ?? [0, 0.35, 0]; p.position.set(x, y, z); p.rotation.set(0, 0, 0); }
   dispose() { this.root.removeFromParent(); this.world.collision.removeMover(this.circle); this.driver?.dispose(); }
 }
 
 /** Xe chạy theo làn: đang ở đường nào, chiều nào, được bao nhiêu mét; ở ngã rẽ thì đi theo đường cong. */
-interface Drive { xe: Xe; road: Road; dir: 1 | -1; at: number; bend: { p: T.Vector3[]; len: number; run: number; next: { road: Road; dir: 1 | -1 } } | null; v: number; stuck: number; rude: number; stun: number; push: T.Vector3 }
+interface Drive { xe: Xe; road: Road; dir: 1 | -1; at: number; bend: { p: T.Vector3[]; len: number; run: number; next: { road: Road; dir: 1 | -1 } } | null; v: number; stuck: number; rude: number; stun: number; push: T.Vector3; /** Đang phóng ẩu, bỏ chạy. */ flee?: boolean }
 
 const V = new T.Vector3();
 /** Điểm trên làn bên phải theo chiều đi. */
@@ -78,6 +87,8 @@ export class XeCo {
   /** Bao nhiêu xe chạy ngoài đường; máy yếu thì bớt. */
   crowd = 20;
   onHonk = (_: T.Vector3) => {};
+  /** Xe người chơi quệt trúng: xe tuần tra thì nặng hơn. */
+  onRam = (_: Xe) => {};
   onBump = (_: T.Vector3, _force: number) => {};
   private byNode = new Map<string, Road[]>();
   private roads: Road[];
@@ -94,7 +105,7 @@ export class XeCo {
   /** Xe gần nhất trong tầm với, kể cả xe đang chạy chậm ngoài đường. */
   nearest(at: T.Vector3, reach = 3.4): Xe | null {
     let best: Xe | null = null, k = reach;
-    for (const x of [...this.parked, ...this.traffic.map((d) => d.xe)]) { const b = x.body, d = Math.hypot(b.x - at.x, b.z - at.z) - x.spec.long * 0.6; if (d < k && Math.abs(b.y - at.y) < 3.2 && Math.abs(b.v) < 7) { k = d; best = x; } }
+    for (const x of [...this.parked, ...this.traffic.map((d) => d.xe)]) { if (x.guard) continue; const b = x.body, d = Math.hypot(b.x - at.x, b.z - at.z) - x.spec.long * 0.6; if (d < k && Math.abs(b.y - at.y) < 3.2 && Math.abs(b.v) < 7) { k = d; best = x; } }
     return best;
   }
   /** Lấy xe đang chạy ngoài đường: người lái nhường xe. Trả về true nếu xe có chủ. */
@@ -129,15 +140,16 @@ export class XeCo {
   private side(d: { road: Road }) { return d.road.kind === 'dai-lo' ? 4.4 : d.road.w * 0.25; }
   private flow(d: Drive, dt: number, time: number, at: T.Vector3, foot: boolean) {
     const b = d.xe.body, spec = d.xe.spec, sin = Math.sin(b.heading), cos = Math.cos(b.heading);
-    let want = Math.min(ROAD[d.road.kind].speed, spec.top * 0.8) * (d.bend ? 0.6 : 1), block = false;
+    let want = Math.min(ROAD[d.road.kind].speed, spec.top * 0.8) * (d.bend ? 0.6 : 1) * (d.flee ? 1.75 : 1), block = false;
     const look = (x: number, z: number, y: number, r: number, mine: boolean) => {
       const dx = x - b.x, dz = z - b.z, f = dx * sin + dz * cos - spec.long - r;
       if (f < -1 || f > 3 + d.v * 0.9 || Math.abs(dx * cos - dz * sin) > spec.half + r * 0.6 + 0.35 || Math.abs(y - b.y) > 3) return;
       want = Math.min(want, Math.max(0, (f - 1.6) * 1.3));
       block ||= mine;
     };
-    if (d.rude <= 0) for (const o of this.traffic) if (o !== d) look(o.xe.body.x, o.xe.body.z, o.xe.body.y, o.xe.spec.long * 0.8, false);
-    for (const p of this.parked) if (Math.abs(p.body.x - b.x) + Math.abs(p.body.z - b.z) < 30) look(p.body.x, p.body.z, p.body.y, p.spec.half, p === this.driving);
+    if (d.rude <= 0 && !d.flee) for (const o of this.traffic) if (o !== d) look(o.xe.body.x, o.xe.body.z, o.xe.body.y, o.xe.spec.long * 0.8, false);
+    for (const p of this.parked) if (p !== this.driving && p.guard) continue; else if (Math.abs(p.body.x - b.x) + Math.abs(p.body.z - b.z) < 30) look(p.body.x, p.body.z, p.body.y, p.spec.half, p === this.driving);
+    if (d.flee) want = Math.max(want, 9);
     if (foot) look(at.x, at.z, at.y, 0.5, true);
     if (d.stun > 0) { d.stun -= dt; want = 0; }
     d.v += Math.max(-14 * dt, Math.min(4 * dt, want - d.v));
@@ -180,6 +192,7 @@ export class XeCo {
   private bump() {
     const me = this.driving;
     if (!me) return;
+    for (const p of this.parked) if (p.guard && Math.hypot(p.body.x - me.body.x, p.body.z - me.body.z) < me.spec.long + p.spec.long * 0.7 && Math.abs(me.body.v) > 7) this.onRam(p);
     for (const d of this.traffic) {
       const b = d.xe.body, dx = b.x - me.body.x, dz = b.z - me.body.z, l = Math.hypot(dx, dz), min = me.spec.long * 0.8 + d.xe.spec.half + 0.5;
       if (l > min || Math.abs(b.y - me.body.y) > 2 || d.stun > 1.5) continue;
@@ -204,7 +217,7 @@ export class XeCo {
     for (const p of this.parked) {
       const d = p.root.position.distanceTo(eye);
       p.sight(d);
-      if (p === this.driving) continue;
+      if (p === this.driving || p.guard || p.driver) continue;
       // Xe bỏ lại giữa chừng thì lăn thêm một đoạn rồi dừng.
       if (Math.abs(p.body.v) > 0.3 && p.spec.way !== 'bay') { p.solid(false); p.step({ gas: 0, steer: 0, up: true, down: false }, dt); p.solid(true); }
       if (d < 260) p.draw(dt, time);

@@ -79,6 +79,8 @@ export class Sound {
     m.g.gain.setTargetAtTime(hum ? 0.028 + k * 0.03 : 0, t, 0.12);
   }
   crash(force: number) { if (this.ac) { const v = Math.min(0.5, 0.08 + force * 0.018); this.drum(this.ac.currentTime, v, 120); this.hiss(0.3, 3200, v * 0.6); } }
+  whistle() { this.seq([93, 95, 93], 0.12, 0.09); }
+  siren(k: number) { if (this.ac) { this.pluck(79, this.ac.currentTime, 0.05 * k, 0.6); this.pluck(74, this.ac.currentTime + 0.55, 0.05 * k, 0.6); } }
   door() { if (this.ac) { this.drum(this.ac.currentTime, 0.18, 170); this.hiss(0.08, 1800, 0.08); } }
 
   coin() { this.seq([81, 88], 0.07, 0.1); }

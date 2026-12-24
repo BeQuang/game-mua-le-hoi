@@ -68,9 +68,12 @@ for (const m of Object.values(carried)) { m.position.set(0, 1, 0.48); player.roo
 
 const village = new Village({ world, state, player, ui, sound, camera: view.camera, send: (c) => send(c), refresh: () => changed() });
 const festival = new Festival({ world, state, player, ui, panel: village.ui, sound, view, effects, send: (c) => send(c) });
-const wide = new TheGioi({ world, player, ui, sound, view, input });
+const wide = new TheGioi({ state, send: (c) => send(c), world, player, ui, sound, view, input });
 village.outside = () => wide.bubble();
 wide.fade = (text, half) => village.ui.fade(text, half);
+wide.reward = (title, coins, note) => { sound.win(); village.ui.pass(title, coins, true, note); };
+// Mở game là đứng lại đúng chỗ lần trước.
+if (state.rong.at) wide.warp(...state.rong.at);
 /** Có bảng nào đang mở, của mùa Tết, của phố làng hoặc của hội làng. */
 const busy = () => ui.busy || village.busy || festival.busy || wide.busy;
 
@@ -163,7 +166,7 @@ function talkTo(v: Villager) {
 
 function openShop() {
   ui.openShop(state, (outfit, owned) => {
-    if (send(owned ? { type: 'mac-ao', outfit } : { type: 'mua-ao', outfit })) { player.wear(lookOf(outfit)); sound.good(); }
+    if (send(owned ? { type: 'mac-ao', outfit } : { type: 'mua-ao', outfit })) { wide.dress(); sound.good(); }
     openShop();
   });
 }
@@ -265,6 +268,7 @@ function update(dt: number) {
   if (input.hit('KeyB') && !ui.busy && !festival.busy && midnight === null) village.toggleBook();
   if (input.hit('KeyN') && !ui.busy && !village.busy && !festival.busy) wide.ban.toggle();
   if (input.hit('Escape')) { ui.escape(); village.ui.escape(); festival.escape(); wide.escape(); }
+  if (!busy() && midnight === null) { if (input.hit('KeyJ')) wide.jobKey(); if (input.hit('KeyG')) wide.gara.call(); if (input.hit('KeyP')) wide.gara.heroes(); }
   if (input.hit('KeyR') && !busy() && midnight === null) { if (wide.driving) wide.leave(); player.reset(); }
   if (input.hit('F3')) { showDebug = !showDebug; debugLines.visible = showDebug; ui.debug(showDebug ? '' : null); }
   for (let n = 1; n <= 7; n++) if (input.hit(`Digit${n}`)) ui.digit(n);

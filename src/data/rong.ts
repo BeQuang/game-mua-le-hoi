@@ -1,0 +1,66 @@
+import type { Look } from '../entities/Person';
+import type { XeId } from './xe.ts';
+
+/** NỘI DUNG THẾ GIỚI MỞ: việc theo xe, cuộc đua, chim Lạc, gara, nhân vật. Sửa số, thêm mục ở đây. */
+export type ViecXe = 'cho-khach' | 'cho-hang' | 'xe-buyt' | 'thuyen' | 'bay' | 'tuan-tra';
+export const VIEC_XE: Record<ViecXe, { name: string; xe: XeId[]; start: string; /** Tiền mỗi 100 m và tiền mở cửa. */ rate: number; base: number }> = {
+  'cho-khach': { name: 'Chở khách', xe: ['xe-tay-ga', 'taxi', 'xe-con', 'xich-lo', 'xe-lam', 'xe-the-thao', 'xe-jeep'], start: 'Có khách gọi xe! Tới chỗ khách đang vẫy.', rate: 1.1, base: 3 },
+  'cho-hang': { name: 'Giao hàng', xe: ['xe-tai'], start: 'Nhận hàng rồi! Giao đủ ba nơi, đừng làm vỡ.', rate: 1.3, base: 6 },
+  'xe-buyt': { name: 'Chạy tuyến xe buýt', xe: ['xe-buyt'], start: 'Tới lượt chạy tuyến! Dừng đúng từng trạm.', rate: 1.2, base: 5 },
+  thuyen: { name: 'Giao hàng đường thuỷ', xe: ['ca-no', 'moto-nuoc', 'ghe-ba-la', 'ghe-hang', 'thuyen-rong'], start: 'Bà con nhờ chở ít hàng qua sông, qua vịnh.', rate: 1.5, base: 4 },
+  bay: { name: 'Thả quà từ trên trời', xe: ['may-bay', 'truc-thang', 'dieu-luon'], start: 'Thùng quà đã chất lên máy bay! Bay thấp qua vòng sáng để thả.', rate: 0.9, base: 6 },
+  'tuan-tra': { name: 'Tuần tra', xe: ['xe-cong-an'], start: 'Có xe phóng nhanh vượt ẩu! Bám sát để buộc nó dừng lại.', rate: 0, base: 12 },
+};
+export const viecOfXe = (x: XeId): ViecXe | undefined => (Object.keys(VIEC_XE) as ViecXe[]).find((k) => VIEC_XE[k].xe.includes(x));
+/** Câu khách nói lúc lên và xuống xe. */
+export const KHACH = {
+  len: ['Cho mình tới {noi} nhé!', 'Chở em qua {noi} với, em đang vội.', 'Bác về {noi}, chạy từ từ thôi cháu.', 'Anh ơi, {noi} bao xa vậy? Đi luôn!', 'Tới {noi} giúp mình, mình thưởng thêm.'],
+  xuong: ['Tới rồi! Cảm ơn nhiều nha.', 'Chạy êm ghê, gửi bạn thêm tiền nước.', 'Nhanh thiệt! Lần sau gọi bạn nữa.'], xoc: ['Trời ơi, chạy gì mà xóc dữ vậy!', 'Hú hồn, tí nữa rớt nón...'],
+};
+/** Bến giao hàng trên nước. */
+export const BEN: { name: string; x: number; z: number }[] = [
+  { name: 'Bến câu làng', x: 8, z: 92 }, { name: 'Chợ Nổi', x: -356, z: 34 }, { name: 'Đảo Kho Báu', x: 44, z: 326 }, { name: 'Bãi Biển Nắng', x: -198, z: 312 }, { name: 'Nhà nổi giữa vịnh', x: 84, z: 336 },
+  { name: 'Đảo phía nam', x: 0, z: 505 }, { name: 'Bờ Phố Thị', x: 176, z: 60 }, { name: 'Cửa sông miền Tây', x: -130, z: -20 }, { name: 'Đảo Đá Tây', x: -64, z: 392 },
+];
+
+export interface Race { id: string; name: string; way: 'bo' | 'nuoc' | 'bay' | 'luon'; note: string; at: [number, number, number]; /** Xe cho mượn. */ xe: XeId; /** Cổng phải qua lần lượt: [x, z] hoặc [x, z, độ cao so với mặt đất]. */ gates: ([number, number] | [number, number, number])[]; laps?: number; /** Mốc giây cho vàng, bạc, đồng. */ medal: [number, number, number]; pay: number }
+export const RACES: Race[] = [
+  { id: 'pho', name: 'Vòng phố đêm', way: 'bo', note: 'Hai vòng quanh Phố Thị, bốn tay đua', at: [380, 50, -Math.PI / 2], xe: 'xe-the-thao', gates: [[355, 50], [305, 50], [255, 50], [255, 0], [255, -50], [305, -50], [355, -50], [405, -50], [455, -50], [455, 0], [455, 50], [405, 50]], laps: 2, medal: [75, 95, 125], pay: 24 },
+  { id: 'deo', name: 'Leo đèo Cổng Trời', way: 'bo', note: 'Đường đất khúc khuỷu từ Bản Mây lên chùa', at: [-34, -290, 0], xe: 'xe-jeep', gates: [[-85, -312], [-12, -345], [-98, -372], [-28, -402], [-92, -432]], medal: [44, 58, 78], pay: 26 },
+  { id: 'xuyen', name: 'Xuyên thế giới', way: 'bo', note: 'Từ Phố Thị qua đèo, qua rừng, về tới biển', at: [355, -166, Math.PI], xe: 'xe-con', gates: [[345, -210], [272, -262], [205, -285], [120, -285], [-20, -282], [-100, -268], [-165, -262], [-240, -240], [-305, -180], [-318, -128], [-312, -30], [-292, 62], [-318, 150], [-292, 222], [-270, 300]], medal: [92, 112, 145], pay: 40 },
+  { id: 'vinh', name: 'Lướt vịnh đá', way: 'nuoc', note: 'Lách giữa các ngọn núi đá', at: [10, 96, 0], xe: 'moto-nuoc', gates: [[60, 170], [112, 246], [140, 330], [82, 420], [92, 480], [-20, 510], [-90, 450], [-150, 400], [-118, 316], [-60, 220], [6, 110]], medal: [48, 60, 80], pay: 28 },
+  { id: 'song', name: 'Đua ghe sông nước', way: 'nuoc', note: 'Từ cửa sông vào chợ nổi rồi vòng về', at: [-120, -36, -Math.PI / 2], xe: 'ca-no', gates: [[-160, -23], [-210, -8], [-262, 6], [-318, 14], [-352, 30], [-378, 92], [-420, 135], [-352, 30], [-318, 14], [-262, 6], [-190, -14], [-130, -32]], medal: [48, 57, 78], pay: 28 },
+  { id: 'troi', name: 'Vòng trời Cánh Cò', way: 'bay', note: 'Bay qua những chiếc vòng quanh thế giới', at: [356, -268, Math.PI / 2], xe: 'may-bay', gates: [[500, -200, 60], [430, -20, 95], [330, 60, 60], [270, 285, 45], [100, 372, 40], [-30, 330, 45], [-250, 280, 45], [-350, 30, 40], [-245, -270, 60], [-60, -400, 60], [60, -372, 60], [215, -310, 50], [372, -268, 40]], medal: [62, 76, 100], pay: 40 },
+  { id: 'luon', name: 'Thả diều Đỉnh Cờ', way: 'luon', note: 'Nhảy khỏi đỉnh núi, lượn qua từng vòng', at: [-44, -488, 0], xe: 'dieu-luon', gates: [[-24, -430, 34], [30, -372, 40], [10, -320, 32], [-20, -262, 26], [-20, -205, 14]], medal: [24, 30, 42], pay: 24 },
+];
+export const raceOf = (id: string) => RACES.find((r) => r.id === id);
+
+/** Chim Lạc vàng: [x, z, cao hơn mặt đứng bao nhiêu]. Có con phải leo, bơi hoặc bay mới lấy được. */
+export const BIRDS: [number, number, number][] = [
+  [0, 78, 1.4], [28, -4, 1.4], [330, -65, 1.4], [380, -63.5, 1.8], [380, 24, 1.6], [430, -100, 1.4], [270, 290, 1.4], [211, 290, 1.4], [270, 344, 1.4], [308, 238, 1.4],
+  [-118, -441, 1.6], [-62, -494, 1.6], [38, -300, 1.4], [60, -372, 1.4], [-128, -372, 1.4], [218, -324, 1.4], [262, -331, 1.4], [500, -268, 1.4], [-245, -262, 1.4], [-307, -294, 1.4],
+  [-205, -300, 1.2], [-264, -40, 2.9], [-354, 28, 1.2], [-436, -30, 1.4], [-478, 14, 1.4], [-388, 268, 1.6], [-262, 306, 1.4], [0, 334, 1.4], [104, 372, 1.4], [30, 470, 1.4], [-150, 470, 1.4], [-14, 210, 1.4],
+  [168, 38, 9], [-178, 40, 9], [330, -30, 16], [355, -75, 48],
+];
+export const BIRD_PAY = 2, BIRD_SET = 9, BIRD_BONUS = 15;
+
+export interface Hero { id: string; name: string; note: string; gift: string; need: string; look?: Look; /** Hệ số riêng của từng người. */ run?: number; jump?: number; swim?: number; bo?: number; nuoc?: number; troi?: number; pay?: number; calm?: number }
+export const HEROES: Hero[] = [
+  { id: 'minh', name: 'Mình', note: 'Mặc bộ đồ đang chọn ở sạp chị Ban', gift: 'Người làng ai cũng quen mặt', need: '' },
+  { id: 'teo', name: 'Tèo Giao Hàng', note: 'Thuộc mọi con hẻm ở Phố Thị', gift: 'Lái xe bốc hơn, bẻ lái ngọt hơn', need: 'Chở xong 5 chuyến khách', bo: 1.14, look: { top: '#e8590c', bottom: '#2b2b38', hat: 'bao-hiem', hatColor: '#e8590c' } },
+  { id: 'may', name: 'Mây', note: 'Cô gái Bản Mây đi rừng từ bé', gift: 'Chạy nhanh, nhảy rất cao', need: 'Tìm được 9 chim Lạc', run: 1.25, jump: 1.45, look: { outfit: 'thai', top: '#8a2f4f', bottom: '#1a1a24', accent: '#ffd23f', sash: '#2fa36b', hat: 'pieu', hair: 'bui' } },
+  { id: 'ut', name: 'Út Lục Bình', note: 'Lớn lên trên ghe ở Chợ Nổi', gift: 'Bơi như cá, lái thuyền nhanh', need: 'Giao xong 4 chuyến đường thuỷ', swim: 1.9, nuoc: 1.2, look: { outfit: 'ba-ba', top: '#4f8f7a', bottom: '#1e1b22', accent: '#d9f0e2', hat: 'non', scarf: 'ran', hair: 'dai' } },
+  { id: 'ba-don', name: 'Cậu Ba Đờn', note: 'Nghệ sĩ Phố Cổ, đi đâu cũng có người mến', gift: 'Được trả công nhiều hơn 25%', need: 'Ghé đủ 10 vùng', pay: 1.25, look: { outfit: 'ngu-than', top: '#1f6f5a', bottom: '#f5f1e6', accent: '#f0c14b', hat: 'khan', hatColor: '#16213d' } },
+  { id: 'co', name: 'Cơ trưởng Cánh Cò', note: 'Bay từ thuở sân bay còn là ruộng', gift: 'Máy bay, trực thăng, diều nhanh hơn', need: 'Có huy chương ở Vòng trời Cánh Cò', troi: 1.2, look: { top: '#f2f0ea', bottom: '#1f2a44', hat: 'canh-chuon', hatColor: '#1f2a44', beard: true } },
+  { id: 'bay', name: 'Bảy Lì', note: 'Tay đua về hưu, giờ mở gara', gift: 'Công an nguôi giận nhanh gấp đôi', need: 'Thắng 4 cuộc đua', bo: 1.08, calm: 2, look: { top: '#2b2b38', bottom: '#2b2b38', hat: 'bao-hiem', hatColor: '#d92b3a' } },
+  { id: 'teu', name: 'Chú Tễu', note: 'Nhân vật múa rối nước, bước ra từ sân khấu', gift: 'Giỏi mỗi thứ một chút, và luôn cười', need: 'Tìm đủ 36 chim Lạc', run: 1.35, jump: 1.6, swim: 1.6, bo: 1.1, nuoc: 1.15, troi: 1.1, pay: 1.15, look: { outfit: 'ba-ba', top: '#d92b3a', bottom: '#d92b3a', accent: '#ffd23f', skin: '#ffbf98', shorts: true } },
+];
+export const heroOf = (id: string) => HEROES.find((h) => h.id === id) ?? HEROES[0];
+
+/** Gara Tám Tốc Độ: giá xe riêng và giá độ xe. */
+export const GARA: { price: Partial<Record<XeId, number>>; paint: number; tune: number[]; nitro: number } = {
+  price: { 'xe-tay-ga': 30, 'xich-lo': 18, 'xe-lam': 35, 'xe-con': 60, 'xe-jeep': 75, 'xe-tai': 80, 'xe-the-thao': 140 }, paint: 4, tune: [15, 28, 45], nitro: 30,
+};
+/** Mức truy đuổi: phạt bao nhiêu xu mỗi sao. */
+export const FINE = 4;
+export const REGION_PAY = 3;

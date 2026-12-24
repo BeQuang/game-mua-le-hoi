@@ -48,7 +48,7 @@ export function townMaterial() {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aMark; attribute vec3 iTint; varying float vGlow;')
       .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= mix(vec3(1.0), iTint, aMark.x); vGlow = aMark.y;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight; varying float vGlow;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vGlow * uNight * mix(diffuseColor.rgb, vec3(1.0, 0.72, 0.36), 0.6) * 1.25;');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vGlow * uNight * mix(diffuseColor.rgb, vec3(1.0, 0.72, 0.36), diffuseColor.r > diffuseColor.g * 3.0 ? 0.0 : 0.6) * 1.25;');
   };
   m.customProgramCacheKey = () => 'pho';
   return m;

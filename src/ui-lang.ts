@@ -1,3 +1,7 @@
+import { BIRDS, HEROES, RACES } from './data/rong';
+import { REGIONS } from './data/the-gioi';
+import { XE } from './data/xe';
+import { heroOpen, medalOf } from './shared/rong';
 import { BUFFS, DELIVERIES, FISH, GOODS, NET, SHOP_NAMES, STAMP_PRIZE, STAMPS, KEEPERS, RESIDENTS, type BuffId, type ShopId } from './data/lang';
 import { spendable, type PlayerState } from './shared/game';
 import { VIEC } from './data/viec';
@@ -53,11 +57,11 @@ export class VillageUI {
   }
 
   /** Bảng báo xong việc, hiện vài giây. */
-  pass(title: string, coins: number, liked: boolean) {
+  pass(title: string, coins: number, liked: boolean, note?: string) {
     const e = $('pass');
     e.hidden = false;
     e.querySelector('span')!.textContent = title;
-    e.querySelector('i')!.textContent = coins > 0 ? `+${coins} xu` : liked ? 'Được dân làng quý mến' : 'Lần này chưa có thưởng';
+    e.querySelector('i')!.textContent = note ? `${coins > 0 ? `+${coins} xu · ` : ''}${note}` : coins > 0 ? `+${coins} xu` : liked ? 'Được dân làng quý mến' : 'Lần này chưa có thưởng';
     clearTimeout(this.passTimer);
     this.passTimer = window.setTimeout(() => { e.hidden = true; }, 3200);
   }
@@ -100,6 +104,12 @@ export class VillageUI {
       return li;
     }));
     const fish = FISH.filter((f) => v.fish[f.id]).map((f) => `${v.fish[f.id]} ${f.name.toLowerCase()}`).join(', ');
+    const r = s.rong, trips = Object.values(r.trips).reduce((a, b) => a + (b ?? 0), 0), medals = RACES.map((q) => medalOf(q.id, r.best[q.id]));
+    $('bookworld').replaceChildren(...[
+      `Vùng đã ghé: ${r.seen.length}/${REGIONS.length}`, `Chim Lạc vàng: ${r.birds.length}/${BIRDS.length}`, `Chuyến xe đã chạy: ${trips}`,
+      `Huy chương đua: ${medals.filter((m) => m === 3).length} vàng, ${medals.filter((m) => m === 2).length} bạc, ${medals.filter((m) => m === 1).length} đồng (${RACES.length} cuộc đua)`,
+      `Nhân vật đã mở: ${HEROES.filter((h) => heroOpen(r, h.id)).length}/${HEROES.length} (bấm P)`, `Xe riêng: ${r.cars.length ? r.cars.map((c) => XE[c].name.toLowerCase()).join(', ') : 'chưa có'} (bấm G để gọi)`,
+    ].map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
     $('bookfish').textContent = fish ? `Giỏ cá: ${fish}, bán được ${fishValue(v)} xu.` : 'Giỏ cá đang trống.';
   }
 

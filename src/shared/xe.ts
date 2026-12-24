@@ -38,7 +38,11 @@ function shift(b: XeBody, s: XeSpec, dx: number, dz: number, c: Collision, ok: (
   let hit = 0;
   for (let k = 0; k < n; k++) {
     let x = b.x + dx / n, z = b.z + dz / n;
-    if (!ok(x, z)) return hit + Math.abs(b.v);
+    if (!ok(x, z)) {
+      // Cạ bờ thì trượt dọc theo bờ, chỉ dừng hẳn khi cả hai phía đều cụt.
+      if (ok(b.x + dx / n, b.z)) z = b.z; else if (ok(b.x, b.z + dz / n)) x = b.x; else return hit + Math.abs(b.v);
+      b.v *= 0.975; hit = Math.max(hit, Math.abs(b.v) * 0.25);
+    }
     for (const e of arm ? [arm, -arm] : [0]) {
       const px = x + sin * e, pz = z + cos * e, [qx, qz] = c.resolve(px, pz, s.half, y), ux = qx - px, uz = qz - pz, l = Math.hypot(ux, uz);
       if (l < 1e-4) continue;
@@ -95,7 +99,7 @@ function sail(b: XeBody, s: XeSpec, i: XeInput, dt: number, _m: MapData, c: Coll
   const top = s.top * (i.boost ?? 1);
   if (i.gas > 0) b.v += s.pull * i.gas * (1 - 0.8 * Math.max(0, b.v / top)) * dt; else if (i.gas < 0) b.v = Math.max(-top * 0.3, b.v - s.pull * 0.9 * dt);
   b.v -= b.v * (i.up ? 1.4 : 0.22) * dt;
-  const f = Math.abs(b.v), turn = -b.steer * s.turn * Math.min(1, f / 6) * Math.sign(b.v || 1);
+  const f = Math.abs(b.v), turn = -b.steer * s.turn * Math.max(Math.min(1, f / 6), i.gas ? 0.45 : 0) * Math.sign(f > 3 ? b.v : i.gas || 1);
   b.heading += turn * dt;
   b.slip = near(b.slip, -turn * f * 0.3, 1 - Math.exp(-2.5 * dt));
   const sin = Math.sin(b.heading), cos = Math.cos(b.heading);

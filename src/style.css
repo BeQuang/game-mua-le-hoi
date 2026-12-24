@@ -23,7 +23,7 @@ button.small { min-height: 36px; padding: 4px 12px; font-size: 14px; }
 #debug { position: fixed; right: 14px; top: 220px; margin: 0; padding: 10px 14px; border-radius: 10px; background: #000b; font: 14px/1.5 Consolas, monospace; pointer-events: none; }
 #keys { position: fixed; left: 14px; bottom: 8px; right: 14px; margin: 0; font-size: 14px; text-shadow: 0 1px 3px #000; pointer-events: none; }
 #hint { position: fixed; left: 50%; bottom: 15%; transform: translateX(-50%); }
-#toast { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); margin: 0; max-width: calc(100% - 28px); padding: 8px 18px; border-radius: 10px; background: #000a; font-weight: 600; pointer-events: none; }
+#toast { position: fixed; left: 50%; top: max(22%, 172px); transform: translateX(-50%); margin: 0; max-width: calc(100% - 28px); padding: 8px 18px; border-radius: 10px; background: #000a; font-weight: 600; pointer-events: none; }
 
 #boil { position: fixed; right: 14px; top: 64px; width: min(360px, calc(100% - 28px)); padding: 10px 16px; border-radius: 14px; background: #1c1430e6; pointer-events: none; }
 #boil p { display: flex; align-items: center; gap: 10px; margin: 2px 0; }
@@ -74,6 +74,13 @@ h3 { margin: 16px 0 4px; font-size: 17px; color: #ffd23f; }
 #speed { position: fixed; right: 230px; bottom: 38px; margin: 0; text-align: right; line-height: 1; text-shadow: 0 2px 6px #000a; pointer-events: none; }
 #speed b { font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; }
 #speed span { display: block; margin-top: 4px; font-size: 14px; font-weight: 600; color: #ffd98a; }
+#speed.fast b { color: #6fe3ff; }
+#nitro { position: fixed; right: 230px; bottom: 112px; margin: 0; width: 92px; padding-bottom: 7px; font-size: 13px; font-weight: 700; text-align: right; text-shadow: 0 1px 4px #000; background: linear-gradient(90deg, #4fd2ff calc(var(--n) * 100%), #0006 0) bottom / 100% 5px no-repeat; pointer-events: none; }
+#wanted { position: fixed; right: 16px; top: 58px; margin: 0; font-size: 30px; line-height: 1; letter-spacing: 3px; color: #ffd23f; text-shadow: 0 2px 6px #000; animation: blink 0.8s steps(2) infinite; pointer-events: none; }
+@keyframes blink { 50% { opacity: 0.62; } }
+#trip { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); margin: 0; padding: 8px 20px; border-radius: 12px; background: #1c1430e6; font-size: 18px; font-weight: 700; color: #ffe08a; pointer-events: none; font-variant-numeric: tabular-nums; }
+@media (max-width: 1500px) { #trip { top: 66px; } }
+@media (max-width: 1150px) { #trip { top: 112px; } }
 #region { position: fixed; right: 28px; bottom: 262px; text-align: right; pointer-events: none; text-shadow: 0 2px 8px #000; animation: region 5s both; }
 #region b { display: block; font-size: 38px; line-height: 1.1; font-weight: 800; color: #ffe08a; }
 #region span { font-size: 16px; font-weight: 600; }

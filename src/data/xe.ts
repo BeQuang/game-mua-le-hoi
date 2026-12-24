@@ -57,7 +57,7 @@ export const PARKED: [XeId, number, number, number][] = [
   // Bản Mây, Đồi Chè, Rừng Tháp.
   ['xe-jeep', -14, -274.5, H], ['xe-tay-ga', 6, -276, H], ['dieu-luon', -44, -489, 0], ['dieu-luon', -104, -434, 0], ['xe-tay-ga', 258, -252, -H], ['xe-jeep', -232, -247, -H], ['xe-tay-ga', -112, -434, H],
   // Miền Tây.
-  ['ghe-ba-la', -300, 17, H], ['ghe-hang', -350, 16, 0.4], ['ghe-hang', -362, 34, 2], ['ghe-hang', -345, 40, 4], ['ca-no', -336, 22, 1], ['xe-lam', -283, 55, H], ['xe-tay-ga', -302, 66, 0], ['xe-tai', -430, -14, 0], ['ghe-ba-la', -262, -30, 0],
+  ['ghe-ba-la', -288, 7, H], ['ghe-hang', -357, 4, 0.4], ['ghe-hang', -364, 26, 2], ['ghe-hang', -338, 31, 4], ['ca-no', -349, -4, 1], ['xe-lam', -283, 55, H], ['xe-tay-ga', -302, 66, 0], ['xe-tai', -430, -14, 0], ['ghe-ba-la', -262, -30, 0],
   // Biển, vịnh.
   ['moto-nuoc', -203, 311, H], ['moto-nuoc', -199, 304, H], ['ca-no', -210, 321, H], ['xe-jeep', -262, 292, Math.PI], ['xe-the-thao', -300, 214, H], ['xe-tay-ga', -376, 262, H],
   ['ca-no', 6.4, 82, 0], ['thuyen-rong', -8, 86, 0], ['moto-nuoc', 52, 330, -H], ['ca-no', 48, 340, -H], ['ghe-ba-la', 30, 435, H],

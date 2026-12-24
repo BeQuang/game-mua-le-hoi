@@ -1,7 +1,7 @@
 # Làng Mùa Hội
 
 Game 3D thế giới mở về một ngôi làng Việt Nam, sự kiện thay đổi theo lịch lễ hội thật.
-Hiện tại: **bản 0.7.0, thế giới mở**. Đảo làng cũ giờ nằm giữa một thế giới rộng 1,28 km với 10 vùng: Phố Thị, Phố Cổ Đèn Lồng, Bản Mây, Đồi Chè, Sân Bay, Rừng Tháp Cổ, Miền Tây, Bãi Biển, Vịnh Đảo Đá. Lái được 18 loại xe, thuyền, máy bay; có giao thông, người đi đường, bản đồ lớn, chỉ đường và xe buýt đi nhanh. Toàn bộ nhiệm vụ trong làng và nhiệm vụ Tết vẫn còn nguyên.
+Hiện tại: **bản 0.8.0, thế giới mở**. Đảo làng cũ giờ nằm giữa một thế giới rộng 1,28 km với 10 vùng: Phố Thị, Phố Cổ Đèn Lồng, Bản Mây, Đồi Chè, Sân Bay, Rừng Tháp Cổ, Miền Tây, Bãi Biển, Vịnh Đảo Đá. Lái được 18 loại xe, thuyền, máy bay; có giao thông, người đi đường, bản đồ lớn, chỉ đường và xe buýt đi nhanh. Mỗi loại xe có một nghề kiếm tiền, có 7 cuộc đua trên đường, trên nước và trên trời, công an phường đuổi theo 5 mức sao, gara mua xe và độ xe, 8 nhân vật mỗi người một tài, 36 chim Lạc vàng giấu khắp nơi. Toàn bộ nhiệm vụ trong làng và nhiệm vụ Tết vẫn còn nguyên.
 
 ## Chạy game
 
@@ -22,6 +22,11 @@ Dùng VS Code thì mở folder này rồi gõ `npm ci`, sau đó `npm run dev`. 
 | Kéo chuột, lăn chuột | Xoay, phóng to thu nhỏ |
 | F | Lên, xuống xe, thuyền, máy bay gần nhất; không có xe nào gần thì lấy xe đã mua ở tiệm chú Ba |
 | Khi lái | W ga, S lùi, A D lái, Space phanh tay, H còi. Máy bay: Space ngóc mũi, Shift chúi. Trực thăng: Space lên, Shift xuống |
+| Shift khi lái xe riêng | Xịt ni-tơ (gắn ở gara) |
+| F khi đang bay | Nhảy dù |
+| J khi ngồi trên xe | Nhận việc theo loại xe; bấm lần nữa để bỏ việc hoặc bỏ cuộc đua |
+| G | Gọi xe riêng tới chỗ đang đứng |
+| P | Đổi nhân vật |
 | B | Sổ tay làng: việc đang làm, 14 dấu, người quen |
 | N | Bản đồ thế giới: bấm để ghim điểm đến, lăn chuột để phóng |
 | Esc | Đóng bảng đang mở |
@@ -39,6 +44,7 @@ Dùng VS Code thì mở folder này rồi gõ `npm ci`, sau đó `npm run dev`. 
 | `src/data/map-thu-nghiem.ts` | **Bố cục map**: sửa vị trí nhà, cây, ao, đồi ở đây |
 | `src/data/the-gioi.ts` | **Thế giới mở**: đất liền, núi, sông, đường sá, các vùng, nơi đáng ghé |
 | `src/data/xe.ts` | **Xe cộ**: tốc độ, độ bốc, chỗ đậu, loại xe chạy ngoài đường |
+| `src/data/rong.ts` | **Nghề theo xe, cuộc đua, chim Lạc, gara, nhân vật**: thêm bớt ở đây |
 | `src/data/nguoi-di.ts` | Trang phục và câu nói của người đi đường theo vùng |
 | `src/shared/xay-dung.ts` | Xếp nhà cửa, cây cối ngoài đảo làng |
 | `src/the-gioi/` | Lái xe, chỉ đường, đi xe buýt, đời sống ngoài đảo |
