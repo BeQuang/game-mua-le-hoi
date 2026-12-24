@@ -4,6 +4,7 @@ import { CELL, FLATS, HALF, LAKES, RUNWAY, SEA, regionAt } from '../data/the-gio
 import type { MapData } from '../data/map-thu-nghiem';
 import type { Collision } from '../shared/Collision';
 import { LO, matCo } from '../shared/gon';
+import { BAI, CHUONG } from '../shared/tia-hut';
 import { SAN_XE } from '../shared/bong-xe';
 import { bigHeight, field, inVillage, N, noise, roadGap, smooth } from '../shared/dia-hinh';
 import { CAO_VU_TRU } from '../shared/mat-trang';
@@ -411,6 +412,7 @@ class Tufts {
       const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453, a = s - Math.floor(s), s2 = Math.sin(i * 269.5 + j * 183.3) * 43758.5453, b = s2 - Math.floor(s2), x = (i + a) * g, z = (j + b) * g;
       if (n >= max || Math.hypot(x - at.x, z - at.z) > r || inVillage(x, z)) continue;
       const y = bigHeight(x, z), crop = paddy(x, z);
+      if (Math.hypot(x - BAI.x, z - BAI.z) < 6 || Math.hypot(x - CHUONG.x, z - CHUONG.z) < CHUONG.r + 1) continue;
       if (this.what === 'lua' ? crop < 1 : crop >= 0 || y < 0.75 || bare(x, z, y) || roadGap(x, z) < 0.6 || paved(x, z) || (Math.abs(x - SAN_XE.x) < SAN_XE.dai + 1 && Math.abs(z - SAN_XE.z) < SAN_XE.rong + 1) || (x > RUNWAY.x0 - 8 && x < RUNWAY.x1 + 8 && z > -280 && z < -230) || (x > 355 && x < 500 && z < -290 && z > -356 && LO.some((_, n) => matCo(n, x, z) !== 'ram')) || LAKES.some((l) => Math.hypot(x - l.x, z - l.z) < l.r) || noise(x * 0.09, z * 0.09) < 0.25) continue;
       const k = this.what === 'lua' ? 0.8 + crop * 0.22 + a * 0.3 : 0.7 + b * 0.8, t = a * 6.283, c = Math.cos(t) * k, q = Math.sin(t) * k;
       e.set([c, 0, -q, 0, 0, k, 0, 0, q, 0, c, 0, x, y - 0.03, z, 1], n * 16);

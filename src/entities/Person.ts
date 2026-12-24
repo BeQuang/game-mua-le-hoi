@@ -4,7 +4,7 @@ import { BONES, mergeParts, model, type Tints } from '../core/models';
 export interface Look {
   top: string;
   bottom: string;
-  hat?: 'non' | 'khan' | 'man' | 'mo-qua' | 'pieu' | 'bao-hiem' | 'canh-chuon' | 'luoi-trai' | 'phot' | 'len' | 'tai-tho' | 'vuong-mien' | 'hoa' | 'tai-nghe' | 'dau-bep';
+  hat?: 'non' | 'khan' | 'man' | 'mo-qua' | 'pieu' | 'bao-hiem' | 'canh-chuon' | 'luoi-trai' | 'phot' | 'len' | 'tai-tho' | 'vuong-mien' | 'hoa' | 'tai-nghe' | 'dau-bep' | 'an-ten';
   hatColor?: string;
   beard?: boolean;
   /** Trang phục truyền thống, xem `src/data/trang-phuc-mau.ts`. Bỏ trống là áo sơ mi cộc tay. */
@@ -42,7 +42,7 @@ const WEAR: Record<NonNullable<Look['outfit']> | 'thuong', string[]> = {
 const HAT: Record<NonNullable<Look['hat']>, [string, string]> = {
   non: ['mu-non', '#ffffff'], khan: ['mu-khan-dong', '#1b1b2f'], man: ['mu-man', '#d9a520'], 'mo-qua': ['mu-mo-qua', '#2a2028'],
   pieu: ['mu-pieu', '#1f2540'], 'bao-hiem': ['mu-bao-hiem', '#d92b3a'], 'canh-chuon': ['mu-canh-chuon', '#ffffff'],
-  'luoi-trai': ['mu-luoi-trai', '#d92b3a'], phot: ['mu-phot', '#8a5a34'], len: ['mu-len', '#2f7fd6'], 'tai-tho': ['mu-tai-tho', '#ffffff'], 'vuong-mien': ['mu-vuong-mien', '#ffffff'], hoa: ['mu-hoa', '#ffffff'], 'tai-nghe': ['mu-tai-nghe', '#d92b3a'], 'dau-bep': ['mu-dau-bep', '#ffffff'],
+  'luoi-trai': ['mu-luoi-trai', '#d92b3a'], phot: ['mu-phot', '#8a5a34'], len: ['mu-len', '#2f7fd6'], 'tai-tho': ['mu-tai-tho', '#ffffff'], 'vuong-mien': ['mu-vuong-mien', '#ffffff'], hoa: ['mu-hoa', '#ffffff'], 'tai-nghe': ['mu-tai-nghe', '#d92b3a'], 'dau-bep': ['mu-dau-bep', '#ffffff'], 'an-ten': ['mu-an-ten', '#ffffff'],
 };
 const SKIN = ['#ffd3ae', '#fbc79e', '#ffdcbc', '#f3bb90'];
 
@@ -52,7 +52,7 @@ function partsOf(look: Look): string[] {
   list.push(beard ? 'mat-gia' : lady ? 'mat-nu' : 'mat-nam');
   const wrapped = look.hat === 'mo-qua' || look.hat === 'pieu' || (['luoi-trai', 'len', 'phot', 'dau-bep'].includes(look.hat ?? '') && !['dai', 'bui', 'be', 'duoi-ngua'].includes(look.hair ?? ''));
   // Tóc phồng mà đội mũ thì xẹp xuống, khỏi lòi qua mũ.
-  const tall = look.hair === 'dung' || look.hair === 'xoan' || look.hair === 'mohican', open = !look.hat || look.hat === 'tai-nghe' || look.hat === 'tai-tho';
+  const tall = look.hair === 'dung' || look.hair === 'xoan' || look.hair === 'mohican', open = !look.hat || look.hat === 'tai-nghe' || look.hat === 'tai-tho' || look.hat === 'an-ten';
   if (tall && open) list.push(`toc-${look.hair}`);
   else list.push(wrapped ? 'toc-mai' : look.hair === 'duoi-ngua' ? 'toc-duoi-ngua' : look.hair === 'dai' ? 'toc-dai' : look.hair === 'bui' ? 'toc-bui' : look.hair === 'be' ? 'toc-be' : lady ? 'toc-mai' : 'toc-nam');
   if (beard) list.push('rau');

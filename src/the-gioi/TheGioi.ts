@@ -216,8 +216,9 @@ export class TheGioi {
   private good: { left: number; text: string } | null = null;
   /** Bảng báo xong việc giữa màn hình. */
   reward = (title: string, coins: number, note: string) => { this.d.ui.toast(`${title} +${coins} xu. ${note}`, 4); };
-  shout(text: string) { this.said = { text, left: 3.2 }; }
-  private said: { text: string; left: number } | null = null;
+  /** Hiện bóng nói trên đầu người chơi, hoặc trên đầu `at` nếu là người khác. */
+  shout(text: string, at?: T.Vector3) { this.said = { text, left: 3.2, at }; }
+  private said: { text: string; left: number; at?: T.Vector3 } | null = null;
   drop(x: number, y: number, z: number) { const mesh = soloMesh('thung-hang'); mesh.position.set(x, y, z); this.group.add(mesh); this.boxes.push({ mesh, vy: 0, left: 12 }); }
   pinTo(p: Spot | null) { this.pin = p; this.routeWait = 0; }
   /** Phím J: nhận hoặc bỏ việc theo xe, bỏ cuộc đua. */
@@ -251,7 +252,7 @@ export class TheGioi {
   speak(who: Walker, text: string) { this.bubbles = this.bubbles.filter((b) => b.who !== who).slice(-2); this.bubbles.push({ who, text, left: 2.6 }); }
 
   things(): Thing[] {
-    if (this.vui.busy) return [];
+    if (this.vui.busy || this.vui.tia.bay) return [];
     const races = [...this.dua.things(), ...this.truyen.things(), ...this.vui.things()], p0 = this.d.player.pos;
     if (Math.hypot(p0.x - 380, p0.z - 27) < 8) races.push({ x: 380, z: 27, reach: 8, weight: 3, label: 'Vào Gara Tám Tốc Độ', act: () => this.gara.open() });
     if (this.xe.driving) return Math.abs(this.xe.driving.body.v) < 6 ? races : [];
@@ -314,7 +315,7 @@ export class TheGioi {
   /** Xong cốt truyện: bắn pháo hoa ăn mừng. */
   celebrate = () => {};
 
-  private now = 0;
+  now = 0;
   private night = 0;
   get dark() { return this.night > 0.5; }
   update(dt: number, time: number, locked: boolean, camera: T.Camera) {
@@ -336,7 +337,7 @@ export class TheGioi {
     this.vo.update(dt);
     this.anh.update(dt);
     this.collect(dt, time);
-    this.aim = this.dua.aim ?? this.viec.aim ?? this.vui.lut.aim ?? this.vui.su.aim ?? (this.truyen.follow && !this.truyen.fresh ? this.truyen.aim : null);
+    this.aim = this.dua.aim ?? this.viec.aim ?? this.vui.lut.aim ?? this.vui.su.aim ?? this.vui.tia.aim() ?? (this.truyen.follow && !this.truyen.fresh ? this.truyen.aim : null);
     if (!locked && x && input.hit('KeyQ')) ui.toast(`Đài: ${sound.tune()}`, 2);
     if (!x && sound.station) sound.tune(-sound.station);
     this.xe.crowd = this.dua.active ? 6 : this.busyRoad;
@@ -400,7 +401,7 @@ export class TheGioi {
     for (const h of HEROES) if (!this.opened.has(h.id) && heroOpen(this.state.rong, h.id)) { this.opened.add(h.id); this.d.sound.win(); this.d.ui.toast(`Mở được nhân vật mới: ${h.name}! Bấm P để đổi.`, 5); }
   }
   /** Bóng nói của người đi đường, vẽ chung ô với dân làng. */
-  bubble(): { text: string; at: T.Vector3 } | null { if (this.said) return { text: this.said.text, at: V.copy(this.d.player.pos).setY(this.d.player.pos.y + 2.6) }; const b = this.bubbles.at(-1); return b ? { text: b.text, at: V.set(b.who.x, b.who.y + 2.15, b.who.z) } : null; }
+  bubble(): { text: string; at: T.Vector3 } | null { if (this.said) return { text: this.said.text, at: V.copy(this.said.at ?? this.d.player.pos).add(LEN) }; const b = this.bubbles.at(-1); return b ? { text: b.text, at: V.set(b.who.x, b.who.y + 2.15, b.who.z) } : null; }
 
   private steer(dt: number, time: number) {
     const p = this.d.player.pos, to = this.pin ?? this.aim;
@@ -428,4 +429,4 @@ export class TheGioi {
   }
   onRegion = (_: RegionId) => {};
 }
-const V = new T.Vector3();
+const V = new T.Vector3(), LEN = new T.Vector3(0, 2.6, 0);

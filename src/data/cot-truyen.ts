@@ -3,7 +3,7 @@ import type { CanhId } from './phim.ts';
 import type { ThoiTietId } from './thoi-tiet.ts';
 import type { XeId } from './xe.ts';
 
-/** CỐT TRUYỆN sáu phần, 40 chương đi qua khắp các vùng: Trống đồng mất tích, Bốn linh vật, Ba người một phi vụ, Mảnh sao rơi, Bóng đen trên mái điện, Tấm vé Vịt Vàng. Thêm chương, sửa lời thoại ở đây. */
+/** CỐT TRUYỆN bảy phần, 45 chương đi qua khắp các vùng: Trống đồng mất tích, Bốn linh vật, Ba người một phi vụ, Mảnh sao rơi, Bóng đen trên mái điện, Tấm vé Vịt Vàng, Người khách từ sao Hôm. Thêm chương, sửa lời thoại ở đây. */
 export type Diem = [x: number, z: number];
 export interface Chung {
   /** Dòng nhắc việc hiện trên màn hình. */
@@ -57,6 +57,9 @@ export interface Chuong { ten: string; mo: string; xu: number; xe?: XeId; buoc: 
 
 export const VAI: Record<string, Look> = {
   'Cô Lan thuyết minh': { outfit: 'ao-dai', top: '#7c1f23', bottom: '#f6f1e4', hair: 'dai', glasses: 'tron' },
+  'Tí Sao': { outfit: 'hoodie', top: '#7a5fd0', bottom: '#3a4160', accent: '#ffd23f', skin: '#9fdcb0', hat: 'an-ten', hair: 'dung', hairColor: '#4fae7a' },
+  'Cô Ba': { outfit: 'ao-dai', top: '#17784f', bottom: '#1b1b22', accent: '#ffd23f', hair: 'bui' },
+  'Tư Lém': { outfit: 'hoodie', top: '#4a5a7a', bottom: '#2b2b38', hat: 'luoi-trai', hatColor: '#c9304b' },
   'Cồ': { outfit: 'vest', top: '#1b1b22', bottom: '#1b1b22', accent: '#ffd21f', hat: 'phot', hatColor: '#ffd21f' },
   'Dì Tư': { outfit: 'ba-ba', top: '#7a5a9a', bottom: '#1e1b22', hat: 'non', scarf: 'ran', hair: 'bui' },
   'Bà Lụa đại gia': { outfit: 'ao-dai', top: '#d9a441', bottom: '#fbf7ee', accent: '#d92b3a', hair: 'bui' },
@@ -328,5 +331,35 @@ export const TRUYEN: Chuong[] = [
     { k: 'thu-tu', dem: true, at: [[-298, 326], [-286, 318], [-280, 296]], ten: ['chữ T', 'chữ V', 'chữ Ị'], dung: [1, 2, 0], model: 'den-ong-sao', task: 'Bật đèn bảng hiệu theo đúng thứ tự: V, Ị, T' },
     { k: 'gap', dem: true, who: 'Cô Lan thuyết minh', at: [-284, 304], task: 'Cô Lan tới dự khai trương', lines: ['Đông quá trời! Cô đem theo mấy hiện vật đi chơi luôn, có giấy phép đàng hoàng nha.', 'Từ nay tối nào chúng muốn chạy nhảy thì cô dắt ra đây. Hiện vật cũng cần một chỗ để vui chớ.'] },
     { k: 'gap', dem: true, who: 'Cồ', at: [-292, 308], task: 'Nhận tấm vé của Cồ', lines: ['Tấm vé số một, tôi bấm lỗ hình chân vịt rồi đó. Của cậu.', 'Hồi nhỏ tôi mặc bộ đồ vịt cho người ta vui. Lớn lên tôi mặc nó cho người ta sợ. Hoá ra bộ đồ y chang, chỉ có mình khác.', 'Chiếc thuyền vịt trắng cũng là của cậu. Lúc nào buồn thì bấm G, đạp một vòng ngắm biển. Vui một ngày, nhớ cả đời!'] },
+  ] },
+  // ----- PHẦN BẢY: NGƯỜI KHÁCH TỪ SAO HÔM -----
+  { ten: 'Cái mâm rớt xuống ruộng', mo: 'Nửa đêm, có thứ gì sáng rực rơi xuống đồng nhà Dì Tư.', xu: 46, buoc: [
+    { k: 'gap', dem: true, who: 'Dì Tư', at: [-498, -146], task: 'Gặp Dì Tư ở nông trại', lines: ['Con ơi, dì đang ngủ thì nghe cái ẦM! Dậy coi thì thấy một cái mâm bự bằng nhà bếp rớt giữa đồng.', 'Mà mâm gì có đèn xanh đèn đỏ. Trâu của dì sợ quá chạy tứ tán hết trơn.', 'Dì không dám lại gần. Con ra đó coi giùm, gom mấy mảnh vỡ lại kẻo trâu đạp trúng.'] },
+    { k: 'nhat', dem: true, at: [[-446, -66, 0.3], [-436, -72, 0.3], [-448, -52, 0.3], [-434, -40, 0.3], [-418, -66, 0.3]], model: 'manh-dia-bay', task: 'Gom năm mảnh vỡ ngoài đồng', sau: { who: 'Bạn', lines: ['Mảnh này ấm ấm, gõ vô nghe như gõ nồi. Khoan... sau cái cột kia có ai đang thút thít.'] } },
+    { k: 'chon', dem: true, who: 'Tí Sao', at: [-438, -62], task: 'Lại gần người bạn nhỏ da xanh', hoi: ['Hức... đừng bắt em! Em tên Tí Sao, nhà ở sao Hôm. Em chỉ ghé coi đèn lồng một chút thôi mà.', 'Đĩa bay hết sạch hạt sao, tắt máy cái rụp. Giờ em không về được. Mẹ em chắc đang rầy em dữ lắm.'], chon: [['Đói bụng chưa? Ăn miếng xôi đã', ['Xôi... đỏ đỏ, dẻo dẻo... Ngon quá trời quá đất! Trên em chỉ có bụi sao vị bạc hà thôi.', 'Bốn hạt sao văng ra lúc em rớt. Máy dò báo hạt thứ nhất nằm trong một căn nhà có bàn xanh, bi tròn, ở Phố Thị.']], ['Để anh chị sửa giùm cho', ['Thiệt hả? Người Trái Đất tốt dữ vậy mà mẹ em cứ dặn đừng nói chuyện với người lạ.', 'Bốn hạt sao văng ra lúc em rớt. Máy dò báo hạt thứ nhất nằm trong một căn nhà có bàn xanh, bi tròn, ở Phố Thị.']]] },
+  ] },
+  { ten: 'Viên bi số tám biết phát sáng', mo: 'Có một viên bi trong quán Cô Ba đêm nào cũng tự lăn.', xu: 48, buoc: [
+    { k: 'gap', who: 'Cô Ba', at: [287, -64], task: 'Tới Quán Bida Cô Ba', lines: ['Đúng đó, hai bữa nay viên số tám nhà tôi sáng như đèn ngủ. Khách khen đẹp, tôi thì mất ngủ.', 'Muốn lấy thì được, mà quán này có lệ: ai vô cũng phải chơi một ván với tôi. Thắng thua gì cũng được, miễn cho bi vô lỗ đàng hoàng.', 'Lấy cây cơ đi. Nhường trước một cơ đó.'] },
+    { k: 'tro', id: 'bida', diem: 12, at: [280, -66.4], task: 'Đánh một ván bida, cho ít nhất ba bi vào lỗ', sau: { who: 'Cô Ba', lines: ['Đánh vậy là có tay rồi đó! Đây, viên số tám của cậu... Ủa? Đâu rồi?', 'Thằng Tư Lém mới ngồi góc kia nè! Nó thó viên bi rồi phóng xe chạy ra ngã tư rồi!'] } },
+    { k: 'duoi', xe: 'xe-tay-ga', tu: [405, 0], qua: [[405, -50], [355, -50], [355, 50], [255, 50], [255, -50], [345, -210], [272, -262], [120, -285]], giu: 5, muon: { xe: 'xe-the-thao', at: [396, 2, 1.57] }, task: 'Bám sát chiếc tay ga của Tư Lém', sau: { who: 'Tư Lém', lines: ['Thôi thôi, em trả! Em tưởng bi quý, tính đem về treo làm đèn cho con em học bài.', 'Con bé sợ bóng tối, mà nhà em hết tiền mua đèn...'] } },
+    { k: 'gap', who: 'Cô Ba', at: [287, -64], task: 'Mang viên bi về quán', lines: ['Nó nói vậy hả? Trời đất, sao không nói với tôi một tiếng.', 'Cái đèn bàn bida cũ còn sáng choang, để tôi đem qua cho con bé. Còn hạt sao này cậu cầm đi, bạn nhỏ kia cần hơn.'] },
+  ] },
+  { ten: 'Hạt sao trong lỗ gôn', mo: 'Cơ trưởng Cánh Cò đánh quả nào cũng bị bóng bật ngược ra.', xu: 50, buoc: [
+    { k: 'gap', who: 'Cơ trưởng Cánh Cò', at: [349, -298], task: 'Gặp Cơ trưởng ở Sân Gôn Cánh Cò', lines: ['Cậu tới coi giùm tôi cái này. Từ bữa có sao rớt, bóng của tôi cứ tới miệng lỗ là bật ra, y như có ai thổi.', 'Tôi bay ba chục năm chưa thấy gió nào kỳ vậy. Tôi nghi có vật gì nằm dưới lỗ.', 'Cậu đi thử một vòng coi, tôi đứng đây ghi điểm.'] },
+    { k: 'tro', id: 'gon', diem: 20, at: [356, -297], task: 'Đi hết sáu lỗ gôn, được 20 điểm trở lên', sau: { who: 'Cơ trưởng Cánh Cò', lines: ['Đó đó! Thấy chưa, nó mới loé lên ở mé đồi kìa! Chạy ra coi lẹ!'] } },
+    { k: 'lam', at: [[372, -306], [384, -298], [366, -312]], label: 'Vạch cỏ tìm', task: 'Tìm hạt sao quanh sân gôn', thay: ['Một trái bóng cũ khắc chữ "Cánh Cò, 1996". Cơ trưởng tìm nó lâu lắm rồi.', 'Tổ dế. Dế gáy một tiếng rồi im, kiểu như bị làm phiền.', 'Đây rồi! Hạt sao thứ hai, còn dính mấy cọng cỏ.'] },
+    { k: 'do', who: 'Cơ trưởng Cánh Cò', at: [349, -298], task: 'Báo cho Cơ trưởng', hoi: ['Trái bóng năm 96! Tôi tưởng mất rồi chớ. Cảm ơn cậu nhiều.', 'Mà để tôi đố, coi cậu có hợp làm phi công không: bay đêm mà lạc đường thì nhìn cái gì trên trời để biết hướng bắc?'], chon: ['Mặt Trăng', 'Sao Bắc Cực', 'Đám mây to nhất'], dung: 1, sai: 'Cái đó đi lòng vòng suốt đêm, nhìn theo là lạc luôn đó cậu.', sau: { who: 'Cơ trưởng Cánh Cò', lines: ['Chính xác! Sao Bắc Cực đứng yên một chỗ, ai lạc cũng tìm được đường về.', 'Hạt thứ ba tôi thấy rồi. Bay ngang Phố Cổ, trên chòm mây cao nhất có cái gì nhấp nháy. Máy bay không đậu được, cậu phải leo thôi.'] } },
+  ] },
+  { ten: 'Hái sao trên chòm mây', mo: 'Đường ngắn nhất lên trời là một hàng lá sen.', xu: 54, buoc: [
+    { k: 'gap', who: 'Ông Tám Đồ Cổ', at: [200, 326], task: 'Gặp Ông Tám ở chân Đường Lên Mây', lines: ['Hồi nhỏ tôi nghe kể có hàng lá sen mọc lên tới mây. Già rồi mới được thấy, mà đầu gối không cho leo nữa.', 'Cháu lên tới Tầng Ba là ngó thấy hạt sao liền. Té thì cứ leo lại, mây không giận ai bao giờ.', 'Có gặp Tề Thiên thì hỏi giùm tôi mượn cái ấm trà năm đó trả chưa.'] },
+    { k: 'tro', id: 'duong-may', diem: 45, at: [195, 331], task: 'Leo Đường Lên Mây tới tầng ba trở lên', sau: { who: 'Bạn', lines: ['Với tay tới rồi! Hạt sao thứ ba, mát lạnh như que kem.', 'Đứng trên này thấy có cái gì sáng dưới biển, ngay ngoài Bãi Biển Nắng...'] } },
+    { k: 'nhat', at: [[-196, 330, 0.2], [-180, 312, 0.2], [-160, 335, 0.2], [-186, 352, 0.2]], model: 'hat-sao', muon: { xe: 'thuyen-vit', at: [-208, 330, 1.57] }, task: 'Đạp thuyền vịt vớt những mảnh của hạt sao thứ tư', sau: { who: 'Cồ', lines: ['Quạc! Tưởng ai chiếm vịnh của anh em tôi, hoá ra là cậu.', 'Bốn mảnh ráp lại là một ngôi sao nguyên vẹn. Hồi xưa công viên cũng treo một cái y vậy trên cổng đó.'] } },
+  ] },
+  { ten: 'Đường về nhà', mo: 'Có người đi xa để thấy trời rộng, rồi mới biết nhà mình ấm.', xu: 190, xe: 'dia-bay', buoc: [
+    { k: 'gap', who: 'Tí Sao', at: [-438, -62], task: 'Đem bốn hạt sao về cho Tí Sao', lines: ['Đủ bốn hạt luôn! Máy kêu e e rồi nè, nghe chưa?', 'Nhưng mà trâu với voi con của Dì Tư vẫn còn lạc ngoài đồng, tại em rớt xuống làm tụi nó sợ. Em không về trước được đâu.', 'Anh chị lái đi, em chỉ cho. Bấm E là có tia hút, nhấc trâu nhẹ hều à!'] },
+    { k: 'tro', id: 'tia-hut', diem: 40, at: [-430, -50], task: 'Lái đĩa bay đưa thú về chuồng, được 40 điểm trở lên', sau: { who: 'Dì Tư', lines: ['Trâu biết bay! Dì bảy chục tuổi rồi mà chưa thấy cảnh nào vui vậy.', 'Con xanh xanh kia, lại đây dì cho nải chuối. Ốm nhom vậy sao bay xa cho nổi.'] } },
+    { k: 'thu-tu', dem: true, at: [[-424, -72], [-444, -76], [-456, -58], [-440, -42]], ten: ['cột đèn Hôm', 'cột đèn Bắc Cực', 'cột đèn Mai', 'cột đèn Ngân Hà'], dung: [0, 3, 1, 2], model: 'den-ong-sao', task: 'Bật đèn gọi mẹ Tí Sao: Hôm, Ngân Hà, Bắc Cực, Mai', sau: { who: 'Tí Sao', lines: ['Mẹ trả lời rồi! Mẹ nói... mẹ nói cho em ở chơi tới hết Tết, miễn là mỗi tối phải nháy đèn một lần cho mẹ yên tâm.', 'Vậy mình bay lên cao nháy đèn cho mẹ thấy đi!'] } },
+    { k: 'bay', dem: true, muon: { xe: 'dia-bay', at: [-430, -56, 1.57] }, qua: [[-380, -100, 30], [-300, -150, 60], [-210, -90, 90], [-120, 20, 110], [-40, 60, 70]], task: 'Lái đĩa bay qua các vòng sáng, nháy đèn chào sao Hôm', sau: { who: 'Tí Sao', lines: ['Nhìn kìa! Sao Hôm nháy lại hai cái. Mẹ em đó!'] } },
+    { k: 'gap', dem: true, who: 'Tí Sao', at: [1, 9], task: 'Đáp xuống sân đình gặp Tí Sao', lines: ['Hồi rớt xuống em sợ lắm. Giờ em biết rồi, ở đâu có người mời mình ăn xôi thì ở đó không có gì phải sợ.', 'Chiếc đĩa bay này em cho anh chị mượn hoài luôn. Bấm G là nó tới, bấm E là hút được cả xe lam!', 'Hút xong nhớ thả nhẹ tay nha. Mẹ em dặn vậy đó.'] },
   ] },
 ];

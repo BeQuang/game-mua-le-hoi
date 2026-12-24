@@ -20,6 +20,7 @@ import { GOC_VIT, gocVitOf } from '../data/vit-vang.ts';
 import { LAO_NONG } from '../data/nong-trai.ts';
 import { HIEP_SI, SU_KIEN, type SuKienId } from '../data/su-kien.ts';
 import { XE, type XeId } from '../data/xe.ts';
+import { DIA_BAY_DIEM } from './tia-hut.ts';
 
 /** Luật thế giới mở: việc theo xe, đua, chim Lạc, gara, nhân vật, tiền phạt. Không dùng Three.js. */
 export interface RongState {
@@ -126,6 +127,7 @@ export function heroOpen(r: RongState, id: string): boolean {
     case 'su-gia': return r.moc.includes(MOC_NGUOI);
     case 'co-thu': return (r.games.bida ?? 0) >= 80;
     case 'gon-thu': return (r.games.gon ?? 0) >= 60;
+    case 'ti-sao': return r.story[0] >= 45;
     case 'te-thien': return (r.games['duong-may'] ?? 0) >= 100;
     case 'keo-gay': return (r.games['tranh-qua'] ?? 0) >= 40;
     case 'dai-ca-vit': return r.pho.length >= GOC_VIT.length;
@@ -260,6 +262,7 @@ function run(r: RongState, c: RongCommand, money: { coins: number; spendable: nu
       const old = r.games[c.id] ?? 0;
       r.games[c.id] = Math.max(old, c.score);
       // Lên tới đỉnh Đường Lên Mây thì được tặng mây cưỡi.
+      if (c.id === 'tia-hut' && c.score >= DIA_BAY_DIEM && !r.cars.includes('dia-bay')) r.cars.push('dia-bay');
       if (c.id === 'duong-may' && c.score >= 100 && !r.cars.includes('can-dau-van')) r.cars.push('can-dau-van');
       // Điểm càng cao thưởng càng nhiều, phá kỷ lục được thêm.
       return Math.min(g.max, Math.floor(c.score / g.per)) + (c.score > old && c.score >= g.per ? 2 : 0);
