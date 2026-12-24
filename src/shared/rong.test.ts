@@ -8,7 +8,7 @@ import { XE } from '../data/xe.ts';
 import { apply, newPlayer, restore } from './game.ts';
 import { isWater } from './dia-hinh.ts';
 import { buildCollision } from './layout.ts';
-import { heroOpen, medalOf } from './rong.ts';
+import { applyRong, heroOpen, medalOf, newRong, restoreRong } from './rong.ts';
 import { floorHeight } from './terrain.ts';
 import { onPavement } from './xe.ts';
 import { addWorldCollision } from './xay-dung.ts';

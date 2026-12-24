@@ -1,5 +1,5 @@
 import type { MapData, Spot } from './data/map-thu-nghiem';
-import { CELL, FLATS, HALF, POIS, REGIONS, RUNWAY, type PlaceIcon } from './data/the-gioi';
+import { CELL, FLATS, HALF, POIS, REGIONS, RUNWAY, regionAt, type PlaceIcon } from './data/the-gioi';
 import { field, inVillage, N, noise } from './shared/dia-hinh';
 import { HOUSE_SIZE, ROOM } from './shared/layout';
 import { layout, paddy } from './shared/xay-dung';
@@ -50,7 +50,7 @@ export class BanDo {
     };
     c.onwheel = (e) => {
       e.preventDefault();
-      const r = c.getBoundingClientRect(), mx = (e.clientX - r.left - r.width / 2), my = (e.clientY - r.top - r.height / 2), k = Math.exp(-e.deltaY * 0.0015), z = Math.min(7, Math.max(0.4, this.zoom * k));
+      const r = c.getBoundingClientRect(), mx = (e.clientX - r.left - r.width / 2), my = (e.clientY - r.top - r.height / 2), k = Math.exp(-e.deltaY * 0.0015), z = Math.min(7, Math.max(0.3, this.zoom * k));
       this.cx += mx / this.zoom - mx / z; this.cz += my / this.zoom - my / z; this.zoom = z;
       this.draw();
     };
@@ -62,8 +62,8 @@ export class BanDo {
     if (!on) return $('c').focus();
     const r = this.full.getBoundingClientRect();
     this.full.width = r.width * Math.min(2, devicePixelRatio); this.full.height = r.height * Math.min(2, devicePixelRatio);
-    this.zoom = Math.min(r.width, r.height) / 1130;
-    this.cx = 0; this.cz = -30;
+    this.zoom = Math.min(r.width, r.height) / 1800;
+    this.cx = -30; this.cz = -40;
     this.draw();
   }
 
@@ -78,6 +78,8 @@ export class BanDo {
       else {
         const crop = onRoad[q] ? -1 : paddy(x, z), k = Math.min(1, h / 80);
         c = crop >= 0 ? [[128, 152, 84], [142, 192, 84], [190, 196, 92], [224, 188, 84]][crop] : [121 + 60 * k, 176 - 8 * k, 74 + 60 * k];
+        const reg = crop < 0 ? regionAt(x, z)?.id : undefined;
+        if (reg === 'dinh-tuyet' && h > 11) c = [236, 242, 248]; else if (reg === 'doi-cat') c = [236, 207, 142]; else if (reg === 'cao-nguyen') c = [176, 134, 92]; else if (reg === 'dao-lua' && h > 8) c = [112, 94, 92]; else if (reg === 'cang') c = [196, 192, 182];
         const n = noise(x * 0.04, z * 0.04) * 12 - 6;
         c = c.map((v) => v + lit + n);
       }

@@ -17,6 +17,9 @@ export class ThoiTiet {
   private left = 150;
   private bolt = 6;
   private rain: T.LineSegments<T.BufferGeometry, T.ShaderMaterial>;
+  /** Tuyết rơi quanh Đỉnh Tuyết. */
+  private snow: T.Points<T.BufferGeometry, T.ShaderMaterial>;
+  private flakes = 0;
   onThunder = (_far: number) => {};
 
   constructor() {
@@ -32,7 +35,14 @@ export class ThoiTiet {
     }));
     this.rain.frustumCulled = false;
     this.rain.visible = false;
-    this.group.add(this.rain);
+    const f = new Float32Array(1500 * 3).map(() => Math.random());
+    this.snow = new T.Points(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(f, 3)), new T.ShaderMaterial({
+      transparent: true, depthWrite: false, uniforms: { time: { value: 0 }, eye: { value: new T.Vector3() }, box: { value: BOX }, k: { value: 0 } },
+      vertexShader: `uniform float time, k; uniform vec3 eye, box; varying float a; void main() { vec3 p = position * box + vec3(sin(time * 0.7 + position.y * 40.0) * 1.2, -2.4 * time, cos(time * 0.5 + position.x * 40.0) * 1.2 + time * 0.6); p = mod(p - eye + box * 0.5, box) - box * 0.5 + eye; vec4 v = viewMatrix * vec4(p, 1.0); a = k * smoothstep(1.0, 4.0, -v.z) * smoothstep(24.0, 14.0, -v.z); gl_Position = projectionMatrix * v; gl_PointSize = (38.0 + position.x * 40.0) / -v.z; }`,
+      fragmentShader: 'varying float a; void main() { float r = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(1.0, 1.0, 1.0, a * smoothstep(1.0, 0.4, r)); }',
+    }));
+    this.snow.frustumCulled = false; this.snow.visible = false;
+    this.group.add(this.rain, this.snow);
   }
   get name() { return thoiTietOf(this.hold ?? this.now).name; }
   set(id: ThoiTietId, minutes = 3) { this.now = id; this.left = minutes * 60; }
@@ -48,6 +58,9 @@ export class ThoiTiet {
     u.eye.value.copy(eye);
     u.k.value = l.mua;
     u.color.value.set('#dbe9f5').multiplyScalar(1 - night * 0.45 + this.flash * 0.5);
-    this.rain.visible = l.mua > 0.03 && !indoor;
+    const cold = regionAt(at.x, at.z)?.id === 'dinh-tuyet' && !indoor, s = this.snow.material.uniforms;
+    this.flakes += ((cold ? 0.35 + l.may * 0.65 : 0) - this.flakes) * (1 - Math.exp(-0.8 * dt));
+    this.snow.visible = this.flakes > 0.02; s.k.value = this.flakes; s.time.value = u.time.value; s.eye.value.copy(eye);
+    this.rain.visible = l.mua > 0.03 && !indoor && !cold;
   }
 }

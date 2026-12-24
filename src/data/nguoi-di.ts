@@ -16,7 +16,9 @@ const river: Look[] = [
   { outfit: 'ba-ba', top: '#d98a9a', bottom: '#1e1b22', hat: 'non', hair: 'bui' }, { outfit: 'ba-ba', top: '#2f4a6a', bottom: '#1e1b22', beard: true, scarf: 'ran' },
 ];
 const beach: Look[] = [{ top: '#ff9a4a', bottom: '#2fb8d6', shorts: true }, { top: '#2fd6b0', bottom: '#f2f0ea', shorts: true, hair: 'dai' }, { top: '#ffe04a', bottom: '#3a5fd0', shorts: true, hat: 'non' }, { top: '#f2f0ea', bottom: '#e8485a', shorts: true, hair: 'bui' }];
-export const LOOKS: Partial<Record<RegionId, Look[]>> = { 'pho-thi': city, 'san-bay': city, 'pho-co': old, 'ban-may': hill, 'doi-che': [...river.slice(2, 4), ...hill.slice(1, 2), city[4]], 'rung-thap': [...hill.slice(0, 2), city[1], city[3]], 'mien-tay': river, bien: beach, vinh: [...river.slice(0, 2), ...beach.slice(0, 2)] };
+const cold: Look[] = [{ top: '#d9483b', bottom: '#2b2b38', hat: 'pieu', scarf: 'ran', hair: 'dai' }, { top: '#2f7fd6', bottom: '#2b2b38', scarf: 'ran' }, { top: '#3f9f6a', bottom: '#33405c', scarf: 'ran', hair: 'bui' }, { top: '#d92b3a', bottom: '#d92b3a', beard: true, accent: '#ffffff' }, ...hill.slice(1, 3)];
+const port: Look[] = [{ top: '#ff9a2e', bottom: '#2f3a55', hat: 'bao-hiem', hatColor: '#ffd23f' }, { top: '#2f7fd6', bottom: '#2b2b38', hat: 'bao-hiem', hatColor: '#f2f0ea' }, { top: '#ff9a2e', bottom: '#33405c', hat: 'bao-hiem', hatColor: '#d9483b', hair: 'dai' }];
+export const LOOKS: Partial<Record<RegionId, Look[]>> = { 'pho-thi': city, 'san-bay': city, 'pho-co': old, 'ban-may': hill, 'doi-che': [...river.slice(2, 4), ...hill.slice(1, 2), city[4]], 'rung-thap': [...hill.slice(0, 2), city[1], city[3]], 'mien-tay': river, bien: beach, 'dinh-tuyet': cold, 'cao-nguyen': hill, 'doi-cat': [...beach, ...river.slice(0, 2)], cang: port, 'dao-ngoc': [...beach, city[2], city[3]], 'dao-lua': beach, vinh: [...river.slice(0, 2), ...beach.slice(0, 2)] };
 export const looksFor = (r?: RegionId) => LOOKS[r ?? 'pho-thi'] ?? city;
 
 const common = ['Chào bạn, đi đâu đó?', 'Hôm nay trời đẹp ghê.', 'Nghe nói trên Đỉnh Cờ nhìn thấy cả thế giới.', 'Bấm N mà xem bản đồ, khỏi lạc.', 'Đi bộ mỏi chân thì mượn tạm chiếc xe nào đó đi.'];
@@ -29,6 +31,12 @@ const LINES: Partial<Record<RegionId, string[]>> = {
   'rung-thap': ['Tháp này xây cả ngàn năm trước.', 'Trong rừng có chim Lạc bằng vàng, người ta đồn vậy.', 'Đừng đi vào hang một mình nha.', 'Voi đá canh cổng tháp đó.'],
   'mien-tay': ['Ghé nhà uống nước dừa nghen!', 'Đi chợ nổi thì phải đi sớm.', 'Chèo ghe mệt mà vui.', 'Trời ơi, cầu khỉ mà cũng chạy qua được hả?', 'Lúa năm nay trúng mùa.'],
   bien: ['Nước mát lắm, xuống tắm đi!', 'Có mô tô nước đậu ngoài mé kìa.', 'Hải đăng tối quét đèn đẹp ghê.', 'Ăn hải sản nướng không?'],
+  'dinh-tuyet': ['Giáng Sinh vui vẻ nha!', 'Trên đỉnh có xe trượt tuyết đó, lao xuống đã lắm.', 'Lạnh tê cả tai luôn!', 'Đắp người tuyết không?', 'Cây thông Noel tối lên đèn đẹp nhất thế giới.'],
+  'cao-nguyen': ['Uống ly cà phê đã rồi đi đâu thì đi.', 'Cưỡi voi thì bước lên, voi hiền lắm.', 'Biển Hồ xanh ngắt, đứng ngắm hoài không chán.', 'Tối có đánh cồng chiêng đó.', 'Thác Mây đổ ầm ầm ngay đầu nguồn sông.'],
+  'doi-cat': ['Lên xe bốn bánh mà phóng đồi cát nha!', 'Thanh long ở đây ngọt nhất.', 'Mấy cái quạt gió khổng lồ kia làm ra điện đó.', 'Giữa đồi cát có ốc đảo, tin không?'],
+  cang: ['Tàu này đi mấy tháng mới về tới.', 'Đội mũ bảo hộ vào nha.', 'Hôm nay ba trăm thùng hàng cập bến.', 'Cẩu cao vậy mà có người trèo lên được đó.'],
+  'dao-ngoc': ['Biệt thự ở đây đang bán đó, có tiền là mua được.', 'Hoàng hôn trên cầu đẹp mê.', 'Đi xe điện vòng quanh đảo cho mát.', 'Xuống bể bơi chút không?'],
+  'dao-lua': ['Núi này lâu lâu lại ho một cái.', 'Đừng lại gần miệng núi lửa nha!'],
   vinh: ['Đảo này nhỏ xíu mà có kho báu đó.', 'Cẩn thận đá ngầm nghen.', 'Tôm cá ở đây tươi rói.'],
 };
 export const linesFor = (r?: RegionId) => [...(LINES[r ?? 'pho-thi'] ?? []), ...common];

@@ -4,7 +4,7 @@ import type { XeId } from './xe.ts';
 /** NỘI DUNG THẾ GIỚI MỞ: việc theo xe, cuộc đua, chim Lạc, gara, nhân vật. Sửa số, thêm mục ở đây. */
 export type ViecXe = 'cho-khach' | 'cho-hang' | 'xe-buyt' | 'thuyen' | 'bay' | 'tuan-tra' | 'cuu-thuong' | 'cuu-hoa';
 export const VIEC_XE: Record<ViecXe, { name: string; xe: XeId[]; start: string; /** Tiền mỗi 100 m và tiền mở cửa. */ rate: number; base: number }> = {
-  'cho-khach': { name: 'Chở khách', xe: ['xe-tay-ga', 'taxi', 'xe-con', 'xich-lo', 'xe-lam', 'xe-the-thao', 'xe-jeep'], start: 'Có khách gọi xe! Tới chỗ khách đang vẫy.', rate: 1.1, base: 3 },
+  'cho-khach': { name: 'Chở khách', xe: ['xe-tay-ga', 'taxi', 'xe-con', 'xich-lo', 'xe-lam', 'xe-the-thao', 'xe-jeep', 'xe-dien', 'voi'], start: 'Có khách gọi xe! Tới chỗ khách đang vẫy.', rate: 1.1, base: 3 },
   'cho-hang': { name: 'Giao hàng', xe: ['xe-tai'], start: 'Nhận hàng rồi! Giao đủ ba nơi, đừng làm vỡ.', rate: 1.3, base: 6 },
   'xe-buyt': { name: 'Chạy tuyến xe buýt', xe: ['xe-buyt'], start: 'Tới lượt chạy tuyến! Dừng đúng từng trạm.', rate: 1.2, base: 5 },
   thuyen: { name: 'Giao hàng đường thuỷ', xe: ['ca-no', 'moto-nuoc', 'ghe-ba-la', 'ghe-hang', 'thuyen-rong'], start: 'Bà con nhờ chở ít hàng qua sông, qua vịnh.', rate: 1.5, base: 4 },
@@ -41,7 +41,8 @@ export const raceOf = (id: string) => RACES.find((r) => r.id === id);
 export const BIRDS: [number, number, number][] = [
   [0, 78, 1.4], [28, -4, 1.4], [330, -65, 1.4], [380, -63.5, 1.8], [380, 24, 1.6], [430, -100, 1.4], [270, 290, 1.4], [211, 290, 1.4], [270, 344, 1.4], [308, 238, 1.4],
   [-118, -441, 1.6], [-62, -494, 1.6], [38, -300, 1.4], [60, -372, 1.4], [-128, -372, 1.4], [218, -324, 1.4], [262, -331, 1.4], [500, -268, 1.4], [-245, -262, 1.4], [-307, -294, 1.4],
-  [-205, -300, 1.2], [-264, -40, 2.9], [-354, 28, 1.2], [-436, -30, 1.4], [-478, 14, 1.4], [-388, 268, 1.6], [-262, 306, 1.4], [0, 334, 1.4], [104, 372, 1.4], [30, 470, 1.4], [-150, 470, 1.4], [-14, 210, 1.4],
+  [-205, -300, 1.2], [-264, -40, 2.9], [-354, 28, 1.2], [-436, -30, 1.4], [-478, 14, 1.4], [-388, 268, 1.6], [-262, 306, 1.4], [0, 334, 1.4], [104, 372, 1.4], [30, 470, 1.4], [-149, 468.5, 1.4], [-14, 210, 1.4],
+  [112, -640, 16], [60, -812, 1.6], [150, -782, 1.4], [-655, -262, 1.4], [-700, -320, 1.4], [-482, 347, 13], [-615, 420, 1.6], [-690, 340, 1.4], [640, -14, 1.4], [632, 505, 1.6], [560, -602, 1.4], [-70, 740, 1.4],
   [168, 38, 9], [-178, 40, 9], [330, -30, 16], [355, -75, 48],
 ];
 export const BIRD_PAY = 2, BIRD_SET = 9, BIRD_BONUS = 15;
@@ -55,7 +56,7 @@ export const HEROES: Hero[] = [
   { id: 'ba-don', name: 'Cậu Ba Đờn', note: 'Nghệ sĩ Phố Cổ, đi đâu cũng có người mến', gift: 'Được trả công nhiều hơn 25%', need: 'Ghé đủ 10 vùng', pay: 1.25, look: { outfit: 'ngu-than', top: '#1f6f5a', bottom: '#f5f1e6', accent: '#f0c14b', hat: 'khan', hatColor: '#16213d' } },
   { id: 'co', name: 'Cơ trưởng Cánh Cò', note: 'Bay từ thuở sân bay còn là ruộng', gift: 'Máy bay, trực thăng, diều nhanh hơn', need: 'Có huy chương ở Vòng trời Cánh Cò', troi: 1.2, look: { top: '#f2f0ea', bottom: '#1f2a44', hat: 'canh-chuon', hatColor: '#1f2a44', beard: true } },
   { id: 'bay', name: 'Bảy Lì', note: 'Tay đua về hưu, giờ mở gara', gift: 'Công an nguôi giận nhanh gấp đôi', need: 'Thắng 4 cuộc đua', bo: 1.08, calm: 2, look: { top: '#2b2b38', bottom: '#2b2b38', hat: 'bao-hiem', hatColor: '#d92b3a' } },
-  { id: 'teu', name: 'Chú Tễu', note: 'Nhân vật múa rối nước, bước ra từ sân khấu', gift: 'Giỏi mỗi thứ một chút, và luôn cười', need: 'Tìm đủ 36 chim Lạc', run: 1.35, jump: 1.6, swim: 1.6, bo: 1.1, nuoc: 1.15, troi: 1.1, pay: 1.15, look: { outfit: 'ba-ba', top: '#d92b3a', bottom: '#d92b3a', accent: '#ffd23f', skin: '#ffbf98', shorts: true } },
+  { id: 'teu', name: 'Chú Tễu', note: 'Nhân vật múa rối nước, bước ra từ sân khấu', gift: 'Giỏi mỗi thứ một chút, và luôn cười', need: 'Tìm đủ 48 chim Lạc', run: 1.35, jump: 1.6, swim: 1.6, bo: 1.1, nuoc: 1.15, troi: 1.1, pay: 1.15, look: { outfit: 'ba-ba', top: '#d92b3a', bottom: '#d92b3a', accent: '#ffd23f', skin: '#ffbf98', shorts: true } },
 ];
 export const heroOf = (id: string) => HEROES.find((h) => h.id === id) ?? HEROES[0];
 

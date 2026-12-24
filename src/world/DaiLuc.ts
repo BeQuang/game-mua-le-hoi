@@ -11,19 +11,21 @@ import { detailTexture, waterMaterial } from './MatDat';
 import { GRASS, TREE } from './ThienNhien';
 
 const M2 = new T.Matrix4();
+const FALL = { x: -454, z: -296, x1: -447, z1: -269 }, VOLCANO = { x: 560, z: -640 };
 const CHUNK = 80, SPAN = CHUNK / CELL;
 const hex = (h: string) => new T.Color(h);
 const C = {
   lush: hex('#5d9c38'), light: hex('#8fc24c'), dry: hex('#b3b657'), sand: hex('#f0dca6'), wet: hex('#b99d6a'), rock: hex('#8d8a7c'), high: hex('#a7b77c'), jungle: hex('#3f7d33'),
-  town: hex('#c4bba9'), old: hex('#cdb88f'), mud: hex('#86754a'), rice: [hex('#6f8f4a'), hex('#7fbf3f'), hex('#b7c24a'), hex('#e0b23f')], tea: hex('#4f8f3a'), field: hex('#93b765'),
+  town: hex('#c4bba9'), old: hex('#cdb88f'), mud: hex('#86754a'), basalt: hex('#a8643c'), ash: hex('#4a4244'), dune: hex('#eac57c'), snow: hex('#f2f7fc'), rice: [hex('#6f8f4a'), hex('#7fbf3f'), hex('#b7c24a'), hex('#e0b23f')], tea: hex('#4f8f3a'), field: hex('#93b765'),
 };
 const paved = (x: number, z: number) => {
-  if (x > 264 && x < 312 && z > 96 && z < 128) return 1;
+  if ((x > 264 && x < 312 && z > 96 && z < 128) || (x > 544 && x < 742 && z > -74 && z < 60)) return 1;
   const a = FLATS[0], b = FLATS[2];
   if (x > a.x0 + 14 && x < a.x1 - 12 && z > a.z0 + 12 && z < a.z1 - 14 && !(Math.abs(x - 330) < 18 && Math.abs(z + 75) < 18)) return 1;
   return x > b.x0 + 12 && x < b.x1 - 10 && z > b.z0 + 10 && z < b.z1 - 8 ? 2 : 0;
 };
 
+const tmp = new T.Color();
 /** Màu mặt đất theo vùng, độ cao, độ dốc và ruộng lúa. */
 function groundTone(x: number, z: number, y: number, slope: number, out: T.Color) {
   const a = noise(x * 0.05, z * 0.05), b = noise(x * 0.17 + 9, z * 0.17), town = paved(x, z);
@@ -34,7 +36,10 @@ function groundTone(x: number, z: number, y: number, slope: number, out: T.Color
   if (region === 'rung-thap') out.lerp(C.jungle, 0.55); else if (region === 'doi-che') out.lerp(C.tea, 0.35); else if (region === 'san-bay') out.lerp(C.field, 0.5);
   out.lerp(C.dry, Math.max(0, b - 0.6) * 1.3);
   out.lerp(C.high, smooth(y, 28, 70) * 0.7);
-  out.lerp(C.rock, smooth(slope, 0.75, 1.3));
+  if (region === 'cao-nguyen') out.lerp(C.basalt, 0.28 + smooth(a, 0.45, 0.75) * 0.4); else if (region === 'dao-lua') out.lerp(C.ash, 0.35 + smooth(y, 6, 40) * 0.6);
+  if (region === 'doi-cat') { const k = Math.min(1, (190 - Math.hypot(x + 595, z - 420)) / 50); out.lerp(tmp.copy(C.sand).lerp(C.dune, b), 0.95 * k); }
+  out.lerp(region === 'dao-lua' ? C.ash : C.rock, smooth(slope, 0.75, 1.3));
+  if (region === 'dinh-tuyet') out.lerp(C.snow, smooth(y + b * 5, 9, 17) * (1 - smooth(slope, 1.1, 1.9) * 0.7));
   const beach = region === 'bien' ? 1.6 : 0.62;
   out.lerp(C.sand, 1 - smooth(y + (b - 0.5) * 0.5, beach * 0.55, beach));
   return out.lerp(C.wet, 1 - smooth(y, -1.4, -0.35));
@@ -237,6 +242,8 @@ export class DaiLuc {
       return m;
     };
     for (const i of layout().items) if (i.m === 'coi-xay') { const o = 2.75; add('coi-canh', i.x + Math.sin(i.ry) * o, i.y + 8.6, i.z + Math.cos(i.ry) * o, i.ry, 'z', 0.7); }
+    for (const i of layout().items) if (i.m === 'tua-bin') add('tua-bin-canh', i.x + Math.sin(i.ry) * 1.5, i.y + 24, i.z + Math.cos(i.ry) * 1.5, i.ry, 'z', 0.9 + (Math.abs(i.x) % 3) * 0.12);
+    this.wonders();
     add('coi-nuoc', -193.6, SEA + 2.1, -300, 0.2, 'z', -0.5);
     const pole = layout().items.find((i) => i.m === 'cot-co')!;
     this.flag = add('co-to', pole.x + 0.15, pole.y + 21.6, pole.z, 0.5, 'y', 0);
@@ -288,6 +295,21 @@ export class DaiLuc {
     p.instanceMatrix.needsUpdate = true;
   }
 
+  /** Thác Mây đổ xuống đầu nguồn sông và hồ dung nham trong miệng Hoả Sơn. */
+  private falls = { uTime: { value: 0 } };
+  private wonders() {
+    // Thác bám theo vách đá: lưới 8 x 26 ô, mỗi hàng lấy độ cao mặt đất ở đó.
+    const g = new T.PlaneGeometry(1, 1, 8, 26), p = g.getAttribute('position') as T.BufferAttribute, uv = g.getAttribute('uv') as T.BufferAttribute;
+    for (let i = 0; i < p.count; i++) { const u = uv.getX(i) - 0.5, v = 1 - uv.getY(i), w = 5.5 + v * 4, x = FALL.x + (FALL.x1 - FALL.x) * v + u * w, z = FALL.z + (FALL.z1 - FALL.z) * v; p.setXYZ(i, x, Math.max(SEA + 0.05, bigHeight(x, z) + 0.45 - Math.abs(u) * 0.5), z); }
+    g.computeVertexNormals();
+    const flow = (frag: string, blend: T.Blending = T.NormalBlending) => new T.ShaderMaterial({ uniforms: this.falls, transparent: true, depthWrite: false, side: T.DoubleSide, blending: blend, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: `uniform float uTime; varying vec2 vUv; float h(vec2 p) { return fract(sin(dot(p, vec2(12.98, 78.2))) * 43758.5); } float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.0), f.x), f.y); } void main() { ${frag} }` });
+    const m = new T.Mesh(g, flow('float s = n(vec2(vUv.x * 16.0, vUv.y * 3.0 + uTime * 2.4)) * 0.6 + n(vec2(vUv.x * 40.0, vUv.y * 5.0 + uTime * 3.6)) * 0.4; float e = smoothstep(0.0, 0.12, vUv.x) * smoothstep(1.0, 0.88, vUv.x); gl_FragColor = vec4(mix(vec3(0.55, 0.78, 0.86), vec3(1.0), smoothstep(0.35, 0.7, s)), e * (0.62 + s * 0.4));'));
+    const foam = new T.Mesh(new T.CircleGeometry(8, 28).rotateX(-Math.PI / 2), flow('float r = distance(vUv, vec2(0.5)) * 2.0; float s = n(vUv * 14.0 + vec2(0.0, uTime)) ; gl_FragColor = vec4(1.0, 1.0, 1.0, smoothstep(1.0, 0.2, r) * s * 0.9);'));
+    foam.position.set(FALL.x1, SEA + 0.08, FALL.z1 + 2);
+    const hot = new T.Mesh(new T.CircleGeometry(17, 36).rotateX(-Math.PI / 2), flow('vec2 p = vUv * 9.0; float s = n(p + vec2(uTime * 0.12, 0.0)) * 0.6 + n(p * 2.3 - uTime * 0.16) * 0.4; vec3 c = mix(vec3(0.16, 0.03, 0.01), vec3(1.0, 0.36, 0.04), smoothstep(0.38, 0.56, s)); c = mix(c, vec3(1.0, 0.86, 0.3), smoothstep(0.62, 0.78, s)); gl_FragColor = vec4(c, 1.0);'));
+    hot.position.set(VOLCANO.x, bigHeight(VOLCANO.x, VOLCANO.z) + 5, VOLCANO.z);
+    this.group.add(m, foam, hot);
+  }
   /** Một bản riêng lẻ của mô hình, dùng chung vật liệu với nhà cửa. */
   solo(name: string, tint = '#ffffff') { return soloMesh(name, tint); }
   /** Chỗ cabin cáp treo thứ k, để người chơi bước lên. */
@@ -323,7 +345,7 @@ export class DaiLuc {
       c.position.set(p.x - (q.z / l) * side * -1, p.y, p.z - (q.x / l) * side);
       c.rotation.set(Math.sin(time * 1.1 + k) * 0.04, Math.atan2(q.x, q.z), Math.sin(time * 0.9 + k * 2) * 0.05);
     });
-    this.spun = time;
+    this.spun = time; this.falls.uTime.value = time;
     this.beam.visible = dark > 0.5;
     this.beam.rotation.y = time * 0.7;
     for (const t of this.tufts) t.update(at, this.reach);
@@ -342,6 +364,8 @@ export function soloMesh(name: string, tint = '#ffffff') {
   return m;
 }
 
+/** Chỗ không mọc cỏ: cát, tuyết, tro núi lửa. */
+const bare = (x: number, z: number, y: number) => { const r = regionAt(x, z)?.id; return r === 'doi-cat' || (r === 'dinh-tuyet' && y > 10) || (r === 'dao-lua' && y > 12); };
 /** Cỏ và lúa mọc quanh người chơi, đi tới đâu trồng tới đó. */
 class Tufts {
   readonly mesh: T.InstancedMesh;
@@ -364,7 +388,7 @@ class Tufts {
       const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453, a = s - Math.floor(s), s2 = Math.sin(i * 269.5 + j * 183.3) * 43758.5453, b = s2 - Math.floor(s2), x = (i + a) * g, z = (j + b) * g;
       if (n >= max || Math.hypot(x - at.x, z - at.z) > r || inVillage(x, z)) continue;
       const y = bigHeight(x, z), crop = paddy(x, z);
-      if (this.what === 'lua' ? crop < 1 : crop >= 0 || y < 0.75 || roadGap(x, z) < 0.6 || paved(x, z) || (x > RUNWAY.x0 - 8 && x < RUNWAY.x1 + 8 && z > -280 && z < -230) || LAKES.some((l) => Math.hypot(x - l.x, z - l.z) < l.r) || noise(x * 0.09, z * 0.09) < 0.25) continue;
+      if (this.what === 'lua' ? crop < 1 : crop >= 0 || y < 0.75 || bare(x, z, y) || roadGap(x, z) < 0.6 || paved(x, z) || (x > RUNWAY.x0 - 8 && x < RUNWAY.x1 + 8 && z > -280 && z < -230) || LAKES.some((l) => Math.hypot(x - l.x, z - l.z) < l.r) || noise(x * 0.09, z * 0.09) < 0.25) continue;
       const k = this.what === 'lua' ? 0.8 + crop * 0.22 + a * 0.3 : 0.7 + b * 0.8, t = a * 6.283, c = Math.cos(t) * k, q = Math.sin(t) * k;
       e.set([c, 0, -q, 0, 0, k, 0, 0, q, 0, c, 0, x, y - 0.03, z, 1], n * 16);
       n++;

@@ -18,6 +18,8 @@ export class World {
   readonly nature: ThienNhien;
   readonly land: DaiLuc;
   private waters: T.ShaderMaterial[] = [];
+  /** Nhà cửa, cây cối trong làng; cất đi khi người chơi ở rất xa. */
+  private homes: T.Object3D[];
 
   constructor(readonly map: MapData) {
     this.collision = buildCollision(map);
@@ -25,12 +27,16 @@ export class World {
     this.group.add(
       this.water([0.01, 2, 3.5, 4.5, 5.5, 6.5, 7.2, 8, 8.8, 9.5], 48, map.pond.x, 0.18, map.pond.z, waterMaterial('#7ac0a4', '#2f8f8c', 0.25)),
     );
+    const before = this.group.children.length;
     this.buildings();
     this.nature = new ThienNhien(map, this.collision);
     this.group.add(this.nature.group);
+    this.homes = this.group.children.slice(before);
     this.land = new DaiLuc(map, this.collision);
     this.group.add(this.land.group);
   }
+
+  distant(away: boolean) { for (const o of this.homes) o.visible = !away; }
 
   height(x: number, z: number) { return groundHeight(this.map, x, z); }
   floor(x: number, z: number, from?: number) { return floorHeight(this.map, x, z, from); }

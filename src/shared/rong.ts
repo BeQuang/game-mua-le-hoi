@@ -53,7 +53,7 @@ export function heroOpen(r: RongState, id: string): boolean {
     case 'teo': return (r.trips['cho-khach'] ?? 0) >= 5;
     case 'may': return r.birds.length >= 9;
     case 'ut': return (r.trips.thuyen ?? 0) >= 4;
-    case 'ba-don': return r.seen.length >= REGIONS.length;
+    case 'ba-don': return r.seen.length >= 10;
     case 'co': return medalOf('troi', r.best.troi) > 0;
     case 'bay': return wins(r) >= 4;
     case 'teu': return r.birds.length >= BIRDS.length;

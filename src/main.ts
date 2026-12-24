@@ -295,6 +295,10 @@ function update(dt: number) {
   effects.update(dt, time, player.pos, fire, cooking && boiling(state.boil), state.step === 'xong' && sky.night > 0.8, sky.night);
   village.update(dt, time, sky.night, locked);
   festival.update(dt, time, input, locked);
+  // Đứng thật xa thì cất người và đồ lặt vặt trong làng đi cho nhẹ máy; xa nữa thì cất cả nhà cửa, cây cối.
+  const away = Math.hypot(view.camera.position.x, view.camera.position.z), inside = away < 250;
+  if (inside !== villagers[0]!.person.visible) for (const o of [decor.group, village.group, festival.group, chicken, ...villagers.map((v) => v.person), ...kids]) o.visible = inside;
+  world.distant(away > 430);
   if ((saveWait -= dt) <= 0) { saveWait = 10; save(state); }
   sound.update(fire, midnight !== null, festival.drumming || !document.getElementById('dance')!.hidden);
 
@@ -401,4 +405,4 @@ renderer.setAnimationLoop((now) => {
 });
 
 // Chỉ có khi phát triển: gõ `game` trong Console để thử nhanh.
-if (import.meta.env.DEV) Object.assign(window, { game: { wide, input, village, festival, sky, ui, player, view, world, state, send, chicken, update, things, targets, stop: () => renderer.setAnimationLoop(null), draw: () => renderer.render(scene, view.camera), info: renderer.info } });
+if (import.meta.env.DEV) Object.assign(window, { game: { wide, input, village, festival, sky, ui, player, view, renderer, world, state, send, chicken, update, things, targets, stop: () => renderer.setAnimationLoop(null), draw: () => renderer.render(scene, view.camera), info: renderer.info } });

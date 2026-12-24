@@ -1,4 +1,4 @@
-import { CELL, CROSS, FLATS, HALF, LAKES, LAND, LINKS_BIG, PEAKS, RIVERS, ROAD, SEA, TERRACES, type RoadKind } from '../data/the-gioi.ts';
+import { CELL, CROSS, DUNES, FLATS, HALF, LAKES, LAND, LINKS_BIG, PEAKS, RIVERS, ROAD, SEA, TERRACES, type RoadKind } from '../data/the-gioi.ts';
 
 /**
  * Lưới độ cao của thế giới và mạng đường. Tính một lần lúc mở game, không dùng Three.js.
@@ -24,25 +24,40 @@ export function toSegment(x: number, z: number, ax: number, az: number, bx: numb
   return [Math.hypot(x - ax - dx * t, z - az - dz * t), t];
 }
 
+/** Những thứ có ảnh hưởng tới một khoảnh đất, để mỗi ô lưới khỏi xét cả thế giới. */
+interface Near { land: typeof LAND; peaks: typeof PEAKS; flats: typeof FLATS; rivers: typeof RIVERS; lakes: typeof LAKES }
+function around(x0: number, z0: number, size: number): Near {
+  const cx = x0 + size / 2, cz = z0 + size / 2, R = size * 0.71 + CELL, d = (x: number, z: number) => Math.hypot(x - cx, z - cz) - R;
+  return {
+    land: LAND.filter(([x, z, r]) => d(x, z) < r + 60), peaks: PEAKS.filter((p) => d(p.x, p.z) < p.w * 2.65), lakes: LAKES.filter((l) => d(l.x, l.z) < l.r + 3),
+    flats: FLATS.filter((f) => Math.hypot(Math.max(f.x0 - cx, 0, cx - f.x1), Math.max(f.z0 - cz, 0, cz - f.z1)) - R < f.soft),
+    rivers: RIVERS.filter((r) => r.points.some((p, i) => i > 0 && toSegment(cx, cz, ...r.points[i - 1], ...p)[0] - R < 45)),
+  };
+}
 /** Bờ biển: dương là trong đất, âm là ngoài khơi. */
-function inland(x: number, z: number) {
+function inland(x: number, z: number, LAND: Near['land']) {
   let d = -60;
   for (const [cx, cz, r] of LAND) { const k = r - Math.hypot(x - cx, z - cz); if (k > -60) d = d > k + 24 ? d : k > d + 24 ? k : Math.max(d, k) + (24 - Math.abs(d - k)) ** 2 / 96; }
   return d <= -60 ? d : d + (noise(x * 0.022, z * 0.022) - 0.5) * 26 + (noise(x * 0.08 + 3, z * 0.08) - 0.5) * 7;
 }
 
-function wild(x: number, z: number) {
-  const d = inland(x, z);
+function wild(x: number, z: number, n: Near) {
+  const d = inland(x, z, n.land);
   if (d < -45) return -7;
   const shore = d < 0 ? Math.max(-7, -0.45 + d * 0.16) : -0.45 + Math.min(2, d * 0.11);
   if (d < -4) return shore;
   const inside = smooth(d, 4, 48), hilly = smooth(z, -170, -260), west = smooth(x, -170, -240) * (1 - hilly);
   let y = shore + inside * fbm(x * 0.018, z * 0.018) * lerp(lerp(2.4, 0.7, west), 9, hilly);
-  for (const p of PEAKS) {
+  for (const p of n.peaks) {
     const q = ((x - p.x) ** 2 + (z - p.z) ** 2) / p.w ** 2;
     if (q < 7) y += p.h * Math.exp(-q) * (p.h > 22 ? 0.82 + 0.36 * Math.abs(noise(x * 0.035, z * 0.035) * 2 - 1) : 1) * smooth(d, -4, 14);
   }
-  for (const f of FLATS) {
+  for (const s of DUNES) {
+    const k = 1 - Math.hypot(x - s.x, z - s.z) / s.r;
+    // Gờ cát: một mặt thoải, một mặt dốc, uốn theo gió.
+    if (k > 0) { const w = (x * 0.62 + z * 0.78 + noise(x * 0.012, z * 0.012) * 90) / 46, f = w - Math.floor(w), ridge = f < 0.7 ? smooth(f, 0, 0.7) : 1 - smooth(f, 0.7, 1); y += ridge * s.h * smooth(k, 0, 0.45) * (0.45 + noise(x * 0.016 + 30, z * 0.016) * 0.8) * smooth(d, 4, 30); }
+  }
+  for (const f of n.flats) {
     const out = Math.hypot(Math.max(f.x0 - x, 0, x - f.x1), Math.max(f.z0 - z, 0, z - f.z1));
     if (out < f.soft) y = lerp(Math.min(y, d < 6 ? y : 999), f.y, (1 - smooth(out, 0, f.soft)) * smooth(d, -2, 10));
   }
@@ -50,13 +65,13 @@ function wild(x: number, z: number) {
     const k = 1 - smooth(Math.hypot(x - t.x, z - t.z), t.r * 0.82, t.r);
     if (k > 0) { const q = y / t.step, i = Math.floor(q); y = lerp(y, (i + smooth(q - i, 0.72, 1)) * t.step, k); }
   }
-  for (const r of RIVERS) for (let i = 1; i < r.points.length; i++) {
+  for (const r of n.rivers) for (let i = 1; i < r.points.length; i++) {
     const [ax, az] = r.points[i - 1], [bx, bz] = r.points[i];
     if (x < Math.min(ax, bx) - 30 || x > Math.max(ax, bx) + 30 || z < Math.min(az, bz) - 30 || z > Math.max(az, bz) + 30) continue;
     const q = toSegment(x, z, ax, az, bx, bz)[0] + (noise(x * 0.09, z * 0.09) - 0.5) * 3;
     y = Math.min(y, lerp(-2.6, y, smooth(q, r.w * 0.3, r.w * 0.5 + 4)));
   }
-  for (const l of LAKES) y = Math.min(y, lerp(-2.4, y, smooth(Math.hypot(x - l.x, z - l.z), l.r * 0.6, l.r + 3)));
+  for (const l of n.lakes) y = Math.min(y, lerp(-2.4, y, smooth(Math.hypot(x - l.x, z - l.z), l.r * 0.6, l.r + 3)));
   return y;
 }
 
@@ -95,14 +110,18 @@ function resample(p: [number, number][], gap: number) {
 export interface Field { y: Float32Array; roads: Road[]; /** Ô lưới nào thuộc mặt đường (chỉ số đường + 1). */ onRoad: Uint8Array; /** Cách mép vỉa hè bao xa, 99 là không có đường gần. */ near: Float32Array }
 
 /** Độ cao mặt cầu nối vào làng: hai đầu cầu phải khớp nền phố làng. */
-const FIXED: Record<string, number> = { langD: 0.66, langT: 0.66 };
+const FIXED: Record<string, number> = { langD: 0.66, langT: 0.66, tuyetC: 9, tuyet1: 21, tuyet3: 18, tuyet4: 46, tuyet5: 76, tuyet6: 110, tuyetD: 126 };
 /** Đảo làng có địa hình riêng; lưới lớn né ra ngoài vòng này. */
 export const VILLAGE = { x: 0, z: 14, r: 74 };
 export const inVillage = (x: number, z: number) => (x - VILLAGE.x) ** 2 + (z - VILLAGE.z) ** 2 < VILLAGE.r ** 2;
 
 function bake(): Field {
   const y = new Float32Array(N * N), onRoad = new Uint8Array(N * N);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) y[j * N + i] = wild(i * CELL - HALF, j * CELL - HALF);
+  const B = 24;
+  for (let bj = 0; bj < N; bj += B) for (let bi = 0; bi < N; bi += B) {
+    const n = around(bi * CELL - HALF, bj * CELL - HALF, B * CELL);
+    for (let j = bj; j < Math.min(N, bj + B); j++) for (let i = bi; i < Math.min(N, bi + B); i++) y[j * N + i] = n.land.length ? wild(i * CELL - HALF, j * CELL - HALF, n) : -7;
+  }
   const at = (x: number, z: number) => y[Math.round((z + HALF) / CELL) * N + Math.round((x + HALF) / CELL)];
   // Độ cao chung ở ngã rẽ để các đường gặp nhau khớp.
   const height = new Map<string, number>();
