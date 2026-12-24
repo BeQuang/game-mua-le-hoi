@@ -24,6 +24,8 @@ export class Player {
   private canopy = new T.Group();
   /** Tư thế riêng khi đang làm trò gì đó, thay cho dáng đi. */
   gesture: ((p: Person) => void) | null = null;
+  /** Hết hơi: tự ngoi lên mặt nước. */
+  gasp = false;
   /** Luôn quay mặt về hướng này (lúc cầm súng nước), null là theo hướng đi. */
   face: number | null = null;
   /** Đang ngồi trên xe, thuyền hay máy bay nào. */
@@ -88,7 +90,7 @@ export class Player {
     const b = this.body;
     stepBody(b, {
       dx: mx * cos + mz * sin, dz: -mx * sin + mz * cos,
-      run: input.down('ShiftLeft', 'ShiftRight'), jump: !locked && !this.riding && input.hit('Space'), speed: this.speed * (this.body.swim ? this.gift.swim : this.gift.run), spring: this.spring * this.gift.jump,
+      run: input.down('ShiftLeft', 'ShiftRight'), jump: !locked && !this.riding && input.hit('Space'), dive: !locked && b.swim ? (this.gasp || input.down('Space') ? 1 : input.down('KeyX') ? -1 : 0) : 0, speed: this.speed * (this.body.swim ? this.gift.swim : this.gift.run), spring: this.spring * this.gift.jump,
     }, dt, this.world.map, this.world.collision);
     if (this.face !== null) { b.heading = this.face; this.face = null; }
     // Chạy thì sải chân dài hơn nên nhịp chậm lại so với tốc độ.
@@ -97,7 +99,7 @@ export class Player {
     this.root.position.copy(this.pos);
     this.root.rotation.set(0, b.heading, 0);
     this.person.visible = true;
-    const lie = b.swim && b.speed > 0 ? 1.15 : 0, k = 1 - Math.exp(-7 * dt);
+    const lie = b.swim && b.speed > 0 ? 1.15 - (b.under ? b.vy * 0.16 : 0) : b.under && b.vy < -0.5 ? 2.2 : 0, k = 1 - Math.exp(-7 * dt);
     this.person.rotation.x += (lie - this.person.rotation.x) * k;
     this.person.position.set(0, this.riding ? 0.28 : this.person.rotation.x * 0.95, -this.person.rotation.x * 0.7);
     if (b.swim) this.person.swim(this.phase, b.speed > 0);

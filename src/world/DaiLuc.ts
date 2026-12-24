@@ -7,6 +7,7 @@ import { bigHeight, field, inVillage, N, noise, roadGap, smooth } from '../share
 import { groundHeight } from '../shared/terrain';
 import { addWorldCollision, layout, paddy, type Item } from '../shared/xay-dung';
 import { buildRoads } from './DuongLon';
+import { VUC } from '../data/lan-bien';
 import { detailTexture, waterMaterial } from './MatDat';
 import { GRASS, TREE } from './ThienNhien';
 
@@ -31,6 +32,7 @@ function groundTone(x: number, z: number, y: number, slope: number, out: T.Color
   const a = noise(x * 0.05, z * 0.05), b = noise(x * 0.17 + 9, z * 0.17), town = paved(x, z);
   if (town && y > 0.6) return out.copy(town === 1 ? C.town : C.old).multiplyScalar(0.94 + b * 0.1);
   const crop = paddy(x, z), region = regionAt(x, z)?.id;
+  if (region === 'thuy-cung' && y < -6) return out.copy(C.sand).lerp(C.wet, b * 0.7).lerp(C.rock, smooth(slope, 0.3, 0.8) * 0.8);
   if (crop >= 0) return out.copy(C.rice[crop]).lerp(C.mud, 0.22 + b * 0.12);
   out.copy(C.lush).lerp(C.light, Math.min(1, a * 0.75 + b * 0.45));
   if (region === 'rung-thap') out.lerp(C.jungle, 0.55); else if (region === 'doi-che') out.lerp(C.tea, 0.35); else if (region === 'san-bay') out.lerp(C.field, 0.5);
@@ -171,7 +173,7 @@ export class DaiLuc {
     for (let z = -HALF; z < HALF; z += CHUNK) for (let x = -HALF; x < HALF; x += CHUNK) {
       let top = -9;
       for (let j = 0; j <= SPAN; j += 4) for (let i = 0; i <= SPAN; i += 4) top = Math.max(top, bigHeight(Math.min(x + i * CELL, HALF - 0.1), Math.min(z + j * CELL, HALF - 0.1)));
-      if (top < -5.5) continue;
+      if (top < -5.5 && Math.hypot(x + CHUNK / 2 - VUC.x, z + CHUNK / 2 - VUC.z) > VUC.r + 45) continue;
       const far = this.patch(x, z, 4);
       this.chunks.push({ x: x + CHUNK / 2, z: z + CHUNK / 2, far });
       this.group.add(far);
@@ -358,6 +360,17 @@ export class DaiLuc {
   }
 }
 
+/** Nhiều bản của một mô hình trong một lần vẽ; chỗ đứng đặt bằng `setMatrixAt`. */
+export function soMesh(name: string, n: number, tint: (i: number) => string = () => '#ffffff') {
+  const base = markedGeometry(name), g = new T.BufferGeometry(), t = new Float32Array(n * 3), c = new T.Color();
+  for (const [k, a] of Object.entries(base.attributes)) g.setAttribute(k, a);
+  g.setIndex(base.index);
+  for (let i = 0; i < n; i++) c.set(tint(i)).toArray(t, i * 3);
+  g.setAttribute('iTint', new T.InstancedBufferAttribute(t, 3));
+  const m = new T.InstancedMesh(g, TOWN, n);
+  m.frustumCulled = false; m.receiveShadow = true;
+  return m;
+}
 export function soloMesh(name: string, tint = '#ffffff') {
   const base = markedGeometry(name), g = new T.BufferGeometry(), n = base.getAttribute('position').count, c = new T.Color(tint), t = new Float32Array(n * 3);
   for (const [k, a] of Object.entries(base.attributes)) g.setAttribute(k, a);

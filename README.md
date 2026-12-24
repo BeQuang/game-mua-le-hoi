@@ -1,7 +1,7 @@
 # Làng Mùa Hội
 
 Game 3D thế giới mở về một ngôi làng Việt Nam, sự kiện thay đổi theo lịch lễ hội thật.
-Hiện tại: **bản 0.18.0, thế giới mở**. Đảo làng cũ giờ nằm giữa một thế giới rộng 1,92 km với 17 vùng: Phố Thị, Phố Cổ Đèn Lồng, Bản Mây, Đồi Chè, Sân Bay, Rừng Tháp Cổ, Miền Tây, Bãi Biển, Vịnh Đảo Đá, Đỉnh Tuyết, Cao Nguyên Cồng Chiêng, Đồi Cát Bay, Cảng Biển, Đảo Ngọc, Đảo Hoả Sơn, Đảo Trăng Rằm. Lái được hơn 20 loại xe, thuyền, máy bay (kể cả voi và khinh khí cầu); có giao thông, người đi đường, bản đồ lớn, chỉ đường và xe buýt đi nhanh. Mỗi loại xe có một nghề kiếm tiền, có đua trên đường, trên nước và trên trời, bay dốc, sút phạt đền, nhảy theo nhạc, cáp treo, khu vui chơi Sóng Xanh, công an phường đuổi theo 5 mức sao, gara mua xe và độ xe, nhà riêng và tiệm sinh lời, cồng chiêng, cẩu hàng, câu cá với sổ cá 18 loài, ném còn, đập niêu, kéo co, súng nước, việc mới mỗi ngày, bảng phần trăm khám phá, mê cung né lân, rước đèn rồng rắn, 50 chim Lạc vàng giấu khắp nơi. Cốt truyện ba phần, 24 chương đi qua mọi vùng (phần ba đổi qua lại giữa ba nhân vật, có đột nhập và đấu trùm Lươn Máy); dọc đường có chuyện bất ngờ để ra tay giúp người và 12 câu chuyện của người lạ; có thời tiết, đài trên xe, máy ảnh và album. Toàn bộ nhiệm vụ trong làng và nhiệm vụ Tết vẫn còn nguyên.
+Hiện tại: **bản 0.19.0, thế giới mở**. Đảo làng cũ giờ nằm giữa một thế giới rộng 1,92 km với 18 vùng: Phố Thị, Phố Cổ Đèn Lồng, Bản Mây, Đồi Chè, Sân Bay, Rừng Tháp Cổ, Miền Tây, Bãi Biển, Vịnh Đảo Đá, Đỉnh Tuyết, Cao Nguyên Cồng Chiêng, Đồi Cát Bay, Cảng Biển, Đảo Ngọc, Đảo Hoả Sơn, Đảo Trăng Rằm, Vịnh Thuỷ Cung (lặn biển, Long Cung, xác tàu, 13 kho báu, bám cá voi). Lái được hơn 20 loại xe, thuyền, máy bay (kể cả voi và khinh khí cầu); có giao thông, người đi đường, bản đồ lớn, chỉ đường và xe buýt đi nhanh. Mỗi loại xe có một nghề kiếm tiền, có đua trên đường, trên nước và trên trời, bay dốc, sút phạt đền, nhảy theo nhạc, cáp treo, khu vui chơi Sóng Xanh, công an phường đuổi theo 5 mức sao, gara mua xe và độ xe, nhà riêng và tiệm sinh lời, cồng chiêng, cẩu hàng, câu cá với sổ cá 18 loài, ném còn, đập niêu, kéo co, súng nước, việc mới mỗi ngày, bảng phần trăm khám phá, mê cung né lân, rước đèn rồng rắn, 50 chim Lạc vàng giấu khắp nơi. Cốt truyện ba phần, 24 chương đi qua mọi vùng (phần ba đổi qua lại giữa ba nhân vật, có đột nhập và đấu trùm Lươn Máy); dọc đường có chuyện bất ngờ để ra tay giúp người và 12 câu chuyện của người lạ; có thời tiết, đài trên xe, máy ảnh và album. Toàn bộ nhiệm vụ trong làng và nhiệm vụ Tết vẫn còn nguyên.
 
 ## Chạy game
 
@@ -40,7 +40,7 @@ Dùng VS Code thì mở folder này rồi gõ `npm ci`, sau đó `npm run dev`. 
 | N | Bản đồ thế giới: bấm để ghim điểm đến, lăn chuột để phóng |
 | 1 tới 4 | Vẫy tay, nhảy vui, nhảy hội, múa quạt |
 | Y | Đổi nhân vật khi cốt truyện báo |
-| X | Rút, cất súng nước: rê chuột ngắm, giữ chuột phun. Chơi chung thì bắn được bạn bè |
+| X | Rút, cất súng nước: rê chuột ngắm, giữ chuột phun. Chơi chung thì bắn được bạn bè. Đang bơi: giữ X để lặn xuống, Space để ngoi lên |
 | Enter | Nhắn tin khi đang chơi chung |
 | Esc | Đóng bảng đang mở |
 | F3 | Bảng kiểm tra và khung va chạm |

@@ -43,9 +43,11 @@ export class World {
 
   /** Căn nhà người chơi đang ở trong. */
   room(p: { x: number; z: number }) { return placeAt(this.map, p.x, p.z); }
+  /** Người chơi đang lặn: máy quay được ở dưới mặt nước. */
+  diving = false;
   /** Máy quay không được chui vào đây. */
   blocksView(p: T.Vector3, inside: string | undefined) {
-    if (p.y < Math.max(this.height(p.x, p.z), SEA) + 0.4 || this.collision.insideBox(p) || this.underRoof(p, inside)) return true;
+    if (p.y < (this.diving ? this.height(p.x, p.z) : Math.max(this.height(p.x, p.z), SEA)) + 0.4 || this.collision.insideBox(p) || this.underRoof(p, inside)) return true;
     const r = p.y < this.map.groundY + 4.6 ? this.room(p) : undefined;
     return !!r && r.id !== inside;
   }

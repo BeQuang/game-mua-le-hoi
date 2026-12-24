@@ -1,5 +1,6 @@
 import * as T from 'three';
 import type { Input } from './Input';
+import { SEA } from '../data/the-gioi';
 import type { World } from '../world/World';
 
 /** Máy quay góc nhìn thứ ba: xoay quanh nhân vật, tự lại gần khi bị nhà hoặc đồi chắn. */
@@ -68,14 +69,14 @@ export class FollowCamera {
     const wide = 55 + (car ? Math.min(17, Math.abs(car.speed) * 0.42) : 0);
     if (Math.abs(this.camera.fov - wide) > 0.05) { this.camera.fov += (wide - this.camera.fov) * (1 - Math.exp(-3 * dt)); this.camera.updateProjectionMatrix(); }
     this.yaw -= input.dragX * 0.006;
-    this.pitch = T.MathUtils.clamp(this.pitch + input.dragY * 0.004, 0.08, 1.25);
+    this.pitch = T.MathUtils.clamp(this.pitch + input.dragY * 0.004, world.diving ? -0.7 : 0.08, 1.25);
     this.distance = T.MathUtils.clamp(this.distance + input.wheel * 0.01, 4, 24);
     const wish = car ? car.back + this.distance - 11 + Math.min(5, Math.abs(car.speed) * 0.08) : this.distance;
     const room = world.room(target)?.id;
     this.indoor += (+!!room - this.indoor) * (1 - Math.exp(-6 * dt));
     const pitch = T.MathUtils.lerp(this.pitch, Math.max(this.pitch, 0.82), this.indoor), far = T.MathUtils.lerp(Math.max(4, wish), Math.min(this.distance, 8.5), this.indoor);
     const dir = new T.Vector3(Math.sin(this.yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(this.yaw) * Math.cos(pitch));
-    const eye = target.clone().add(new T.Vector3(0, car ? car.up : 1.7, 0));
+    const eye = target.clone().add(new T.Vector3(0, car ? car.up : world.diving ? 0.9 : 1.7, 0));
     let d = far;
     for (let i = 1; i <= 14; i++) {
       const k = (far * i) / 14, p = eye.clone().addScaledVector(dir, k);
@@ -83,6 +84,7 @@ export class FollowCamera {
     }
     this.actual = T.MathUtils.lerp(this.actual, d, 1 - Math.exp(-10 * dt));
     this.camera.position.copy(eye).addScaledVector(dir, this.actual);
+    if (world.diving) this.camera.position.y = Math.min(this.camera.position.y, SEA - 0.35);
     this.camera.lookAt(eye);
   }
 

@@ -132,7 +132,7 @@ export class TheGioi {
   /** Phím F. Trả về true nếu đã xử lý. */
   toggle(): boolean {
     const { player, ui } = this.d;
-    if (this.vui.busy || player.chute) return true;
+    if (this.vui.busy || player.chute || player.body.under) return true;
     if (this.xe.driving) {
       const b = this.xe.driving.body, way = this.xe.driving.spec.way;
       if (this.dua.active) { ui.toast('Đang đua mà! Bấm J nếu muốn bỏ cuộc.'); return true; }
@@ -216,6 +216,7 @@ export class TheGioi {
     if (this.xe.driving) { this.xe.leave(); player.mount = null; }
     [x, z] = world.collision.resolve(x, z, 0.45, world.floor(x, z));
     Object.assign(player.body, { x, z, y: world.floor(x, z), vy: 0, speed: 0, heading });
+    if (player.body.y < SEA - 1.05) Object.assign(player.body, { y: SEA - 1.05, under: false });
     player.pos.copy(player.body);
     view.yaw = heading + Math.PI;
   }

@@ -76,6 +76,8 @@ h3 { margin: 16px 0 4px; font-size: 17px; color: #ffd23f; }
 #speed span { display: block; margin-top: 4px; font-size: 14px; font-weight: 600; color: #ffd98a; }
 #speed.fast b { color: #6fe3ff; }
 #nitro { position: fixed; right: 230px; bottom: 112px; margin: 0; width: 92px; padding-bottom: 7px; font-size: 13px; font-weight: 700; text-align: right; text-shadow: 0 1px 4px #000; background: linear-gradient(90deg, #4fd2ff calc(var(--n) * 100%), #0006 0) bottom / 100% 5px no-repeat; pointer-events: none; }
+#hoi { position: fixed; left: 50%; bottom: 176px; margin: 0; width: 190px; translate: -50%; padding-bottom: 9px; font-size: 13px; font-weight: 700; text-align: center; text-shadow: 0 1px 4px #000; background: linear-gradient(90deg, #8ff0ff calc(var(--n) * 100%), #0007 0) bottom / 100% 6px no-repeat; pointer-events: none; }
+#hoi.low { background-image: linear-gradient(90deg, #ff6f61 calc(var(--n) * 100%), #0007 0); color: #ffc4bc; }
 #wanted { position: fixed; right: 16px; top: 58px; margin: 0; font-size: 30px; line-height: 1; letter-spacing: 3px; color: #ffd23f; text-shadow: 0 2px 6px #000; animation: blink 0.8s steps(2) infinite; pointer-events: none; }
 @keyframes blink { 50% { opacity: 0.62; } }
 #trip { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); margin: 0; padding: 8px 20px; border-radius: 12px; background: #1c1430e6; font-size: 18px; font-weight: 700; color: #ffe08a; pointer-events: none; font-variant-numeric: tabular-nums; }
@@ -116,7 +118,7 @@ h3 { margin: 16px 0 4px; font-size: 17px; color: #ffd23f; }
 #apps button:hover svg { filter: brightness(1.18); }
 #phone > button { display: block; margin: 0 auto; }
 /* Máy ảnh */
-.photo :is(#quest, #top, #keys, #hint, #speed, #region, #trip, #wanted, #nitro, #toast, .bubble, #minimap, #status) { visibility: hidden; }
+.photo :is(#quest, #top, #keys, #hint, #speed, #region, #trip, #wanted, #nitro, #hoi, #toast, .bubble, #minimap, #status) { visibility: hidden; }
 #camera > i { position: fixed; inset: 9% 14%; border: 2px solid #fff9; border-radius: 6px; background: linear-gradient(#fff3, #fff3) 33.3% 0 / 1px 100% no-repeat, linear-gradient(#fff3, #fff3) 66.6% 0 / 1px 100% no-repeat, linear-gradient(#fff3, #fff3) 0 33.3% / 100% 1px no-repeat, linear-gradient(#fff3, #fff3) 0 66.6% / 100% 1px no-repeat; pointer-events: none; }
 #camera.lock > i { border-color: #ffd23f; box-shadow: 0 0 0 2px #ffd23f66; }
 #aimname { position: fixed; left: 50%; top: 4%; transform: translateX(-50%); margin: 0; padding: 4px 16px; border-radius: 10px; background: #0009; font-weight: 600; pointer-events: none; }

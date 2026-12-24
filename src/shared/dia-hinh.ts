@@ -1,3 +1,4 @@
+import { LONG_CUNG, VUC } from '../data/lan-bien.ts';
 import { CELL, CROSS, DUNES, FLATS, HALF, LAKES, LAND, LINKS_BIG, PEAKS, RIVERS, ROAD, SEA, TERRACES, type RoadKind } from '../data/the-gioi.ts';
 
 /**
@@ -115,6 +116,14 @@ const FIXED: Record<string, number> = { langD: 0.66, langT: 0.66, tuyetC: 9, tuy
 export const VILLAGE = { x: 0, z: 14, r: 74 };
 export const inVillage = (x: number, z: number) => (x - VILLAGE.x) ** 2 + (z - VILLAGE.z) ** 2 < VILLAGE.r ** 2;
 
+/** Lòng vịnh Thuỷ Cung: sườn thoải xuống đáy sâu, gò san hô nhấp nhô, chừa nền phẳng cho Long Cung. */
+function abyss(x: number, z: number) {
+  const d = Math.hypot(x - VUC.x, z - VUC.z);
+  if (d > VUC.r) return -7;
+  const y = lerp(VUC.day, -7, smooth(d + (noise(x * 0.05, z * 0.05) - 0.5) * 16, 44, VUC.r - 6)) + (noise(x * 0.07 + 40, z * 0.07) - 0.4) * 6 * smooth(VUC.r - d, 4, 24);
+  return Math.min(-7, lerp(VUC.day + 1, y, smooth(Math.hypot(x - LONG_CUNG.x, z - LONG_CUNG.z), LONG_CUNG.r - 6, LONG_CUNG.r + 8)));
+}
+
 function bake(): Field {
   const y = new Float32Array(N * N), onRoad = new Uint8Array(N * N);
   const B = 24;
@@ -122,6 +131,7 @@ function bake(): Field {
     const n = around(bi * CELL - HALF, bj * CELL - HALF, B * CELL);
     for (let j = bj; j < Math.min(N, bj + B); j++) for (let i = bi; i < Math.min(N, bi + B); i++) y[j * N + i] = n.land.length ? wild(i * CELL - HALF, j * CELL - HALF, n) : -7;
   }
+  for (let j = Math.ceil((VUC.z - VUC.r + HALF) / CELL); j <= (VUC.z + VUC.r + HALF) / CELL; j++) for (let i = Math.ceil((VUC.x - VUC.r + HALF) / CELL); i <= (VUC.x + VUC.r + HALF) / CELL; i++) y[j * N + i] = Math.min(y[j * N + i], abyss(i * CELL - HALF, j * CELL - HALF));
   const at = (x: number, z: number) => y[Math.round((z + HALF) / CELL) * N + Math.round((x + HALF) / CELL)];
   // Độ cao chung ở ngã rẽ để các đường gặp nhau khớp.
   const height = new Map<string, number>();

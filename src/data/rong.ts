@@ -65,6 +65,7 @@ export const HEROES: Hero[] = [
   { id: 'co', name: 'Cơ trưởng Cánh Cò', note: 'Bay từ thuở sân bay còn là ruộng', gift: 'Máy bay, trực thăng, diều nhanh hơn', need: 'Có huy chương ở Vòng trời Cánh Cò', troi: 1.2, look: { top: '#f2f0ea', bottom: '#1f2a44', hat: 'canh-chuon', hatColor: '#1f2a44', beard: true } },
   { id: 'bay', name: 'Bảy Lì', note: 'Tay đua về hưu, giờ mở gara', gift: 'Công an nguôi giận nhanh gấp đôi', need: 'Thắng 4 cuộc đua', bo: 1.08, calm: 2, look: { top: '#2b2b38', bottom: '#2b2b38', hat: 'bao-hiem', hatColor: '#d92b3a' } },
   { id: 'chi-hang', name: 'Chị Hằng', note: 'Tiên nữ dời nhà từ cung trăng xuống đảo', gift: 'Nhảy cao gấp đôi, nhẹ như trên mặt trăng', need: 'Ăn được 60 bánh trong mê cung', jump: 1.6, run: 1.1, look: { outfit: 'ao-dai', top: '#d9c7ff', bottom: '#fbf7ee', accent: '#ffe9a0', hair: 'dai' } },
+  { id: 'thuy-cung', name: 'Công chúa Thuỷ Cung', note: 'Con gái út Vua Thuỷ Tề, mê xem hội trên bờ', gift: 'Lặn không cần lấy hơi, bơi nhanh như cá', need: 'Tìm đủ 12 viên ngọc và rương báu dưới Vịnh Thuỷ Cung', swim: 2.6, jump: 1.2, look: { outfit: 'ao-dai', top: '#2fc4b8', bottom: '#d9fff4', accent: '#ff9fb8', hair: 'dai' } },
   { id: 'te-nuoc', name: 'Vua té nước', note: 'Trời nắng mấy cũng không sợ', gift: 'Chạy nhanh, nhảy cao, bơi khoẻ', need: 'Đạt 40 điểm trong trận súng nước', run: 1.3, jump: 1.25, swim: 1.6, look: { top: '#2fb8d6', bottom: '#ffd23f', shorts: true, hat: 'canh-chuon', hatColor: '#ff7fc0' } },
   { id: 'lao-ngu', name: 'Lão Ngư', note: 'Biển kể chuyện, lão gật đầu', gift: 'Bơi như cá, lái thuyền nhanh nhất vùng', need: 'Câu được 14 loài cá', swim: 2.4, nuoc: 1.18, look: { outfit: 'ba-ba', top: '#3f5f7a', bottom: '#1e1b22', hat: 'non', beard: true, scarf: 'ran' } },
   { id: 'ke-chuyen', name: 'Người kể chuyện', note: 'Đi tới đâu, chuyện hay theo tới đó', gift: 'Làm gì cũng được thêm 30% xu, nhảy cao', need: 'Nghe hết các câu chuyện của người lạ', pay: 1.3, jump: 1.2, run: 1.15, look: { outfit: 'ngu-than', top: '#5a3fd0', bottom: '#f5f1e6', accent: '#ffd23f', hat: 'khan', hatColor: '#2a1a6b', beard: true } },
@@ -79,7 +80,7 @@ export const heroOf = (id: string) => HEROES.find((h) => h.id === id) ?? HEROES[
 
 /** Trò chơi nhỏ ở các vùng: cứ `per` điểm được 1 xu, tối đa `max` xu một lượt. */
 export const TRO_CHOI: Record<string, { name: string; per: number; max: number }> = {
-  'luon-may': { name: 'Đấu Lươn Máy', per: 4, max: 15 }, 'ruoc-den': { name: 'Rước đèn rồng rắn', per: 2, max: 14 }, 'an-banh': { name: 'Ăn bánh né lân', per: 7, max: 18 },
+  'vong-bien': { name: 'Lướt cùng rùa biển', per: 1, max: 16 }, 'luon-may': { name: 'Đấu Lươn Máy', per: 4, max: 15 }, 'ruoc-den': { name: 'Rước đèn rồng rắn', per: 2, max: 14 }, 'an-banh': { name: 'Ăn bánh né lân', per: 7, max: 18 },
   'ban-na': { name: 'Bắn ná', per: 30, max: 14 }, 'sut-phat': { name: 'Sút phạt đền', per: 1, max: 10 }, 'cong-chieng': { name: 'Đánh cồng chiêng', per: 1, max: 14 }, 'cau-hang': { name: 'Cẩu hàng', per: 4, max: 15 }, 'nem-con': { name: 'Ném còn', per: 2, max: 14 }, 'dap-nieu': { name: 'Đập niêu', per: 1, max: 14 }, 'keo-co': { name: 'Kéo co', per: 1, max: 12 }, 'sung-nuoc': { name: 'Trận súng nước', per: 4, max: 16 }, 'nhay-dam': { name: 'Nhảy ở quảng trường', per: 60, max: 14 },
 };
 /** Dốc nhảy xe: [x, z, hướng phóng]. Bay xa từ `DOC_XA` mét trở lên và đáp xuống an toàn thì được tính. */
@@ -98,6 +99,7 @@ export const ANH: Anh[] = [
   { id: 'bien-ho', name: 'Biển Hồ', x: -655, z: -300, y: 0, far: 110 }, { id: 'thac', name: 'Thác Mây', x: -451, z: -284, y: 3, far: 80 }, { id: 'lau-dai-cat', name: 'Lâu đài cát', x: -482, z: 347, y: 6, far: 80 },
   { id: 'cang', name: 'Cẩu Cảng Rồng', x: 642, z: 79, y: 14, far: 170 }, { id: 'dao-ngoc', name: 'Cổng chào Đảo Ngọc', x: 539, z: 425, y: 5, far: 90 }, { id: 'hoa-son', name: 'Hoả Sơn', x: 560, z: -640, y: 45, far: 420 },
   { id: 'hai-dang', name: 'Hải đăng Gió Lớn', x: -385, z: 275, y: 16, far: 150 }, { id: 'vong-quay', name: 'Vòng quay Bãi Biển', x: -319, z: 310, y: 15, far: 170 }, { id: 'rap-xiec', name: 'Rạp xiếc Sao Băng', x: 30, z: 491, y: 5, far: 120 },
+  { id: 'long-cung', name: 'Long Cung', x: -150, z: 578, y: 9, far: 60 }, { id: 'xac-tau', name: 'Xác tàu dưới đáy vịnh', x: -190, z: 628, y: 3, far: 45 },
   { id: 'cung-trang', name: 'Cung Trăng', x: 138, z: 682, y: 14, far: 170 }, { id: 'cay-da', name: 'Cây đa chú Cuội', x: 112, z: 726, y: 9, far: 90 }, { id: 'dinh-nguyet', name: 'Dinh Nguyệt', x: 200, z: 756, y: 6, far: 90 },
 ];
 export const ANH_XU = 3, ANH_THUONG = 20;

@@ -6,9 +6,9 @@ import { deckAt, floorHeight } from './terrain.ts';
 /** Chỉnh cảm giác điều khiển ở đây. */
 export const TUNING = { walk: 4.6, run: 7.6, wade: 0.7, jump: 6.6, gravity: 18, radius: 0.4, maxSlope: 1.25, deepest: -1.4, swim: 0.62, float: -1.05 };
 
-export interface Body { x: number; y: number; z: number; vy: number; heading: number; speed: number; grounded: boolean; /** Đang bơi. */ swim?: boolean }
+export interface Body { x: number; y: number; z: number; vy: number; heading: number; speed: number; grounded: boolean; /** Đang bơi. */ swim?: boolean; /** Đang lặn dưới mặt nước. */ under?: boolean }
 /** Hướng đi theo trục thế giới, không phụ thuộc máy quay. */
-export interface MoveInput { dx: number; dz: number; run: boolean; jump: boolean; /** Hệ số tốc độ và lực nhảy (ăn phở, uống cà phê, đi xe). */ speed?: number; spring?: number }
+export interface MoveInput { dx: number; dz: number; run: boolean; jump: boolean; /** Hệ số tốc độ và lực nhảy (ăn phở, uống cà phê, đi xe). */ speed?: number; spring?: number; /** Lúc bơi: -1 lặn xuống, 1 ngoi lên. */ dive?: number }
 
 export function spawnBody(m: MapData): Body {
   const s = m.spawn;
@@ -20,7 +20,7 @@ export function stepBody(b: Body, input: MoveInput, dt: number, m: MapData, coll
   const len = Math.hypot(input.dx, input.dz);
   b.speed = 0;
   if (len > 0) {
-    b.speed = (input.run ? TUNING.run : TUNING.walk) * (b.swim ? TUNING.swim : b.y < 0 && b.y > SEA - 1.5 ? TUNING.wade : 1) * (input.speed ?? 1);
+    b.speed = (input.run ? TUNING.run : TUNING.walk) * (b.swim ? TUNING.swim * (b.under ? 1.3 : 1) : b.y < 0 && b.y > SEA - 1.5 ? TUNING.wade : 1) * (input.speed ?? 1);
     // Đi nhanh thì chia bước nhỏ để không xuyên qua vách mỏng.
     const parts = Math.max(1, Math.ceil((b.speed * dt) / 0.2)), k = (b.speed * dt) / len / parts, dx = input.dx * k, dz = input.dz * k;
     for (let i = 0; i < parts; i++) {
@@ -32,6 +32,14 @@ export function stepBody(b: Body, input: MoveInput, dt: number, m: MapData, coll
   }
   const floor = floorHeight(m, b.x, b.z, b.y + STEP), deep = floor < TUNING.deepest;
   b.swim = deep && b.y <= SEA + TUNING.float + 0.08;
+  if (b.swim && (b.under || (input.dive ?? 0) < 0)) {
+    const top = SEA + TUNING.float;
+    b.vy += ((input.dive ?? 0) * 3.6 - b.vy) * (1 - Math.exp(-4 * dt));
+    b.y = Math.min(top, Math.max(floor + 0.35, b.y + b.vy * dt));
+    b.under = b.y < top - 0.2; b.grounded = true;
+    return;
+  }
+  b.under = false;
   if (b.swim) { b.vy = 0; b.grounded = true; b.y += (SEA + TUNING.float - b.y) * (1 - Math.exp(-6 * dt)); return; }
   b.grounded = b.y <= floor + 0.05;
   if (b.grounded && input.jump) { b.vy = TUNING.jump * (input.spring ?? 1); b.grounded = false; }

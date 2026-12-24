@@ -10,7 +10,7 @@ export const HALF = 960;
 export const CELL = 2;
 export const SEA = -0.6;
 
-export type RegionId = 'lang' | 'pho-thi' | 'pho-co' | 'ban-may' | 'doi-che' | 'san-bay' | 'rung-thap' | 'mien-tay' | 'bien' | 'vinh' | 'dinh-tuyet' | 'cao-nguyen' | 'doi-cat' | 'cang' | 'dao-ngoc' | 'dao-lua' | 'dao-trang';
+export type RegionId = 'lang' | 'pho-thi' | 'pho-co' | 'ban-may' | 'doi-che' | 'san-bay' | 'rung-thap' | 'mien-tay' | 'bien' | 'vinh' | 'dinh-tuyet' | 'cao-nguyen' | 'doi-cat' | 'cang' | 'dao-ngoc' | 'dao-lua' | 'dao-trang' | 'thuy-cung';
 export interface Region { id: RegionId; name: string; note: string; x: number; z: number; r: number; /** Màu trên bản đồ. */ color: string }
 export const REGIONS: Region[] = [
   { id: 'lang', name: 'Làng Mùa Hội', note: 'Nơi mọi chuyện bắt đầu', x: 0, z: 14, r: 78, color: '#79b04a' },
@@ -30,6 +30,7 @@ export const REGIONS: Region[] = [
   { id: 'dao-ngoc', name: 'Đảo Ngọc', note: 'Biệt thự, bể bơi, biển xanh', x: 625, z: 500, r: 165, color: '#7fd0a8' },
   { id: 'dao-lua', name: 'Đảo Hoả Sơn', note: 'Ngọn núi vẫn còn thở', x: 560, z: -640, r: 130, color: '#7a5548' },
   { id: 'dao-trang', name: 'Đảo Trăng Rằm', note: 'Nơi Trung Thu kéo dài quanh năm', x: 172, z: 700, r: 140, color: '#8f7fd0' },
+  { id: 'thuy-cung', name: 'Vịnh Thuỷ Cung', note: 'Hít một hơi sâu rồi bấm X để lặn', x: -150, z: 590, r: 96, color: '#2f8fb0' },
 ];
 export const regionAt = (x: number, z: number): Region | undefined => {
   let best: Region | undefined, k = 1;
