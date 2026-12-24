@@ -4,7 +4,7 @@ import { Collision } from './Collision.ts';
 /** Kích thước và vật cản của mọi công trình. Không dùng Three.js để bài kiểm tra và máy chủ dùng chung. */
 export const ROOM = { w: 9, d: 7, h: 3.2 };
 export const HOUSE_SIZE: Record<HouseKind, [number, number]> = { 'ba-gian': [8.6, 6.8], san: [8.6, 6.8], ong: [5.2, 7] };
-export const TREE_RADIUS: Record<TreeKind, number> = { cay: 0.45, dua: 0.35, tre: 1.1 };
+export const TREE_RADIUS: Record<TreeKind, number> = { cay: 0.45, dua: 0.35, tre: 1.1, chuoi: 0.8, rom: 1.4 };
 
 /** Bàn, quầy, giường: [x, z, rộng, sâu] trong hệ toạ độ của căn nhà, mặt tiền là +z. */
 export const FURNITURE: Record<PlaceId, [number, number, number, number][]> = {

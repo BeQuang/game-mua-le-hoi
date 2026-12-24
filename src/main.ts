@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { FollowCamera } from './core/FollowCamera';
 import { Input } from './core/Input';
+import { loadModels } from './core/models';
 import { Sound } from './core/Sound';
 import { FESTIVALS } from './data/festivals';
 import { MAP_THU_NGHIEM as MAP, type Spot } from './data/map-thu-nghiem';
@@ -20,6 +21,8 @@ import { Effects } from './world/Effects';
 import { Sky } from './world/Sky';
 import { TetDecor } from './world/tet';
 import { World } from './world/World';
+
+await loadModels();
 
 // ----- Khung cảnh -----
 const sound = new Sound();
@@ -51,7 +54,7 @@ type Villager = (typeof villagers)[number];
 const who = (id: NpcId) => villagers.find((v) => v.id === id)!;
 
 // Hai đứa nhỏ chạy vòng quanh cây nêu.
-const kids = ['#ffb02e', '#4dabf7'].map((top) => { const k = new Person({ top, bottom: '#3b2f4a' }); k.scale.setScalar(0.62); return k; });
+const kids = ['#ffb02e', '#4dabf7'].map((top) => { const k = new Person({ top, bottom: '#3b2f4a', shorts: true, hair: top === '#ffb02e' ? 'be' : undefined }); k.scale.setScalar(0.62); return k; });
 
 const markers = Array.from({ length: 8 }, () => {
   const m = new T.Mesh(new T.ConeGeometry(0.24, 0.5, 4).rotateX(Math.PI), new T.MeshBasicMaterial({ color: '#ffd23f' }));
@@ -250,6 +253,7 @@ function targets(): (Spot & { y: number })[] {
 let saveWait = 10, time = 0, fps = 60, showDebug = false;
 function update(dt: number) {
   time += dt;
+  Person.tick(dt);
   if (input.hit('KeyE')) interact();
   if (input.hit('KeyM')) toggleSound();
   if (input.hit('KeyF') && !busy() && midnight === null) village.toggleBike();
@@ -264,7 +268,7 @@ function update(dt: number) {
   const locked = busy() || midnight !== null;
   player.update(dt, input, view.yaw, locked);
   if (!busy() && tick(state, dt)) { changed(); sound.win(); ui.toast('Bánh chín rồi! Báo trưởng làng đón giao thừa.'); }
-  world.update(time);
+  world.update(time, sky.night, player.pos, view.camera.position, sky.light, sky.horizon);
   view.update(dt, festival.focus ?? player.pos, input, world);
   sky.target = Math.max(darkness(state.village.clock), festival.dim);
   sky.update(dt, player.pos);
@@ -327,8 +331,9 @@ function update(dt: number) {
   input.endFrame();
 }
 
+let quality = 2, slow = 0;
 function resize() {
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, [0.8, 1, 1.75][quality]));
   renderer.setSize(innerWidth, innerHeight, false);
   view.resize(innerWidth, innerHeight);
 }
@@ -336,12 +341,27 @@ addEventListener('resize', resize);
 resize();
 
 if (state.step === 'gap-ong' && !state.village.stamps.length) ui.toast('Muốn có xu thì giúp người có dấu ! trên đầu. Bấm N xem bản đồ.', 7);
+/** Máy yếu thì tự giảm dần: bớt cỏ và độ nét, rồi tắt bóng đổ. */
+function adapt(dt: number) {
+  slow = fps < 34 && document.hasFocus() ? slow + dt : Math.max(0, slow - dt);
+  if (slow < 5 || !quality) return;
+  slow = 0;
+  quality--;
+  world.nature.density(quality ? 0.55 : 0.2);
+  sky.sun.shadow.mapSize.setScalar(1536);
+  sky.sun.castShadow = quality > 0;
+  sky.sun.shadow.map?.dispose();
+  sky.sun.shadow.map = null;
+  resize();
+}
+
 let last = performance.now();
 renderer.setAnimationLoop((now) => {
   const real = Math.max(0.001, (now - last) / 1000);
   last = now;
   fps += (1 / real - fps) * 0.05;
   update(Math.min(0.05, real));
+  adapt(Math.min(0.1, real));
   renderer.render(scene, view.camera);
 });
 

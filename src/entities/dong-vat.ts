@@ -10,25 +10,8 @@ const SPECS: Record<Kind, { speed: number; rest: number; bob: number; radius: nu
   meo: { speed: 1.2, rest: 6, bob: 0.02, radius: 0.3 }, ga: { speed: 0.8, rest: 2, bob: 0.03, radius: 0.25 }, vit: { speed: 0.6, rest: 1, bob: 0.02, radius: 0.3 },
 };
 
-/** Hình con vật, chưa có chân với trâu và chó. */
-export function body(b: Builder, kind: Kind, color: string) {
-  if (kind === 'trau') {
-    b.ball(color, 0, 1.05, -0.1, 0.55, 0.52, 1.05).ball(color, 0, 1.2, 1.05, 0.28, 0.3, 0.42).ball('#6b625c', 0, 1.05, 1.42, 0.2, 0.16, 0.14).box(color, 0, 0.95, -1.18, 0.06, 0.7, 0.06, { rx: 0.15 });
-    for (const s of [-1, 1]) b.box('#c9bda5', 0.38 * s, 1.52, 0.92, 0.42, 0.09, 0.1, { rz: 0.35 * s }).box('#c9bda5', 0.6 * s, 1.68, 0.8, 0.08, 0.28, 0.09, { rz: -0.35 * s }).box('#1a1212', 0.24 * s, 1.3, 1.25, 0.04, 0.05, 0.05).ball(color, 0.34 * s, 1.32, 0.9, 0.16, 0.07, 0.08);
-  } else if (kind === 'cho') {
-    b.ball(color, 0, 0.42, 0, 0.15, 0.16, 0.34).ball(color, 0, 0.62, 0.36, 0.14, 0.14, 0.15).ball('#f4f1ea', 0, 0.57, 0.5, 0.07, 0.06, 0.1).box(color, 0, 0.62, -0.38, 0.05, 0.05, 0.28, { rx: 0.8 });
-    for (const s of [-1, 1]) b.gem(color, { x: 0.09 * s, y: 0.77, z: 0.34, sx: 0.05, sy: 0.1, sz: 0.04 }).box('#1a1212', 0.06 * s, 0.65, 0.49, 0.03, 0.03, 0.02);
-    b.ball('#1a1212', 0, 0.6, 0.59, 0.025);
-  } else if (kind === 'meo') {
-    b.ball(color, 0, 0.26, 0, 0.11, 0.12, 0.24).ball(color, 0, 0.42, 0.24, 0.11, 0.1, 0.1).box(color, 0, 0.45, -0.28, 0.04, 0.34, 0.04, { rx: -0.3 });
-    for (const s of [-1, 1]) { b.gem(color, { x: 0.065 * s, y: 0.53, z: 0.23, sx: 0.04, sy: 0.07, sz: 0.03 }).box('#1a1212', 0.045 * s, 0.44, 0.335, 0.025, 0.03, 0.02); for (const z of [-0.13, 0.13]) b.box('#f4f1ea', 0.06 * s, 0.09, z, 0.05, 0.18, 0.05); }
-  } else {
-    const duck = kind === 'vit', y = duck ? 0.1 : 0.28;
-    b.ball(color, 0, y, 0, 0.15, 0.14, 0.23).ball(color, 0, y + 0.2, 0.16, 0.06, 0.14, 0.06).ball(duck ? '#2f7f4a' : color, 0, y + 0.34, 0.19, 0.085).box('#f2a832', 0, y + 0.32, 0.29, duck ? 0.08 : 0.04, 0.03, 0.1);
-    b.gem(color, { y: y + 0.09, z: -0.22, sx: 0.05, sy: 0.13, sz: 0.12, rx: -0.6 });
-    if (!duck) { b.box('#e0202a', 0, y + 0.44, 0.19, 0.02, 0.07, 0.1); for (const s of [-1, 1]) b.box('#f2b632', 0.06 * s, 0.08, 0, 0.02, 0.16, 0.02); }
-  }
-}
+/** Hình con vật; trâu và chó có chân riêng để bước. */
+export function body(b: Builder, kind: Kind, color: string) { b.model(kind, {}, { long: color }); }
 
 /** Con vật đi quanh quẩn trong một vòng tròn, thỉnh thoảng đứng nghỉ. */
 export class Animal extends T.Group {
@@ -45,7 +28,7 @@ export class Animal extends T.Group {
     if (kind === 'trau' || kind === 'cho') {
       const big = kind === 'trau', len = big ? 0.75 : 0.34;
       for (const x of [-1, 1]) for (const z of [-1, 1]) {
-        const lb = new Builder().tube(big ? '#4a4340' : color, 0, -len / 2, 0, big ? 0.13 : 0.045, big ? 0.1 : 0.04, len, 6), m = lb.build();
+        const m = new Builder().model(big ? 'trau-chan' : 'cho-chan', {}, { long: color }).build();
         m.position.set(x * (big ? 0.32 : 0.09), len, z * (big ? 0.65 : 0.22));
         this.legs.push(m);
         this.add(m);
@@ -95,8 +78,8 @@ export class Birds extends T.Group {
     super();
     for (let i = 0; i < 7; i++) {
       const g = new T.Group(), b = new Builder();
-      b.gem('#ffffff', { sx: 0.12, sy: 0.1, sz: 0.5 }).box('#f2a832', 0, 0, 0.62, 0.03, 0.03, 0.25);
-      const pair = [-1, 1].map((s) => { const w = new Builder().gem('#ffffff', { x: 0.5 * s, sx: 0.55, sy: 0.02, sz: 0.2 }).build(); w.castShadow = false; g.add(w); return w; }) as [T.Mesh, T.Mesh];
+      b.model('co');
+      const pair = [-1, 1].map((s) => { const w = new Builder().model(s < 0 ? 'co-canh-p' : 'co-canh-t').build(); w.castShadow = false; g.add(w); return w; }) as [T.Mesh, T.Mesh];
       this.wings.push(pair);
       const row = Math.ceil(i / 2), side = i % 2 ? 1 : -1;
       g.position.set(row * 1.3 * side, 0, -row * 1.2);
@@ -116,11 +99,7 @@ export class Birds extends T.Group {
 }
 
 /** Xe máy, đầu xe hướng về +z. */
-export function motorbike(b: Builder, color: string) {
-  for (const k of [-0.62, 0.62]) b.add(new T.TorusGeometry(0.28, 0.075, 7, 16), '#22252b', { y: 0.35, z: k, ry: Math.PI / 2 }).add(new T.CylinderGeometry(0.1, 0.1, 0.1, 8), '#c9d2d8', { y: 0.35, z: k, rz: Math.PI / 2 });
-  b.box(color, 0, 0.62, -0.42, 0.26, 0.26, 0.75).box(color, 0, 0.75, 0.42, 0.34, 0.6, 0.12, { rx: -0.3 }).box(color, 0, 0.4, 0.08, 0.3, 0.1, 0.6).box('#22252b', 0, 0.8, -0.35, 0.27, 0.1, 0.8);
-  b.box('#22252b', 0, 1.08, 0.36, 0.62, 0.05, 0.05).ball('#fff6d8', 0, 0.98, 0.5, 0.09).box('#c92a2a', 0, 0.68, -0.82, 0.16, 0.08, 0.04).tube('#8f9aa3', 0.19, 0.36, -0.45, 0.05, 0.05, 0.1);
-}
+export function motorbike(b: Builder, color: string) { b.model('xe-may', {}, { mau: color }); }
 
 /** Xe máy chạy dọc phố, bên phải đường, dừng khi có người phía trước. */
 export class Motorbike extends T.Group {
@@ -134,18 +113,16 @@ export class Motorbike extends T.Group {
     super();
     const b = new Builder();
     motorbike(b, color);
-    this.rider = new Person({ top, bottom: '#2c2a30' });
-    // Mũ bảo hiểm.
-    const helmet = new Builder().ball(color, 0, 1.72, -0.02, 0.29, 0.22, 0.29).box('#22252b', 0, 1.68, 0.26, 0.34, 0.05, 0.12).build();
-    this.rider.add(helmet);
-    this.rider.position.set(0, 0.1, -0.25);
-    this.rider.sit(0, 1.1);
+    this.rider = new Person({ top, bottom: '#2c2a30', hat: 'bao-hiem', hatColor: color });
+    this.rider.position.set(0, 0.02, -0.12);
+    this.rider.ride(0);
     this.add(b.build(), this.rider);
     this.position.y = y;
   }
 
   update(dt: number, time: number, people: Spot[]) {
     this.honk = false;
+    this.rider.ride(0);
     this.pause -= dt;
     const lane = this.z + this.dir * 1.55, x = this.x;
     const blocked = people.some((p) => { const ahead = (p.x - x) * this.dir; return ahead > 0 && ahead < 4 && Math.abs(p.z - lane) < 1; });
@@ -178,7 +155,7 @@ export class Football {
     for (let k = 0; k < 8; k++) b.ball('#22252b', Math.sin(k * 2.4) * 0.17, ((k % 4) - 1.5) * 0.1, Math.cos(k * 2.4) * 0.17, 0.07);
     this.ball = b.build();
     this.kids = [['#e8442e', '#ffffff'], ['#2f9ad6', '#ffffff'], ['#e8442e', '#ffffff'], ['#2f9ad6', '#ffffff']].map(([top, bottom], i) => {
-      const k = new Person({ top, bottom });
+      const k = new Person({ top, bottom, shorts: true });
       k.scale.setScalar(0.68);
       k.position.set(this.cx + (i < 2 ? -2 : 2), y, this.cz + (i % 2 ? 4 : -4));
       return k;
@@ -235,12 +212,8 @@ export class Football {
 export class Boats extends T.Group {
   constructor(seaY: number) {
     super();
-    const boat = new Builder();
-    boat.box('#2f7f79', 0, 0.2, 0, 1.6, 0.6, 4.4).add(new T.ConeGeometry(0.8, 1.6, 4).rotateY(Math.PI / 4), '#2f7f79', { y: 0.2, z: 2.9, rx: Math.PI / 2, sx: 1.4, sz: 0.5 });
-    boat.box('#a07a4c', 0, 0.48, 0, 1.3, 0.1, 4).box('#c92a2a', 0, 0.44, 0, 1.66, 0.12, 4.46).box('#f4f1ea', 0, 1, -0.9, 1.1, 1, 1.3).box('#c92a2a', 0, 1.55, -0.9, 1.4, 0.1, 1.6).tube('#8b5e38', 0, 1.6, 0.8, 0.05, 0.06, 2.4);
-    boat.gem('#e8302a', { y: 2.6, z: 0.62, sx: 0.02, sy: 0.18, sz: 0.3 }).gem('#ffd23f', { y: 2.6, z: 0.62, sx: 0.03, sy: 0.07, sz: 0.07 });
-    for (const s of [-1, 1]) boat.ball('#ffffff', 0.55 * s, 0.35, 3, 0.1).ball('#1a1212', 0.58 * s, 0.35, 3.06, 0.05);
-    const round = (x: number, z: number) => { const b = new Builder().tube('#a58a52', 0, 0.12, 0, 0.85, 0.6, 0.45, 14).tube('#7d6535', 0, 0.35, 0, 0.72, 0.72, 0.02, 14).box('#8b5e38', 0.2, 0.42, 0, 0.1, 0.05, 1.6, { ry: 0.5 }), m = b.build(); m.position.set(x, seaY, z); return m; };
+    const boat = new Builder().model('thuyen');
+    const round = (x: number, z: number) => { const m = new Builder().model('thung-chai', { ry: x }).build(); m.position.set(x, seaY, z); return m; };
     const m = boat.build(), far = boat.build();
     m.position.set(-6.4, seaY, 75.5);
     far.position.set(24, seaY, 84);

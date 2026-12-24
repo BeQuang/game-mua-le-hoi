@@ -41,13 +41,14 @@ export class Player {
       dx: mx * cos + mz * sin, dz: -mx * sin + mz * cos,
       run: input.down('ShiftLeft', 'ShiftRight'), jump: !locked && !this.riding && input.hit('Space'), speed: this.speed, spring: this.spring,
     }, dt, this.world.map, this.world.collision);
-    this.phase += b.speed * dt * 2.1;
+    // Chạy thì sải chân dài hơn nên nhịp chậm lại so với tốc độ.
+    this.phase += b.speed * dt * (b.speed > 6 ? 1.65 : 2.1);
     this.pos.copy(b);
     this.root.position.copy(this.pos);
     this.root.rotation.y = b.heading;
     this.person.position.y = this.riding ? 0.28 : 0;
     if (this.riding) this.person.ride(this.riding === 'xe-may' ? 0 : this.phase * 0.7);
     else if (this.gesture) this.gesture(this.person);
-    else this.person.pose(this.phase, b.speed > 0 ? 0.75 : 0, !b.grounded);
+    else this.person.pose(this.phase, b.speed > 0 ? (b.speed > 6 ? 1 : 0.68) : 0, !b.grounded);
   }
 }

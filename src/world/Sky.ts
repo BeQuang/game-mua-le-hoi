@@ -1,8 +1,9 @@
 import * as T from 'three';
+import { Builder } from '../core/Builder';
 
-const DAY = { sky: '#a9d9ec', sun: '#fff0cf', power: 2.7, top: '#e4f5ff', ground: '#8a8f55', fill: 1.5 };
-const DUSK = { sky: '#f0a878', sun: '#ffb070', power: 1.9, top: '#ffd9c0', ground: '#7d6a55', fill: 1.15 };
-const NIGHT = { sky: '#141c3f', sun: '#93a9ff', power: 0.65, top: '#5c6fc0', ground: '#2a2c48', fill: 1.05 };
+const DAY = { sky: '#c8e8f2', zenith: '#4aa3dc', cloud: '#ffffff', water: '#ffffff', sun: '#ffefd0', power: 3.1, top: '#cfe8ff', ground: '#a79f78', fill: 1.4 };
+const DUSK = { sky: '#ffb98a', zenith: '#6f7fc4', cloud: '#ffc4a4', water: '#f2b9a0', sun: '#ffb070', power: 1.9, top: '#ffd9c0', ground: '#7d6a55', fill: 1.15 };
+const NIGHT = { sky: '#1b2550', zenith: '#080d26', cloud: '#2c3a6e', water: '#2d3f78', sun: '#93a9ff', power: 0.65, top: '#5c6fc0', ground: '#2a2c48', fill: 1.05 };
 
 /** Bầu trời đổi dần từ ngày (0) qua chiều (0,5) sang đêm (1), theo tiến độ mùa hội. */
 export class Sky {
@@ -11,6 +12,14 @@ export class Sky {
   night = 0;
   target = 0;
   private hemi = new T.HemisphereLight();
+  /** Màu sáng chung cho mặt nước và màu chân trời để nước phản chiếu. */
+  readonly light = new T.Color();
+  get horizon() { return this.background; }
+  private zenith = new T.Color();
+  private glow = new T.Color();
+  private clouds: T.Mesh[] = [];
+  private vapor = new T.MeshLambertMaterial({ vertexColors: true, fog: false, transparent: true, opacity: 0.94 });
+  private dome: T.Mesh<T.SphereGeometry, T.ShaderMaterial>;
   private stars: T.Points;
   private lamp = new T.PointLight('#ffb35c', 0, 26, 1.4);
   private offset = new T.Vector3(35, 60, 30);
@@ -35,7 +44,29 @@ export class Sky {
     this.stars = new T.Points(g, new T.PointsMaterial({ color: '#fff6d8', size: 2, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false }));
     // Không vẽ trăng: giao thừa là đêm cuối tháng âm, trời tối như đêm ba mươi.
     this.lamp.position.set(0, plazaY + 5, 0);
-    this.group.add(this.sun, this.sun.target, this.hemi, this.stars, this.lamp);
+    this.dome = new T.Mesh(new T.SphereGeometry(330, 32, 20), new T.ShaderMaterial({
+      side: T.BackSide, depthWrite: false, fog: false,
+      uniforms: { low: { value: this.background }, high: { value: this.zenith }, glow: { value: this.glow }, sun: { value: this.offset.clone().normalize() } },
+      vertexShader: 'varying vec3 vDir; void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform vec3 low, high, glow, sun; varying vec3 vDir;
+        void main() { vec3 d = normalize(vDir); float s = max(dot(d, sun), 0.0);
+          vec3 c = mix(low, high, pow(clamp(d.y * 1.25, 0.0, 1.0), 0.62)) + glow * (pow(s, 7.0) * 0.16 + pow(s, 700.0) * 2.5);
+          gl_FragColor = vec4(c, 1.0);
+          #include <colorspace_fragment>
+        }`,
+    }));
+    this.dome.renderOrder = -2;
+    this.dome.frustumCulled = false;
+    for (let i = 0; i < 15; i++) {
+      const c = new Builder().model(`may-${(i % 2) + 1}`).build(), a = i * 2.39996, r = 95 + (i % 4) * 34;
+      c.material = this.vapor;
+      c.castShadow = c.receiveShadow = false;
+      c.position.set(Math.cos(a) * r, 46 + (i % 5) * 8, Math.sin(a) * r);
+      c.scale.setScalar(3.2 + (i % 3) * 1.5);
+      c.rotation.y = a;
+      this.clouds.push(c);
+    }
+    this.group.add(this.dome, ...this.clouds, this.sun, this.sun.target, this.hemi, this.stars, this.lamp);
   }
 
   update(dt: number, center: T.Vector3) {
@@ -44,6 +75,14 @@ export class Sky {
     const n = this.night, [from, to, k] = n < 0.5 ? [DAY, DUSK, n * 2] : [DUSK, NIGHT, n * 2 - 1];
     const mix = (c: T.Color, x: string, y: string) => c.set(x).lerp(this.a.set(y), k);
     mix(this.background, from.sky, to.sky);
+    mix(this.zenith, from.zenith, to.zenith);
+    mix(this.vapor.color, from.cloud, to.cloud);
+    mix(this.light, from.water, to.water);
+    this.glow.copy(this.sun.color).multiplyScalar(1 - n * n);
+    this.vapor.emissive.copy(this.vapor.color).multiplyScalar(0.38);
+    // Mây trôi theo gió, ra xa thì vòng lại từ phía đầu gió.
+    for (const c of this.clouds) { c.position.x += dt * (0.9 + c.scale.x * 0.12); if (c.position.x > 215) c.position.x = -215; }
+    this.dome.position.copy(center);
     mix(this.sun.color, from.sun, to.sun);
     mix(this.hemi.color, from.top, to.top);
     mix(this.hemi.groundColor, from.ground, to.ground);

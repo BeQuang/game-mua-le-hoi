@@ -1,6 +1,6 @@
 import type { Look } from '../entities/Person';
 
-/** Bộ nhân vật mẫu. Đổi màu, đổi khăn nón ở đây; hình khối nằm trong `src/entities/trang-phuc.ts`. */
+/** Bộ nhân vật mẫu. Đổi màu, đổi khăn nón ở đây; hình khối nằm trong `script-blender/lang-mua-hoi/nhan_vat.py (repo BlenderAI)`. */
 export interface OutfitSample { id: string; name: string; region: string; note: string; look: Look }
 
 export const OUTFIT_SAMPLES: OutfitSample[] = [

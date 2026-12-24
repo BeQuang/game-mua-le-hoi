@@ -42,9 +42,10 @@ export class PhoLang {
     outdoors(b, lamps, map);
     windows(lamps, map);
     for (const p of map.places) {
-      b.at(p.x, y, p.z, p.ry, () => shell(b, p));
-      screens.at(p.x, y, p.z, p.ry, () => b.at(p.x, y, p.z, p.ry, () => interior(b, screens, p.id)));
-      this.group.add(this.top(p, y));
+      // Mỗi tiệm một mesh, tiệm nào khuất thì khỏi vẽ.
+      const own = new Builder();
+      screens.at(p.x, y, p.z, p.ry, () => own.at(p.x, y, p.z, p.ry, () => { shell(own, p); interior(own, screens, p.id); }));
+      this.group.add(own.build(), this.top(p, y));
     }
     const lit = lamps.build(), on = screens.build();
     lit.material = this.lamp;

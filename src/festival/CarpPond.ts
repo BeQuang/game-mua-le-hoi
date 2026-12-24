@@ -8,12 +8,9 @@ const WATER = 0.2;
 interface Fish { mesh: T.Group; tail: T.Mesh; heading: number; dart: number; tired: number; turn: number }
 
 function carp(color: string): Fish {
-  const b = new Builder(), mesh = new T.Group();
-  b.ball(color, 0, 0, 0, 0.17, 0.17, 0.42).ball('#fff1dc', 0, -0.05, 0.08, 0.13, 0.13, 0.32).gem(color, { y: 0.17, z: -0.02, sx: 0.02, sy: 0.13, sz: 0.2 });
-  for (const s of [-1, 1]) b.ball('#17131a', 0.12 * s, 0.05, 0.3, 0.035).gem('#ffb35c', { x: 0.2 * s, y: -0.03, z: 0.12, sx: 0.13, sy: 0.015, sz: 0.08, ry: 0.5 * s });
-  const tail = new Builder().gem('#ffb35c', { y: 0.05, z: -0.16, sx: 0.02, sy: 0.2, sz: 0.2 }).build();
+  const mesh = new T.Group(), tail = new Builder().model('ca-duoi').build();
   tail.position.z = -0.36;
-  mesh.add(b.build(), tail);
+  mesh.add(new Builder().model('ca-chep', {}, { mau: color }).build(), tail);
   return { mesh, tail, heading: Math.random() * 6, dart: 0, tired: 0, turn: 0 };
 }
 
@@ -28,31 +25,19 @@ class Dragon {
     const lit = new T.MeshLambertMaterial({ vertexColors: true, emissive: '#c98a1c', emissiveIntensity: 0.55, side: T.DoubleSide });
     for (let k = 0; k < 30; k++) {
       const f = k / 30, r = 0.62 * (1 - f * 0.78) * (k < 2 ? 0.85 : 1), b = new Builder();
-      b.ball(k % 2 ? '#ffc933' : '#f0a51e', 0, 0, 0, r, r, 0.55).ball('#fff0c2', 0, -r * 0.35, 0, r * 0.75, r * 0.7, 0.5).gem('#e0262c', { y: r * 1.05, sx: 0.05, sy: r * 0.55, sz: 0.24 });
-      if (k === 4 || k === 15) for (const s of [-1, 1]) b.box('#f0a51e', r * 1.1 * s, -r * 0.8, 0, 0.16, 0.7, 0.16, { rz: 0.5 * s, rx: 0.4 }).gem('#ffffff', { x: r * 1.4 * s, y: -r * 1.4, z: 0.15, sx: 0.2, sy: 0.07, sz: 0.2 });
-      if (k === 29) for (let i = 0; i < 5; i++) b.gem('#e0262c', { y: (i - 2) * 0.12, z: -0.6, sx: 0.04, sy: 0.12, sz: 0.55, rx: (i - 2) * 0.2 });
+      b.model(k === 4 || k === 15 ? 'rong-than-2' : 'rong-than-1', { sx: r, sy: r, sz: 0.62 });
+      if (k === 29) b.model('rong-duoi', { z: -0.3 });
       const m = b.build();
       m.material = lit;
       m.castShadow = false;
       this.parts.push(m);
       this.group.add(m);
     }
-    const h = new Builder();
-    h.ball('#ffc933', 0, 0, 0, 0.62, 0.52, 0.7).box('#f0a51e', 0, -0.05, 0.75, 0.62, 0.28, 0.8).box('#e0262c', 0, -0.28, 0.7, 0.5, 0.08, 0.7).box('#f0a51e', 0, -0.4, 0.62, 0.52, 0.12, 0.7, { rx: 0.25 });
-    for (const s of [-1, 1]) {
-      h.ball('#ffffff', 0.32 * s, 0.28, 0.38, 0.17).ball('#17131a', 0.35 * s, 0.29, 0.52, 0.09).ball('#e0262c', 0.2 * s, 0.14, 1.12, 0.1);
-      h.box('#fff0c2', 0.24 * s, 0.72, -0.25, 0.09, 0.8, 0.09, { rx: -0.7, rz: -0.25 * s }).box('#fff0c2', 0.36 * s, 0.9, -0.6, 0.07, 0.4, 0.07, { rx: 0.4, rz: -0.6 * s });
-      h.box('#e0262c', 0.55 * s, 0.05, 1.15, 0.7, 0.04, 0.04, { rz: 0.5 * s, ry: 0.5 * s });
-      for (let k = 0; k < 4; k++) h.gem('#e0262c', { x: 0.55 * s, y: 0.35 - k * 0.24, z: -0.35, sx: 0.07, sy: 0.12, sz: 0.42, ry: 0.4 * s });
-    }
-    this.head = h.build();
+    this.head = new Builder().model('rong-dau').build();
     this.head.material = lit;
     this.head.castShadow = false;
     // Ông Táo: áo đỏ, mũ cánh chuồn.
-    const p = new Person({ outfit: 'ngu-than', top: '#d3222a', bottom: '#d3222a', accent: '#ffc933', beard: true }), hat = new Builder();
-    hat.tube('#17131a', 0, 1.86, 0, 0.2, 0.25, 0.22, 10).box('#17131a', 0, 1.98, -0.12, 0.22, 0.3, 0.12).ball('#ffc933', 0, 1.88, 0.24, 0.06);
-    for (const s of [-1, 1]) hat.box('#17131a', 0.46 * s, 1.85, -0.08, 0.5, 0.1, 0.03, { rz: 0.12 * s }).ball('#ffc933', 0.72 * s, 1.88, -0.08, 0.045);
-    p.add(hat.build());
+    const p = new Person({ outfit: 'ngu-than', top: '#d3222a', bottom: '#d3222a', accent: '#ffc933', beard: true, hat: 'canh-chuon' });
     p.sit(0, 0.9);
     p.position.y = -0.35;
     this.rider.add(p);

@@ -1,6 +1,9 @@
 import * as T from 'three';
+import { loadModels } from './core/models';
 import { OUTFIT_SAMPLES } from './data/trang-phuc-mau';
 import { Person } from './entities/Person';
+
+await loadModels();
 
 /** Trang xem bộ nhân vật mẫu: chạy `npm run dev` rồi mở /xem-mau.html. */
 const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
@@ -82,6 +85,7 @@ function wantedDistance() {
 let last = performance.now(), time = 0;
 function frame(dt: number) {
   time += dt;
+  Person.tick(dt);
   const ease = 1 - Math.exp(-7 * dt);
   target.lerp(goal, ease);
   distance = distance ? distance + (wantedDistance() - distance) * ease : wantedDistance();
@@ -95,4 +99,4 @@ renderer.setAnimationLoop((now) => {
   last = now;
 });
 
-if (import.meta.env.DEV) Object.assign(window, { mau: { stop: () => renderer.setAnimationLoop(null), shot: (i: number, y: number, walk: boolean, t = 0.22) => { choose(i); target.copy(goal); yaw = y; distance = 0; walking = walk; time = t; frame(0); } } });
+if (import.meta.env.DEV) Object.assign(window, { mau: { stop: () => renderer.setAnimationLoop(null), shot: (i: number, y: number, walk: boolean, t = 0.22) => { choose(i); target.copy(goal); yaw = y; distance = 0; walking = walk; time = t - 1; for (let k = 0; k < 60; k++) frame(1 / 60); distance = wantedDistance(); frame(0.001); } } });
