@@ -5,13 +5,14 @@ import { NGAY_DU, NGAY_XU, VIEC_NGAY, viecNgay } from '../data/viec-ngay';
 import { CHUYEN_PHU } from '../data/chuyen-phu';
 import { TRUYEN } from '../data/cot-truyen';
 import { regionAt } from '../data/the-gioi';
-import { ANH, BIRDS, DOC, RACES, TRO_CHOI } from '../data/rong';
+import { ANH, BIRDS, DOC, RACES } from '../data/rong';
 import { THOI_TIET } from '../data/thoi-tiet';
 import { medalOf, phanTram, tienDo } from '../shared/rong';
 import { ANH_CHO, MOC } from '../data/mang';
 import { baiBaCon, dem, loiBai } from '../shared/mang';
 import { CAO_VU_TRU } from '../shared/mat-trang';
 import { clockText } from './chung';
+import type { Place } from './KhuVui';
 import type { Item, TheGioi } from './TheGioi';
 
 const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
@@ -31,6 +32,14 @@ const ICON: Record<string, string> = {
   nha: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6',
   cai: 'M12 15a3 3 0 1 0-.1 0M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2 2M16.400 16.400l2 2M5.600 18.400l2-2M16.400 7.600l2-2', giup: 'M9 9a3 3 0 1 1 4 3c-1 .6-1 1.200-1 2M12 18h.1M12 21a9 9 0 1 0-.1 0',
 };
+
+const NHOM = [
+  { ten: 'Chơi được với bạn bè', co: /Bóng Đá Xe|Tranh Quà|Trốn Tìm|súng nước|Cứu Hộ/i },
+  { ten: 'Đua và so tài', co: /Bắn ná|Sút|Cưỡi ngựa|Cẩu hàng|Lái tàu|Hứng sao|Lướt cùng|Lươn Máy|Vịt Vàng|hiện vật|Thi|Phi Vụ/i },
+  { ten: 'Hội làng và âm nhạc', co: /Nhạc|chiêng|còn|niêu|Kéo co|Rước|né lân|cờ tướng|Karaoke/i },
+  { ten: 'Câu cá, nông trại, thú cưng', co: /Câu cá|Nông trại|Nhận nuôi|phở/i },
+  { ten: 'Ngắm cảnh và đi chơi', co: /./ },
+];
 
 /** Điện thoại (phím T): nơi mở nhanh mọi thứ của thế giới mở. */
 export class DienThoai {
@@ -151,11 +160,25 @@ export class DienThoai {
     const r = this.w.state.rong;
     this.w.picker('Đường đua', 'Thắng 4 cuộc sẽ mở nhân vật Bảy Lì.', RACES.map((q) => { const best = r.best[q.id], m = medalOf(q.id, best); return { text: q.name, note: `${q.note}. ${best ? `Kỷ lục ${clockText(best)}${m ? `, huy chương ${['', 'đồng', 'bạc', 'vàng'][m]}` : ''}` : 'Chưa đua'}`, tag: 'Dẫn đường', act: () => this.pin(q.at[0], q.at[1], q.name) }; }));
   }
-  private games() {
+  /** Đưa người chơi tới thẳng chỗ chơi. */
+  private toi(p: Place) {
+    const w = this.w; w.closePicker(); if (w.busyNow) return w.d.ui.toast('Đang dở việc, xong rồi hãy đi.');
+    w.fade(`Tới ${p.name}`, () => { if (w.driving) w.leave(); // Đứng thử vài chỗ quanh đó, chọn chỗ đầu tiên bấm E được.
+      for (const [dx, dz] of [[1.2, 1.6], [0, 0.9], [0, 0], [0, -1.6], [2.4, 0], [-2.4, 0], [0, 3.2], [0, -3.2], [1.2, 1.6]]) {
+        const [x, z] = w.d.world.collision.resolve(p.x + dx, p.z + dz, 0.6); w.warp(x, z, Math.atan2(p.x - x, p.z - z));
+        if (w.things().some((t) => !t.chat && Math.hypot(t.x - w.d.player.pos.x, t.z - w.d.player.pos.z) < t.reach)) break;
+      }
+    });
+  }
+  /** Mọi trò chơi, chia theo nhóm cho dễ tìm. */
+  games() {
     this.close();
     const g = this.w.state.rong.games;
-    this.w.picker('Trò chơi', 'Mỗi trò một chỗ. Tới nơi bấm E để chơi.', this.w.vui.places.map((p) => ({ text: p.name, note: `${p.note}${p.game && g[p.game] ? `. Kỷ lục: ${g[p.game]}` : ''}`, tag: 'Dẫn đường', act: () => this.pin(p.x, p.z, p.name) })));
-    void TRO_CHOI;
+    const list = this.w.vui.places, nhom = (p: Place) => NHOM.find((n) => n.co.test(p.name)) ?? NHOM[NHOM.length - 1];
+    this.w.picker('Trò chơi', 'Chọn nhóm trước. Trò nào cũng tới được ngay, tới nơi bấm E để chơi.', NHOM.map((n) => {
+      const co = list.filter((p) => nhom(p) === n);
+      return { text: n.ten, note: co.map((p) => p.name).slice(0, 4).join(', ') + (co.length > 4 ? '...' : ''), tag: `${co.length} chỗ`, act: () => this.w.picker(n.ten, 'Tới nơi bấm E để chơi.', [...co.map((p) => ({ text: p.name, note: `${p.note}${p.game && g[p.game] ? `. Kỷ lục: ${g[p.game]}` : ''}`, tag: 'Tới luôn', act: () => this.toi(p) })), { text: 'Quay lại các nhóm', tag: 'Lui', act: () => this.games() }]) };
+    }));
   }
   /** Trang Claude không cho tải bằng thẻ <a>, phải nhờ trang lưu giúp. */
   private async save(url: string, filename: string) {

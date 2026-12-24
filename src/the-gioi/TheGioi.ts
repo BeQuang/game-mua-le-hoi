@@ -34,6 +34,7 @@ import { CotTruyen } from './CotTruyen';
 import { DienThoai } from './DienThoai';
 import { DoVo } from './DoVo';
 import { DuaXe } from './DuaXe';
+import type { MoDau } from './MoDau';
 import { KhuVui } from './KhuVui';
 import { Gara } from './Gara';
 import { LamViec } from './LamViec';
@@ -111,7 +112,9 @@ export class TheGioi {
     this.group.add(this.xe.group, this.nguoi.group, this.beam, this.viec.group, this.dua.group, this.duoi.group, this.truyen.group, this.vui.group, this.vui.outer, this.canh.group, this.vo.group, this.troi.group, ...this.birds);
     $('picker').querySelector('button')!.onclick = () => this.closePicker();
   }
-  get busy() { return this.ban.open || !$('picker').hidden || this.phone.open || this.anh.on || (this.vui?.chung.typing ?? false) || !!this.d.view.sky; }
+  /** Màn hình mở đầu và phim giới thiệu, do `main.ts` gắn vào. */
+  moDau: MoDau | null = null;
+  get busy() { return !!this.moDau?.on || this.ban.open || !$('picker').hidden || this.phone.open || this.anh.on || (this.vui?.chung.typing ?? false) || !!this.d.view.sky; }
   get driving(): Xe | null { return this.xe.driving; }
   /** Đang đua, đang làm việc hay đang chơi dở thì không được dịch chuyển. */
   get busyNow() { return this.dua.active || !!this.viec.job || this.vui.busy || this.vui.vit.on || this.duoi.stars > 0; }

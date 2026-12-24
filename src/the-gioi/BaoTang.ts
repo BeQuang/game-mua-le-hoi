@@ -17,8 +17,8 @@ const vuaBe = (m: T.Mesh, to: number) => { m.geometry.computeBoundingBox(); cons
 export class BaoTang implements TroNho {
   readonly group = new T.Group();
   readonly places: Place[] = [
-    { name: 'Nhà Truyền Thống', note: 'Trưng bày chiến tích của bạn, lãnh thưởng theo phần trăm khám phá', x: N.x, z: N.z + 14 },
-    { name: 'Đêm hiện vật chạy trốn', note: 'Từ 18 giờ 30 tới 5 giờ sáng, gặp Cô Lan để đi bắt', x: N.x, z: N.z + 14, game: 'hien-vat' },
+    { name: 'Nhà Truyền Thống', note: 'Trưng bày chiến tích của bạn, lãnh thưởng theo phần trăm khám phá', x: N.x + 3, z: N.z + 5 },
+    { name: 'Đêm hiện vật chạy trốn', note: 'Từ 18 giờ 30 tới 5 giờ sáng, gặp Cô Lan để đi bắt', x: N.x + 3, z: N.z + 5, game: 'hien-vat' },
   ];
   private be: Be[] = [];
   private lan = new Person({ outfit: 'ao-dai', top: '#7c1f23', bottom: '#f6f1e4', hair: 'dai', glasses: 'tron' });

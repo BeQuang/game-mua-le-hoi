@@ -194,3 +194,24 @@ body:has(#canphim:not([hidden])) :is(#quest, #minimap, #speed, #trip, #region, #
 .bx-chu { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; text-shadow: 0 1px 3px #000; }
 .bx-dem { position: absolute; left: 50%; top: 33%; translate: -50% -50%; font-size: clamp(56px, 11vw, 128px); white-space: nowrap; text-shadow: 0 0 5px #000a, 0 5px 26px #000a; }
 body:has(#bongxe:not([hidden])) :is(#quest, #keys, #top, #status, #speed) { visibility: hidden; }
+
+/* Màn hình mở đầu và phim giới thiệu */
+.modau > :not(#c, #modau, #phim, script, style) { visibility: hidden !important; }
+#modau { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 6vh 7vw; color: #fff6dc; background: linear-gradient(90deg, #2a0a10e0, #2a0a1080 34%, #0000 62%); }
+#modau[hidden], #phim[hidden] { display: none; }
+#modau h1 { margin: 0; font-size: clamp(46px, 8vw, 104px); line-height: 1; font-weight: 800; letter-spacing: -0.02em; color: #ffd98a; text-shadow: 0 4px 24px #0009; max-width: 7ch; text-wrap: balance; }
+#modau p { margin: 0 0 8px; max-width: 34ch; font-size: 18px; line-height: 1.5; font-weight: 600; text-shadow: 0 1px 6px #000; }
+#modau div { display: grid; gap: 10px; width: min(300px, 80vw); }
+#modau button { padding: 13px 20px; font-size: 17px; text-align: left; background: #3a1016d9; color: #fff6dc; }
+#modau button:hover { background: #5c1a22; }
+#modau #vaochoi { background: #ffd23f; color: #3a1016; font-weight: 800; }
+#modau #vaochoi:hover { background: #ffdf73; }
+#phim { position: fixed; inset: 0; z-index: 40; pointer-events: none; color: #fff; }
+#phim::before, #phim::after { content: ''; position: absolute; left: 0; right: 0; height: 9vh; background: #000; }
+#phim::before { top: 0; } #phim::after { bottom: 0; }
+#phimchu { position: absolute; left: 6vw; bottom: 13vh; display: grid; gap: 4px; text-shadow: 0 2px 14px #000; }
+#phimchu b { font-size: clamp(30px, 4.6vw, 60px); line-height: 1.1; color: #ffd98a; }
+#phimchu span { font-size: 19px; font-weight: 600; }
+#phimden { position: absolute; inset: 0; background: #000; opacity: 0; }
+#boquaphim { position: absolute; right: 3vw; bottom: 1.8vh; z-index: 1; pointer-events: auto; }
+@media (max-width: 700px) { #modau { background: #2a0a10a6; } }
