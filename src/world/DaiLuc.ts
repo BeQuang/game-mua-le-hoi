@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { KL } from '../data/khung-long';
 import { BOWLING, QUAN_GAME } from '../data/pho-bien';
 import { HX } from '../shared/hoi-xuan';
 import { model } from '../core/models';
@@ -52,6 +53,7 @@ function groundTone(x: number, z: number, y: number, slope: number, out: T.Color
   if (region === 'doi-cat') { const k = Math.min(1, (190 - Math.hypot(x + 595, z - 420)) / 50); out.lerp(tmp.copy(C.sand).lerp(C.dune, b), 0.95 * k); }
   out.lerp(region === 'dao-lua' ? C.ash : C.rock, smooth(slope, 0.75, 1.3));
   if (region === 'dinh-tuyet') out.lerp(C.snow, smooth(y + b * 5, 9, 17) * (1 - smooth(slope, 1.1, 1.9) * 0.7));
+  if (region === 'khung-long') { out.lerp(C.jungle, 0.4); if (Math.hypot(x - KL.chuong.x, z - KL.chuong.z) < KL.chuong.r) out.lerp(C.mud, 0.55); if (Math.max(Math.abs(x - KL.ho.x), Math.abs(z - KL.ho.z)) < 5) out.lerp(C.dune, 0.8); }
   if (region === 'pho-bien' && x < -872.5) out.lerp(C.sand, 0.95 * Math.min(1, (-872.5 - x) / 2));
   const beach = region === 'bien' ? 1.6 : 0.62;
   out.lerp(C.sand, 1 - smooth(y + (b - 0.5) * 0.5, beach * 0.55, beach));
@@ -427,6 +429,7 @@ class Tufts {
       if (n >= max || Math.hypot(x - at.x, z - at.z) > r || inVillage(x, z)) continue;
       const y = bigHeight(x, z), crop = paddy(x, z);
       if (Math.hypot(x - HX.vat.x, z - HX.vat.z) < 4.7) continue;
+      if (x < -700 && z < -600 && (Math.max(Math.abs(x - KL.ho.x), Math.abs(z - KL.ho.z)) < 4.4 || Math.hypot(x - KL.xuong.x, z - KL.xuong.z) < 3)) continue;
       if (x < -770 && [BOWLING, QUAN_GAME].some((h) => Math.abs(x - h.x) < h.d / 2 + 0.3 && Math.abs(z - h.z) < h.w / 2 + 0.3)) continue;
       if (Math.hypot(x - BAI.x, z - BAI.z) < 6 || Math.hypot(x - CHUONG.x, z - CHUONG.z) < CHUONG.r + 1) continue;
       if (this.what === 'lua' ? crop < 1 : crop >= 0 || y < 0.75 || bare(x, z, y) || roadGap(x, z) < 0.6 || paved(x, z) || (Math.abs(x - SAN_XE.x) < SAN_XE.dai + 1 && Math.abs(z - SAN_XE.z) < SAN_XE.rong + 1) || (x > RUNWAY.x0 - 8 && x < RUNWAY.x1 + 8 && z > -280 && z < -230) || (x > 355 && x < 500 && z < -290 && z > -356 && LO.some((_, n) => matCo(n, x, z) !== 'ram')) || LAKES.some((l) => Math.hypot(x - l.x, z - l.z) < l.r) || noise(x * 0.09, z * 0.09) < 0.25) continue;

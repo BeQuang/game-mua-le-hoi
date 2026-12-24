@@ -155,6 +155,8 @@ export class Sound {
   wood() { if (this.ac) { this.drum(this.ac.currentTime, 0.25, 190); this.hiss(0.35, 700, 0.12); } }
   /** Tiếng thú cưng: chó, mèo, vịt, nghé. */
   pet(id: string) { if (id === 'cho') { this.bark(0); this.bark(0.17); } else this.seq(id === 'meo' ? [81, 85, 83, 78] : id === 'vit' ? [64, 63, 62] : [48, 52, 47], id === 'meo' ? 0.09 : 0.13, 0.08); }
+  /** Bạo chúa gầm: tiếng trầm rung kéo dài. */
+  gam() { if (!this.ac) return; const t = this.ac.currentTime; for (let i = 0; i < 9; i++) this.drum(t + i * 0.085, 0.42 * (1 - i / 11), 130 - i * 7); this.hiss(1.3, 520, 0.24); }
   neigh() { this.seq([88, 86, 89, 84, 87, 82, 80, 77], 0.06, 0.07); this.hiss(0.35, 2600, 0.05); }
   private bark(at: number) { if (this.ac) { this.drum(this.ac.currentTime + at, 0.3, 420); this.drum(this.ac.currentTime + at + 0.02, 0.2, 260); } }
   cluck() { this.seq([86, 83, 90], 0.06, 0.06); }

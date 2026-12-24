@@ -40,7 +40,7 @@ export class Xe {
     this.root.add(this.hull);
     if (id === 'taxi') this.root.add(soloMesh('bien-taxi'));
     for (const [wx, wy, wz] of s.wheels?.at ?? []) { const g = new T.Group(), w = soloMesh(s.wheels!.model); g.position.set(wx, wy, wz); g.add(w); this.wheels.push(g); this.root.add(g); }
-    if (s.chan) for (const [x, z] of [[0.17, 0.62], [-0.17, 0.62], [0.18, -0.68], [-0.18, -0.68]]) { const dui = new T.Group(), cang = new T.Group(); dui.position.set(x, 1.08, z); cang.position.y = -0.5; dui.add(soloMesh(`${s.chan}-dui`), cang); cang.add(soloMesh(`${s.chan}-cang`)); this.chan.push({ dui, cang }); this.root.add(dui); }
+    const kh = s.khop ?? { x: 0.175, y: 1.08, truoc: 0.62, sau: -0.68, goi: 0.5 }; if (s.chan) for (const [x, z] of [[kh.x, kh.truoc], [-kh.x, kh.truoc], [kh.x, kh.sau], [-kh.x, kh.sau]]) { const dui = new T.Group(), cang = new T.Group(); dui.position.set(x, kh.y, z); cang.position.y = -kh.goi; dui.add(soloMesh(`${s.chan}-dui`), cang); cang.add(soloMesh(`${s.chan}-cang`)); this.chan.push({ dui, cang }); this.root.add(dui); }
     for (const z of s.cheo ?? []) for (const b of [-1, 1]) { const m = soloMesh(b < 0 ? 'gn-cheo-t' : 'gn-cheo-p', tint); m.position.set(b * 0.27, 0.34, z); this.tay.push(m); this.root.add(m); }
     if (s.spin) { this.rotor = soloMesh(s.spin.model); this.rotor.position.set(...s.spin.at); this.root.add(this.rotor); }
     this.circle = world.collision.addMover(x, z, s.half + 0.3);
@@ -112,7 +112,7 @@ export class XeCo {
   private wait = 0;
 
   constructor(private world: World) {
-    this.roads = field().roads.filter((r) => !r.a.startsWith('lang') && r.kind !== 'gach');
+    this.roads = field().roads.filter((r) => !r.a.startsWith('lang') && !r.a.startsWith('kl') && r.kind !== 'gach');
     for (const r of this.roads) for (const n of [r.a, r.b]) this.byNode.set(n, [...(this.byNode.get(n) ?? []), r]);
     for (const [id, x, z, ry] of PARKED) this.add(id, x, z, ry);
   }

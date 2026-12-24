@@ -1,7 +1,7 @@
 import { RUNWAY } from './the-gioi.ts';
 
 /** XE CỘ: thông số lái và chỗ đậu sẵn trong thế giới. Đơn vị mét, giây. Mũi xe hướng +z. */
-export type XeId = 'xe-mui-tran' | 'xe-con' | 'xe-the-thao' | 'xe-jeep' | 'xe-cong-an' | 'taxi' | 'xe-tai' | 'xe-buyt' | 'xe-tay-ga' | 'xich-lo' | 'xe-lam' | 'ca-no' | 'ghe-ba-la' | 'ghe-hang' | 'thuyen-rong' | 'moto-nuoc' | 'xuong-cuu-ho' | 'thuyen-vit' | 'ghe-ngo' | 'can-dau-van' | 'may-bay' | 'truc-thang' | 'dieu-luon' | 'xe-trang' | 'xe-cuu-thuong' | 'xe-cuu-hoa' | 'khinh-khi-cau' | 'xe-dia-hinh' | 'xe-truot-tuyet' | 'xe-dien' | 'voi' | 'ngua' | 'bach-ma' | 'xe-vit' | 'dia-bay' | 'xe-loa';
+export type XeId = 'ba-sung' | 'xe-mui-tran' | 'xe-con' | 'xe-the-thao' | 'xe-jeep' | 'xe-cong-an' | 'taxi' | 'xe-tai' | 'xe-buyt' | 'xe-tay-ga' | 'xich-lo' | 'xe-lam' | 'ca-no' | 'ghe-ba-la' | 'ghe-hang' | 'thuyen-rong' | 'moto-nuoc' | 'xuong-cuu-ho' | 'thuyen-vit' | 'ghe-ngo' | 'can-dau-van' | 'may-bay' | 'truc-thang' | 'dieu-luon' | 'xe-trang' | 'xe-cuu-thuong' | 'xe-cuu-hoa' | 'khinh-khi-cau' | 'xe-dia-hinh' | 'xe-truot-tuyet' | 'xe-dien' | 'voi' | 'ngua' | 'bach-ma' | 'xe-vit' | 'dia-bay' | 'xe-loa';
 export type Way = 'bo' | 'nuoc' | 'bay' | 'len-thang' | 'luon';
 export interface XeSpec {
   name: string; way: Way; model: string;
@@ -16,6 +16,8 @@ export interface XeSpec {
   wheels?: { model: 'banh-xe' | 'banh-to' | 'banh-trang'; at: [number, number, number][] };
   /** Vật cưỡi bốn chân: tên mô hình thân, đùi và cẳng gập theo nước chạy. */
   chan?: string;
+  /** Khớp hông của vật cưỡi: lệch ngang, cao, trước, sau, và từ hông tới gối. Bỏ trống là cỡ ngựa. */
+  khop?: { x: number; y: number; truoc: number; sau: number; goi: number };
   /** Tay chèo ngồi từng cặp: vị trí z của mỗi hàng, mái chèo khua theo tốc độ. */
   cheo?: number[];
   spin?: { model: string; at: [number, number, number]; axis: 'y' | 'z' };
@@ -40,6 +42,7 @@ export const XE: Record<XeId, XeSpec> = {
   'xe-dia-hinh': { ...CAR, name: 'Xe địa hình bốn bánh', model: 'xe-dia-hinh', top: 27, pull: 13, turn: 2.4, rough: 1, long: 1.1, half: 0.6, view: 8, seat: [0, 0.42, -0.2], pose: 'lai', wheels: { model: 'banh-to', at: four(0.56, 0.72, -0.66, 0.4) }, paint: ['#e8882e', '#d9483b', '#3f9f6a', '#2f7fd6'], hum: 105 },
   'xe-truot-tuyet': { ...CAR, name: 'Xe trượt tuyết', model: 'xe-truot-tuyet', top: 32, pull: 13, turn: 2.2, rough: 1, long: 1.4, half: 0.55, view: 8, seat: [0, 0.42, -0.25], pose: 'lai', paint: ['#d9483b', '#2f7fd6', '#ffd23f'], hum: 98 },
   'xe-dien': { ...CAR, name: 'Xe điện', model: 'xe-dien', top: 15, pull: 6, turn: 2, rough: 0.8, long: 1.6, half: 0.75, view: 8.5, seat: [-0.36, 0.42, -0.02], pose: 'ngoi', wheels: { model: 'banh-xe', at: four(0.66, 1.05, -1.05, 0.34) }, paint: ['#2fb8a6', '#f2f0ea', '#ffb02e'], hum: 30 },
+  'ba-sung': { ...CAR, name: 'Khủng long ba sừng', model: 'kl-ba-sung', chan: 'kl-ba-sung', khop: { x: 0.52, y: 1.35, truoc: 0.72, sau: -0.95, goi: 0.6 }, top: 13, pull: 6, turn: 1.6, rough: 1, long: 2.3, half: 1, view: 10.5, seat: [0, 2.12, -0.15], pose: 'cuoi', hum: 0 },
   voi: { ...CAR, name: 'Voi buôn', model: 'voi', top: 8, pull: 4, turn: 1.3, rough: 1, long: 1.7, half: 0.9, view: 10, seat: [0, 2.42, -0.15], pose: 'ngoi', hum: 0 },
   ngua: { ...CAR, name: 'Ngựa nâu', model: 'ngua', chan: 'ngua', top: 14, pull: 7, turn: 2.6, rough: 1, long: 1.2, half: 0.5, view: 8, seat: [0, 1.1, -0.02], pose: 'cuoi', hum: 0 },
   'bach-ma': { ...CAR, name: 'Bạch mã', model: 'ngua-trang', chan: 'ngua-trang', top: 18, pull: 9, turn: 2.8, rough: 1, long: 1.2, half: 0.5, view: 8, seat: [0, 1.1, -0.02], pose: 'cuoi', hum: 0 },
@@ -67,6 +70,7 @@ export const XE: Record<XeId, XeSpec> = {
 /** Xe đậu sẵn: loại, x, z, hướng mũi xe. */
 const H = Math.PI / 2;
 export const PARKED: [XeId, number, number, number][] = [
+  ['ba-sung', -760, -668, 1.2], ['ba-sung', -766, -660, 0.8], ['xe-jeep', -719, -660, 2.6], ['xe-jeep', -716.5, -707, 0.4],
   ['xe-mui-tran', -853.4, -4, Math.PI], ['xe-mui-tran', -853.4, 76, Math.PI], ['xe-tay-ga', -853.6, 104, Math.PI], ['moto-nuoc', -934, 58, -1.57], ['ca-no', -936, 41, -1.57],
   // Đảo làng.
   ['xe-tay-ga', 29, 44.5, H], ['xich-lo', -30, 43.6, -H], ['xe-jeep', 44, 43.8, H],

@@ -265,7 +265,7 @@ export class TheGioi {
     return list;
   }
   hint(): string | null {
-    if (this.xe.driving) return null;
+    if (this.xe.driving || this.vui.busy) return null;
     const x = this.xe.nearest(this.d.player.pos);
     return x ? `F · Lên ${x.spec.name.toLowerCase()}` : null;
   }
@@ -349,7 +349,7 @@ export class TheGioi {
       const e = x.step({ gas, steer: locked ? 0 : input.moveX, up, down, boost: this.boost(x, down) }, dt);
       x.draw(dt, time, 1);
       x.solid(false);
-      if (!locked && input.hit('KeyH') && x.spec.chan) { sound.neigh(); this.horn = 0.6; }
+      if (!locked && input.hit('KeyH') && x.spec.chan) { if (x.id === 'ba-sung') sound.gam(); else sound.neigh(); this.horn = 0.6; }
       if (!locked && input.hit('KeyH') && x.spec.hum) { if (x.id === 'xe-vit') sound.cluck(); else sound.horn(); this.horn = 0.6; }
       this.onEvent(e, x);
     }

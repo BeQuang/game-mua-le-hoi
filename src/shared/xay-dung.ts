@@ -19,6 +19,7 @@ import { BAO_CAT, GOC_VIT } from '../data/vit-vang.ts';
 import { SAN_XE } from './bong-xe.ts';
 import { TIEM_AO } from '../data/tu-do.ts';
 import { HX } from './hoi-xuan.ts';
+import { KL } from '../data/khung-long.ts';
 import { BOWLING, CAU_TAU, KHACH_SAN, NHA_PB, PB, QUAN_GAME, TU_GAME, tuNha } from '../data/pho-bien.ts';
 import { bayBia, duongNgua, KINH, MA_QUAN, QUAN_CHU_KHAO } from '../data/kinh-thanh.ts';
 import { BAY, DEM, MAI, PHIM } from '../data/phim.ts';
@@ -194,7 +195,7 @@ function build(): Layout {
     'bay-bayT': { every: 40, chance: 0, kinds: [['pho-d', 5.6, 9, 6]] },
   };
   const walk = (r: Road, gap: number, each: (x: number, z: number, y: number, tx: number, tz: number, bridge: boolean, i: number) => void) => { let run = gap / 2, n = 0; for (let i = 1; i < r.line.length; i++) { const a = r.line[i - 1], b = r.line[i], l = Math.hypot(b.x - a.x, b.z - a.z); while (run < l) { const t = run / l; each(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, a.y + (b.y - a.y) * t, a.tx, a.tz, a.bridge || b.bridge, n++); run += gap; } run -= l; } };
-  const moon = (r: Road) => (rnd = r.a.startsWith('bd') || r.b.startsWith('bd') ? bien : /^(trang|den\d|vt|pt)/.test(r.a) || r.b === 'vt1' || r.b === 'pt1' || r.b.startsWith('trang') ? own : main);
+  const moon = (r: Road) => (rnd = /^(bd|kl)/.test(r.a) || /^(bd|kl)/.test(r.b) ? bien : /^(trang|den\d|vt|pt)/.test(r.a) || r.b === 'vt1' || r.b === 'pt1' || r.b.startsWith('trang') ? own : main);
   for (const r of field().roads) {
     moon(r);
     const spec = LINED[`${r.a}-${r.b}`];
@@ -371,6 +372,15 @@ function build(): Layout {
     addPlatform({ x: CAU_TAU.x - CAU_TAU.doan * 5, z: CAU_TAU.z, w: CAU_TAU.doan * 10, d: 5.4, ry: 0, y: CAU_TAU.y }); spots.push({ x: -906, z: 50, region: pb }, { x: -926, z: 51, region: pb });
     for (const z of [-20, 44, 60, 124]) spots.push({ x: -808.5, z, region: pb }); for (const [x, z] of [[-771, 46], [-771, 54], [-771, -24], [-825, 124], [-750.500, 60]]) spots.push({ x, z, region: pb }); rnd = cu;
   }
+  { // ===== THUNG LŨNG KHỦNG LONG =====
+    const cu = rnd, kl = 'khung-long' as const, { cong: C, nha: N, xuong: S, chuong: R, ho: H, leu: L } = KL; rnd = bien;
+    put('kl-cong', C.x, C.z, C.ry); for (const s of [-1, 1]) put('thung-rac', C.x + Math.cos(C.ry) * s * 6.9, C.z - Math.sin(C.ry) * s * 6.9, 0, { s: 0.01, round: 1.35 }); taken.add(C.x, C.z, 11);
+    big('kl-nha', N.x, N.z, HALF_PI, 14.4, 10, 8, { tint: '#f0e2c0' }); put('kl-xuong', S.x, S.z, HALF_PI, { round: 2.7 }); taken.add(S.x, S.z, 5);
+    for (let i = 0; i < 22; i++) { const a = ((i + 0.5) / 22) * Math.PI * 2; put('kl-rao', R.x + Math.sin(a) * R.r, R.z + Math.cos(a) * R.r, a, { box: [6.1, 0.3, 3.8] }); } taken.add(R.x, R.z, R.r + 3);
+    put('kl-leu', L.x, L.z, HALF_PI, { tint: '#e8a23a', box: [2.4, 1.1, 0.95] }); taken.add(H.x, H.z, 7); taken.add(L.x, L.z, 4); taken.add(KL.coDai.x, KL.coDai.z, KL.coDai.r + 7); taken.add(KL.dan.x, KL.dan.z, KL.dan.r + 3); taken.add(KL.safari.x, KL.safari.z, 5);
+    put('kl-o', KL.o.x, KL.o.z, 0, { round: 1 }); for (let i = 0; i < 4; i++) put('kl-trung', KL.o.x + Math.sin(i * 1.6) * 0.42, KL.o.z + Math.cos(i * 1.6) * 0.42, i, { y: bigHeight(KL.o.x, KL.o.z) + 0.1, tint: ['#7fc6a0', '#f2a65a', '#9a8fe0', '#e88aa8'][i], round: 0.01, s: 0.8 }); taken.add(KL.o.x, KL.o.z, 5);
+    for (let i = 0, t = 0; i < 210 && t < 4200; t++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 116, x = KL.x + Math.sin(a) * r, z = KL.z + Math.cos(a) * r, y = bigHeight(x, z); if (y < 1 || roadGap(x, z) < 2.6 || !taken.free(x, z, 2.2)) continue; if (i % 14 === 5) { const s = 1.4 + rnd() * 1.9; if (roadGap(x, z) < 4.5 || !taken.free(x, z, 4.5)) continue; put('kl-tang-da', x, z, rnd() * 6, { s, round: 0.8 * s }); taken.add(x, z, 4.5); i++; continue; } const to = i % 5 < 2; put(to ? 'kl-duong-xi' : 'kl-bui', x, z, rnd() * 6, { plant: true, s: to ? 1.1 + rnd() * 0.9 : 0.9 + rnd() * 0.8, round: to ? 0.35 : 0.01 }); taken.add(x, z, to ? 2.4 : 1.4); i++; }
+    for (const [x, z] of [[-734, -678], [-733, -702], [-745, -716], [-760, -676], [-775, -700], [-812, -646], [-758, -729], [-724, -664]] as const) spots.push({ x, z, region: kl }); rnd = cu; }
   // Sân Tranh Quà Noel: vòng kẹo gậy, đèn và chỗ ông già Noel đứng.
   for (let i = 0; i < 16; i++) { const a = (i + 0.5) * (Math.PI / 8), r = SAN_QUA.r + 1.6; put('keo-gay', SAN_QUA.x + Math.sin(a) * r, SAN_QUA.z + Math.cos(a) * r, a + HALF_PI, { round: 0.25 }); }
   taken.add(SAN_QUA.x, SAN_QUA.z, SAN_QUA.r + 2);

@@ -11,7 +11,7 @@ import type { TheGioi } from './TheGioi';
 
 const TAY = -Math.PI / 2, LX = [-4, 0, 4], VACH = 6, MAT = 0.22, V = new T.Vector3(), M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), MOT = new T.Vector3(1.25, 1.25, 1.25);
 /** Bảng chữ đèn ống. */
-function bangDen(chu: string, mau: string, w: number, h: number) {
+export function bangDen(chu: string, mau: string, w: number, h: number) {
   const c = document.createElement('canvas'), x = c.getContext('2d')!; c.height = 128; c.width = Math.round((128 * w) / h); x.font = '900 84px "Be Vietnam Pro", system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; const k = Math.min(1, (c.width - 40) / x.measureText(chu).width);
   x.translate(c.width / 2, 70); x.scale(k, k); x.lineJoin = 'round'; x.shadowColor = mau; x.shadowBlur = 26; x.strokeStyle = mau; x.lineWidth = 12; x.strokeText(chu, 0, 0); x.shadowBlur = 8; x.fillStyle = '#fff8f0'; x.fillText(chu, 0, 0);
   const map = new T.CanvasTexture(c); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4; return new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, side: T.DoubleSide }));
