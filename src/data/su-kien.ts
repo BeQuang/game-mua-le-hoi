@@ -1,0 +1,12 @@
+/** SỰ KIỆN DỌC ĐƯỜNG: chuyện bất ngờ xảy ra gần người chơi. Sửa tiền thưởng, câu nói ở đây. */
+export type SuKienId = 'cuop' | 'lac' | 'hong' | 'vi' | 'thach' | 'hat';
+export const SU_KIEN: Record<SuKienId, { name: string; pay: number; tin: string; xong: string }> = {
+  cuop: { name: 'Bắt kẻ giật túi', pay: 9, tin: 'Bớ người ta! Nó giật túi của tôi!', xong: 'Cảm ơn bạn! Cái túi có tấm hình má tôi, may quá.' },
+  lac: { name: 'Bé đi lạc', pay: 10, tin: 'Hu hu... Con lạc mẹ rồi...', xong: 'Trời ơi con tôi! Cảm ơn bạn nhiều lắm!' },
+  hong: { name: 'Xe chết máy', pay: 6, tin: 'Bạn ơi, đẩy giùm tôi một đoạn với!', xong: 'Nổ máy rồi! Cảm ơn nha, gửi bạn ly cà phê.' },
+  vi: { name: 'Trả lại ví', pay: 7, tin: 'Ai đó đánh rơi cái ví...', xong: 'Ví của tôi! Người tốt vẫn còn nhiều quá.' },
+  thach: { name: 'Thách đua', pay: 14, tin: 'Ê, xe ngon đó! Đua một đoạn không?', xong: 'Thua tâm phục khẩu phục! Tiền nước nè.' },
+  hat: { name: 'Nghệ sĩ đường phố', pay: 0, tin: 'Bài này tặng bạn đi đường xa...', xong: 'Nghe xong khoẻ hẳn!' },
+};
+/** Giúp đủ số lần này thì được người ta gọi là hiệp sĩ. */
+export const HIEP_SI = 10;

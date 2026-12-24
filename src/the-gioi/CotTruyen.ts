@@ -45,8 +45,10 @@ export class CotTruyen {
   get fresh() { return this.w.state.rong.story[1] === 0; }
   /** Đang đuổi bắt giúp công an thì không bị tính lỗi. */
   get chasing() { return this.follow && this.going && this.now?.k === 'duoi'; }
+  /** Đang giữa một đoạn đuổi bắt hoặc chạy đua với giờ. */
+  get hot() { return this.follow && this.going; }
   get title() { const c = TRUYEN[this.w.state.rong.story[0]]; return c ? `Chương ${this.w.state.rong.story[0] + 1}: ${c.ten}` : 'Cốt truyện đã hoàn thành'; }
-  get task() { return this.now?.task ?? 'Cảm ơn bạn đã mang tiếng trống về làng'; }
+  get task() { return this.now?.task ?? 'Cảm ơn bạn đã đi hết câu chuyện'; }
   get weather() { return this.follow && !this.fresh ? this.now?.troi ?? null : null; }
 
   hud(): string | null {
@@ -67,7 +69,7 @@ export class CotTruyen {
     if (b.k === 'toi') return { x: b.at[0], z: b.at[1] };
     if (b.k === 'dua') { const r = this.w.dua.spotOf(b.race); return r; }
     if (b.k === 'chup') return ANH.find((a) => a.id === b.anh) ?? null;
-    if (b.k === 'bay') { const q = b.qua[this.order]; if (!q) return null; const x = this.w.driving; return x && XE[x.id].way === 'bay' || !this.loan ? { x: q[0], z: q[1], y: this.ring.position.y } : { x: this.loan.body.x, z: this.loan.body.z }; }
+    if (b.k === 'bay') { const q = b.qua[this.order]; if (!q) return null; const x = this.w.driving; return (x && (x.spec.way === 'bay' || x.spec.way === 'len-thang')) || !this.loan ? { x: q[0], z: q[1], y: this.ring.position.y } : { x: this.loan.body.x, z: this.loan.body.z }; }
     if (b.k === 'duoi' && this.loan && !this.going && this.w.driving?.spec.way !== XE[b.xe].way) return { x: this.loan.body.x, z: this.loan.body.z };
     if ((b.k === 'duoi' || b.k === 'theo') && this.car) return { x: this.car.body.x, z: this.car.body.z };
     const rest = this.props.filter((q) => !q.done).sort((a, c) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(c.x - p.x, c.z - p.z));
@@ -138,7 +140,7 @@ export class CotTruyen {
       this.key = '';
       if (!last) { this.w.d.sound.good(); return; }
       this.w.reward(`Xong chương ${ch + 1}: ${q.ten}`, this.w.state.coins - before, q.xe ? `Được tặng ${XE[q.xe].name.toLowerCase()}, bấm G để gọi` : 'Bấm T xem chương tiếp theo');
-      if (this.done) this.w.celebrate();
+      if (this.done || ch === 9) this.w.celebrate();
     };
     this.wait = 0.4;
     if (b.sau) this.w.d.ui.say(b.sau.who, b.sau.lines, go); else go();

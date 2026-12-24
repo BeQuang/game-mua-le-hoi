@@ -40,6 +40,10 @@ export const VAI: Record<string, Look> = {
   'Cơ trưởng Cánh Cò': { top: '#f2f0ea', bottom: '#1f2a44', hat: 'canh-chuon', hatColor: '#1f2a44', beard: true },
   'Chú Ba Khía': { outfit: 'ba-ba', top: '#2f4a6a', bottom: '#1e1b22', beard: true, scarf: 'ran' },
   'Bầu Phi': { outfit: 'ngu-than', top: '#7a1f6b', bottom: '#1e1b22', accent: '#ffd23f', hat: 'canh-chuon', hatColor: '#2a0f2a' },
+  'Y Điêu': { outfit: 'thai', top: '#20203a', bottom: '#1a1a24', accent: '#c9304b', sash: '#ffd23f' },
+  'Chị Hai Cẩu': { top: '#ffb02e', bottom: '#2b3a5a', hat: 'bao-hiem', hatColor: '#ffd23f', hair: 'dai' },
+  'Ông già Noel': { top: '#d92b3a', bottom: '#d92b3a', hat: 'khan', hatColor: '#d92b3a', beard: true },
+  'Sáu Lươn': { top: '#6b2f8a', bottom: '#1e1b22', hat: 'canh-chuon', hatColor: '#ffd23f', beard: true },
   'Đại uý Thắng': { top: '#5f8f4a', bottom: '#3f5f34', hat: 'bao-hiem', hatColor: '#5f8f4a' },
 };
 
@@ -98,5 +102,43 @@ export const TRUYEN: Chuong[] = [
     { k: 'toi', at: [32, 40], r: 14, giay: 150, di: 'bo', task: 'Chở trống về làng trước giao thừa' },
     { k: 'gap', who: 'Cụ Từ giữ đình', at: [6, 2], task: 'Trao trống cho Cụ Từ', lines: ['Về rồi! Trống về rồi bà con ơi!', 'Cháu đã đi khắp thế giới, qua phố, qua sông, qua rừng, qua biển, chỉ để làng mình có tiếng trống đêm giao thừa.', 'Bầu Phi cũng tới xin lỗi rồi. Ông mời cả đoàn xiếc diễn ở hội làng luôn, đông vui là chính mà.', 'Từ nay cháu là người giữ trống danh dự của làng. Nào, đánh hồi trống đầu tiên đi!'] },
     { k: 'lam', at: [[2, 5]], label: 'Đánh trống', model: 'trong-dong', task: 'Đánh hồi trống giao thừa', thay: ['TÙNG! TÙNG! TÙNG! Tiếng trống vang khắp mười vùng.'] },
+  ] },
+  // ----- PHẦN HAI: BỐN LINH VẬT -----
+  { ten: 'Mặt sau chiếc trống', mo: 'Qua Tết, ngọn Hoả Sơn ngoài khơi bỗng ùng ục như bụng đói.', xu: 20, buoc: [
+    { k: 'gap', who: 'Cụ Từ giữ đình', at: [6, 2], task: 'Cụ Từ gọi gấp, về đình làng', lines: ['Cháu nghe gì không? Đất rung nhẹ mấy hôm nay. Hoả Sơn đang trở mình đó.', 'Lúc lau trống, ông thấy mặt sau có khắc bốn con vật và một ngọn núi lửa.', 'Ông Tám Đồ Cổ chắc đọc được. Cháu ghé Phố Cổ hỏi giùm ông.'] },
+    { k: 'gap', who: 'Ông Tám Đồ Cổ', at: [270, 262], task: 'Mang bản in mặt sau trống cho Ông Tám', lines: ['Bốn linh vật! Ngày xưa người ta đặt bốn viên ngọc quanh miệng núi để nó ngủ yên.', 'Lâu ngày ngọc thất lạc mỗi nơi một viên. Để coi cháu có thuộc chuyện xưa không nha.'] },
+    { k: 'do', who: 'Ông Tám Đồ Cổ', at: [270, 262], task: 'Trả lời Ông Tám', hoi: ['Trong bốn linh vật, con nào mang mai cứng, sống lâu nhất, từng cho vua mượn gươm thần?'], chon: ['Rồng', 'Lân', 'Rùa', 'Phượng'], dung: 2, sai: 'Ủa, con đó đâu có mai! Nghĩ tới hồ Tháp Rùa coi.' },
+    { k: 'toi', at: [330, -52], r: 16, task: 'Tới Hồ Tháp Rùa ở Phố Thị tìm dấu vết', sau: { who: 'Bạn', lines: ['Dưới chân tháp có khắc chữ: "Rùa về núi, uống nước Biển Hồ, nghe chiêng mà ngủ".', 'Biển Hồ ở Cao Nguyên Cồng Chiêng! Đi thôi.'] } },
+  ] },
+  { ten: 'Rùa vàng Biển Hồ', mo: 'Giữa cao nguyên lộng gió có một mặt hồ xanh như mắt.', xu: 24, buoc: [
+    { k: 'gap', who: 'Y Điêu', at: [-606, -158], task: 'Tới Buôn Nhà Dài gặp Y Điêu', lines: ['Ngọc Rùa hả? Già làng kể nó nằm dưới Biển Hồ, chỉ nổi lên khi nghe đủ bốn hòn đá hát.', 'Nhưng muốn vô chỗ thiêng phải được voi đồng ý đã. Vô hội đua voi một chuyến đi!'] },
+    { k: 'dua', race: 'voi', hang: 3, task: 'Đua voi với buôn làng, về hạng ba trở lên' },
+    { k: 'thu-tu', at: [[-655, -258], [-612, -300], [-655, -342], [-698, -300]], ten: ['Đá Bắc', 'Đá Đông', 'Đá Nam', 'Đá Tây'], dung: [1, 2, 3, 0], model: 'bia-da', task: 'Chạm bốn hòn đá quanh hồ theo đường mặt trời: đông, nam, tây, bắc', sau: { who: 'Y Điêu', lines: ['Nước rẽ ra kìa! Rùa đội viên ngọc xanh nổi lên... Đẹp quá trời!', 'Hôm qua có ông mặc áo tím cũng tới hỏi viên ngọc này. Ổng nói làm cho "Công ty Lươn Vàng" gì đó ở Cảng Rồng.'] } },
+  ] },
+  { ten: 'Rồng ngủ trong thùng sắt', mo: 'Có người muốn gom đủ bốn viên ngọc để mở khu du lịch trên miệng núi lửa.', xu: 28, buoc: [
+    { k: 'gap', who: 'Chị Hai Cẩu', at: [606, 58], task: 'Tới Cảng Rồng gặp Chị Hai Cẩu', lines: ['Công ty Lươn Vàng? Sáng giờ họ chất bao nhiêu là thùng, mà không cho ai coi bên trong.', 'Tôi nghe có tiếng ù ù phát ra từ một thùng. Em coi giùm tôi, đánh dấu sẵn bốn thùng đó.'] },
+    { k: 'lam', at: [[636, 24], [672, 10], [649, -21], [690, -22]], label: 'Áp tai nghe thùng hàng', model: 'thung-hang', task: 'Kiểm tra bốn thùng khả nghi', thay: ['Toàn áo mưa in hình con lươn.', 'Thùng này đựng bảng hiệu "Lẩu Núi Lửa Sáu Lươn".', 'Có tiếng ù ù... à, tủ lạnh.', 'Trống không! Nhưng còn vệt sáng vàng. Ngọc Rồng vừa bị chở đi, xe tải kia kìa!'] },
+    { k: 'duoi', xe: 'xe-tai', tu: [580, 34], qua: [[724, 34], [724, -50], [556, -50], [556, 34]], giu: 6, muon: { xe: 'xe-con', at: [572, 40, 1.57] }, task: 'Bám sát xe tải của Lươn Vàng', sau: { who: 'Tài xế xe tải', lines: ['Ấy, tôi chở thuê thôi! Viên đá vàng này nặng quá, tôi cũng muốn trả lại cho rồi.', 'Ông Sáu còn sai người lên Đỉnh Tuyết và Đồi Cát nữa đó.'] } },
+  ] },
+  { ten: 'Lân trắng Đỉnh Tuyết', mo: 'Trên đỉnh núi cao nhất, tuyết rơi quanh năm.', xu: 28, xe: 'xe-truot-tuyet', buoc: [
+    { k: 'gap', who: 'Ông già Noel', at: [104, -632], task: 'Lên Làng Noel tìm người biết chuyện', lines: ['Hô hô hô! Ngọc Lân à? Ta tưởng đó là đồ trang trí nên treo trên nhà gỗ ở đỉnh núi rồi.', 'Nhưng gió thổi bay hết túi quà của ta. Nhặt giúp ta, rồi ta cho mượn xe trượt tuyết lên lấy ngọc.'] },
+    { k: 'nhat', at: [[90, -606, 0.4], [140, -640, 0.4], [100, -668, 0.4], [75, -637, 0.4]], model: 'thung-hang', task: 'Nhặt quà rơi quanh Làng Noel' },
+    { k: 'toi', at: [62, -802], r: 12, giay: 170, muon: { xe: 'xe-truot-tuyet', at: [118, -608, 1.57] }, task: 'Chạy xe trượt tuyết lên đỉnh trước khi người Lươn Vàng tới', sau: { who: 'Bạn', lines: ['Lấy được Ngọc Lân rồi! Trắng tinh như tuyết.', 'Có dấu giày đi xuống... họ biết mình đang tìm. Còn viên cuối cùng ở Đồi Cát.'] } },
+  ] },
+  { ten: 'Phượng lửa Đồi Cát', mo: 'Giữa sa mạc có một ốc đảo chỉ hiện ra lúc nắng gắt nhất.', xu: 30, buoc: [
+    { k: 'gap', who: 'Cô Lam nhà báo', at: [-478, 316], task: 'Gặp Cô Lam ở Đồi Cát Bay', lines: ['Lại gặp bạn rồi! Mình theo dõi Sáu Lươn từ cảng tới đây.', 'Đàn em ổng sắp lái jeep đi lấy Ngọc Phượng. Mình không biết chỗ, nhưng họ biết. Theo họ đi, đừng để lộ!'], muon: { xe: 'xe-dia-hinh', at: [-486, 314, -1.57] } },
+    { k: 'theo', xe: 'xe-jeep', tu: [-520, 326], den: [-650, 556], task: 'Bám theo xe jeep của Lươn Vàng, giữ khoảng cách' },
+    { k: 'thu-tu', at: [[-603, 445], [-625, 471], [-647, 449], [-628, 423]], ten: ['Trụ Đông', 'Trụ Nam', 'Trụ Tây', 'Trụ Bắc'], dung: [2, 0, 3, 1], model: 'bia-da', task: 'Ở ốc đảo: "Chiều tà trước, bình minh sau, rồi tới gió lạnh, cuối cùng nắng ấm"', sau: { who: 'Cô Lam nhà báo', lines: ['Tây, đông, bắc, nam! Bạn giỏi quá, Ngọc Phượng đỏ rực luôn!', 'Khoan... có tin báo: Sáu Lươn đã lên thẳng Hoả Sơn rồi. Ổng định khoan miệng núi!'] } },
+  ] },
+  { ten: 'Đường tới Hoả Sơn', mo: 'Khói đen bốc lên ngoài khơi. Không còn nhiều thời gian.', xu: 30, buoc: [
+    { k: 'gap', who: 'Cơ trưởng Cánh Cò', at: [418, -246], task: 'Ra Sân Bay nhờ Cơ trưởng', lines: ['Bay ra núi lửa hả? Lần nào bạn tới cũng có chuyện vui!', 'Lấy trực thăng đi, đáp được trên miệng núi. Space bay lên, Shift hạ xuống, W để tiến.'], muon: { xe: 'truc-thang', at: [404, -252, 0] } },
+    { k: 'bay', qua: [[430, -330, 60], [470, -440, 80], [510, -540, 95]], task: 'Lái trực thăng qua các vòng tới Hoả Sơn' },
+    { k: 'toi', at: [555, -619], r: 26, task: 'Đáp xuống miệng núi (hoặc bấm F nhảy dù)', sau: { who: 'Sáu Lươn', lines: ['Ê ê! Đừng lại gần! Tôi chỉ định mở quán lẩu trên núi lửa thôi mà!', 'Ối, đất nóng quá... Máy khoan kẹt rồi, tôi không tắt được! Cứu tôi với!'] } },
+  ] },
+  { ten: 'Bốn linh vật về nhà', mo: 'Đặt ngọc về chỗ cũ, để ngọn núi ngủ thêm ngàn năm.', xu: 90, xe: 'xe-dia-hinh', buoc: [
+    { k: 'gap', who: 'Sáu Lươn', at: [583, -646], task: 'Cứu Sáu Lươn bên máy khoan', lines: ['Tôi sai rồi, tôi tham quá. Bạn cứu tôi mà không trách tiếng nào...', 'Bốn cái bệ đá quanh miệng núi, thứ tự khắc trên máy khoan nè: Long, Lân, Quy, Phụng.'] },
+    { k: 'thu-tu', at: [[552, -609], [594, -635], [559, -679], [527, -632]], ten: ['Bệ Quy', 'Bệ Long', 'Bệ Phụng', 'Bệ Lân'], dung: [1, 3, 0, 2], model: 'bia-da', task: 'Đặt ngọc lên bốn bệ: Long, Lân, Quy, Phụng', sau: { who: 'Sáu Lươn', lines: ['Đất hết rung rồi! Khói cũng trắng lại, thơm như hơi bánh chưng.', 'Từ nay tôi về nấu lẩu bán ở cảng thôi. Bạn ăn miễn phí cả đời!'] } },
+    { k: 'gap', who: 'Cụ Từ giữ đình', at: [6, 2], task: 'Về làng báo tin cho Cụ Từ', lines: ['Mặt đất yên rồi. Ông biết là cháu làm được mà.', 'Bốn linh vật về nhà, mười sáu vùng bình an. Để ông kể chuyện này cho con cháu nghe tới già!', 'Tối nay cả làng bắn pháo hoa mừng cháu. Đánh trống lên đi!'] },
+    { k: 'lam', at: [[2, 5]], label: 'Đánh trống', model: 'trong-dong', task: 'Đánh hồi trống bình an', thay: ['TÙNG! TÙNG! TÙNG! Tiếng trống bay qua biển, tới tận Hoả Sơn.'] },
   ] },
 ];

@@ -60,7 +60,7 @@ export class DienThoai {
   private story() {
     this.close();
     const w = this.w, [ch] = w.state.rong.story;
-    w.picker('Trống đồng mất tích', w.truyen.done ? 'Bạn đã mang tiếng trống về làng. Cảm ơn bạn đã chơi hết câu chuyện!' : w.truyen.task + '.', [
+    w.picker(ch < 10 ? 'Phần một: Trống đồng mất tích' : 'Phần hai: Bốn linh vật', w.truyen.done ? 'Bạn đã mang tiếng trống về làng và đưa bốn linh vật về núi. Cảm ơn bạn đã chơi hết câu chuyện!' : w.truyen.task + '.', [
       ...(w.truyen.done ? [] : [{ text: w.truyen.title, note: w.truyen.follow ? 'Đang theo: ngôi sao đỏ trên bản đồ là nơi cần tới' : 'Đang tạm gác lại', tag: w.truyen.follow ? 'Tạm gác' : 'Theo tiếp', act: () => { w.truyen.follow = !w.truyen.follow; if (w.truyen.follow) w.pinTo(null); w.closePicker(); } }]),
       ...TRUYEN.map((c, i) => ({ text: `Chương ${i + 1}: ${i <= ch ? c.ten : '???'}`, note: i <= ch ? c.mo : 'Chơi hết chương trước để mở', tag: i < ch ? 'Xong' : i === ch ? 'Đang chơi' : 'Khoá', off: true, act: () => {} })),
     ]);

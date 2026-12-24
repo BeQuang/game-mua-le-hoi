@@ -2,6 +2,7 @@ import { REGIONS } from '../data/the-gioi.ts';
 import { TRUYEN } from '../data/cot-truyen.ts';
 import { DOC, DOC_THUONG, DOC_XU, TRO_CHOI, ANH, ANH_THUONG, ANH_XU, BIRDS, BIRD_BONUS, BIRD_PAY, BIRD_SET, FINE, GARA, HEROES, RACES, REGION_PAY, VIEC_XE, heroOf, raceOf, type ViecXe } from '../data/rong.ts';
 import { KET_DAY, NHA_DAT, nhaOf } from '../data/nha.ts';
+import { HIEP_SI, SU_KIEN, type SuKienId } from '../data/su-kien.ts';
 import { XE, type XeId } from '../data/xe.ts';
 
 /** Luật thế giới mở: việc theo xe, đua, chim Lạc, gara, nhân vật, tiền phạt. Không dùng Three.js. */
@@ -28,6 +29,8 @@ export interface RongState {
   jumps: number[]; leap: number;
   /** Số giây đã chơi, nhà và tiệm đã mua, lần lấy lời gần nhất của từng tiệm. */
   time: number; nha: string[]; loi: Record<string, number>;
+  /** Số lần giúp người dọc đường. */
+  helped: number;
 }
 export type RongCommand =
   | { type: 'xong-chuyen'; viec: ViecXe; metres: number; care: number }
@@ -43,10 +46,10 @@ export type RongCommand =
   | { type: 'chup-anh'; id: string }
   | { type: 'tro-choi'; id: string; score: number }
   | { type: 'bay-doc'; i: number; metres: number }
-  | { type: 'mua-nha'; id: string } | { type: 'lay-loi'; id: string };
-export const RONG_TYPES = new Set(['xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi', 'bay-doc', 'mua-nha', 'lay-loi']);
+  | { type: 'mua-nha'; id: string } | { type: 'lay-loi'; id: string } | { type: 'giup-nguoi'; id: SuKienId };
+export const RONG_TYPES = new Set(['xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi', 'bay-doc', 'mua-nha', 'lay-loi', 'giup-nguoi']);
 
-export const newRong = (): RongState => ({ trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null, story: [0, 0], photos: [], games: {}, jumps: [], leap: 0, time: 0, nha: [], loi: {} });
+export const newRong = (): RongState => ({ trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null, story: [0, 0], photos: [], games: {}, jumps: [], leap: 0, time: 0, nha: [], loi: {}, helped: 0 });
 
 export const medalOf = (id: string, seconds: number | undefined) => { const r = raceOf(id); if (!r || !seconds) return 0; return seconds <= r.medal[0] ? 3 : seconds <= r.medal[1] ? 2 : seconds <= r.medal[2] ? 1 : 0; };
 /** Tiền lời đang nằm trong két của một tiệm. */
@@ -62,6 +65,7 @@ export function heroOpen(r: RongState, id: string): boolean {
     case 'ba-don': return r.seen.length >= 10;
     case 'co': return medalOf('troi', r.best.troi) > 0;
     case 'bay': return wins(r) >= 4;
+    case 'hiep-si': return r.helped >= HIEP_SI;
     case 'chieng': return (r.games['cong-chieng'] ?? 0) >= 6;
     case 'rong': return (r.games['cau-hang'] ?? 0) >= 25;
     case 'noel': return medalOf('tuyet', r.best.tuyet) > 0;
@@ -136,6 +140,7 @@ export function applyRong(r: RongState, c: RongCommand, money: { coins: number; 
     }
     case 'mua-nha': return r.nha.includes(c.id) ? null : buy(nhaOf(c.id)?.price, () => { r.nha.push(c.id); r.loi[c.id] = r.time; });
     case 'lay-loi': { const n = loiOf(r, c.id); if (!n) return null; r.loi[c.id] = r.time; return n; }
+    case 'giup-nguoi': { const e = Object.hasOwn(SU_KIEN, c.id) ? SU_KIEN[c.id] : undefined; if (!e) return null; if (e.pay) r.helped++; return Math.round(e.pay * (heroOf(r.hero).pay ?? 1)); }
     case 'nho-cho': if (!Number.isFinite(c.x) || !Number.isFinite(c.z)) return null; r.at = [Math.round(c.x), Math.round(c.z)]; return 0;
   }
 }
@@ -153,7 +158,7 @@ export function restoreRong(raw: unknown): RongState {
   base.tune = nums(r.tune, isXe); for (const k of Object.keys(base.tune) as XeId[]) base.tune[k] = Math.min(GARA.tune.length, Math.floor(base.tune[k]!));
   if (r.paint && typeof r.paint === 'object') for (const [k, v] of Object.entries(r.paint)) if (isXe(k) && /^#[0-9a-f]{6}$/i.test(String(v))) base.paint[k as XeId] = v;
   base.seen = [...new Set(['lang', ...list<string>(r.seen, (id) => REGIONS.some((q) => q.id === id))])];
-  for (const k of ['streak', 'fines', 'escapes'] as const) if (Number.isInteger(r[k]) && r[k]! >= 0) base[k] = r[k]!;
+  for (const k of ['streak', 'fines', 'escapes', 'helped'] as const) if (Number.isInteger(r[k]) && r[k]! >= 0) base[k] = r[k]!;
   if (typeof r.hero === 'string' && heroOpen(base, r.hero)) base.hero = r.hero;
   if (Array.isArray(r.story) && Number.isInteger(r.story[0]) && r.story[0] >= 0 && r.story[0] <= TRUYEN.length) { const [ch, s] = r.story; base.story = [ch, Number.isInteger(s) && s >= 0 && s < (TRUYEN[ch]?.buoc.length ?? 1) ? s : 0]; }
   base.photos = list<string>(r.photos, (id) => ANH.some((a) => a.id === id));

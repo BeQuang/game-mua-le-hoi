@@ -7,6 +7,7 @@ import { CauHang } from './CauHang';
 import { CongChieng } from './CongChieng';
 import { NhaRieng } from './NhaRieng';
 import { NhayDam } from './NhayDam';
+import { SuKien } from './SuKien';
 import { SanBong } from './SanBong';
 import type { TheGioi } from './TheGioi';
 
@@ -40,9 +41,10 @@ export class KhuVui {
 
   private more: TroNho[];
   readonly nha: NhaRieng;
+  readonly su: SuKien;
   constructor(private w: TheGioi) {
-    this.nha = new NhaRieng(w);
-    this.more = [new SanBong(w), new NhayDam(w), new CapTreo(w), new CongChieng(w), new CauHang(w), this.nha];
+    this.nha = new NhaRieng(w); this.su = new SuKien(w);
+    this.more = [new SanBong(w), new NhayDam(w), new CapTreo(w), new CongChieng(w), new CauHang(w), this.nha, this.su];
     for (const m of this.more) { this.places.push(...m.places); if (m.group) this.outer.add(m.group); }
     const y = w.d.world.height(WHEEL.x, WHEEL.z), rim = soloMesh('vong-quay-banh');
     this.wheel.add(rim);
