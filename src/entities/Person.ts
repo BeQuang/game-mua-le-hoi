@@ -4,15 +4,22 @@ import { BONES, mergeParts, model, type Tints } from '../core/models';
 export interface Look {
   top: string;
   bottom: string;
-  hat?: 'non' | 'khan' | 'man' | 'mo-qua' | 'pieu' | 'bao-hiem' | 'canh-chuon';
+  hat?: 'non' | 'khan' | 'man' | 'mo-qua' | 'pieu' | 'bao-hiem' | 'canh-chuon' | 'luoi-trai' | 'phot' | 'len' | 'tai-tho' | 'vuong-mien' | 'hoa' | 'tai-nghe' | 'dau-bep';
   hatColor?: string;
   beard?: boolean;
   /** Trang phục truyền thống, xem `src/data/trang-phuc-mau.ts`. Bỏ trống là áo sơ mi cộc tay. */
-  outfit?: 'tu-than' | 'ngu-than' | 'ao-dai' | 'ba-ba' | 'thai';
+  outfit?: 'tu-than' | 'ngu-than' | 'ao-dai' | 'ba-ba' | 'thai' | 'hoodie' | 'vest';
   /** Màu phụ: yếm, hoa văn, viền. */
   accent?: string;
   sash?: string;
-  hair?: 'ngan' | 'dai' | 'bui' | 'be';
+  hair?: 'ngan' | 'dai' | 'bui' | 'be' | 'dung' | 'xoan' | 'duoi-ngua' | 'mohican';
+  hairColor?: string;
+  /** Gương mặt; bỏ trống thì đoán theo áo và tóc. */
+  face?: 'nam' | 'nu' | 'rau';
+  glasses?: 'tron' | 'ram' | 'sao';
+  /** Đồ đeo sau lưng. */
+  back?: 'ba-lo' | 'dan' | 'ao-choang' | 'canh-buom';
+  backColor?: string;
   scarf?: 'ran';
   /** Cầm nón quai thao ở tay trái. */
   quaiThao?: boolean;
@@ -29,20 +36,28 @@ const WEAR: Record<NonNullable<Look['outfit']> | 'thuong', string[]> = {
   'ao-dai': ['ao-dai', 'tay-dai', 'quan-rong', 'ta-dai-truoc', 'ta-dai-sau'],
   'ba-ba': ['ao-ba-ba', 'tay-rong', 'quan-rong'],
   thai: ['ao-thai', 'tay-dai', 'vay-thai'],
+  hoodie: ['ao-hoodie', 'tay-dai', 'quan-gon'],
+  vest: ['ao-vest', 'tay-dai', 'quan-gon'],
 };
 const HAT: Record<NonNullable<Look['hat']>, [string, string]> = {
   non: ['mu-non', '#ffffff'], khan: ['mu-khan-dong', '#1b1b2f'], man: ['mu-man', '#d9a520'], 'mo-qua': ['mu-mo-qua', '#2a2028'],
   pieu: ['mu-pieu', '#1f2540'], 'bao-hiem': ['mu-bao-hiem', '#d92b3a'], 'canh-chuon': ['mu-canh-chuon', '#ffffff'],
+  'luoi-trai': ['mu-luoi-trai', '#d92b3a'], phot: ['mu-phot', '#8a5a34'], len: ['mu-len', '#2f7fd6'], 'tai-tho': ['mu-tai-tho', '#ffffff'], 'vuong-mien': ['mu-vuong-mien', '#ffffff'], hoa: ['mu-hoa', '#ffffff'], 'tai-nghe': ['mu-tai-nghe', '#d92b3a'], 'dau-bep': ['mu-dau-bep', '#ffffff'],
 };
 const SKIN = ['#ffd3ae', '#fbc79e', '#ffdcbc', '#f3bb90'];
 
 function partsOf(look: Look): string[] {
-  const list = ['dau', ...WEAR[look.outfit ?? 'thuong']].map((p) => (p === 'quan-gon' && look.shorts ? 'quan-dui' : p));
-  const lady = !look.beard && (look.outfit === 'tu-than' || look.outfit === 'thai' || look.outfit === 'ao-dai' || ['dai', 'bui', 'be'].includes(look.hair ?? ''));
-  list.push(look.beard ? 'mat-gia' : lady ? 'mat-nu' : 'mat-nam');
-  const wrapped = look.hat === 'mo-qua' || look.hat === 'pieu';
-  list.push(wrapped ? 'toc-mai' : look.hair === 'dai' ? 'toc-dai' : look.hair === 'bui' ? 'toc-bui' : look.hair === 'be' ? 'toc-be' : lady ? 'toc-mai' : 'toc-nam');
-  if (look.beard) list.push('rau');
+  const list = ['dau', ...WEAR[look.outfit ?? 'thuong']].map((p) => ((p === 'quan-gon' || p === 'quan-rong') && look.shorts ? 'quan-dui' : p));
+  const beard = look.beard || look.face === 'rau', lady = look.face ? look.face === 'nu' : !look.beard && (look.outfit === 'tu-than' || look.outfit === 'thai' || look.outfit === 'ao-dai' || ['dai', 'bui', 'be'].includes(look.hair ?? ''));
+  list.push(beard ? 'mat-gia' : lady ? 'mat-nu' : 'mat-nam');
+  const wrapped = look.hat === 'mo-qua' || look.hat === 'pieu' || (['luoi-trai', 'len', 'phot', 'dau-bep'].includes(look.hat ?? '') && !['dai', 'bui', 'be', 'duoi-ngua'].includes(look.hair ?? ''));
+  // Tóc phồng mà đội mũ thì xẹp xuống, khỏi lòi qua mũ.
+  const tall = look.hair === 'dung' || look.hair === 'xoan' || look.hair === 'mohican', open = !look.hat || look.hat === 'tai-nghe' || look.hat === 'tai-tho';
+  if (tall && open) list.push(`toc-${look.hair}`);
+  else list.push(wrapped ? 'toc-mai' : look.hair === 'duoi-ngua' ? 'toc-duoi-ngua' : look.hair === 'dai' ? 'toc-dai' : look.hair === 'bui' ? 'toc-bui' : look.hair === 'be' ? 'toc-be' : lady ? 'toc-mai' : 'toc-nam');
+  if (beard) list.push('rau');
+  if (look.glasses) list.push(`phu-kinh-${look.glasses}`);
+  if (look.back) list.push(look.back === 'dan' ? 'phu-dan' : `phu-${look.back}`);
   if (look.hat) list.push(HAT[look.hat][0]);
   if (look.hat === 'non') list.push('phu-quai-non');
   if (look.scarf) list.push('phu-khan-ran');
@@ -59,7 +74,7 @@ function shapeOf(look: Look) {
     let h = 0;
     for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     const tints: Tints = {
-      da: look.skin ?? SKIN[h % SKIN.length], toc: look.beard ? '#efe9df' : ['#2b1d1a', '#211618', '#3a251c'][h % 3],
+      da: look.skin ?? SKIN[h % SKIN.length], lung: look.backColor ?? '#d92b3a', toc: look.hairColor ?? (look.beard ? '#efe9df' : ['#2b1d1a', '#211618', '#3a251c'][h % 3]),
       ao: look.top, quan: look.bottom, phu: look.accent ?? '#f4ead2', dai: look.sash ?? look.accent ?? '#ffffff', mu: look.hatColor ?? (look.hat ? HAT[look.hat][1] : '#ffffff'),
     };
     g = mergeParts(partsOf(look).flatMap((name) => model(name).map((part) => ({ part, tint: tints[part.slot] }))), true);

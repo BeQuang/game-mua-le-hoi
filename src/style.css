@@ -168,3 +168,11 @@ h3 { margin: 16px 0 4px; font-size: 17px; color: #ffd23f; }
 #blindfold { display: none; position: fixed; inset: 0; background: radial-gradient(120% 90% at 50% 42%, #7a1420f5 0 55%, #3f0810 100%); pointer-events: none; }
 .blind #blindfold { display: grid; place-items: center; }
 #blindtell { margin: 0; font-size: clamp(24px, 4vw, 44px); font-weight: 800; color: #ffe08a; text-align: center; text-shadow: 0 3px 14px #000; }
+#tu { position: fixed; right: 18px; top: 70px; bottom: 18px; width: min(340px, 46vw); overflow-y: auto; padding: 14px 16px; border: 2px solid #ffd23f; border-radius: 16px; background: #5c0f12f0; color: #fff6e0; z-index: 6; }
+#tu h2 { margin: 0; color: #ffd23f; font-size: 20px; } #tu > p { margin: 4px 0 8px; font-size: 14px; }
+#tu .hang { padding: 6px 0; border-bottom: 1px solid #fff3; } #tu .ngan { display: flex; align-items: center; gap: 8px; }
+#tu .ngan p { flex: 1; margin: 0; text-align: center; } #tu .ngan b { display: block; font-size: 16px; } #tu small { font-size: 12px; opacity: .8; } #tu .gia { color: #ffd23f; opacity: 1; font-weight: 700; }
+#tu .ngan button { width: 38px; height: 38px; padding: 0; }
+#tu .mau { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 6px; } #tu .mau button { flex: none; width: 22px; height: 22px; min-height: 0; min-width: 0; padding: 0; border-radius: 50%; border: 2px solid #0005; } #tu .mau button[aria-pressed=true] { outline: 2px solid #ffd23f; outline-offset: 1px; }
+#tu .row { position: sticky; bottom: -14px; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0 12px; background: #5c0f12; }
+body:has(#tu:not([hidden])) :is(#minimap, #speed) { visibility: hidden; }

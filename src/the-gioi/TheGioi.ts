@@ -14,6 +14,7 @@ import type { XeEvent } from '../shared/xe';
 import type { Command, PlayerState } from '../shared/game';
 import { BIRDS, DOC, RACES, REGION_PAY, heroOf, VIEC_XE, viecOfXe } from '../data/rong';
 import { lookOf } from '../data/trang-phuc-mau';
+import { boThanhLook } from '../data/tu-do';
 import { NHA_DAT } from '../data/nha';
 import { MOC, NOI_TIENG } from '../data/mang';
 import { thuOf } from '../data/thu-cung';
@@ -111,7 +112,7 @@ export class TheGioi {
   get driving(): Xe | null { return this.xe.driving; }
   /** Đang đua, đang làm việc hay đang chơi dở thì không được dịch chuyển. */
   get busyNow() { return this.dua.active || !!this.viec.job || this.vui.busy || this.duoi.stars > 0; }
-  escape() { if (this.ban.open) this.ban.toggle(false); this.closePicker(); this.phone.close(); if (this.anh.on) this.anh.toggle(false); }
+  escape() { if (this.ban.open) this.ban.toggle(false); this.closePicker(); this.vui.ao.close(); this.phone.close(); if (this.anh.on) this.anh.toggle(false); }
 
   /** Bảng chọn dùng chung: trạm xe buýt, gara, chọn nhân vật... */
   picker(title: string, note: string, items: Item[]) {
@@ -192,7 +193,10 @@ export class TheGioi {
     this.d.ui.toast('Bung dù! WASD để lái, giữ Shift để xuống nhanh.', 4);
   }
   /** Mặc đồ và nhận tài riêng của nhân vật đang chọn. */
-  dress() { const h = heroOf(this.state.rong.hero), { player } = this.d; player.wear(this.truyen?.role ? VAI[this.truyen.role] : h.look ?? lookOf(this.state.outfit)); const pet = thuOf(this.state.rong.theo); player.gift = { run: (h.run ?? 1) * (pet?.run ?? 1), jump: h.jump ?? 1, swim: (h.swim ?? 1) * (pet?.swim ?? 1) }; }
+  /** Bộ đồ của chính người chơi: đồ tự phối, không có thì bộ mua ở sạp chị Ban. */
+  readonly lookFrom = boThanhLook;
+  get look() { const b = this.state.rong.tu.mac; return b ? boThanhLook(b) : lookOf(this.state.outfit); }
+  dress() { const h = heroOf(this.state.rong.hero), { player } = this.d; player.wear(this.truyen?.role ? VAI[this.truyen.role] : h.look ?? this.look); const pet = thuOf(this.state.rong.theo); player.gift = { run: (h.run ?? 1) * (pet?.run ?? 1), jump: h.jump ?? 1, swim: (h.swim ?? 1) * (pet?.swim ?? 1) }; }
   send = (c: Command) => {
     const was = this.state.rong.ngay.xong.length, ok = this.d.send(c), q = this.state.rong.ngay;
     if (q.xong.length > was) this.good = { left: 4.5, text: q.xong.length === 3 ? `Xong cả ba việc hôm nay! +${NGAY_XU + NGAY_DU} xu` : `Xong việc hôm nay: ${VIEC_NGAY[q.xong.at(-1)!].name(viecNgay(q.d).find((v) => v.k === q.xong.at(-1))?.n ?? 1).toLowerCase()}. +${NGAY_XU} xu (${q.xong.length}/3)` };

@@ -3,6 +3,9 @@ import type { RegionId } from './the-gioi';
 
 /** Người đi đường: cách ăn mặc và câu nói theo từng vùng. */
 const city: Look[] = [
+  { outfit: 'hoodie', top: '#6b4a8c', bottom: '#22242c', accent: '#ffcf3f', hat: 'tai-nghe', hatColor: '#ffcf3f' }, { outfit: 'vest', top: '#33405c', bottom: '#2b3247', accent: '#d92b3a', hat: 'phot', hatColor: '#33405c' }, { outfit: 'hoodie', top: '#ff7fa8', bottom: '#2f3a55', accent: '#ffffff', hair: 'duoi-ngua', face: 'nu', back: 'ba-lo', backColor: '#2fa39a' },
+  { outfit: 'vest', top: '#22242c', bottom: '#22242c', accent: '#2f6fd0', glasses: 'ram' }, { top: '#3f9f5a', bottom: '#2b2b38', hair: 'xoan', glasses: 'tron' }, { outfit: 'hoodie', top: '#22242c', bottom: '#7d8494', accent: '#d9303a', hair: 'mohican', hairColor: '#3fae7a', back: 'dan', backColor: '#a8693a' }, { top: '#ffcf3f', bottom: '#2f6fd0', hat: 'luoi-trai', hatColor: '#d92b3a', shorts: true },
+  
   { top: '#4dabf7', bottom: '#2f3a55' }, { top: '#f2f0ea', bottom: '#2b2b38' }, { top: '#ff8fa3', bottom: '#33405c', hair: 'dai' }, { top: '#ffb02e', bottom: '#3b2f4a', hair: 'bui' }, { top: '#6fc08a', bottom: '#4a3a2a', shorts: true },
   { outfit: 'ao-dai', top: '#f7f4ff', bottom: '#fbf7ee', accent: '#c9d6ff', hair: 'dai' }, { outfit: 'ao-dai', top: '#e88ab0', bottom: '#fbf7ee', accent: '#ffe0ec', hat: 'non', hair: 'dai' }, { top: '#8a6fd0', bottom: '#2b2b38', hair: 'be' },
 ];
@@ -15,8 +18,12 @@ const river: Look[] = [
   { outfit: 'ba-ba', top: '#6b4a8c', bottom: '#1e1b22', accent: '#d9c7ee', hat: 'non', scarf: 'ran', hair: 'bui' }, { outfit: 'ba-ba', top: '#3a3a44', bottom: '#1e1b22', scarf: 'ran' }, { outfit: 'ba-ba', top: '#4f8f7a', bottom: '#1e1b22', hat: 'non', hair: 'dai' },
   { outfit: 'ba-ba', top: '#d98a9a', bottom: '#1e1b22', hat: 'non', hair: 'bui' }, { outfit: 'ba-ba', top: '#2f4a6a', bottom: '#1e1b22', beard: true, scarf: 'ran' },
 ];
-const beach: Look[] = [{ top: '#ff9a4a', bottom: '#2fb8d6', shorts: true }, { top: '#2fd6b0', bottom: '#f2f0ea', shorts: true, hair: 'dai' }, { top: '#ffe04a', bottom: '#3a5fd0', shorts: true, hat: 'non' }, { top: '#f2f0ea', bottom: '#e8485a', shorts: true, hair: 'bui' }];
-const cold: Look[] = [{ top: '#d9483b', bottom: '#2b2b38', hat: 'pieu', scarf: 'ran', hair: 'dai' }, { top: '#2f7fd6', bottom: '#2b2b38', scarf: 'ran' }, { top: '#3f9f6a', bottom: '#33405c', scarf: 'ran', hair: 'bui' }, { top: '#d92b3a', bottom: '#d92b3a', beard: true, accent: '#ffffff' }, ...hill.slice(1, 3)];
+const beach: Look[] = [
+  { top: '#ff7fa8', bottom: '#f5f1e6', shorts: true, hat: 'hoa', hair: 'dai', face: 'nu' }, { top: '#2fa39a', bottom: '#ffcf3f', shorts: true, glasses: 'ram', hair: 'dung', hairColor: '#e0b04a' }, { top: '#f5f1e6', bottom: '#2f6fd0', shorts: true, glasses: 'sao', hair: 'duoi-ngua', face: 'nu' },
+  { top: '#ff9a4a', bottom: '#2fb8d6', shorts: true }, { top: '#2fd6b0', bottom: '#f2f0ea', shorts: true, hair: 'dai' }, { top: '#ffe04a', bottom: '#3a5fd0', shorts: true, hat: 'non' }, { top: '#f2f0ea', bottom: '#e8485a', shorts: true, hair: 'bui' }];
+const cold: Look[] = [
+  { outfit: 'hoodie', top: '#2f6fd0', bottom: '#2b2b38', accent: '#ffffff', hat: 'len', hatColor: '#d92b3a', scarf: 'ran' }, { outfit: 'hoodie', top: '#d92b3a', bottom: '#33405c', accent: '#ffffff', hat: 'len', hatColor: '#f5f1e6', hair: 'dai', face: 'nu' },
+  { top: '#d9483b', bottom: '#2b2b38', hat: 'pieu', scarf: 'ran', hair: 'dai' }, { top: '#2f7fd6', bottom: '#2b2b38', scarf: 'ran' }, { top: '#3f9f6a', bottom: '#33405c', scarf: 'ran', hair: 'bui' }, { top: '#d92b3a', bottom: '#d92b3a', beard: true, accent: '#ffffff' }, ...hill.slice(1, 3)];
 const port: Look[] = [{ top: '#ff9a2e', bottom: '#2f3a55', hat: 'bao-hiem', hatColor: '#ffd23f' }, { top: '#2f7fd6', bottom: '#2b2b38', hat: 'bao-hiem', hatColor: '#f2f0ea' }, { top: '#ff9a2e', bottom: '#33405c', hat: 'bao-hiem', hatColor: '#d9483b', hair: 'dai' }];
 export const LOOKS: Partial<Record<RegionId, Look[]>> = { 'pho-thi': city, 'san-bay': city, 'pho-co': old, 'ban-may': hill, 'doi-che': [...river.slice(2, 4), ...hill.slice(1, 2), city[4]], 'rung-thap': [...hill.slice(0, 2), city[1], city[3]], 'mien-tay': river, bien: beach, 'dinh-tuyet': cold, 'cao-nguyen': hill, 'doi-cat': [...beach, ...river.slice(0, 2)], cang: port, 'dao-ngoc': [...beach, city[2], city[3]], 'dao-lua': beach, 'dao-trang': [...old, ...beach.slice(0, 2), city[2]], vinh: [...river.slice(0, 2), ...beach.slice(0, 2)] };
 export const looksFor = (r?: RegionId) => LOOKS[r ?? 'pho-thi'] ?? city;

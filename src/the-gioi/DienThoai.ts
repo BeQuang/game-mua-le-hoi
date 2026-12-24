@@ -46,6 +46,7 @@ export class DienThoai {
     app('map', 'Bản đồ', '#3f9a5a', () => { this.close(); w.ban.toggle(true); });
     app('xe', 'Gọi xe', '#2f7fd6', () => { this.close(); w.gara.call(); });
     app('nguoi', 'Nhân vật', '#8a5fd0', () => { this.close(); w.gara.heroes(); });
+    app('tu', 'Tủ đồ', '#e0457b', () => { this.close(); w.vui.ao.open(false); });
     app('dua', 'Đường đua', '#e8782a', () => this.races());
     app('choi', 'Trò chơi', '#d64f8c', () => this.games());
     app('anh', 'Máy ảnh', '#3a3f55', () => { this.close(); w.anh.toggle(true); });

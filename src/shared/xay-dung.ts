@@ -4,6 +4,7 @@ import { MC, RAO } from './me-cung.ts';
 import type { Collision } from './Collision.ts';
 import { bigHeight, field, inVillage, noise, roadGap, toSegment, type Road } from './dia-hinh.ts';
 import { addPlatform } from './san.ts';
+import { TIEM_AO } from '../data/tu-do.ts';
 import { PARKED } from '../data/xe.ts';
 
 /** Một vật đặt trong thế giới. `box`/`round` là vật cản; `tint` tô màu tường, sơn. */
@@ -283,6 +284,7 @@ function build(): Layout {
   big('nha-dieu-khien', 652, 807, Math.PI, 18, 10, 8.6); big('ang-ten', 677, 797, -2.2, 4.4, 4.4, 9); big('ang-ten', 627, 799, 2.4, 4.4, 4.4, 9); big('ang-ten', 623, 760, 0.8, 4.4, 4.4, 9);
   for (const [x, z] of [[664, 796], [640, 796], [668, 768], [636, 768]] as const) { put('den-duong', x, z, 0, { round: 0.2 }); spots.push({ x: x + 1.5, z: z + 1.5, region: 'vu-tru' }); }
   for (let i = 0; i < 5; i++) put('co-trang', 641 + i * 5.5, 744, 0, { s: 1.5, round: 0.2 });
+  for (const [x, z, ry] of TIEM_AO) big('tiem-ao', x, z, ry, 6, 4, 4);
   // Đảo xa: vài thứ để người đi tới được có cái mà ngắm.
   put('ruong-bau', -66, 745, 0.4); put('leu-cat', -80, 735, 0, { tint: '#d9483b' }); taken.add(-73, 740, 8); put('thap-cham-2', 300, 652, 0, { box: [5.6, 5.6, 12] }); taken.add(300, 652, 6); put('hai-dang', -820, 60, 0, { round: 4.4 }); taken.add(-820, 60, 6); put('tuong-phat', 800, -330, -1.6, { round: 5.4 }); taken.add(800, -330, 7); put('coi-xay', 430, 770, 2.4, { round: 2.6 }); taken.add(430, 770, 5);
 

@@ -135,12 +135,14 @@ export function apply(s: PlayerState, c: Command): boolean {
       if (!Object.hasOwn(PRICES, c.outfit) || s.owned.includes(c.outfit) || spendable(s) < PRICES[c.outfit]) return false;
       const price = PRICES[c.outfit];
       s.coins -= price;
+      s.rong.tu.mac = null;
       s.owned.push(c.outfit);
       s.outfit = c.outfit;
       return true;
     }
     case 'mac-ao':
-      if (!s.owned.includes(c.outfit) || s.outfit === c.outfit) return false;
+      if (!s.owned.includes(c.outfit) || (s.outfit === c.outfit && !s.rong.tu.mac)) return false;
+      s.rong.tu.mac = null;
       s.outfit = c.outfit;
       return true;
     case 'nhan-ca': case 'bat-ca': case 'bo-ca': case 'tha-ca': case 'mua-lan': {

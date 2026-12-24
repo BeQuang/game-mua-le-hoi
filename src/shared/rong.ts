@@ -6,6 +6,7 @@ import { NGOC, NGOC_DU, NGOC_XU, RUONG, RUONG_XU } from '../data/lan-bien.ts';
 import { THA_GIAY, THA_XU, THU, thuOf, type ThuId } from '../data/thu-cung.ts';
 import { ANH_CHO } from '../data/mang.ts';
 import { PHA_LE, PHA_LE_DU, PHA_LE_XU, VE_TAU } from './mat-trang.ts';
+import { KHO, NGAN, TONG_DO, docBo, monOf, type BoDo, type Ngan } from '../data/tu-do.ts';
 import { dangBai, newMang, taiTro, restoreMang, type MangState } from './mang.ts';
 import { CA, CA_MOI, LAO_NGU, caOf, giaCa } from '../data/ca.ts';
 import { CHUYEN_PHU } from '../data/chuyen-phu.ts';
@@ -47,6 +48,8 @@ export interface RongState {
   ngoc: number[];
   /** Pha lê đã nhặt trên Mặt Trăng. */
   phaLe: number[];
+  /** Tủ đồ: món đã mua (`ngăn:món`) và bộ đang mặc; chưa phối đồ thì theo sạp chị Ban. */
+  tu: { co: string[]; mac: BoDo | null };
   /** Thú cưng đã nhận nuôi, con đang dẫn theo, lần gần nhất mèo tha xu về. */
   thu: ThuId[]; theo: ThuId | ''; tha: number;
   mang: MangState;
@@ -68,10 +71,10 @@ export type RongCommand =
   | { type: 'tro-choi'; id: string; score: number }
   | { type: 'bay-doc'; i: number; metres: number }
   | { type: 'mua-nha'; id: string } | { type: 'lay-loi'; id: string } | { type: 'giup-nguoi'; id: SuKienId } | { type: 'chuyen-phu'; id: string } | { type: 'cau-ca'; id: string; kg: number } | { type: 'sang-ngay'; d: number } | { type: 'mo-ngoc'; i: number }
-  | { type: 'nhan-nuoi'; id: ThuId } | { type: 'dan-thu'; id: ThuId | '' } | { type: 'thu-tha' } | { type: 'dang-anh'; id: string } | { type: 'tai-tro' } | { type: 'mua-ve' } | { type: 'nhat-pha-le'; i: number };
-export const RONG_TYPES = new Set(['xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi', 'bay-doc', 'mua-nha', 'lay-loi', 'giup-nguoi', 'chuyen-phu', 'cau-ca', 'sang-ngay', 'mo-ngoc', 'nhan-nuoi', 'dan-thu', 'thu-tha', 'dang-anh', 'tai-tro', 'mua-ve', 'nhat-pha-le']);
+  | { type: 'nhan-nuoi'; id: ThuId } | { type: 'dan-thu'; id: ThuId | '' } | { type: 'thu-tha' } | { type: 'dang-anh'; id: string } | { type: 'tai-tro' } | { type: 'mua-ve' } | { type: 'mua-do'; ngan: Ngan; id: string } | { type: 'mac-do'; bo: BoDo | null } | { type: 'nhat-pha-le'; i: number };
+export const RONG_TYPES = new Set(['xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi', 'bay-doc', 'mua-nha', 'lay-loi', 'giup-nguoi', 'chuyen-phu', 'cau-ca', 'sang-ngay', 'mo-ngoc', 'nhan-nuoi', 'dan-thu', 'thu-tha', 'dang-anh', 'tai-tro', 'mua-do', 'mac-do', 'mua-ve', 'nhat-pha-le']);
 
-export const newRong = (): RongState => ({ trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null, story: [0, 0], photos: [], games: {}, jumps: [], leap: 0, time: 0, nha: [], loi: {}, helped: 0, phu: [], ngoc: [], phaLe: [], thu: [], theo: '', tha: 0, mang: newMang(), ca: {}, ngay: { d: 0, n: {}, xong: [] } });
+export const newRong = (): RongState => ({ trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null, story: [0, 0], photos: [], games: {}, jumps: [], leap: 0, time: 0, nha: [], loi: {}, helped: 0, phu: [], ngoc: [], phaLe: [], tu: { co: [], mac: null }, thu: [], theo: '', tha: 0, mang: newMang(), ca: {}, ngay: { d: 0, n: {}, xong: [] } });
 
 export const medalOf = (id: string, seconds: number | undefined) => { const r = raceOf(id); if (!r || !seconds) return 0; return seconds <= r.medal[0] ? 3 : seconds <= r.medal[1] ? 2 : seconds <= r.medal[2] ? 1 : 0; };
 /** Tiền lời đang nằm trong két của một tiệm. */
@@ -111,6 +114,9 @@ export const racePay = (r: RongState, id: string, place: number) => { const q = 
 export const tuneOf = (r: RongState, x: XeId) => (r.cars.includes(x) ? 1 + (r.tune[x] ?? 0) * 0.07 : 1);
 
 /** Trả về số xu được hoặc mất; null là lệnh không hợp lệ. */
+/** Đã có món này trong tủ chưa. */
+export const coDo = (r: RongState, n: Ngan, id: string) => { const q = monOf(n, id); return !!q && (!q.gia || r.tu.co.includes(`${n}:${id}`)); };
+
 export function applyRong(r: RongState, c: RongCommand, money: { coins: number; spendable: number }): number | null {
   const known = c.type === 'cau-ca' && c.id in r.ca, record = c.type === 'tro-choi' ? r.games[c.id] ?? 0 : 0, got = run(r, c, money), k = got === null ? null : c.type === 'xong-chuyen' ? 'chuyen' : c.type === 'xong-dua' ? (c.place <= 3 ? 'dua' : null) : c.type === 'tro-choi' ? (c.score > 0 ? 'tro' : null) : c.type === 'cau-ca' ? 'ca' : c.type === 'giup-nguoi' ? (got ? 'giup' : null) : c.type === 'bay-doc' ? (c.metres >= DOC_XA ? 'bay' : null) : null;
   if (got !== null) post(r, c, got, known, record);
@@ -150,7 +156,7 @@ export const tienDo = (r: RongState): { name: string; have: number; all: number 
   { name: 'Cuộc đua về nhất', have: wins(r), all: RACES.length }, { name: 'Dốc bay xe', have: r.jumps.length, all: DOC.length },
   { name: 'Album ảnh', have: r.photos.length, all: ANH.length }, { name: 'Sổ cá', have: Object.keys(r.ca).length, all: CA.length },
   { name: 'Kho báu đáy biển', have: r.ngoc.length, all: NGOC.length }, { name: 'Trò chơi đã thử', have: Object.values(r.games).filter((n) => n > 0).length, all: Object.keys(TRO_CHOI).length }, { name: 'Nhà và tiệm', have: r.nha.length, all: NHA_DAT.length },
-  { name: 'Pha lê Mặt Trăng', have: r.phaLe.length, all: PHA_LE.length }, { name: 'Thú cưng', have: r.thu.length, all: THU.length }, { name: 'Nhân vật đã mở', have: HEROES.filter((h) => heroOpen(r, h.id)).length, all: HEROES.length }, { name: 'Giúp người dọc đường', have: Math.min(HIEP_SI, r.helped), all: HIEP_SI },
+  { name: 'Món trong tủ đồ', have: r.tu.co.length, all: TONG_DO }, { name: 'Pha lê Mặt Trăng', have: r.phaLe.length, all: PHA_LE.length }, { name: 'Thú cưng', have: r.thu.length, all: THU.length }, { name: 'Nhân vật đã mở', have: HEROES.filter((h) => heroOpen(r, h.id)).length, all: HEROES.length }, { name: 'Giúp người dọc đường', have: Math.min(HIEP_SI, r.helped), all: HIEP_SI },
 ];
 export const phanTram = (r: RongState) => { const l = tienDo(r); return Math.floor((l.reduce((s, q) => s + q.have / q.all, 0) / l.length) * 100); };
 function run(r: RongState, c: RongCommand, money: { coins: number; spendable: number }): number | null {
@@ -223,6 +229,13 @@ function run(r: RongState, c: RongCommand, money: { coins: number; spendable: nu
       if (!Number.isInteger(c.i) || c.i < 0 || c.i >= NGOC.length || r.ngoc.includes(c.i)) return null;
       r.ngoc.push(c.i);
       return (c.i === RUONG ? RUONG_XU : NGOC_XU) + (r.ngoc.length === NGOC.length ? NGOC_DU : 0);
+    case 'mua-do': { const q = Object.hasOwn(KHO, c.ngan) ? monOf(c.ngan, c.id) : undefined; return !q || !q.gia || r.tu.co.includes(`${c.ngan}:${c.id}`) ? null : buy(q.gia, () => r.tu.co.push(`${c.ngan}:${c.id}`)); }
+    case 'mac-do': {
+      const bo = c.bo && docBo(c.bo);
+      if (bo && !NGAN.every((n) => coDo(r, n, bo[n]))) return null;
+      r.tu.mac = bo; if (bo) r.hero = 'minh';
+      return 0;
+    }
     case 'mua-ve': return buy(VE_TAU, () => {});
     case 'nhat-pha-le':
       if (!Number.isInteger(c.i) || c.i < 0 || c.i >= PHA_LE.length || r.phaLe.includes(c.i)) return null;
@@ -258,6 +271,7 @@ export function restoreRong(raw: unknown): RongState {
   base.thu = list<ThuId>(r.thu, (id) => !!thuOf(id)); if (r.theo && base.thu.includes(r.theo)) base.theo = r.theo;
   if (typeof r.tha === 'number' && r.tha >= 0) base.tha = r.tha;
   base.mang = restoreMang(r.mang);
+  { const t = (r.tu ?? {}) as Partial<RongState['tu']>; base.tu.co = list<string>(t.co, (k) => { if (typeof k !== 'string') return false; const [n, id] = k.split(':') as [Ngan, string]; return Object.hasOwn(KHO, n) && !!monOf(n, id)?.gia; }); const bo = docBo(t.mac); base.tu.mac = bo && NGAN.every((n) => coDo(base, n, bo[n])) ? bo : null; }
   base.phaLe = list<number>(r.phaLe, (i) => Number.isInteger(i) && i >= 0 && i < PHA_LE.length);
   base.ngoc = list<number>(r.ngoc, (i) => Number.isInteger(i) && i >= 0 && i < NGOC.length);
   if (typeof r.hero === 'string' && heroOpen(base, r.hero)) base.hero = r.hero;

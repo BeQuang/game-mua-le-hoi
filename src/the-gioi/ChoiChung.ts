@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { moKenh, type Kenh } from '../core/Kenh';
 import { RACES, heroOf, raceOf } from '../data/rong';
+import { boThanhLook, docBo } from '../data/tu-do';
 import { lookOf, OUTFIT_SAMPLES } from '../data/trang-phuc-mau';
 import { XE, type XeId } from '../data/xe';
 import { Person } from '../entities/Person';
@@ -212,8 +213,8 @@ export class ChoiChung implements TroNho {
       if (jump) Object.assign(f, { x, y, z });
     }
     f.act = text(d.a, 6); f.ride = text(d.r, 40);
-    const look = `${text(d.h, 16)}|${text(d.o, 16)}`;
-    if (look !== f.look) { f.look = look; const h = heroOf(text(d.h, 16)), o = OUTFIT_SAMPLES.some((s) => s.id === d.o) ? String(d.o) : 'ba-ba'; f.person.removeFromParent(); f.person.dispose(); f.person = new Person(h.look ?? lookOf(o)); f.root.add(f.person); }
+    const look = `${text(d.h, 16)}|${text(d.o, 16)}|${JSON.stringify(d.b ?? 0).slice(0, 300)}`, bo = docBo(d.b);
+    if (look !== f.look) { f.look = look; const h = heroOf(text(d.h, 16)), o = OUTFIT_SAMPLES.some((s) => s.id === d.o) ? String(d.o) : 'ba-ba'; f.person.removeFromParent(); f.person.dispose(); f.person = new Person(h.look ?? (bo ? boThanhLook(bo) : lookOf(o))); f.root.add(f.person); }
     const pet = thuOf(text(d.t, 8))?.id;
     if (pet !== f.pet?.spec.id) { f.pet?.root.removeFromParent(); f.pet = pet ? new ConThu(pet) : null; if (f.pet) { f.pet.place(f.x, f.y, f.z); this.group.add(f.pet.root); } }
     const x = arr(d.x), id = text(x[0], 20), tint = /^#[0-9a-f]{6}$/i.test(String(x[1])) ? String(x[1]) : undefined, key = Object.hasOwn(XE, id) ? `${id}${tint ?? ''}` : '';
@@ -237,7 +238,7 @@ export class ChoiChung implements TroNho {
     this.wait = 1 / 12;
     const { player } = this.w.d, b = player.body, x = this.w.driving, q = x?.body, r2 = (v: number) => Math.round(v * 100) / 100, s = this.w.state;
     const p = q ? [r2(q.x), r2(q.y), r2(q.z), r2(q.heading), r2(q.pitch), r2(q.roll), r2(q.steer)] : [r2(b.x), r2(b.y), r2(b.z), r2(b.heading), ...(this.w.vui.sung.on ? [r2(this.w.d.view.pitch)] : [])];
-    const say = { p, a: x ? 'xe' : player.chute ? 'du' : b.swim ? 'boi' : player.riding ? 'dap' : this.w.vui.sung.on ? (this.w.vui.sung.firing ? 'ban' : 'sung') : !b.grounded ? 'nhay' : '', r: this.seat || null, x: x ? [x.id, x.tint] : null, h: s.rong.hero, o: s.outfit, t: s.rong.theo || null }, key = JSON.stringify(say);
+    const say = { p, a: x ? 'xe' : player.chute ? 'du' : b.swim ? 'boi' : player.riding ? 'dap' : this.w.vui.sung.on ? (this.w.vui.sung.firing ? 'ban' : 'sung') : !b.grounded ? 'nhay' : '', r: this.seat || null, x: x ? [x.id, x.tint] : null, h: s.rong.hero, o: s.outfit, b: s.rong.tu.mac, t: s.rong.theo || null }, key = JSON.stringify(say);
     if (key !== this.sent || (this.slow += this.wait) > 2) { this.sent = key; this.slow = 0; this.push(say); }
   }
   update(dt: number, time: number) {
