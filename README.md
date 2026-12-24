@@ -1,0 +1,37 @@
+# Làng Mùa Hội
+
+Game 3D thế giới mở về một ngôi làng Việt Nam, sự kiện thay đổi theo lịch lễ hội thật.
+Hiện tại: **map thử nghiệm** (phiên bản 0.1.0).
+
+## Chạy game
+
+1. Cài [Node.js](https://nodejs.org) bản LTS (cần 20.19 trở lên, hoặc 22.12 trở lên). Kiểm tra bằng `node -v`.
+2. Mở `1-cai-dat.bat` một lần để tải các gói cần thiết.
+3. Mở `2-chay-game.bat` mỗi khi muốn chơi. Trình duyệt sẽ tự mở.
+
+Dùng VS Code thì mở folder này rồi gõ `npm ci`, sau đó `npm run dev`. Sửa mã là game tự cập nhật.
+
+## Điều khiển
+
+| Phím | Tác dụng |
+|---|---|
+| WASD hoặc phím mũi tên | Đi |
+| Shift | Chạy |
+| Space | Nhảy |
+| E | Nói chuyện, tương tác |
+| Kéo chuột, lăn chuột | Xoay, phóng to thu nhỏ |
+| F3 | Bảng kiểm tra và khung va chạm |
+| R | Về điểm xuất phát |
+
+## Trong folder có gì
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `ke-hoach/` | Kế hoạch: ý tưởng, lộ trình, map thử, lịch lễ hội, kỹ thuật |
+| `src/data/map-thu-nghiem.ts` | **Bố cục map**: sửa vị trí nhà, cây, ao, đồi, xu ở đây |
+| `src/data/festivals.ts` | Danh sách lễ hội |
+| `src/entities/Player.ts` | Nhân vật; tốc độ, lực nhảy nằm trong `TUNING` |
+| `src/world/` | Dựng địa hình, nhà, cây |
+| `src/core/` | Phím chuột, máy quay, bộ gộp khối |
+| `src/systems/` | Va chạm, lịch âm dương |
+| `ban-thu-web/index.html` | Bản chơi thử đầu tiên với đủ 12 mùa hội, dùng để tham khảo (cần mạng) |
