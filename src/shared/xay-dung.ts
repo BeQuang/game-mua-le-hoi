@@ -5,6 +5,7 @@ import type { Collision } from './Collision.ts';
 import { bigHeight, field, inVillage, noise, roadGap, toSegment, type Road } from './dia-hinh.ts';
 import { addPlatform } from './san.ts';
 import { CUA } from './hang.ts';
+import { COT, HC, NEM } from './hoi-cho.ts';
 import { BAI, CHUONG, THU_LAC } from './tia-hut.ts';
 import { CAY_GON, LO, NHA_GON, QUAY } from './gon.ts';
 import { SAN_QUA } from './tranh-qua.ts';
@@ -354,6 +355,12 @@ function build(): Layout {
   // Bãi đáp đĩa bay và chuồng thú giữa đồng Miền Tây, cửa chuồng mở về phía bãi đáp.
   { const y = bigHeight(BAI.x, BAI.z); put('bai-dap', BAI.x, BAI.z, 0, { y }); addPlatform({ x: BAI.x, z: BAI.z, w: 9, d: 9, ry: 0, y: y + 0.2, round: true }); put('cot-song', BAI.x - 3, BAI.z - 8, 0.4, { round: 0.9 }); taken.add(BAI.x, BAI.z, 9); taken.add(CHUONG.x, CHUONG.z, CHUONG.r + 3);
     for (let i = 0; i < 20; i++) { const a = ((i + 0.5) / 20) * Math.PI * 2, r = CHUONG.r + 0.6; if (Math.abs(a - Math.PI * 1.5) > 0.3) put('rao-go', CHUONG.x + Math.sin(a) * r, CHUONG.z + Math.cos(a) * r, a, { box: [2.6, 0.2, 1.1] }); } for (const l of THU_LAC) taken.add(l.x, l.z, 2.5); }
+  // Hội Chợ Đêm cạnh Nhà Truyền Thống: cổng phía bắc, sân khấu lô tô phía nam, cột múa lân phía đông, quầy ném vòng phía tây.
+  { const { x: X, z: Z } = HC, y = bigHeight(X, Z); put('cong-hoi-cho', X, Z - 20, 0, { round: 0.01 }); for (const s of [-1, 1]) put('thung-rac', X + s * 4.2, Z - 20, 0, { s: 0.01, round: 0.5 });
+    put('san-khau-lo-to', X, Z + 13, Math.PI, { y, box: [10, 5.4, 5] }); addPlatform({ x: X, z: Z + 13, w: 10, d: 5, ry: 0, y: y + 0.75 }); put('gia-long', X - 1.5, Z + 12.4, Math.PI, { y: y + 0.75, round: 0.9 });
+    put('quay-nem', NEM.x, NEM.z, Math.PI, { y: bigHeight(NEM.x - 3, NEM.z) }); for (const [x, w, d] of [[0.75, 0.6, 4.6], [5, 3.6, 4.8]]) put('thung-rac', NEM.x - x, NEM.z, 0, { s: 0.01, box: [w, 3, d] });
+    put('xe-keo-bong', X + 7, Z - 12, 0.5, { round: 1 }); put('loc-do', COT[12].x + 1.1, COT[12].z + 1.1, 0.7, { y: bigHeight(COT[12].x, COT[12].z) + 1.6, round: 0.2 }); for (const c of COT) put('thung-rac', c.x, c.z, 0, { s: 0.01, round: 0.35 });
+    for (let i = 0; i < 4; i++) put('day-den-long', X - 9 + i * 6, Z - 8, HALF_PI, { s: 1 }); for (let i = 0; i < 3; i++) for (const s of [-1, 1]) put('day-den-long', X + s * 6, Z - 3 + i * 6.4 - 1, 0, { s: 0.95 }); taken.add(X, Z, HC.r); }
   // Miệng Hang Sơn Rồng ở Rừng Tháp Cổ.
   big('mieng-hang', CUA.x, CUA.z, CUA.ry, 18, 8, 8, { y: bigHeight(CUA.x, CUA.z) - 0.3, box: [18, 8, 6] }); taken.add(CUA.x, CUA.z + 6, 7);
   // Sân Gôn Cánh Cò: nhà câu lạc bộ, bảng ở chỗ phát, cây trồng hai bên đường bóng.
