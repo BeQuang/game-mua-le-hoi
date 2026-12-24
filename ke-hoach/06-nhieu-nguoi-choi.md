@@ -24,8 +24,8 @@
 
 ## Việc cần sửa trong map thử nghiệm
 
-- [ ] Độ cao mặt đất, va chạm và luật di chuyển đang gắn với phần vẽ: chuyển sang `src/shared/`
-- [ ] Nhiệm vụ nhặt xu đang nằm trong `main.ts`: tách thành trạng thái và lệnh
+- [x] Độ cao mặt đất, va chạm và luật di chuyển nằm trong `src/shared/`
+- [x] Nhiệm vụ là trạng thái và lệnh trong `src/shared/game.ts`
 - [ ] Nhân vật khác: hiển thị và làm mượt chuyển động theo dữ liệu nhận từ mạng
 
 ## Việc chỉ phát sinh khi có mạng

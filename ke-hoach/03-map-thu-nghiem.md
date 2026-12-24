@@ -40,6 +40,6 @@ Ghi điểm từ 1 đến 5 và một câu lý do.
 
 ## Sửa nhanh
 
-- Tốc độ, lực nhảy, độ dốc: `TUNING` trong `src/entities/Player.ts`
+- Tốc độ, lực nhảy, độ dốc: `TUNING` trong `src/shared/movement.ts`
 - Vị trí nhà, cây, đồi, ao: `src/data/map-thu-nghiem.ts`
 - Khoảng cách máy quay: `distance` trong `src/core/FollowCamera.ts`

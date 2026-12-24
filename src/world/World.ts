@@ -1,11 +1,9 @@
 import * as T from 'three';
 import { Builder } from '../core/Builder';
-import { Collision } from '../systems/Collision';
+import { Collision } from '../shared/Collision';
+import { floorHeight, groundHeight } from '../shared/terrain';
 import type { MapData } from '../data/map-thu-nghiem';
 import { TREE_RADIUS, dinhLang, house, tree } from './props';
-
-const smooth = T.MathUtils.smoothstep;
-const lerp = T.MathUtils.lerp;
 
 /** Dựng địa hình, nước, công trình và cây từ dữ liệu map. */
 export class World {
@@ -21,20 +19,20 @@ export class World {
     this.buildings();
   }
 
-  /** Độ cao mặt đất tự nhiên. */
-  height(x: number, z: number): number {
-    const m = this.map;
-    let y = m.groundY;
-    for (const h of m.hills) y += h.h * Math.exp(-(((x - h.x) ** 2 + (z - h.z) ** 2) / h.w ** 2));
-    const edge = m.radius + Math.sin(Math.atan2(z, x) * 5) * 2;
-    y = lerp(y, -4, smooth(Math.hypot(x, z), edge - 9, edge + 5));
-    return lerp(-0.9, y, smooth(Math.hypot(x - m.pond.x, z - m.pond.z), m.pond.r * 0.55, m.pond.r + 1));
-  }
+  height(x: number, z: number) { return groundHeight(this.map, x, z); }
+  floor(x: number, z: number) { return floorHeight(this.map, x, z); }
 
-  /** Mặt đứng được: thêm phần nền sân đình. */
-  floor(x: number, z: number): number {
-    const y = this.height(x, z);
-    return Math.hypot(x, z) < this.map.plazaRadius ? Math.max(y, this.map.groundY + 0.1) : y;
+  /** Khung dây để xem vùng va chạm (F3). */
+  debugLines(): T.Group {
+    const g = new T.Group(), mat = new T.LineBasicMaterial({ color: '#ff00aa' });
+    const add = (geo: T.BufferGeometry, x: number, y: number, z: number) => {
+      const l = new T.LineSegments(new T.EdgesGeometry(geo), mat);
+      l.position.set(x, y, z);
+      g.add(l);
+    };
+    for (const b of this.collision.boxes) add(new T.BoxGeometry(b.x1 - b.x0, 4, b.z1 - b.z0), (b.x0 + b.x1) / 2, 2.6, (b.z0 + b.z1) / 2);
+    for (const c of this.collision.circles) add(new T.CylinderGeometry(c.r, c.r, 3, 10), c.x, this.height(c.x, c.z) + 1.5, c.z);
+    return g;
   }
 
   update(time: number) {

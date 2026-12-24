@@ -6,6 +6,8 @@
  */
 export type TreeKind = 'cay' | 'dua' | 'tre';
 
+export interface Spot { x: number; z: number }
+
 export interface MapData {
   name: string;
   radius: number;
@@ -18,8 +20,13 @@ export interface MapData {
   dinh: { x: number; z: number; ry: number };
   houses: { x: number; z: number; ry: number; wall: string }[];
   trees: { kind: TreeKind; x: number; z: number; s: number }[];
-  npc: { name: string; x: number; z: number; lines: string[]; done: string[] };
   coins: [number, number][];
+  /** Đồ dùng và trang trí mùa Tết. */
+  tet: {
+    pot: Spot; table: Spot; wood: Spot; jar: Spot; stall: Spot & { ry: number }; pole: Spot; chicken: Spot;
+    leaves: [number, number][];
+    blossoms: { kind: 'dao' | 'mai'; x: number; z: number; s: number }[];
+  };
 }
 
 export const MAP_THU_NGHIEM: MapData = {
@@ -47,12 +54,19 @@ export const MAP_THU_NGHIEM: MapData = {
     { kind: 'tre', x: 21, z: -24, s: 1 }, { kind: 'tre', x: 26, z: -20, s: 1.1 },
     { kind: 'tre', x: 17, z: -29, s: 0.9 },
   ],
-  npc: {
-    name: 'Trưởng làng',
-    x: 3.5,
-    z: 3,
-    lines: ['Chào cháu! Đây là map thử nghiệm của làng.', 'Cháu nhặt giúp ông 5 đồng xu: một đồng trên đồi, một đồng dưới ao, còn lại quanh làng.'],
-    done: ['Đủ 5 đồng rồi! Vậy là đi lại, leo dốc, lội nước và nhặt đồ đều chạy tốt.'],
+  coins: [[-25, -21], [20, 20], [-11, 17], [28, -15], [0, -11], [-30, -8], [30, 6], [4, 26], [-18, 21], [-20, -12], [11, -24], [-3, 36]],
+  tet: {
+    pot: { x: 0, z: -3 },
+    table: { x: -4.5, z: -4.5 },
+    wood: { x: -14, z: -3 },
+    jar: { x: 12.5, z: 6.5 },
+    stall: { x: -6.2, z: 4.6, ry: 2.2 },
+    pole: { x: 5.6, z: -5.6 },
+    chicken: { x: -18, z: 14 },
+    leaves: [[18, -17], [23, -16], [20.5, -20.5], [27, -23], [13, -19], [22, -27]],
+    blossoms: [
+      { kind: 'dao', x: -9.5, z: -7.5, s: 1 }, { kind: 'dao', x: 8.8, z: 9, s: 1.1 }, { kind: 'dao', x: -10, z: -15.5, s: 1.2 },
+      { kind: 'mai', x: 9.8, z: -7.5, s: 1 }, { kind: 'mai', x: -9.2, z: 10.5, s: 1.1 }, { kind: 'mai', x: 10, z: -15, s: 1.2 },
+    ],
   },
-  coins: [[-25, -21], [20, 20], [-11, 17], [28, -15], [0, -11]],
 };

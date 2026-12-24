@@ -1,124 +1,313 @@
 import * as T from 'three';
 import { FollowCamera } from './core/FollowCamera';
 import { Input } from './core/Input';
+import { Sound } from './core/Sound';
 import { FESTIVALS } from './data/festivals';
-import { MAP_THU_NGHIEM as MAP } from './data/map-thu-nghiem';
+import { MAP_THU_NGHIEM as MAP, type Spot } from './data/map-thu-nghiem';
+import { GATHER, MEAT_PRICE, TALK, VILLAGERS, type NpcId } from './data/tet';
+import { lookOf } from './data/trang-phuc-mau';
+import { Chicken } from './entities/Chicken';
 import { Person } from './entities/Person';
 import { Player } from './entities/Player';
+import { apply, boiling, has, riddleOf, tick, type Command, type PlayerState } from './shared/game';
 import { daysBetween } from './systems/calendar';
+import { load, save } from './systems/save';
+import { UI } from './ui';
+import { Effects } from './world/Effects';
+import { Sky } from './world/Sky';
+import { TetDecor } from './world/tet';
 import { World } from './world/World';
 import { coin } from './world/props';
 
-const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
-const canvas = $<HTMLCanvasElement>('c');
-
 // ----- Khung cảnh -----
-const renderer = new T.WebGLRenderer({ canvas, antialias: true });
+const sound = new Sound();
+const ui = new UI({ interact: () => interact(), mute: () => toggleSound() });
+const renderer = new T.WebGLRenderer({ canvas: ui.canvas, antialias: true });
 renderer.shadowMap.enabled = true;
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
 const scene = new T.Scene();
-scene.background = new T.Color('#a9d9ec');
-scene.fog = new T.Fog('#a9d9ec', 60, 190);
-const sun = new T.DirectionalLight('#fff0cf', 2.7);
-const SUN_OFFSET = new T.Vector3(35, 60, 30);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 150 });
-sun.shadow.bias = -0.0007;
-sun.shadow.normalBias = 0.06;
-scene.add(new T.HemisphereLight('#e4f5ff', '#8a8f55', 1.5), sun, sun.target);
-
+const sky = new Sky(scene, MAP.groundY);
 const world = new World(MAP);
-const input = new Input(canvas);
-const player = new Player(world);
+const decor = new TetDecor(MAP, (x, z) => world.height(x, z), world.collision);
+const effects = new Effects(MAP.tet.pot, MAP.groundY + 0.1);
+effects.onBoom = () => sound.boom();
+const input = new Input(ui.canvas);
 const view = new FollowCamera();
-const npc = new Person({ top: '#14532d', bottom: '#ffffff', hat: 'khan', beard: true, aoDai: true });
-npc.position.set(MAP.npc.x, world.floor(MAP.npc.x, MAP.npc.z), MAP.npc.z);
-world.collision.addCircle(MAP.npc.x, MAP.npc.z, 0.45);
-const debugLines = world.collision.debugLines((x, z) => world.height(x, z));
-debugLines.visible = false;
-scene.add(world.group, player.body, npc, debugLines);
 
-// ----- Nhiệm vụ thử: nhặt xu -----
-let state: 'moi' | 'dang-lam' | 'du' | 'xong' = 'moi';
-let coins: { mesh: T.Mesh; x: number; z: number }[] = [];
-const total = MAP.coins.length;
-const TASK = {
-  moi: () => 'Nói chuyện với trưởng làng',
-  'dang-lam': () => `Nhặt xu: ${total - coins.length}/${total}`,
-  du: () => 'Đủ xu rồi, về báo trưởng làng',
-  xong: () => 'Hoàn thành bài thử. Nói chuyện lần nữa để chơi lại',
+const state: PlayerState = load();
+const player = new Player(world, lookOf(state.outfit));
+const chicken = new Chicken(MAP.tet.chicken, world);
+
+const villagers = VILLAGERS.map((v) => {
+  const look = lookOf(v.outfit), person = new Person({ ...look, top: v.top ?? look.top, beard: v.beard });
+  const circle = world.collision.addCircle(v.x, v.z, 0.45);
+  const me = { ...v, person, circle, home: { x: v.x, z: v.z } };
+  return me;
+});
+type Villager = (typeof villagers)[number];
+const who = (id: NpcId) => villagers.find((v) => v.id === id)!;
+
+// Hai đứa nhỏ chạy vòng quanh cây nêu.
+const kids = ['#ffb02e', '#4dabf7'].map((top) => { const k = new Person({ top, bottom: '#3b2f4a' }); k.scale.setScalar(0.62); return k; });
+
+const coins = MAP.coins.map(([x, z], i) => ({ id: `xu-${i}`, x, z, mesh: coin() }));
+const markers = Array.from({ length: 8 }, () => {
+  const m = new T.Mesh(new T.ConeGeometry(0.24, 0.5, 4).rotateX(Math.PI), new T.MeshBasicMaterial({ color: '#ffd23f' }));
+  m.visible = false;
+  return m;
+});
+const arrow = new T.Mesh(new T.ConeGeometry(0.2, 0.55, 3).rotateX(Math.PI / 2).scale(1, 0.25, 1), new T.MeshBasicMaterial({ color: '#ffd23f' }));
+const carried = { cui: new T.Mesh(new T.CylinderGeometry(0.1, 0.1, 0.9, 7).rotateZ(Math.PI / 2), new T.MeshLambertMaterial({ color: '#7b5030' })), nuoc: new T.Mesh(new T.CylinderGeometry(0.2, 0.15, 0.3, 9), new T.MeshLambertMaterial({ color: '#b08a52' })) };
+for (const m of Object.values(carried)) { m.position.set(0, 1, 0.48); player.root.add(m); }
+
+const debugLines = world.debugLines();
+debugLines.visible = false;
+scene.add(sky.group, world.group, decor.group, effects.group, player.root, chicken, arrow, debugLines, ...villagers.map((v) => v.person), ...kids, ...coins.map((c) => c.mesh), ...markers);
+
+// ----- Trạng thái chơi -----
+const today = new Date();
+const tet = FESTIVALS.find((f) => f.id === 'tet')!.next(today), daysToTet = daysBetween(today, tet);
+const soon = FESTIVALS.map((f) => ({ name: f.name, left: daysBetween(today, f.next(today)) })).sort((a, b) => a.left - b.left)[0];
+ui.season(`${daysToTet ? `Tết: còn ${daysToTet} ngày` : 'Mùng 1 Tết'}${soon.name.startsWith('Tết Ng') ? '' : ` · ${soon.name}: ${soon.left ? `còn ${soon.left} ngày` : 'hôm nay'}`}`);
+
+const TASK: Record<PlayerState['step'], string> = {
+  'gap-ong': 'Nói chuyện với trưởng làng',
+  'nguyen-lieu': 'Xin nguyên liệu gói bánh chưng',
+  'goi-banh': 'Ra bàn gói bánh trong sân đình',
+  'canh-lua': 'Canh nồi bánh: giữ lửa và châm nước',
+  'giao-thua': 'Bánh chín rồi, báo trưởng làng',
+  xong: 'Đi chơi Tết, sắm áo mới, hoặc nấu thêm nồi nữa',
 };
-const refreshTask = () => { $('task').textContent = TASK[state](); };
-function startQuest() {
-  state = 'dang-lam';
-  coins = MAP.coins.map(([x, z]) => { const mesh = coin(); scene.add(mesh); return { mesh, x, z }; });
-  refreshTask();
+
+/** Cửa duy nhất để đổi trạng thái: chạy lệnh, lưu lại, vẽ lại. */
+function send(c: Command): boolean {
+  const ok = apply(state, c);
+  if (ok || c.type === 'goi') changed();
+  return ok;
 }
+function changed() {
+  save(state);
+  ui.progress(state, state.chicken === 'dang-bat' ? 'Bắt con gà trống giúp anh Hải' : TASK[state.step]);
+  decor.sync(state.picked, ['giao-thua', 'xong'].includes(state.step));
+  for (const c of coins) c.mesh.visible = !state.picked.includes(c.id);
+  sky.target = state.step === 'goi-banh' ? 0.45 : ['canh-lua', 'giao-thua', 'xong'].includes(state.step) ? 1 : 0;
+  const party = state.step === 'giao-thua' || state.step === 'xong';
+  for (const v of villagers) {
+    const at = party ? GATHER[v.id] : undefined;
+    v.x = v.circle.x = at?.[0] ?? v.home.x;
+    v.z = v.circle.z = at?.[1] ?? v.home.z;
+    v.person.position.set(v.x, world.floor(v.x, v.z), v.z);
+  }
+}
+changed();
+sky.night = sky.target;
+
+function toggleSound() { sound.toggle(); ui.muted(sound.muted); }
+ui.muted(sound.muted);
+ui.onTalkLine = () => sound.talk();
+for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => sound.unlock());
 
 // ----- Hội thoại -----
-let talk: { lines: string[]; i: number; end: () => void } | null = null;
-const showLine = () => { $('say').textContent = talk!.lines[talk!.i]; };
-function nextLine() {
-  if (!talk) return;
-  if (++talk.i < talk.lines.length) return showLine();
-  const { end } = talk;
-  talk = null;
-  $('talk').hidden = true;
-  canvas.focus();
-  end();
+function talkTo(v: Villager) {
+  const s = state, say = (lines: string[], end?: () => void) => ui.say(v.name, lines, end);
+  const got = (text: string) => { sound.good(); ui.toast(text); if (state.step === 'goi-banh') setTimeout(() => ui.toast('Đủ nguyên liệu rồi! Ra bàn gói bánh trong sân đình.'), 1600); };
+  const idle = () => say(TALK.idle[v.id]);
+  if (v.id === 'truong-lang') {
+    if (s.step === 'gap-ong') return say(TALK.start(daysToTet), () => send({ type: 'bat-dau' }));
+    if (s.step === 'nguyen-lieu') return say(TALK.gathering);
+    if (s.step === 'goi-banh') return say(TALK.toTable);
+    if (s.step === 'canh-lua') return say(TALK.boiling);
+    if (s.step === 'giao-thua') return say(TALK.done, startCountdown);
+    return ui.say(v.name, TALK.after, undefined, [
+      { text: 'Nấu thêm nồi nữa', act: () => { send({ type: 'choi-lai' }); effects.stop(); chicken.goHome(); } },
+      { text: 'Cháu đi chơi đã', act: () => {} },
+    ]);
+  }
+  if (v.id === 'ban') return openShop();
+  if (s.step !== 'nguyen-lieu') return idle();
+  if (v.id === 'tham') {
+    if (has(s, 'gao-nep')) return idle();
+    const r = riddleOf(s);
+    return ui.say(v.name, [...TALK.tham, r.ask], undefined, r.options.map((text, option) => ({
+      text,
+      act: () => { if (send({ type: 'tra-loi', option })) { say(TALK.thamRight); got('Nhận gạo nếp'); } else { sound.bad(); say(TALK.thamWrong); } },
+    })));
+  }
+  if (v.id === 'hai') {
+    if (s.chicken === 'chua') return say(TALK.hai, () => { send({ type: 'nhan-bat-ga' }); sound.cluck(); });
+    if (s.chicken === 'dang-bat') return say(TALK.haiWait);
+    if (!has(s, 'dau-xanh')) return say(TALK.haiDone, () => { if (send({ type: 'nhan-dau' })) got('Nhận đậu xanh'); });
+    return idle();
+  }
+  if (has(s, 'thit')) return idle();
+  if (s.coins < MEAT_PRICE) return say(TALK.utPoor);
+  ui.say(v.name, TALK.ut, undefined, [
+    { text: `Mua, trả ${MEAT_PRICE} xu`, act: () => { if (send({ type: 'mua-thit' })) { say(TALK.utDone); got('Nhận thịt heo'); } } },
+    { text: 'Để sau', act: () => {} },
+  ]);
 }
-function talkToNpc() {
-  const lines = state === 'dang-lam' ? [`Còn ${coins.length} đồng nữa, cố lên cháu!`] : state === 'du' ? MAP.npc.done : MAP.npc.lines;
-  const end = state === 'dang-lam' ? () => {} : state === 'du' ? () => { state = 'xong'; refreshTask(); } : startQuest;
-  talk = { lines, i: 0, end };
-  $('who').textContent = MAP.npc.name;
-  $('talk').hidden = false;
-  showLine();
-}
-const nearNpc = () => Math.hypot(player.pos.x - MAP.npc.x, player.pos.z - MAP.npc.z) < 3;
-const interact = () => { if (talk) nextLine(); else if (nearNpc()) talkToNpc(); };
-$('hint').textContent = `E · Nói chuyện với ${MAP.npc.name.toLowerCase()}`;
-$('hint').onclick = interact;
-$('next').onclick = nextLine;
 
-// ----- Mùa lễ hội sắp tới -----
-const today = new Date();
-const soon = FESTIVALS.map((f) => ({ name: f.name, date: f.next(today) })).sort((a, b) => a.date.getTime() - b.date.getTime())[0];
-const left = daysBetween(today, soon.date);
-$('season').textContent = `Lễ hội tới: ${soon.name}, ${soon.date.toLocaleDateString('vi-VN')} (${left ? `còn ${left} ngày` : 'hôm nay'})`;
-refreshTask();
+function openShop() {
+  ui.openShop(state, (outfit, owned) => {
+    if (send(owned ? { type: 'mac-ao', outfit } : { type: 'mua-ao', outfit })) { player.wear(lookOf(outfit)); sound.good(); }
+    openShop();
+  });
+}
+
+function openWrap() {
+  ui.openWrap(state, (layer) => {
+    if (send({ type: 'goi', layer })) {
+      sound.coin();
+      ui.wrap(state);
+      if (state.step === 'canh-lua') { ui.closeWrap(); sound.good(); ui.toast('Bánh vuông vức! Bắc nồi lên, giữ lửa trong vạch xanh nhé.'); }
+    } else { sound.bad(); ui.wrap(state, layer); }
+  });
+}
+
+// ----- Giao thừa -----
+/** Số giây còn lại của cảnh đếm ngược và pháo hoa; null là không có cảnh nào. */
+let midnight: number | null = null;
+function startCountdown() {
+  midnight = 0;
+  player.body.x = 0;
+  player.body.z = 6.5;
+  player.body.y = world.floor(0, 6.5);
+  player.body.heading = Math.PI;
+  view.yaw = 0;
+  view.pitch = 0.1;
+  view.distance = 9;
+}
+function playMidnight(dt: number) {
+  if (midnight === null) return;
+  const before = midnight, t = (midnight += dt), at = (k: number) => before < k && t >= k;
+  for (let k = 0; k < 5; k++) if (at(k + 0.01)) { ui.big(String(5 - k)); sound.tickTock(); }
+  if (at(5)) { ui.big(`Chúc mừng năm mới ${tet.getFullYear()}`); sound.win(); effects.fireworks(24); send({ type: 'don-giao-thua' }); }
+  if (at(10)) { ui.big(''); }
+  if (at(17)) { midnight = null; ui.result(state); sound.good(); }
+}
+
+// ----- Tương tác -----
+interface Thing extends Spot { label: string; reach: number; act: () => void }
+const near = (s: Spot) => Math.hypot(player.pos.x - s.x, player.pos.z - s.z);
+function things(): Thing[] {
+  const list: Thing[] = villagers.map((v) => ({ x: v.x, z: v.z, reach: 2.6, label: v.id === 'ban' ? 'Xem sạp vải của chị Ban' : `Nói chuyện với ${v.name}`, act: () => talkTo(v) }));
+  const t = MAP.tet;
+  if (state.step === 'goi-banh') list.push({ ...t.table, reach: 2.8, label: 'Gói bánh', act: openWrap });
+  if (state.step === 'nguyen-lieu' && !has(state, 'la-dong')) t.leaves.forEach(([x, z], i) => {
+    const id = `la-${i}`;
+    if (!state.picked.includes(id)) list.push({ x, z, reach: 1.9, label: 'Hái lá dong', act: () => { if (send({ type: 'hai-la', id })) { sound.coin(); if (has(state, 'la-dong')) ui.toast('Đủ lá dong rồi!'); } } });
+  });
+  if (state.step === 'canh-lua') {
+    const c = state.boil.carry;
+    if (c) list.push({ ...t.pot, reach: 2.7, label: c.kind === 'cui' ? 'Thêm củi' : 'Châm nước', act: () => { if (send({ type: 'cham-noi' })) { if (c.kind === 'cui') sound.wood(); else sound.pour(); } } });
+    if (c?.kind !== 'cui' || c.count < 2) list.push({ ...t.wood, reach: 2.5, label: 'Ôm củi', act: () => { if (send({ type: 'lay-cui' })) sound.wood(); } });
+    if (c?.kind !== 'nuoc') list.push({ ...t.jar, reach: 2.3, label: 'Múc nước', act: () => { if (send({ type: 'lay-nuoc' })) sound.pour(); } });
+  }
+  return list;
+}
+const nearest = () => things().filter((t) => near(t) < t.reach).sort((a, b) => near(a) - near(b))[0];
+function interact() {
+  sound.unlock();
+  if (ui.talking) ui.next();
+  else if (!ui.busy && midnight === null) nearest()?.act();
+}
+
+/** Những nơi cần tới, để đặt mũi tên chỉ đường. */
+function targets(): (Spot & { y: number })[] {
+  const s = state, t = MAP.tet, list: (Spot & { y: number })[] = [];
+  const npc = (id: NpcId) => list.push({ x: who(id).x, z: who(id).z, y: 2.75 });
+  const at = (p: Spot, y = 2.2) => list.push({ x: p.x, z: p.z, y });
+  if (s.step === 'gap-ong' || s.step === 'giao-thua') npc('truong-lang');
+  if (s.step === 'goi-banh') at(t.table);
+  if (s.step === 'canh-lua') {
+    if (s.boil.carry) at(t.pot, 2.7); else if (s.boil.water < 45 && s.boil.water < s.boil.fire) at(t.jar); else if (s.boil.fire < 48) at(t.wood, 2.4); else if (s.boil.water < 45) at(t.jar);
+  }
+  if (s.step === 'nguyen-lieu') {
+    if (s.chicken === 'dang-bat') return [{ x: chicken.position.x, z: chicken.position.z, y: 1.7 }];
+    if (!has(s, 'gao-nep')) npc('tham');
+    if (!has(s, 'dau-xanh')) npc('hai');
+    if (!has(s, 'thit') && s.coins >= MEAT_PRICE) npc('ut');
+    if (!has(s, 'la-dong')) { const l = t.leaves.filter((_, i) => !s.picked.includes(`la-${i}`)).map(([x, z]) => ({ x, z })).sort((a, b) => near(a) - near(b)); if (l[0]) at(l[0], 1.9); }
+    if (!list.length) for (const c of coins) if (c.mesh.visible && list.length < 3) at(c, 2);
+  }
+  return list;
+}
 
 // ----- Vòng lặp -----
-let time = 0, fps = 60;
+let time = 0, fps = 60, showDebug = false;
 function update(dt: number) {
   time += dt;
   if (input.hit('KeyE')) interact();
-  if (input.hit('KeyR')) player.reset();
-  if (input.hit('F3')) { debugLines.visible = !debugLines.visible; $('debug').hidden = !debugLines.visible; }
-  player.update(dt, input, view.yaw, talk !== null);
+  if (input.hit('KeyM')) toggleSound();
+  if (input.hit('KeyR') && !ui.busy && midnight === null) player.reset();
+  if (input.hit('F3')) { showDebug = !showDebug; debugLines.visible = showDebug; ui.debug(showDebug ? '' : null); }
+  for (let n = 1; n <= 5; n++) if (input.hit(`Digit${n}`)) ui.digit(n);
+  playMidnight(dt);
+
+  const locked = ui.busy || midnight !== null;
+  player.update(dt, input, view.yaw, locked);
+  if (!ui.busy && tick(state, dt)) { changed(); sound.win(); ui.toast('Bánh chín rồi! Báo trưởng làng đón giao thừa.'); }
   world.update(time);
   view.update(dt, player.pos, input, world);
-  if (state === 'moi' || state === 'du') npc.wave(time); else npc.pose(0, 0);
-  if (nearNpc()) npc.rotation.y = Math.atan2(player.pos.x - MAP.npc.x, player.pos.z - MAP.npc.z);
-  for (const c of [...coins]) {
-    c.mesh.position.set(c.x, world.floor(c.x, c.z) + 1 + Math.sin(time * 2.5) * 0.12, c.z);
-    c.mesh.rotation.y = time * 2;
-    if (Math.hypot(player.pos.x - c.x, player.pos.z - c.z) < 1.2) {
-      scene.remove(c.mesh);
-      c.mesh.geometry.dispose();
-      coins.splice(coins.indexOf(c), 1);
-      if (!coins.length) state = 'du';
-      refreshTask();
-    }
+  sky.update(dt, player.pos);
+  sky.syncFog(scene);
+  decor.update(time, sky.night);
+  const cooking = state.step === 'canh-lua', fire = cooking ? state.boil.fire / 100 : 0;
+  effects.update(dt, time, player.pos, fire, cooking && boiling(state.boil), state.step === 'xong', sky.night);
+  sound.update(fire, state.step === 'xong');
+
+  // Dân làng: vẫy tay nếu đang cần gặp, quay mặt về người chơi khi lại gần, xem pháo hoa lúc giao thừa.
+  const goals = targets();
+  for (const v of villagers) {
+    const wanted = goals.some((g) => g.x === v.x && g.z === v.z), d = near(v);
+    v.person.pose(0, 0);
+    if (wanted && d > 3) v.person.wave(time);
+    const face = midnight !== null || (state.step === 'xong' && d > 3) ? Math.PI : d < 9 ? Math.atan2(player.pos.x - v.x, player.pos.z - v.z) : Math.atan2(-v.x, -v.z);
+    const turn = face - v.person.rotation.y;
+    v.person.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-6 * dt));
   }
-  sun.target.position.copy(player.pos);
-  sun.position.copy(player.pos).add(SUN_OFFSET);
-  $('hint').hidden = talk !== null || !nearNpc();
-  if (debugLines.visible) {
+  kids.forEach((k, i) => {
+    const a = time * 1.5 + i * 2.1, p = MAP.tet.pole, x = p.x + Math.sin(a) * 1.7, z = p.z + Math.cos(a) * 1.7;
+    k.position.set(x, world.floor(x, z), z);
+    k.rotation.y = a + Math.PI / 2;
+    k.pose(time * 10, 0.7);
+  });
+  chicken.update(dt, player.pos, state.chicken === 'dang-bat' && !locked);
+  if (state.chicken === 'dang-bat' && !locked && chicken.distanceTo(player.pos) < 1.15 && send({ type: 'bat-ga' })) {
+    chicken.goHome();
+    sound.cluck();
+    ui.toast('Bắt được rồi! Quay lại gặp anh Hải.');
+  }
+
+  for (const c of coins) {
+    if (!c.mesh.visible) continue;
+    c.mesh.position.set(c.x, Math.max(world.floor(c.x, c.z), -0.4) + 1 + Math.sin(time * 2.5 + c.x) * 0.12, c.z);
+    c.mesh.rotation.y = time * 2;
+    if (near(c) < 1.2 && send({ type: 'nhat-xu', id: c.id })) { sound.coin(); ui.toast('+1 xu'); }
+  }
+  markers.forEach((m, i) => {
+    const g = goals[i];
+    m.visible = !!g && midnight === null;
+    if (g) { m.position.set(g.x, world.floor(g.x, g.z) + g.y + Math.sin(time * 4) * 0.12, g.z); m.rotation.y = time * 2; }
+  });
+  const goal = [...goals].sort((a, b) => near(a) - near(b))[0];
+  arrow.visible = !!goal && near(goal) > 4 && !locked;
+  if (goal) {
+    const a = Math.atan2(goal.x - player.pos.x, goal.z - player.pos.z);
+    arrow.position.set(player.pos.x + Math.sin(a) * 1.3, player.pos.y + 0.18, player.pos.z + Math.cos(a) * 1.3);
+    arrow.rotation.y = a;
+  }
+  const carry = state.step === 'canh-lua' ? state.boil.carry?.kind : undefined;
+  carried.cui.visible = carry === 'cui';
+  carried.nuoc.visible = carry === 'nuoc';
+
+  const thing = locked ? undefined : nearest();
+  ui.hint(thing ? `E · ${thing.label}` : null);
+  ui.frame(dt, state);
+  if (showDebug) {
     const p = player.pos, i = renderer.info.render;
-    $('debug').textContent = `FPS        ${fps.toFixed(0)}\nVị trí     ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}\nTốc độ     ${player.speed.toFixed(1)} m/s\nChạm đất   ${player.grounded ? 'có' : 'không'}\nLần vẽ     ${i.calls}\nTam giác   ${i.triangles.toLocaleString('vi-VN')}`;
+    ui.debug(`FPS        ${fps.toFixed(0)}\nVị trí     ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}\nTốc độ     ${player.body.speed.toFixed(1)} m/s\nLần vẽ     ${i.calls}\nTam giác   ${i.triangles.toLocaleString('vi-VN')}`);
   }
   input.endFrame();
 }
@@ -141,4 +330,4 @@ renderer.setAnimationLoop((now) => {
 });
 
 // Chỉ có khi phát triển: gõ `game` trong Console để thử nhanh.
-if (import.meta.env.DEV) Object.assign(window, { game: { player, view, world, update, get state() { return state; }, get coins() { return coins; }, stop: () => renderer.setAnimationLoop(null), draw: () => renderer.render(scene, view.camera) } });
+if (import.meta.env.DEV) Object.assign(window, { game: { player, view, world, state, send, chicken, update, things, targets, stop: () => renderer.setAnimationLoop(null), draw: () => renderer.render(scene, view.camera), info: renderer.info } });
