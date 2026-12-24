@@ -207,6 +207,7 @@ export const POIS: Poi[] = [
   { id: 'gon', name: 'Sân Gôn Cánh Cò', x: 356, z: -297, icon: 'nui' },
   { id: 'hang', name: 'Hang Sơn Rồng', x: -275, z: -245, icon: 'nui' },
   { id: 'tia-hut', name: 'Bãi đáp Tí Sao', x: -430, z: -50, icon: 'nui' },
+  { id: 'nha-ma', name: 'Nhà Ma Ông Kẹ', x: -468, z: -83, icon: 'nha' },
   { id: 'ghe-ngo', name: 'Bến ghe ngo', x: 12, z: -37, icon: 'thuyen' },
   { id: 'tau-luon', name: 'Tàu lượn Rồng Lửa', x: -264, z: 229, icon: 'bien' },
   { id: 'te-nuoc', name: 'Công viên Té Nước', x: -288, z: 163, icon: 'bien' },

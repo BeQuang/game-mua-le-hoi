@@ -9,6 +9,9 @@ export class FollowCamera {
   yaw = 0;
   pitch = 0.36;
   distance = 11;
+  /** Dịch máy quay sang phải người chơi bao nhiêu mét, để nhìn được phía trước trong chỗ hẹp. */
+  lech = 0;
+  private vai = 0;
   private actual = 11;
   /** Đang lái thì máy quay tự vòng ra sau xe; kéo chuột thì nhường người chơi một lúc. */
   drive: { heading: number; speed: number; back: number; up: number; tilt: number } | null = null;
@@ -82,6 +85,7 @@ export class FollowCamera {
     const pitch = T.MathUtils.lerp(this.pitch, Math.max(this.pitch, 0.82), this.indoor), far = T.MathUtils.lerp(Math.max(4, wish), Math.min(this.distance, 8.5), this.indoor);
     const dir = new T.Vector3(Math.sin(this.yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(this.yaw) * Math.cos(pitch));
     const eye = target.clone().add(new T.Vector3(0, car ? car.up : world.diving ? 0.9 : 1.7, 0));
+    if (this.lech) { const p = new T.Vector3(), a = new T.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw)); let k = this.lech; while (k > 0.1 && world.blocksView(p.copy(eye).addScaledVector(a, k + 0.2), room)) k -= 0.2; this.vai += (Math.max(0, k) - this.vai) * (1 - Math.exp(-9 * dt)); eye.addScaledVector(a, this.vai); }
     let d = far;
     for (let i = 1; i <= 14; i++) {
       const k = (far * i) / 14, p = eye.clone().addScaledVector(dir, k);

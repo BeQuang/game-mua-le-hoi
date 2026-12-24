@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { VONG, NGHIENG, buocGoong, dai, diemGoong, moiGoong, ray, trenRay, type VanGoong } from '../shared/goong';
 import { CAO_HANG, CUA, DAN, HANG, LONG_SONG, MAT_SONG, NHU, PHONG, cachVach, dayNot, diemDan, luoiHang, nenHang, phongAt, phongOf, tranHang, trongHang } from '../shared/hang';
+import { CAO_MA } from '../shared/nha-ma';
 import type { Thing } from '../village/Village';
 import { soMesh, soloMesh } from '../world/DaiLuc';
 import type { Place, TroNho } from './KhuVui';
@@ -170,7 +171,7 @@ export class HangSonRong implements TroNho {
     if (!this.trong || (this.w.truyen.follow && !this.w.truyen.done && !this.w.truyen.fresh)) return null; const p = this.w.d.player.pos, q = phongAt(p.x, p.z); return `${q ? q.ten : 'Lối đi trong hang'} · nhũ vàng ${this.w.state.rong.nhu.length}/${NHU.length}`;
   }
   update(dt: number, time: number) {
-    const { player, world, ui } = this.w.d, p = player.pos, trong = p.y > CAO_HANG;
+    const { player, world, ui } = this.w.d, p = player.pos, trong = p.y > CAO_HANG && p.y < CAO_MA;
     if (trong !== this.trong) { this.trong = trong; if (trong) this.dung(); world.group.visible = !trong; this.hang.visible = trong; document.body.classList.toggle('space', trong); }
     if (!trong) return;
     if (this.van) { if (!this.van.het) this.chayGoong(dt); } else {

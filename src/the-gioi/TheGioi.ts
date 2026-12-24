@@ -21,6 +21,7 @@ import { NHA_DAT } from '../data/nha';
 import { MOC, NOI_TIENG } from '../data/mang';
 import { thuOf } from '../data/thu-cung';
 import { CAO_HANG } from '../shared/hang';
+import { CAO_MA, NHA_NM } from '../shared/nha-ma';
 import { CAO_VU_TRU } from '../shared/mat-trang';
 import { heroOpen, tuneOf } from '../shared/rong';
 import { HEROES } from '../data/rong';
@@ -416,7 +417,7 @@ export class TheGioi {
   private titles(dt: number) {
     if ((this.regionWait -= dt) > 0) return;
     this.regionWait = 0.5;
-    const p = this.d.player.pos, r = p.y > CAO_HANG ? REGIONS.find((q) => q.id === 'hang') : p.y > CAO_VU_TRU ? REGIONS.find((q) => q.id === 'mat-trang') : regionAt(p.x, p.z), id = r?.id ?? 'khoi';
+    const p = this.d.player.pos, r = p.y > CAO_MA ? regionAt(NHA_NM.x, NHA_NM.z) : p.y > CAO_HANG ? REGIONS.find((q) => q.id === 'hang') : p.y > CAO_VU_TRU ? REGIONS.find((q) => q.id === 'mat-trang') : regionAt(p.x, p.z), id = r?.id ?? 'khoi';
     if (id === this.region) return;
     const first = this.region === '';
     this.region = id;

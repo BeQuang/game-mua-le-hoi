@@ -19,6 +19,7 @@ import { dungDo } from './TronTim';
 import type { TinBida } from './QuanBida';
 import type { BanCo } from './CuopCo';
 import type { BanGhe } from './GheNgo';
+import type { BanMa } from './NhaMaOngKe';
 import { SAN_CO } from '../shared/cuop-co';
 import type { MangBai, TinBai } from './TienLen';
 import type { TheGioi } from './TheGioi';
@@ -36,7 +37,7 @@ interface Friend {
   to: { x: number; y: number; z: number; ry: number; vx: number; vz: number; at: number; pitch: number; roll: number; steer: number };
   pet: ConThu | null; raw: string; ride: string; act: string; shot: number; gun: T.Object3D | null; chat: number; said: string; saidAt: number; emote: number; emoteId: number; emoteAt: number; dare: number; done: number; born: number;
   /** Trốn tìm: lượt đã tham gia, vai, món đồ đang giả. */
-  tron: { n: number; vai: number; do: number }; ru: number; moi: boolean; /** Bóng đá xe: trận đang đá, đội, và gói trạng thái nếu là máy giữ trận. */ san: { n: number; doi: 0 | 1 }; ruSan: number; /** Lượt tranh quà đã rủ. */ ruQua: number; ruBida: number; /** Khu đất tự xây của bạn, dạng chuỗi. */ dat: string; /** Bàn Tiến lên đang ngồi, và lượt rủ cuối đã báo. */ bai: TinBai | null; ruBai: number; /** Trận Cướp Cờ: số trận, đội, số lần ướt, giọt trúng từng máy; và lượt rủ cuối đã báo. */ coTran: { n: number; doi: 0 | 1; ra: number; trung: number[] }; ruCo: number; /** Đua ghe ngo: cuộc nào, giây, quãng đường, giờ về đích, làn; và lượt rủ cuối đã báo. */ gheDua: { n: number; s: number; xong: number; lan: number }; ruGhe: number; bida?: TinBida | null; lop: T.Object3D | null; lopKey: number; troi: string;
+  tron: { n: number; vai: number; do: number }; ru: number; moi: boolean; /** Bóng đá xe: trận đang đá, đội, và gói trạng thái nếu là máy giữ trận. */ san: { n: number; doi: 0 | 1 }; ruSan: number; /** Lượt tranh quà đã rủ. */ ruQua: number; ruBida: number; /** Khu đất tự xây của bạn, dạng chuỗi. */ dat: string; /** Bàn Tiến lên đang ngồi, và lượt rủ cuối đã báo. */ bai: TinBai | null; ruBai: number; /** Trận Cướp Cờ: số trận, đội, số lần ướt, giọt trúng từng máy; và lượt rủ cuối đã báo. */ coTran: { n: number; doi: 0 | 1; ra: number; trung: number[] }; ruCo: number; /** Đua ghe ngo: cuộc nào, giây, quãng đường, giờ về đích, làn; và lượt rủ cuối đã báo. */ gheDua: { n: number; s: number; xong: number; lan: number }; ruGhe: number; /** Trong Nhà Ma: căn số mấy, hướng đèn, đang trốn, đang chạy, các lồng đèn đã lấy. */ nhaMa: { n: number; h: number; den: boolean; nap: boolean; chay: boolean; lay: number }; ruMa: number; bida?: TinBida | null; lop: T.Object3D | null; lopKey: number; troi: string;
 }
 const now0 = () => performance.now() / 1000;
 interface Hunt { n: number; it: string }
@@ -117,6 +118,7 @@ export class ChoiChung implements TroNho {
       { text: 'Rủ cả phòng đua', note: 'Chọn đường đua, mọi người cùng xuất phát', tag: 'Chọn', off: !list.length, act: () => w.picker('Rủ đua ở đâu?', 'Ai nhận lời sẽ được đưa tới vạch xuất phát.', RACES.map((r) => ({ text: r.name, note: r.note, tag: 'Rủ', act: () => { w.closePicker(); this.dare = { n: this.dare.n + 1, race: r.id }; this.push({ d: [this.dare.n, r.id] }); this.go(r.id); } }))) },
       this.hunt.it ? { text: 'Dừng chơi đuổi bắt', tag: 'Dừng', act: () => { this.setHunt({ n: this.hunt.n + 1, it: '' }); w.closePicker(); } } : { text: 'Chơi đuổi bắt', note: 'Một người đuổi, chạm trúng ai thì tới lượt người đó', tag: 'Bắt đầu', off: !list.length, act: () => { this.setHunt({ n: this.hunt.n + 1, it: pick([this.me, ...list.map((f) => f.id)]) }); w.closePicker(); } },
       this.w.vui.tron.ban ? { text: 'Nghỉ trốn tìm', tag: 'Nghỉ', act: () => { this.w.vui.tron.thoat(); this.tronTell(); w.closePicker(); } } : { text: 'Trốn tìm biến hình', note: 'Ở Bãi Rơm: người trốn biến thành đồ vật, người tìm cầm súng nước', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.tronRu(); } },
+      { text: 'Nhà Ma Ông Kẹ', note: 'Chung một căn nhà tối, tìm sáu lồng đèn', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.maRu(); } },
       { text: 'Đua ghe ngo', note: 'Bốn làn, gõ trống giữ nhịp chèo', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.gheRu(); } },
       { text: 'Cướp Cờ súng nước', note: 'Bốn đấu bốn, chung đội đấu với máy', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.coRu(false); } }, { text: 'Cướp Cờ, chia hai đội', note: 'Bạn bè đấu nhau, thiếu người thì máy thế', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.coRu(true); } },
       { text: 'Đánh Tiến lên', note: 'Bốn ghế, thiếu người thì máy ngồi thế', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.getOff(); w.vui.bai.ru(); } },
@@ -250,6 +252,20 @@ export class ChoiChung implements TroNho {
   dats() { return [...this.friends.values()].map((f) => ({ id: f.id, ten: f.name, dat: f.dat })); }
   /** Khu đất vừa đổi thì gửi lại cả bản vẽ, tối đa chưa tới một nghìn ký tự. */
   private datTell() { const k = this.w.state.rong.dat; if (k !== this.datKey) { this.datKey = k; this.push({ dt: k }); } }
+  // ----- Nhà Ma: cùng số nhà thì cùng vách; máy của người rủ giữ lũ ma, mỗi người gửi hướng đèn và lồng đèn mình lấy -----
+  private maTre = 0; private maKey = ''; private maSo = 0; private maCu = '';
+  maRu() { const q = this.w.vui.ma, ids = [this.me, ...this.friends.keys()].slice(0, 8), n = Math.max(q.daChoi, ...[...this.friends.values()].map((f) => f.ruMa)) + 1 + Math.floor(Math.random() * 9); if (!this.me || q.busy || this.w.busyNow) return this.w.d.ui.toast('Đang dở việc khác, xong rồi hãy rủ.'); this.getOff(); q.vao(n, ''); if (q.busy) this.push({ mr: [n, ids] }); }
+  maBan(): BanMa[] { const v = this.w.vui.ma.van; return v ? [...this.friends.values()].filter((f) => f.nhaMa.n === v.n).map((f) => ({ id: f.id, ten: f.name, x: f.x, z: f.z, h: f.nhaMa.h, den: f.nhaMa.den, nap: f.nhaMa.nap, chay: f.nhaMa.chay, lay: f.nhaMa.lay })) : []; }
+  private maTell(dt: number) {
+    if ((this.maTre -= dt) > 0) return; this.maTre = 0.12; const q = this.w.vui.ma, tin = q.tin, key = JSON.stringify(tin); if (key !== this.maKey) { this.maKey = key; this.push({ ma: tin, ...(tin ? {} : { mg: null }) }); }
+    const g = q.goi; if (g && this.maBan().length) this.push({ mg: [q.van!.n, ++this.maSo, g] });
+  }
+  private maHear(f: Friend, d: Record<string, unknown>, name: string) {
+    const c = arr(d.ma), q = this.w.vui.ma; f.nhaMa = { n: num(c[0], 0, 1e9), h: num(c[1], -999, 999), den: c[2] === 1, nap: c[3] === 1, chay: c[4] === 1, lay: Math.round(num(c[5], 0, 63)) };
+    const g = arr(d.mg); if (q.van?.chu === f.id && g[0] === q.van.n) { const k = `${g[0]}.${g[1]}`; if (k !== this.maCu) { this.maCu = k; q.nghe(g[2]); } }
+    const [rn, ids] = arr(d.mr), n = num(rn, 0, 1e9); if (n <= f.ruMa) return; f.ruMa = n; if (n <= q.daChoi || !arr(ids).includes(this.me) || !f.moi || q.busy) return;
+    this.w.d.sound.horn(); this.w.picker(`${name} rủ vào Nhà Ma Ông Kẹ!`, 'Cả nhóm chung một căn nhà, tìm đủ sáu lồng đèn rồi chạy ra.', [{ text: 'Vào nhà ma', note: 'Bạn được đưa tới tận cửa', tag: 'Vào', act: () => { this.w.closePicker(); if (f.nhaMa.n !== n) return this.w.d.ui.toast('Lượt đó xong rồi, đợi lượt sau nhé.'); if (this.w.busyNow) return this.w.d.ui.toast('Đang dở việc khác, xong rồi hãy vào.'); this.getOff(); q.vao(n, f.id); } }, { text: 'Thôi, sợ lắm', tag: 'Thôi', act: () => this.w.closePicker() }]);
+  }
   // ----- Đua ghe ngo: mỗi máy chèo ghe của mình, chỉ gửi giây, quãng đường và giờ về đích -----
   private gheTre = 0; private gheKey = '';
   gheRu() { const q = this.w.vui.ngo, ids = [this.me, ...this.friends.keys()].slice(0, 4), n = Math.max(q.daChoi, ...[...this.friends.values()].map((f) => f.ruGhe)) + 1 + Math.floor(Math.random() * 9); if (!this.me || q.busy || this.w.busyNow) return this.w.d.ui.toast('Đang dở việc khác, xong rồi hãy rủ.'); this.getOff(); q.vao(n, 0, true, -9); if (q.busy) this.push({ gr: [n, ids] }); }
@@ -331,10 +347,10 @@ export class ChoiChung implements TroNho {
       let f = this.friends.get(q.id);
       if (!f) {
         const tag = document.createElement('p'); tag.className = 'nametag'; document.body.append(tag);
-        const x = num(p[0], -960, 960), y = num(p[1], -30, 900), z = num(p[2], -960, 960), ry = num(p[3], -99, 99);
+        const x = num(p[0], -960, 960), y = num(p[1], -30, 2400), z = num(p[2], -960, 960), ry = num(p[3], -99, 99);
         let h = 0; for (const c of q.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
         const root = new T.Group(), person = new Person(lookOf('ba-ba')); root.add(person); this.group.add(root);
-        f = { id: q.id, name, color: COLOR[h % COLOR.length], person, root, look: '', xe: null, xeKey: '', tag, tagText: '', x, y, z, ry, v: 0, way: 'bo', phase: 0, to: { x, y, z, ry, vx: 0, vz: 0, at: 0, pitch: 0, roll: 0, steer: 0 }, pet: null, raw: '', ride: '', act: '', gun: null, shot: num(arr(d.s)[0], 0, 1e9), chat: num(arr(d.c)[0], 0, 1e9), said: '', saidAt: -99, emote: num(arr(d.e)[0], 0, 1e9), emoteId: 0, emoteAt: -99, dare: num(arr(d.d)[0], 0, 1e9), done: num(arr(d.f)[0], 0, 1e9), born: 0, tron: { n: 0, vai: 0, do: 0 }, ru: 0, moi: false, san: { n: 0, doi: 0 }, ruSan: 0, ruQua: 0, ruBida: num(arr(d.bd)[0], 0, 1e9), dat: '', bai: null, coTran: { n: 0, doi: 0, ra: 0, trung: [] }, ruCo: num(arr(d.cr)[0], 0, 1e9), gheDua: { n: 0, s: 0, xong: 0, lan: 0 }, ruGhe: num(arr(d.gr)[0], 0, 1e9), ruBai: num((d.tl as TinBai | undefined)?.n, 0, 1e9), lop: null, lopKey: -1, troi: '' };
+        f = { id: q.id, name, color: COLOR[h % COLOR.length], person, root, look: '', xe: null, xeKey: '', tag, tagText: '', x, y, z, ry, v: 0, way: 'bo', phase: 0, to: { x, y, z, ry, vx: 0, vz: 0, at: 0, pitch: 0, roll: 0, steer: 0 }, pet: null, raw: '', ride: '', act: '', gun: null, shot: num(arr(d.s)[0], 0, 1e9), chat: num(arr(d.c)[0], 0, 1e9), said: '', saidAt: -99, emote: num(arr(d.e)[0], 0, 1e9), emoteId: 0, emoteAt: -99, dare: num(arr(d.d)[0], 0, 1e9), done: num(arr(d.f)[0], 0, 1e9), born: 0, tron: { n: 0, vai: 0, do: 0 }, ru: 0, moi: false, san: { n: 0, doi: 0 }, ruSan: 0, ruQua: 0, ruBida: num(arr(d.bd)[0], 0, 1e9), dat: '', bai: null, coTran: { n: 0, doi: 0, ra: 0, trung: [] }, ruCo: num(arr(d.cr)[0], 0, 1e9), gheDua: { n: 0, s: 0, xong: 0, lan: 0 }, ruGhe: num(arr(d.gr)[0], 0, 1e9), nhaMa: { n: 0, h: 0, den: false, nap: false, chay: false, lay: 0 }, ruMa: num(arr(d.mr)[0], 0, 1e9), ruBai: num((d.tl as TinBai | undefined)?.n, 0, 1e9), lop: null, lopKey: -1, troi: '' };
         tag.style.color = f.color; this.friends.set(q.id, f);
         sound.good(); ui.toast(`${name} vào chơi cùng!`, 3);
       }
@@ -364,12 +380,12 @@ export class ChoiChung implements TroNho {
       f.ruQua = hn;
       if (hn > qua.daChoi && ht < 50 && !qua.busy) { sound.horn(); const at = now0(); this.w.picker(`${f.name} rủ chơi Tranh Quà Noel!`, 'Hứng quà từ xe tuần lộc. Vào trễ một chút cũng được.', [{ text: 'Chơi luôn', note: 'Bạn được đưa tới sân ở Làng Noel', tag: 'Vào', act: () => { this.w.closePicker(); const t = ht + now0() - at; if (t > 65) return this.w.d.ui.toast('Lượt đó sắp hết rồi, đợi lượt sau nhé.'); this.getOff(); qua.vao(hn, true, t); } }, { text: 'Để lần sau', tag: 'Thôi', act: () => this.w.closePicker() }]); }
     }
-    this.bidaHear(f, arr(d.bd), name); this.baiHear(f, d.tl, name); this.coHear(f, d, name); this.gheHear(f, d, name); f.dat = typeof d.dt === 'string' ? d.dt.slice(0, 960) : '';
+    this.bidaHear(f, arr(d.bd), name); this.baiHear(f, d.tl, name); this.coHear(f, d, name); this.gheHear(f, d, name); this.maHear(f, d, name); f.dat = typeof d.dt === 'string' ? d.dt.slice(0, 960) : '';
     f.moi = true;
     const raw = p.join();
     if (raw !== f.raw) {
       f.raw = raw;
-      const x = num(p[0], -960, 960), y = num(p[1], -30, 900), z = num(p[2], -960, 960), now = performance.now() / 1000, gap = Math.max(0.05, now - f.to.at), jump = Math.hypot(x - f.to.x, z - f.to.z) > 60;
+      const x = num(p[0], -960, 960), y = num(p[1], -30, 2400), z = num(p[2], -960, 960), now = performance.now() / 1000, gap = Math.max(0.05, now - f.to.at), jump = Math.hypot(x - f.to.x, z - f.to.z) > 60;
       f.to = { x, y, z, ry: num(p[3], -99, 99), vx: jump || gap > 0.6 ? 0 : (x - f.to.x) / gap, vz: jump || gap > 0.6 ? 0 : (z - f.to.z) / gap, at: now, pitch: num(p[4], -3, 3), roll: num(p[5], -7, 7), steer: num(p[6], -1, 1) };
       if (jump) Object.assign(f, { x, y, z });
     }
@@ -408,7 +424,7 @@ export class ChoiChung implements TroNho {
     if (!this.typing && !this.w.busy && !this.w.vui.playing && this.w.vui.tron.ban?.vai !== 1) for (let i = 0; i < 4; i++) if (input.hit(`Digit${i + 1}`)) this.gesture(i);
     if (!this.line) return;
     if (input.hit('Enter') && !this.typing && !this.w.busy) this.openChat();
-    this.tell(dt); this.hear(); this.chase(dt); this.tron(); this.san(); this.tranhQua(dt); this.bidaTell(); this.datTell(); this.coTell(dt); this.gheTell(dt); this.nhip(dt);
+    this.tell(dt); this.hear(); this.chase(dt); this.tron(); this.san(); this.tranhQua(dt); this.bidaTell(); this.datTell(); this.coTell(dt); this.gheTell(dt); this.maTell(dt); this.nhip(dt);
     const now = performance.now() / 1000, p = player.pos;
     for (const f of this.friends.values()) {
       // Đoán trước một chút theo đà rồi trượt tới, nhờ vậy mạng chậm vẫn mượt.
