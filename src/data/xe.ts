@@ -1,7 +1,7 @@
 import { RUNWAY } from './the-gioi.ts';
 
 /** XE CỘ: thông số lái và chỗ đậu sẵn trong thế giới. Đơn vị mét, giây. Mũi xe hướng +z. */
-export type XeId = 'xe-con' | 'xe-the-thao' | 'xe-jeep' | 'xe-cong-an' | 'taxi' | 'xe-tai' | 'xe-buyt' | 'xe-tay-ga' | 'xich-lo' | 'xe-lam' | 'ca-no' | 'ghe-ba-la' | 'ghe-hang' | 'thuyen-rong' | 'moto-nuoc' | 'may-bay' | 'truc-thang' | 'dieu-luon' | 'xe-cuu-thuong' | 'xe-cuu-hoa' | 'khinh-khi-cau' | 'xe-dia-hinh' | 'xe-truot-tuyet' | 'xe-dien' | 'voi';
+export type XeId = 'xe-con' | 'xe-the-thao' | 'xe-jeep' | 'xe-cong-an' | 'taxi' | 'xe-tai' | 'xe-buyt' | 'xe-tay-ga' | 'xich-lo' | 'xe-lam' | 'ca-no' | 'ghe-ba-la' | 'ghe-hang' | 'thuyen-rong' | 'moto-nuoc' | 'may-bay' | 'truc-thang' | 'dieu-luon' | 'xe-trang' | 'xe-cuu-thuong' | 'xe-cuu-hoa' | 'khinh-khi-cau' | 'xe-dia-hinh' | 'xe-truot-tuyet' | 'xe-dien' | 'voi';
 export type Way = 'bo' | 'nuoc' | 'bay' | 'len-thang' | 'luon';
 export interface XeSpec {
   name: string; way: Way; model: string;
@@ -13,7 +13,7 @@ export interface XeSpec {
   long: number; half: number;
   /** Chỗ ngồi [x, y, z]; bỏ trống là ngồi kín trong xe. */
   seat?: [number, number, number]; pose?: 'ngoi' | 'lai' | 'dung' | 'nam';
-  wheels?: { model: 'banh-xe' | 'banh-to'; at: [number, number, number][] };
+  wheels?: { model: 'banh-xe' | 'banh-to' | 'banh-trang'; at: [number, number, number][] };
   spin?: { model: string; at: [number, number, number]; axis: 'y' | 'z' };
   paint?: string[]; /** Máy quay lùi thêm bao xa. */ view: number;
   /** Tiếng máy: cao độ, 0 là không có máy. */ hum: number;
@@ -31,6 +31,7 @@ export const XE: Record<XeId, XeSpec> = {
   'xe-buyt': { ...CAR, name: 'Xe buýt', model: 'xe-buyt', top: 20, pull: 5.5, turn: 1.2, long: 4.3, half: 1.2, view: 15, wheels: { model: 'banh-to', at: [[1.05, 0.48, 2.9], [-1.05, 0.48, 2.9], [1.05, 0.48, -2.7], [-1.05, 0.48, -2.7]] }, paint: ['#e8882e', '#3fae5a', '#d9483b'], hum: 42 },
   'xe-cuu-thuong': { ...CAR, name: 'Xe cứu thương', model: 'xe-cuu-thuong', top: 30, pull: 10, turn: 1.8, long: 2.5, half: 1, view: 10.5, wheels: { model: 'banh-xe', at: four(0.92, 1.6, -1.55) }, paint: ['#f7f7f4'], hum: 62 },
   'xe-cuu-hoa': { ...CAR, name: 'Xe cứu hoả', model: 'xe-cuu-hoa', top: 26, pull: 7.5, turn: 1.4, long: 3.5, half: 1.15, view: 13.5, wheels: { model: 'banh-to', at: [[1.0, 0.48, 2.25], [-1.0, 0.48, 2.25], [1.0, 0.48, -2.1], [-1.0, 0.48, -2.1]] }, paint: ['#e02a22'], hum: 44 },
+  'xe-trang': { ...CAR, name: 'Xe tự hành mặt trăng', model: 'xe-trang', top: 17, pull: 9, turn: 2.2, rough: 1, long: 1.5, half: 0.95, view: 9, seat: [0.36, 0.56, 0], pose: 'ngoi', wheels: { model: 'banh-trang', at: four(1, 1.12, -1.12, 0.48) }, paint: ['#d9483b'], hum: 40 },
   'xe-dia-hinh': { ...CAR, name: 'Xe địa hình bốn bánh', model: 'xe-dia-hinh', top: 27, pull: 13, turn: 2.4, rough: 1, long: 1.1, half: 0.6, view: 8, seat: [0, 0.42, -0.2], pose: 'lai', wheels: { model: 'banh-to', at: four(0.56, 0.72, -0.66, 0.4) }, paint: ['#e8882e', '#d9483b', '#3f9f6a', '#2f7fd6'], hum: 105 },
   'xe-truot-tuyet': { ...CAR, name: 'Xe trượt tuyết', model: 'xe-truot-tuyet', top: 32, pull: 13, turn: 2.2, rough: 1, long: 1.4, half: 0.55, view: 8, seat: [0, 0.42, -0.25], pose: 'lai', paint: ['#d9483b', '#2f7fd6', '#ffd23f'], hum: 98 },
   'xe-dien': { ...CAR, name: 'Xe điện', model: 'xe-dien', top: 15, pull: 6, turn: 2, rough: 0.8, long: 1.6, half: 0.75, view: 8.5, seat: [-0.36, 0.42, -0.02], pose: 'ngoi', wheels: { model: 'banh-xe', at: four(0.66, 1.05, -1.05, 0.34) }, paint: ['#2fb8a6', '#f2f0ea', '#ffb02e'], hum: 30 },

@@ -10,7 +10,7 @@ export const HALF = 960;
 export const CELL = 2;
 export const SEA = -0.6;
 
-export type RegionId = 'lang' | 'pho-thi' | 'pho-co' | 'ban-may' | 'doi-che' | 'san-bay' | 'rung-thap' | 'mien-tay' | 'bien' | 'vinh' | 'dinh-tuyet' | 'cao-nguyen' | 'doi-cat' | 'cang' | 'dao-ngoc' | 'dao-lua' | 'dao-trang' | 'thuy-cung';
+export type RegionId = 'lang' | 'pho-thi' | 'pho-co' | 'ban-may' | 'doi-che' | 'san-bay' | 'rung-thap' | 'mien-tay' | 'bien' | 'vinh' | 'dinh-tuyet' | 'cao-nguyen' | 'doi-cat' | 'cang' | 'dao-ngoc' | 'dao-lua' | 'dao-trang' | 'thuy-cung' | 'vu-tru' | 'mat-trang';
 export interface Region { id: RegionId; name: string; note: string; x: number; z: number; r: number; /** Màu trên bản đồ. */ color: string }
 export const REGIONS: Region[] = [
   { id: 'lang', name: 'Làng Mùa Hội', note: 'Nơi mọi chuyện bắt đầu', x: 0, z: 14, r: 78, color: '#79b04a' },
@@ -31,6 +31,9 @@ export const REGIONS: Region[] = [
   { id: 'dao-lua', name: 'Đảo Hoả Sơn', note: 'Ngọn núi vẫn còn thở', x: 560, z: -640, r: 130, color: '#7a5548' },
   { id: 'dao-trang', name: 'Đảo Trăng Rằm', note: 'Nơi Trung Thu kéo dài quanh năm', x: 172, z: 700, r: 140, color: '#8f7fd0' },
   { id: 'thuy-cung', name: 'Vịnh Thuỷ Cung', note: 'Hít một hơi sâu rồi bấm X để lặn', x: -150, z: 590, r: 96, color: '#2f8fb0' },
+  { id: 'vu-tru', name: 'Bãi Phóng Sao Vàng', note: 'Năm, bốn, ba, hai, một...', x: 650, z: 780, r: 112, color: '#b9c0cc' },
+  // Mặt Trăng không nằm trên bản đồ: bán kính gần bằng 0 để đứng dưới biển không bị tính là đã tới.
+  { id: 'mat-trang', name: 'Mặt Trăng', note: 'Nhảy một cái cao bốn mét', x: -720, z: 740, r: 0.01, color: '#c9ccd6' },
 ];
 export const regionAt = (x: number, z: number): Region | undefined => {
   let best: Region | undefined, k = 1;
@@ -47,7 +50,7 @@ export const LAND: [x: number, z: number, r: number][] = [
   [60, -740, 195], [-90, -700, 140], [160, -590, 90], [-630, -320, 195], [-490, -210, 130], [-600, 430, 180], [-470, 350, 115], [-690, 300, 110],
   [600, -10, 92], [685, -10, 92], [600, 480, 112], [690, 540, 92], [560, 565, 85], [398, 215, 62], [560, -640, 118],
   [300, 650, 40], [-70, 740, 58], [-310, 640, 48], [430, 770, 44], [-820, 60, 46], [800, -330, 50],
-  [170, 700, 122], [258, 690, 76], [92, 735, 70],
+  [170, 700, 122], [258, 690, 76], [92, 735, 70], [650, 780, 84],
   // Đảo nhỏ trong vịnh.
   [0, 330, 34], [104, 372, 22], [-96, 392, 24], [30, 470, 26], [-150, 470, 20], [150, 470, 24], [-14, 210, 12],
 ];
@@ -73,7 +76,7 @@ export const FLATS: { x0: number; x1: number; z0: number; z1: number; y: number;
   { x0: 78, x1: 150, z0: -668, z1: -606, y: 24, soft: 24 }, { x0: 42, x1: 78, z0: -824, z1: -800, y: 128, soft: 16 },
   { x0: -660, x1: -575, z0: -212, z1: -140, y: 7, soft: 18 }, { x0: 540, x1: 745, z0: -78, z1: 62, y: 2.2, soft: 16 }, { x0: 545, x1: 700, z0: 395, z1: 470, y: 3, soft: 14 }, { x0: 560, x1: 720, z0: 545, z1: 600, y: 2.6, soft: 14 },
   { x0: -505, x1: -445, z0: 300, z1: 350, y: 3.4, soft: 14 },
-  { x0: 92, x1: 250, z0: 622, z1: 776, y: 3, soft: 16 },
+  { x0: 92, x1: 250, z0: 622, z1: 776, y: 3, soft: 16 }, { x0: 604, x1: 696, z0: 734, z1: 826, y: 3, soft: 14 },
   { x0: -328, x1: -294, z0: 294, z1: 322, y: 2.2, soft: 9 }, { x0: 18, x1: 42, z0: 482, z1: 500, y: 1.1, soft: 9 },
 ];
 /** Đồi cát: gờ sắc uốn lượn, cao nhất ở giữa. */
@@ -117,6 +120,7 @@ export const CROSS: Record<string, [number, number]> = {
   cat1: [-470, 322], cat2: [-560, 330], cat3: [-690, 318], cat4: [-738, 430], cat5: [-650, 556], cat6: [-512, 505],
   cang1: [556, 34], cang2: [724, 34], cang3: [724, -50], cang4: [556, -50],
   den1: [173, 652], den2: [234, 652], trang1: [162, 610], trang2: [256, 652], trang3: [262, 738], trang4: [172, 790], trang5: [76, 752], trang6: [84, 652],
+  vt1: [640, 728], vt2: [700, 772], vt3: [656, 832], vt4: [602, 782],
   cauN: [398, 214], ngoc1: [548, 432], ngoc2: [628, 408], ngoc3: [716, 478], ngoc4: [716, 572], ngoc5: [628, 600], ngoc6: [536, 560],
 };
 X.forEach((x, i) => Z.forEach((z, j) => { CROSS[`p${i}${j}`] = [x, z]; }));
@@ -152,6 +156,7 @@ export const LINKS_BIG: Link[] = [
   { a: 'bienD', b: 'cang1', kind: 'cao-toc' }, { a: 'cang1', b: 'cang2', kind: 'dai-lo' }, { a: 'cang2', b: 'cang3', kind: 'pho' }, { a: 'cang3', b: 'cang4', kind: 'pho' }, { a: 'cang4', b: 'cang1', kind: 'pho' }, { a: 'cang4', b: 'p42', kind: 'cao-toc', via: [[505, -56]] },
   { a: 'coB', b: 'cauN', kind: 'cao-toc', via: [[348, 200]] }, { a: 'cauN', b: 'ngoc1', kind: 'cao-toc', via: [[440, 270], [500, 360]] }, { a: 'ngoc1', b: 'ngoc2', kind: 'pho' }, { a: 'ngoc2', b: 'ngoc3', kind: 'pho', via: [[684, 430]] }, { a: 'ngoc3', b: 'ngoc4', kind: 'pho', via: [[732, 524]] }, { a: 'ngoc4', b: 'ngoc5', kind: 'pho', via: [[680, 598]] }, { a: 'ngoc5', b: 'ngoc6', kind: 'pho', via: [[580, 594]] }, { a: 'ngoc6', b: 'ngoc1', kind: 'pho', via: [[528, 494]] },
   { a: 'c22', b: 'trang1', kind: 'cao-toc', via: [[322, 372], [312, 460], [240, 550]] }, { a: 'trang1', b: 'trang2', kind: 'pho', via: [[214, 622]] }, { a: 'trang1', b: 'den1', kind: 'gach' }, { a: 'den1', b: 'den2', kind: 'gach' }, { a: 'den2', b: 'trang2', kind: 'gach' }, { a: 'trang2', b: 'trang3', kind: 'pho', via: [[272, 694]] }, { a: 'trang3', b: 'trang4', kind: 'pho', via: [[226, 776]] }, { a: 'trang4', b: 'trang5', kind: 'pho', via: [[118, 784]] }, { a: 'trang5', b: 'trang6', kind: 'pho', via: [[62, 702]] }, { a: 'trang6', b: 'trang1', kind: 'pho', via: [[116, 620]] },
+  { a: 'ngoc5', b: 'vt1', kind: 'cao-toc', via: [[630, 664]] }, { a: 'vt1', b: 'vt2', kind: 'dai-lo', via: [[684, 738]] }, { a: 'vt2', b: 'vt3', kind: 'dai-lo', via: [[692, 814]] }, { a: 'vt3', b: 'vt4', kind: 'dai-lo', via: [[616, 822]] }, { a: 'vt4', b: 'vt1', kind: 'dai-lo', via: [[610, 742]] },
 ];
 
 /** Đường băng: chỉ là mặt phẳng, máy bay cất cánh theo trục x. */
@@ -199,6 +204,7 @@ export const POIS: Poi[] = [
   { id: 'cay-da', name: 'Cây đa chú Cuội', x: 112, z: 726, icon: 'nui' },
   { id: 'pho-den', name: 'Phố đèn Trung Thu', x: 205, z: 652, icon: 'cho' },
   { id: 'me-cung', name: 'Mê cung Dinh Nguyệt', x: 200, z: 697, icon: 'nha' },
+  { id: 'bai-phong', name: 'Bãi Phóng Sao Vàng', x: 652, z: 782, icon: 'thap', bus: [650, 718] },
   { id: 'dao-hoang', name: 'Đảo Hoang', x: -70, z: 740, icon: 'thuyen' },
   { id: 'dao-bau', name: 'Đảo Kho Báu', x: 0, z: 330, icon: 'thuyen' },
   { id: 'ben-tau', name: 'Bến tàu Vịnh', x: 0, z: 78, icon: 'thuyen' },

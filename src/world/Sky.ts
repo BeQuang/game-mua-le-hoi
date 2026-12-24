@@ -17,6 +17,8 @@ export class Sky {
   flash = 0;
   /** Máy quay đang ở dưới mặt nước bao nhiêu mét; 0 là trên bờ. */
   deep = 0;
+  /** Đang ở ngoài không gian: trời đen, sao sáng, không mây. */
+  space = false;
   private hemi = new T.HemisphereLight();
   /** Màu sáng chung cho mặt nước và màu chân trời để nước phản chiếu. */
   readonly light = new T.Color();
@@ -116,10 +118,15 @@ export class Sky {
       this.stars.visible = false;
       this.sun.intensity *= 0.7 - k * 0.35; this.hemi.intensity *= 1.15; this.hemi.color.lerp(this.a.set('#7fe0ff'), 0.6); this.hemi.groundColor.lerp(this.a.set('#2f7f9f'), 0.5);
     }
+    if (this.space) {
+      for (const o of [this.dome, ...this.clouds]) o.visible = false;
+      this.background.set('#04050d'); this.sun.color.set('#fff8ea'); this.sun.intensity = 2.9; this.hemi.color.set('#8fa8e8'); this.hemi.groundColor.set('#6a6e80'); this.hemi.intensity = 0.55; this.lamp.intensity = 0;
+      (this.stars.material as T.PointsMaterial).opacity = 1; this.stars.visible = true; this.stars.position.y = center.y - 60;
+    }
     this.sun.target.position.copy(center);
     this.sun.position.copy(center).add(this.offset);
   }
 
   /** Scene copy màu sương mù từ nền, nên gọi sau `update`. */
-  syncFog(scene: T.Scene) { const f = scene.fog as T.Fog; f.color.copy(this.background); f.near = T.MathUtils.lerp(110, 6, this.haze); f.far = T.MathUtils.lerp(560, 130, this.haze ** 0.7); if (this.deep > 0) { f.near = 3; f.far = 62; } }
+  syncFog(scene: T.Scene) { const f = scene.fog as T.Fog; f.color.copy(this.background); f.near = T.MathUtils.lerp(110, 6, this.haze); f.far = T.MathUtils.lerp(560, 130, this.haze ** 0.7); if (this.space) { f.near = 700; f.far = 4000; } if (this.deep > 0) { f.near = 3; f.far = 62; } }
 }

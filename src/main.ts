@@ -287,7 +287,7 @@ function update(dt: number) {
   view.update(dt, festival.focus ?? player.pos, input, world);
   sky.target = Math.max(darkness(state.village.clock), festival.dim, +wide.truyen.dark);
   wide.weather(dt, sky.night);
-  Object.assign(sky, { gloom: wide.troi.level.may, haze: wide.troi.level.suong, flash: wide.troi.flash, deep: wide.vui.lan.deep });
+  Object.assign(sky, { gloom: wide.troi.level.may, haze: wide.troi.level.suong, flash: wide.troi.flash, deep: wide.vui.lan.deep, space: wide.vui.trang.space });
   sky.update(dt, player.pos);
   sky.syncFog(scene);
   decor.update(time, sky.night);

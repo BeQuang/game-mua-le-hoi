@@ -1,6 +1,7 @@
 import type { MapData } from '../data/map-thu-nghiem.ts';
 import type { Collision } from './Collision.ts';
 import { HALF, SEA } from '../data/the-gioi.ts';
+import { CAO_VU_TRU } from './mat-trang.ts';
 import { deckAt, floorHeight } from './terrain.ts';
 
 /** Chỉnh cảm giác điều khiển ở đây. */
@@ -43,7 +44,7 @@ export function stepBody(b: Body, input: MoveInput, dt: number, m: MapData, coll
   if (b.swim) { b.vy = 0; b.grounded = true; b.y += (SEA + TUNING.float - b.y) * (1 - Math.exp(-6 * dt)); return; }
   b.grounded = b.y <= floor + 0.05;
   if (b.grounded && input.jump) { b.vy = TUNING.jump * (input.spring ?? 1); b.grounded = false; }
-  b.vy -= TUNING.gravity * dt;
+  b.vy -= TUNING.gravity * (b.y > CAO_VU_TRU ? 0.3 : 1) * dt;
   b.y += b.vy * dt;
   if (deep) { if (b.y < SEA + TUNING.float) { b.y = SEA + TUNING.float; b.vy = 0; } return; }
   // Bám đất khi xuống dốc thoải để không bị nảy.

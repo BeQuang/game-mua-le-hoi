@@ -11,6 +11,8 @@ export class Player {
   readonly pos = new T.Vector3();
   body: Body;
   private person: Person;
+  /** Thân người, để gắn thêm đồ lên. */
+  get body3d() { return this.person; }
   private phase = 0;
   /** Hệ số từ món ăn, do phố làng đặt. */
   speed = 1;

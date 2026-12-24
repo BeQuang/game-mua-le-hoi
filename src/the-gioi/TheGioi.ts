@@ -17,6 +17,7 @@ import { lookOf } from '../data/trang-phuc-mau';
 import { NHA_DAT } from '../data/nha';
 import { MOC, NOI_TIENG } from '../data/mang';
 import { thuOf } from '../data/thu-cung';
+import { CAO_VU_TRU } from '../shared/mat-trang';
 import { heroOpen, tuneOf } from '../shared/rong';
 import { HEROES } from '../data/rong';
 import { soloMesh } from '../world/DaiLuc';
@@ -209,16 +210,17 @@ export class TheGioi {
   jobKey() {
     if (this.dua.active) return this.dua.quit('Bỏ cuộc đua rồi. Lần sau phục thù!');
     if (this.viec.job) return this.viec.quit('Bỏ chuyến này. Bấm J để nhận chuyến khác.');
+    if (this.d.player.pos.y > CAO_VU_TRU) return this.d.ui.toast('Trên Mặt Trăng chưa ai thuê chở gì đâu.');
     if (!this.xe.driving) return this.d.ui.toast('Lên một chiếc xe, thuyền hay máy bay rồi bấm J để nhận việc.');
     if (!this.viec.start(this.xe.driving) && !viecOfXe(this.xe.driving.id)) this.d.ui.toast('Chiếc này chưa có việc gì để làm.');
   }
 
   /** Đưa người chơi tới một chỗ khác (xe buýt, về bệnh viện...). */
-  warp(x: number, z: number, heading = 0) {
+  warp(x: number, z: number, heading = 0, from?: number) {
     const { player, world, view } = this.d;
     if (this.xe.driving) { this.xe.leave(); player.mount = null; }
-    [x, z] = world.collision.resolve(x, z, 0.45, world.floor(x, z));
-    Object.assign(player.body, { x, z, y: world.floor(x, z), vy: 0, speed: 0, heading });
+    [x, z] = world.collision.resolve(x, z, 0.45, world.floor(x, z, from));
+    Object.assign(player.body, { x, z, y: world.floor(x, z, from), vy: 0, speed: 0, heading });
     if (player.body.y < SEA - 1.05) Object.assign(player.body, { y: SEA - 1.05, under: false });
     player.pos.copy(player.body);
     view.yaw = heading + Math.PI;
@@ -283,7 +285,7 @@ export class TheGioi {
 
   /** Thời tiết: gọi riêng vì cần biết trời sáng hay tối. */
   weather(dt: number, night: number) {
-    const { player, view, world, sound } = this.d, inside = !!world.room(player.pos), t = this.troi, story = this.truyen.weather;
+    const { player, view, world, sound } = this.d, inside = !!world.room(player.pos) || player.pos.y > CAO_VU_TRU, t = this.troi, story = this.truyen.weather;
     if (story && t.now !== story) t.set(story, 5);
     t.update(dt, view.camera.position, player.pos, inside, night);
     const wet = t.level.mua;
@@ -392,7 +394,7 @@ export class TheGioi {
   private titles(dt: number) {
     if ((this.regionWait -= dt) > 0) return;
     this.regionWait = 0.5;
-    const p = this.d.player.pos, r = regionAt(p.x, p.z), id = r?.id ?? 'khoi';
+    const p = this.d.player.pos, r = p.y > CAO_VU_TRU ? REGIONS.find((q) => q.id === 'mat-trang') : regionAt(p.x, p.z), id = r?.id ?? 'khoi';
     if (id === this.region) return;
     const first = this.region === '';
     this.region = id;

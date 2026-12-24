@@ -4,6 +4,7 @@ import { MC, RAO } from './me-cung.ts';
 import type { Collision } from './Collision.ts';
 import { bigHeight, field, inVillage, noise, roadGap, toSegment, type Road } from './dia-hinh.ts';
 import { addPlatform } from './san.ts';
+import { PARKED } from '../data/xe.ts';
 
 /** Một vật đặt trong thế giới. `box`/`round` là vật cản; `tint` tô màu tường, sơn. */
 export interface Item { m: string; x: number; y: number; z: number; ry: number; s: number; tint?: string; box?: [number, number, number]; round?: number; /** Nghiêng theo dốc. */ lean?: boolean; /** Cây cối, cho lá đung đưa. */ plant?: boolean; /** Đồ nhỏ, chỉ vẽ khi ở gần. */ small?: boolean }
@@ -171,7 +172,7 @@ function build(): Layout {
     'bay-bayT': { every: 40, chance: 0, kinds: [['pho-d', 5.6, 9, 6]] },
   };
   const walk = (r: Road, gap: number, each: (x: number, z: number, y: number, tx: number, tz: number, bridge: boolean, i: number) => void) => { let run = gap / 2, n = 0; for (let i = 1; i < r.line.length; i++) { const a = r.line[i - 1], b = r.line[i], l = Math.hypot(b.x - a.x, b.z - a.z); while (run < l) { const t = run / l; each(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, a.y + (b.y - a.y) * t, a.tx, a.tz, a.bridge || b.bridge, n++); run += gap; } run -= l; } };
-  const moon = (r: Road) => (rnd = /^(trang|den\d)/.test(r.a) || r.b.startsWith('trang') ? own : main);
+  const moon = (r: Road) => (rnd = /^(trang|den\d|vt)/.test(r.a) || r.b === 'vt1' || r.b.startsWith('trang') ? own : main);
   for (const r of field().roads) {
     moon(r);
     const spec = LINED[`${r.a}-${r.b}`];
@@ -276,6 +277,12 @@ function build(): Layout {
   for (let x = MC.x0; x <= MC.x0 + MC.nx * MC.cell; x += 5) for (let z = MC.z0; z <= MC.z0 + MC.nz * MC.cell; z += 5) taken.add(x, z, 4);
   big('dinh-nguyet', 200, 756.5, Math.PI, 25, 12, 12, { tint: '#efe6f7' }); for (const s of [-1, 1]) { put('den-sao', 200 + s * 9, 747.5, 0, { round: 0.2 }); put('tho-ngoc', 200 + s * 4.6, 748, Math.PI, { s: 1.5, round: 0.4 }); }
 
+  // ===== BÃI PHÓNG SAO VÀNG =====
+  put('thap-phong', 652, 782, 0, { y: bigHeight(652, 782) - 0.5 }); addPlatform({ x: 652, z: 782, w: 19, d: 19, ry: 0, y: bigHeight(652, 782) + 0.5, round: true }); taken.add(652, 782, 14);
+  put('thung-rac', 652, 776.4, 0, { s: 0.01, box: [3.7, 3.3, 28] });
+  big('nha-dieu-khien', 652, 807, Math.PI, 18, 10, 8.6); big('ang-ten', 677, 797, -2.2, 4.4, 4.4, 9); big('ang-ten', 627, 799, 2.4, 4.4, 4.4, 9); big('ang-ten', 623, 760, 0.8, 4.4, 4.4, 9);
+  for (const [x, z] of [[664, 796], [640, 796], [668, 768], [636, 768]] as const) { put('den-duong', x, z, 0, { round: 0.2 }); spots.push({ x: x + 1.5, z: z + 1.5, region: 'vu-tru' }); }
+  for (let i = 0; i < 5; i++) put('co-trang', 641 + i * 5.5, 744, 0, { s: 1.5, round: 0.2 });
   // Đảo xa: vài thứ để người đi tới được có cái mà ngắm.
   put('ruong-bau', -66, 745, 0.4); put('leu-cat', -80, 735, 0, { tint: '#d9483b' }); taken.add(-73, 740, 8); put('thap-cham-2', 300, 652, 0, { box: [5.6, 5.6, 12] }); taken.add(300, 652, 6); put('hai-dang', -820, 60, 0, { round: 4.4 }); taken.add(-820, 60, 6); put('tuong-phat', 800, -330, -1.6, { round: 5.4 }); taken.add(800, -330, 7); put('coi-xay', 430, 770, 2.4, { round: 2.6 }); taken.add(430, 770, 5);
 
@@ -284,8 +291,11 @@ function build(): Layout {
     'ban-may': { d: 0.34, kinds: ['thong', 'thong', 'cay-nhe-2', 'cay-nhe-1', 'tre-nhe'] }, 'doi-che': { d: 0.22, kinds: ['cay-nhe-2', 'cay-nhe-1', 'thong'] }, 'rung-thap': { d: 0.78, kinds: ['cay-nhe-1', 'cay-nhe-2', 'tre-nhe', 'cay-nhe-1', 'co-thu'] },
     'mien-tay': { d: 0.3, kinds: ['dua-nhe', 'cay-nhe-1', 'tre-nhe', 'dua-nhe'] }, bien: { d: 0.26, kinds: ['dua-nhe', 'dua-nhe', 'cay-nhe-1'] }, 'san-bay': { d: 0.16, kinds: ['cay-nhe-2', 'thong'] }, 'pho-co': { d: 0.3, kinds: ['cay-nhe-1', 'dua-nhe', 'phuong-nhe'] }, 'pho-thi': { d: 0.24, kinds: ['cay-nhe-1', 'phuong-nhe', 'cay-nhe-2'] }, 'dinh-tuyet': { d: 0.42, kinds: ['thong-tuyet'] }, 'cao-nguyen': { d: 0.2, kinds: ['cay-nhe-1', 'thong', 'cay-nhe-2', 'co-thu'] }, cang: { d: 0.03, kinds: ['cay-nhe-2'] }, 'dao-ngoc': { d: 0.3, kinds: ['dua-nhe', 'dua-nhe', 'phuong-nhe', 'dua-nhe'] }, 'dao-lua': { d: 0.3, kinds: ['dua-nhe', 'cay-nhe-1', 'tre-nhe'] }, 'dao-trang': { d: 0.3, kinds: ['phuong-nhe', 'tre-nhe', 'cay-nhe-1', 'cay-nhe-2'] }, vinh: { d: 0.5, kinds: ['dua-nhe', 'cay-nhe-1', 'tre-nhe'] },
   };
+  // Gieo xúc xắc riêng, mỗi ô luôn dùng đủ sáu số: sau này thêm vùng mới cũng không làm cây chỗ khác nhảy lung tung.
+  rnd = dice(31);
+  for (const [, x, z] of PARKED) taken.add(x, z, 2);
   for (let gz = -932; gz < 800; gz += 9) for (let gx = -848; gx < 860; gx += 9) {
-    const x = gx + rnd() * 7.5, z = gz + rnd() * 7.5, k = rnd(), q = rnd(), y = bigHeight(x, z);
+    const x = gx + rnd() * 7.5, z = gz + rnd() * 7.5, k = rnd(), q = rnd(), turn = rnd() * 6.28, size = rnd() * 0.6, y = bigHeight(x, z);
     if (y < 0.15 || inVillage(x, z)) continue;
     const region = regionAt(x, z)?.id, spec = TREES[region ?? 'doi-che'];
     if (!spec || k > spec.d * (0.45 + 1.1 * noise(x * 0.025 + 40, z * 0.025))) continue;
@@ -294,7 +304,7 @@ function build(): Layout {
     if (y > 34 && region === 'ban-may') { if (y > 76) continue; m = 'thong'; }
     if (m === 'co-thu' && q < 0.93) m = 'cay-nhe-1';
     if (roadGap(x, z) < 1.8 || !taken.free(x, z, m === 'co-thu' ? 4 : 1.2) || paddy(x, z) >= 0) continue;
-    put(m, x, z, rnd() * 6.28, { s: (m === 'co-thu' ? 0.9 : 0.9) + rnd() * 0.6, plant: true, round: m === 'co-thu' ? 1.5 : m === 'tre-nhe' ? 0.7 : 0.35, y: y - 0.1 });
+    put(m, x, z, turn, { s: 0.9 + size, plant: true, round: m === 'co-thu' ? 1.5 : m === 'tre-nhe' ? 0.7 : 0.35, y: y - 0.1 });
     taken.add(x, z, 1);
   }
   return { items, spots };

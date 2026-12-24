@@ -1,3 +1,4 @@
+import { CAO_VU_TRU, caoTrang } from './mat-trang.ts';
 import type { MapData } from '../data/map-thu-nghiem.ts';
 import { HALF, SEA } from '../data/the-gioi.ts';
 import { XE, type XeId, type XeSpec } from '../data/xe.ts';
@@ -17,7 +18,7 @@ export interface XeInput { gas: number; steer: number; /** Phanh tay, hoặc bay
 export type XeEvent = { kind: 'va'; force: number } | { kind: 'chim' } | { kind: 'roi'; force: number } | null;
 
 export const newXe = (id: XeId, x: number, z: number, heading: number, m: MapData): XeBody =>
-  ({ id, x, z, y: XE[id].way === 'nuoc' ? SEA : floorHeight(m, x, z), heading, v: 0, slip: 0, vy: 0, pitch: 0, roll: 0, steer: 0, grounded: true });
+  ({ id, x, z, y: XE[id].way === 'nuoc' ? SEA : id === 'xe-trang' ? caoTrang(x, z)! : floorHeight(m, x, z), heading, v: 0, slip: 0, vy: 0, pitch: 0, roll: 0, steer: 0, grounded: true });
 
 const near = (a: number, b: number, k: number) => a + (b - a) * k;
 export const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -83,7 +84,7 @@ function drive(b: XeBody, s: XeSpec, i: XeInput, dt: number, m: MapData, c: Coll
   const floor = floorHeight(m, b.x, b.z, b.y + 0.9);
   if (floor < SINK && b.y < SEA - 0.2) return { kind: 'chim' };
   const drop = b.vy;
-  if (b.grounded && b.y - floor < 0.34 + Math.abs(b.v) * 0.012 && !(b.vy > 2.5)) { b.vy = (floor - was) / Math.max(dt, 0.001); b.y = floor; } else { b.vy = Math.min(b.vy, 9) - 17 * dt; b.y += b.vy * dt; b.grounded = false; }
+  if (b.grounded && b.y - floor < 0.34 + Math.abs(b.v) * 0.012 && !(b.vy > 2.5)) { b.vy = (floor - was) / Math.max(dt, 0.001); b.y = floor; } else { b.vy = Math.min(b.vy, 9) - (b.y > CAO_VU_TRU ? 5.5 : 17) * dt; b.y += b.vy * dt; b.grounded = false; }
   let event: XeEvent = null;
   if (b.y <= floor) { if (!b.grounded && drop < -9) event = { kind: 'roi', force: -drop }; b.y = floor; b.vy = Math.max(0, Math.min(b.vy, 6)); b.grounded = true; }
   // Thân xe nghiêng theo mặt đường.

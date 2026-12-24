@@ -2,7 +2,7 @@ import type { Item } from './xay-dung.ts';
 
 /** Hộp chắn; `turn` có khi nhà xoay góc lẻ, lúc đó x0..z1 chỉ là khung bao. */
 export interface Box { x0: number; x1: number; z0: number; z1: number; top: number; /** Đáy vật cản, ví dụ lan can cầu: thuyền đi bên dưới không vướng. */ base?: number; /** Vách mỏng: chặn người, không chặn máy quay. */ thin?: boolean; turn?: { x: number; z: number; w: number; d: number; c: number; s: number } }
-export interface Circle { x: number; z: number; r: number; /** Đỉnh vật cản, bỏ trống là cao vô hạn. */ top?: number; /** Đồ nhẹ: xe chạy từ tốc độ này trở lên thì húc văng. */ soft?: { item: Item; speed: number; drag: number; gone: boolean } }
+export interface Circle { x: number; z: number; r: number; /** Đỉnh vật cản, bỏ trống là cao vô hạn. */ top?: number; /** Chân vật cản, cho đồ ở tít trên cao. */ base?: number; /** Đồ nhẹ: xe chạy từ tốc độ này trở lên thì húc văng. */ soft?: { item: Item; speed: number; drag: number; gone: boolean } }
 
 const CELL = 16, PAD = 2.6;
 const key = (x: number, z: number) => (Math.floor(x / CELL) + 2000) * 5000 + Math.floor(z / CELL) + 2000;
@@ -38,8 +38,8 @@ export class Collision {
     this.boxes.push(b);
     this.file(b.x0, b.x1, b.z0, b.z1, (q) => q.boxes.push(b));
   }
-  addCircle(x: number, z: number, r: number, top?: number): Circle {
-    const c = { x, z, r, top };
+  addCircle(x: number, z: number, r: number, top?: number, base?: number): Circle {
+    const c = { x, z, r, top, base };
     this.circles.push(c);
     this.file(x - r, x + r, z - r, z + r, (q) => q.circles.push(c));
     return c;
@@ -78,7 +78,7 @@ export class Collision {
   resolve(x: number, z: number, r: number, y = -99): [number, number] {
     const cell = this.grid.get(key(x, z));
     for (const list of [this.movers, cell?.circles]) if (list) for (const c of list) {
-      if ((c.top !== undefined && y > c.top) || c.soft?.gone) continue;
+      if ((c.top !== undefined && y > c.top) || (c.base !== undefined && y < c.base) || c.soft?.gone) continue;
       const dx = x - c.x, dz = z - c.z, l = Math.hypot(dx, dz), min = c.r + r;
       if (l < min && l > 0) { x = c.x + (dx / l) * min; z = c.z + (dz / l) * min; }
     }

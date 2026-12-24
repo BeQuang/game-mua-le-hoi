@@ -8,6 +8,7 @@ import { CauHang } from './CauHang';
 import { ChoiChung } from './ChoiChung';
 import { CongChieng } from './CongChieng';
 import { DapNieu, KeoCo, NemCon } from './DanGian';
+import { MatTrang } from './MatTrang';
 import { NhaRieng } from './NhaRieng';
 import { NhayDam } from './NhayDam';
 import { SungNuoc } from './SungNuoc';
@@ -55,11 +56,12 @@ export class KhuVui {
   readonly luon: LuonMay;
   readonly lan: LanBien;
   readonly thu: ThuCung;
+  readonly trang: MatTrang;
   /** Đang chơi một trò nào đó, không kể đi nhờ xe. */
   get playing() { return !!this.play || !!this.ride || this.more.some((m) => m.busy); }
   constructor(private w: TheGioi) {
-    this.nha = new NhaRieng(w); this.su = new SuKien(w); this.chung = new ChoiChung(w); this.sung = new SungNuoc(w); this.luon = new LuonMay(w); this.lan = new LanBien(w); this.thu = new ThuCung(w);
-    this.more = [new SanBong(w), new NhayDam(w), new CapTreo(w), new CongChieng(w), new CauHang(w), new CauCa(w), new NemCon(w), new DapNieu(w), new KeoCo(w), new TrangRam(w), this.nha, this.su, this.chung, this.luon, this.lan, this.thu, this.sung];
+    this.nha = new NhaRieng(w); this.su = new SuKien(w); this.chung = new ChoiChung(w); this.sung = new SungNuoc(w); this.luon = new LuonMay(w); this.lan = new LanBien(w); this.thu = new ThuCung(w); this.trang = new MatTrang(w);
+    this.more = [new SanBong(w), new NhayDam(w), new CapTreo(w), new CongChieng(w), new CauHang(w), new CauCa(w), new NemCon(w), new DapNieu(w), new KeoCo(w), new TrangRam(w), this.nha, this.su, this.chung, this.luon, this.lan, this.trang, this.thu, this.sung];
     for (const m of this.more) { this.places.push(...m.places); if (m.group) this.outer.add(m.group); }
     const y = w.d.world.height(WHEEL.x, WHEEL.z), rim = soloMesh('vong-quay-banh');
     this.wheel.add(rim);

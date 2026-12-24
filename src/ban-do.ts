@@ -206,7 +206,7 @@ export class BanDo {
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
     // Tên nào đè lên tên đã ghi thì bỏ, phóng to sẽ thấy.
     const used: number[][] = [], label = (t: string, x: number, y: number, size: number, color = '#fff') => { g.font = `700 ${size * d}px "Be Vietnam Pro", "Segoe UI", sans-serif`; const w = g.measureText(t).width / 2, h = size * 0.6 * d; if (used.some((q) => Math.abs(q[0] - x) < q[2] + w && Math.abs(q[1] - y) < q[3] + h)) return; used.push([x, y, w, h]); g.lineWidth = size * 0.28 * d; g.strokeStyle = '#1f1530cc'; g.fillStyle = color; g.strokeText(t, x, y); g.fillText(t, x, y); };
-    if (this.zoom < 2.2) for (const r of REGIONS) { const [x, y] = to(r.x, r.z); label(r.name, x, y + (r.id === 'lang' ? 30 * d : r.r * 0.42 * s), 15, '#ffe9b0'); }
+    if (this.zoom < 2.2) for (const r of REGIONS) if (r.r > 1) { const [x, y] = to(r.x, r.z); label(r.name, x, y + (r.id === 'lang' ? 30 * d : r.r * 0.42 * s), 15, '#ffe9b0'); }
     for (const p of POIS) { const [x, y] = to(p.x, p.z); this.icon(g, p.icon, x, y, u); if (this.zoom > 1.1) label(p.name, x, y + 19 * u, 12); }
     if (this.zoom > 3) for (const [t, x, z] of [['Ao', 20, 21], ['Ruộng', 36, -5], ['Sân bóng', 38, 22], ['Bến câu', 0, 74], ['Chợ', -40, 41], ['Nhà mình', -36, 11], ['Phở', -25, 33], ['Tạp hoá', -13, 33], ['Net', 12, 33], ['Cà phê', 25, 33], ['Xe', -9.2, 48.5], ['Bánh mì', 5, 50.5]] as const) label(t, ...to(x, z), 12);
     for (const m of v.marks) { const [x, y] = to(m.x, m.z); this.mark(g, m, x, y, u * (this.zoom < 1.5 && m.kind !== 'dich' ? 0.5 : 0.85), v.time); if (m.name && this.zoom > 0.9) label(m.name, x, y - 16 * u, 12, '#ffd23f'); }

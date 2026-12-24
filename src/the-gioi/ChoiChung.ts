@@ -93,7 +93,7 @@ export class ChoiChung implements TroNho {
     if (!this.line) { const f = $('join'); f.hidden = false; $<HTMLInputElement>('joinname').value = this.name; $<HTMLInputElement>('joinroom').value = this.room; $('joinnote').textContent = 'Ai đặt cùng tên phòng thì vào cùng một thế giới. Bạn bè sẽ thấy tên, nhân vật và chỗ bạn đang đứng.'; $('joinname').focus(); return; }
     const w = this.w, list = [...this.friends.values()], p = w.d.player.pos;
     w.picker(`Phòng "${this.room}"`, list.length ? `Có ${list.length + 1} người. Enter để nhắn tin, phím 1 tới 4 để làm động tác.` : 'Chưa có ai khác. Mở game trên máy khác rồi vào cùng tên phòng.', [
-      ...list.map((f) => ({ text: f.name, note: `${f.xe ? f.xe.spec.name : 'Đi bộ'} · cách ${Math.round(Math.hypot(f.x - p.x, f.z - p.z))} m`, tag: 'Tới chỗ bạn', act: () => { w.closePicker(); if (w.busyNow) return w.d.ui.toast('Đang dở việc, xong rồi hãy đi.'); w.fade(`Tới chỗ ${f.name}`, () => w.warp(f.x + 2, f.z + 2)); } })),
+      ...list.map((f) => ({ text: f.name, note: `${f.xe ? f.xe.spec.name : 'Đi bộ'} · cách ${Math.round(Math.hypot(f.x - p.x, f.z - p.z))} m`, tag: 'Tới chỗ bạn', act: () => { w.closePicker(); if (w.busyNow) return w.d.ui.toast('Đang dở việc, xong rồi hãy đi.'); w.fade(`Tới chỗ ${f.name}`, () => w.warp(f.x + 2, f.z + 2, 0, f.y + 1)); } })),
       { text: 'Rủ cả phòng đua', note: 'Chọn đường đua, mọi người cùng xuất phát', tag: 'Chọn', off: !list.length, act: () => w.picker('Rủ đua ở đâu?', 'Ai nhận lời sẽ được đưa tới vạch xuất phát.', RACES.map((r) => ({ text: r.name, note: r.note, tag: 'Rủ', act: () => { w.closePicker(); this.dare = { n: this.dare.n + 1, race: r.id }; this.push({ d: [this.dare.n, r.id] }); this.go(r.id); } }))) },
       this.hunt.it ? { text: 'Dừng chơi đuổi bắt', tag: 'Dừng', act: () => { this.setHunt({ n: this.hunt.n + 1, it: '' }); w.closePicker(); } } : { text: 'Chơi đuổi bắt', note: 'Một người đuổi, chạm trúng ai thì tới lượt người đó', tag: 'Bắt đầu', off: !list.length, act: () => { this.setHunt({ n: this.hunt.n + 1, it: pick([this.me, ...list.map((f) => f.id)]) }); w.closePicker(); } },
       { text: 'Rời phòng', tag: 'Rời', act: () => { this.leave(); w.closePicker(); w.d.ui.toast('Đã rời phòng, bạn đang chơi một mình.'); } },
@@ -190,7 +190,7 @@ export class ChoiChung implements TroNho {
       let f = this.friends.get(q.id);
       if (!f) {
         const tag = document.createElement('p'); tag.className = 'nametag'; document.body.append(tag);
-        const x = num(p[0], -960, 960), y = num(p[1], -20, 400), z = num(p[2], -960, 960), ry = num(p[3], -99, 99);
+        const x = num(p[0], -960, 960), y = num(p[1], -30, 900), z = num(p[2], -960, 960), ry = num(p[3], -99, 99);
         let h = 0; for (const c of q.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
         const root = new T.Group(), person = new Person(lookOf('ba-ba')); root.add(person); this.group.add(root);
         f = { id: q.id, name, color: COLOR[h % COLOR.length], person, root, look: '', xe: null, xeKey: '', tag, tagText: '', x, y, z, ry, v: 0, way: 'bo', phase: 0, to: { x, y, z, ry, vx: 0, vz: 0, at: 0, pitch: 0, roll: 0, steer: 0 }, pet: null, raw: '', ride: '', act: '', gun: null, shot: num(arr(d.s)[0], 0, 1e9), chat: num(arr(d.c)[0], 0, 1e9), said: '', saidAt: -99, emote: num(arr(d.e)[0], 0, 1e9), emoteId: 0, emoteAt: -99, dare: num(arr(d.d)[0], 0, 1e9), done: num(arr(d.f)[0], 0, 1e9) };
@@ -207,7 +207,7 @@ export class ChoiChung implements TroNho {
     const raw = p.join();
     if (raw !== f.raw) {
       f.raw = raw;
-      const x = num(p[0], -960, 960), y = num(p[1], -20, 400), z = num(p[2], -960, 960), now = performance.now() / 1000, gap = Math.max(0.05, now - f.to.at), jump = Math.hypot(x - f.to.x, z - f.to.z) > 60;
+      const x = num(p[0], -960, 960), y = num(p[1], -30, 900), z = num(p[2], -960, 960), now = performance.now() / 1000, gap = Math.max(0.05, now - f.to.at), jump = Math.hypot(x - f.to.x, z - f.to.z) > 60;
       f.to = { x, y, z, ry: num(p[3], -99, 99), vx: jump || gap > 0.6 ? 0 : (x - f.to.x) / gap, vz: jump || gap > 0.6 ? 0 : (z - f.to.z) / gap, at: now, pitch: num(p[4], -3, 3), roll: num(p[5], -7, 7), steer: num(p[6], -1, 1) };
       if (jump) Object.assign(f, { x, y, z });
     }
