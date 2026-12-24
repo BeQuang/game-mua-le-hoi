@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { CHATTER, DELIVERIES, GOODS, KEEPERS, LINKS, NET, NODES, RESIDENTS, STAMPS, STAMP_PRIZE, STOPS } from '../data/lang.ts';
 import { MAP_THU_NGHIEM as MAP } from '../data/map-thu-nghiem.ts';
 import { VILLAGERS } from '../data/tet.ts';
+import { VIEC } from '../data/viec.ts';
 import { apply, newPlayer, restore, spendable } from './game.ts';
 import { route } from './graph.ts';
 import { darkness, netPrize, powers, tickVillage, wakeHour } from './lang.ts';
@@ -38,10 +39,11 @@ const reached = (() => {
 })();
 const nearest = (p: { x: number; z: number }) => Math.min(...reached.map(([x, z]) => Math.hypot(x - p.x, z - p.z)));
 
-test('đi bộ tới được mọi hàng quán, chỗ giao phở, đồng xu và bến câu', () => {
+test('đi bộ tới được mọi hàng quán, chỗ giao phở, điểm làm việc và bến câu', () => {
   for (const k of KEEPERS) assert.ok(nearest(at(k)) < 2.7, `không tới gần được ${k.name}: ${nearest(at(k))}`);
   for (const d of DELIVERIES) assert.ok(nearest(d) < 1.5, `không tới được ${d.name}`);
-  for (const [x, z] of MAP.coins) assert.ok(nearest({ x, z }) < 1, `không nhặt được xu ở ${x}, ${z}`);
+  for (const q of VIEC) for (const step of Object.values(q.steps)) for (const [x, z] of step.points ?? []) assert.ok(nearest({ x, z }) < 1, `${q.title}: không tới được ${x}, ${z}`);
+  assert.ok(nearest(at({ place: 'nha-minh', x: 2.4, z: 0.6 })) < 1.5, 'không tới được bàn sắm đồ');
   for (const [x, z] of t.leaves) assert.ok(nearest({ x, z }) < 1.5, `không hái được lá ở ${x}, ${z}`);
   for (const v of VILLAGERS) assert.ok(nearest(v) < 1, `không gặp được ${v.name}`);
   for (const p of MAP.places) assert.ok(nearest(toWorld(p, 0, 1)) < 1, `không vào được ${p.name}`);
@@ -133,6 +135,9 @@ test('câu cá, bán cá, tiệm net và đủ dấu trong sổ tay', () => {
   assert.ok(apply(s, { type: 'vao-may' }) && !apply(s, { type: 'vao-may' }) && apply(s, { type: 'roi-may', score: 12 }));
   assert.equal(s.coins - c, netPrize(12) - NET.price);
   for (let i = 0; i < 3; i++) { apply(s, { type: 'nhan-giao', to: 'ut' }); apply(s, { type: 'giao-xong' }); }
+  for (const id of ['nt-tranh', 'nt-sach', 'nt-den']) assert.ok(apply(s, { type: 'mua-mon', id }));
+  v.finished = 5;
+  v.friends.minh = 6;
   apply(s, { type: 'ngu' });
   assert.equal(v.stamps.length, STAMPS.length - 1);
   c = s.coins;
@@ -140,9 +145,9 @@ test('câu cá, bán cá, tiệm net và đủ dấu trong sổ tay', () => {
   assert.equal(s.coins - c, STAMP_PRIZE);
 });
 
-test('ngày đêm: ngủ dậy sang ngày mới, xu mọc lại, lá dong thì không', () => {
+test('ngày đêm: ngủ dậy sang ngày mới, lá dong hái rồi thì thôi', () => {
   const s = rich(), v = s.village;
-  s.picked = ['xu-1', 'la-2'];
+  s.picked = ['la-2'];
   v.clock = 21;
   assert.ok(apply(s, { type: 'ngu' }));
   assert.deepEqual([v.clock, v.days, s.picked], [6, 2, ['la-2']]);
@@ -150,7 +155,8 @@ test('ngày đêm: ngủ dậy sang ngày mới, xu mọc lại, lá dong thì k
   let last = darkness(0);
   for (let c = 0; c <= 24; c += 0.01) { const n = darkness(c % 24); assert.ok(n >= 0 && n <= 1 && Math.abs(n - last) < 0.02); last = n; }
   v.clock = 23.99;
-  assert.ok(tickVillage(v, 1, false).newDay && v.days === 3);
+  tickVillage(v, 1, false);
+  assert.equal(v.days, 3);
   const held = v.clock;
   tickVillage(v, 5, true);
   assert.equal(v.clock, held);

@@ -14,7 +14,7 @@ export interface PlayerState {
   id: string;
   step: Step;
   coins: number;
-  /** Mã các đồng xu và lá dong đã nhặt trong lượt này. */
+  /** Mã các lá dong đã hái trong lượt này. */
   picked: string[];
   bag: Partial<Record<Item, number>>;
   chicken: 'chua' | 'dang-bat' | 'da-bat';
@@ -33,7 +33,6 @@ export interface PlayerState {
 export type Command =
   | VillageCommand
   | { type: 'bat-dau' }
-  | { type: 'nhat-xu'; id: string }
   | { type: 'hai-la'; id: string }
   | { type: 'tra-loi'; option: number }
   | { type: 'nhan-bat-ga' } | { type: 'bat-ga' } | { type: 'nhan-dau' }
@@ -69,11 +68,6 @@ export function apply(s: PlayerState, c: Command): boolean {
     case 'bat-dau':
       if (s.step !== 'gap-ong') return false;
       s.step = 'nguyen-lieu';
-      return true;
-    case 'nhat-xu':
-      if (s.picked.includes(c.id)) return false;
-      s.picked.push(c.id);
-      s.coins++;
       return true;
     case 'hai-la':
       if (!gathering || has(s, 'la-dong') || s.picked.includes(c.id)) return false;
@@ -121,7 +115,6 @@ export function apply(s: PlayerState, c: Command): boolean {
       s.step = 'xong';
       s.village.clock = 0;
       s.village.days++;
-      newDay(s);
       s.rounds++;
       s.bestStars = Math.max(s.bestStars, s.stars);
       s.coins += lixi(s.stars);
@@ -143,17 +136,14 @@ export function apply(s: PlayerState, c: Command): boolean {
       s.outfit = c.outfit;
       return true;
     default: {
-      const day = s.village.days, gain = applyVillage(s.village, c, { coins: s.coins, spendable: spendable(s) });
+      const gain = applyVillage(s.village, c, { coins: s.coins, spendable: spendable(s) });
       if (gain === null) return false;
       s.coins += gain;
-      if (s.village.days !== day) newDay(s);
       return true;
     }
   }
 }
 
-/** Sang ngày mới thì xu quanh làng lại xuất hiện. */
-export const newDay = (s: PlayerState) => { s.picked = s.picked.filter((id) => !id.startsWith('xu-')); };
 
 export const lixi = (stars: number) => LIXI.base + stars * LIXI.perStar;
 

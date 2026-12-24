@@ -55,6 +55,15 @@ button.small { min-height: 36px; padding: 4px 12px; font-size: 14px; }
 #big { position: fixed; inset: 0; margin: 0; display: grid; place-items: center; text-align: center; font-size: clamp(40px, 9vw, 110px); line-height: 1.1; font-weight: 800; color: #ffd23f; text-shadow: 0 4px 24px #000a; pointer-events: none; }
 #stars { font-size: 34px; line-height: 1.2; color: #ffd23f; }
 #lixi { font-weight: 700; }
+h3 { margin: 16px 0 4px; font-size: 17px; color: #ffd23f; }
+#job { padding-top: 6px; border-top: 1px solid #fff4; font-size: 15px; }
+#friends { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; }
+#friends li { display: flex; justify-content: space-between; }
+#friends b { color: #ff9db0; font-variant-numeric: tabular-nums; }
+#pass { position: fixed; left: 0; right: 0; top: 30%; padding: 16px; display: grid; justify-items: center; background: linear-gradient(90deg, #0000, #1c1430f0 25% 75%, #0000); pointer-events: none; animation: dim 0.3s; }
+#pass b { font-size: 40px; line-height: 1.15; color: #ffd23f; }
+#pass span { font-size: 20px; font-weight: 600; }
+#pass i { font-style: normal; font-size: 24px; font-weight: 700; color: #b9f29b; }
 #minimap { position: fixed; right: 14px; bottom: 40px; width: 176px; height: 176px; border: 3px solid #ffd98a; border-radius: 50%; cursor: pointer; }
 #minimap.big { width: min(70vh, 86vw); height: min(70vh, 86vw); border-radius: 18px; }
 #status { position: fixed; left: 14px; bottom: 40px; margin: 0; padding: 6px 14px; border-radius: 10px; background: #1c1430e6; font-weight: 600; pointer-events: none; }

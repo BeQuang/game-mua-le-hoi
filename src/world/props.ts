@@ -1,4 +1,3 @@
-import * as T from 'three';
 import { Builder, roofGeometry } from '../core/Builder';
 import type { TreeKind } from '../data/map-thu-nghiem';
 
@@ -39,10 +38,4 @@ export function tree(b: Builder, kind: TreeKind, i: number) {
       for (let j = 0; j < 3; j++) b.gem('#6fa53d', { x: x + Math.cos(k + j * 2) * 0.5, y: h * (0.6 + j * 0.18), z: z + Math.sin(k + j * 2) * 0.5, sx: 0.9, sy: 0.18, sz: 0.5, ry: k + j });
     }
   }
-}
-
-export function coin(): T.Mesh {
-  const b = new Builder();
-  b.add(new T.CylinderGeometry(0.42, 0.42, 0.1, 16), '#ffc933', { rx: Math.PI / 2 }).box('#8a5a10', 0, 0, 0, 0.2, 0.2, 0.12);
-  return b.build();
 }

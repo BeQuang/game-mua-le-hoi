@@ -157,6 +157,37 @@ export function interior(b: Builder, g: Builder, id: PlaceId) {
   }
 }
 
+/** Đồ mua thêm cho nhà mình, đặt sát tường để không vướng lối đi. */
+export function homeItem(b: Builder, g: Builder, id: string) {
+  if (id === 'nt-tranh') { b.box('#8b5a2e', -4.22, 1.95, 0.9, 0.06, 1.2, 1.7).box('#f3dca0', -4.18, 1.95, 0.9, 0.05, 1.02, 1.5).ball('#d9788a', -4.15, 1.85, 0.9, 0.02, 0.26, 0.42).ball('#d9788a', -4.15, 1.95, 1.32, 0.02, 0.17, 0.18).ball('#2f7f79', -4.14, 1.85, 0.8, 0.02, 0.1, 0.1).box('#c92a2a', -4.15, 2.35, 0.5, 0.02, 0.14, 0.5); }
+  if (id === 'nt-sach') {
+    b.box('#8b5a2e', 4.1, 1, -1.5, 0.4, 2, 1.5);
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 9; k++) b.box(['#e8442e', '#ffb02e', '#2f9ad6', '#59b36a', '#f4f1ea'][(k * 2 + r) % 5], 3.92, 0.3 + r * 0.46, -2.1 + k * 0.15, 0.1, 0.28 + ((k + r) % 3) * 0.05, 0.11);
+  }
+  if (id === 'nt-mai') {
+    b.tube('#3f8fb0', -1, 0.35, -2.9, 0.32, 0.22, 0.6, 10).tube('#6a4632', -1, 1, -2.9, 0.05, 0.09, 1);
+    for (let k = 0; k < 11; k++) b.ball(['#ffd42e', '#ffe066', '#f7bf12'][k % 3], -1 + Math.sin(k * 2.4) * 0.42, 1.25 + k * 0.09, -2.9 + Math.cos(k * 2.4) * 0.25, 0.19);
+  }
+  if (id === 'nt-ca') {
+    b.box('#6d3416', -4, 0.4, 0.9, 0.55, 0.75, 1.5);
+    g.box('#5fc3e8', -4, 1.1, 0.9, 0.42, 0.6, 1.35);
+    for (let k = 0; k < 4; k++) g.ball(['#ff7a2f', '#ffd23f', '#ff4d6d', '#ffffff'][k], -3.77, 0.95 + (k % 2) * 0.25, 0.4 + k * 0.33, 0.03, 0.06, 0.1);
+    b.box('#22252b', -4, 1.43, 0.9, 0.46, 0.06, 1.4);
+  }
+  if (id === 'nt-tivi') {
+    b.box('#8b5a2e', 4, 0.35, 2.1, 0.55, 0.6, 1.7).box('#22252b', 4, 1.1, 2.1, 0.4, 0.85, 1.2).box('#5b6770', 4, 1.75, 1.95, 0.03, 0.6, 0.03, { rx: 0.4 }).box('#5b6770', 4, 1.75, 2.25, 0.03, 0.6, 0.03, { rx: -0.4 });
+    g.box('#7fd0ff', 3.78, 1.12, 2.02, 0.02, 0.65, 0.85).box('#ffd23f', 3.765, 1.02, 1.9, 0.02, 0.25, 0.2).box('#e8442e', 3.765, 1.05, 2.2, 0.02, 0.3, 0.18);
+  }
+  if (id === 'nt-den') ['#e8302a', '#ffd23f', '#2f9ad6', '#59b36a', '#ff8ad4', '#ff8a3c'].forEach((c, k) => { const x = -3.4 + k * 1.36; g.ball(c, x, 2.55 + (k % 2) * 0.2, -3.05, 0.2, 0.25, 0.2); b.tube('#8b5a2e', x, 2.84 + (k % 2) * 0.2, -3.05, 0.07, 0.07, 0.06).box('#ffd23f', x, 2.22 + (k % 2) * 0.2, -3.05, 0.04, 0.22, 0.04); });
+}
+
+/** Vật của nhiệm vụ: khóm lúa chín, chiếc ví, cổng đua. */
+export function questProp(b: Builder, kind: 'lua' | 'vi' | 'cong', next = true) {
+  if (kind === 'lua') for (let k = 0; k < 9; k++) b.gem(k % 2 ? '#ffd23f' : '#f2b632', { x: Math.sin(k * 2.4) * 0.22, y: 0.55, z: Math.cos(k * 2.4) * 0.22, sx: 0.08, sy: 0.6, sz: 0.08, rz: Math.sin(k * 2.4) * -0.3, rx: Math.cos(k * 2.4) * 0.3 });
+  if (kind === 'vi') b.box('#7a4426', 0, 0.12, 0, 0.42, 0.08, 0.3).box('#5a3018', 0, 0.17, 0, 0.42, 0.03, 0.31).box('#ffd23f', 0.12, 0.19, 0, 0.07, 0.03, 0.07).box('#59b36a', -0.1, 0.13, 0.17, 0.2, 0.02, 0.1);
+  if (kind === 'cong') { const c = next ? '#ffd23f' : '#f6f1e2'; for (const s of [-1, 1]) b.tube(c, 2 * s, 1.5, 0, 0.09, 0.11, 3); for (let k = 0; k < 8; k++) b.box(k % 2 ? '#22252b' : c, -1.75 + k * 0.5, 2.9, 0, 0.5, 0.5, 0.07); }
+}
+
 /** Xe đạp, đầu xe hướng về +z. */
 export function bike(b: Builder, color: string) {
   for (const z of [-0.55, 0.55]) {

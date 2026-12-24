@@ -19,7 +19,6 @@ import { Effects } from './world/Effects';
 import { Sky } from './world/Sky';
 import { TetDecor } from './world/tet';
 import { World } from './world/World';
-import { coin } from './world/props';
 
 // ----- Khung cảnh -----
 const sound = new Sound();
@@ -53,7 +52,6 @@ const who = (id: NpcId) => villagers.find((v) => v.id === id)!;
 // Hai đứa nhỏ chạy vòng quanh cây nêu.
 const kids = ['#ffb02e', '#4dabf7'].map((top) => { const k = new Person({ top, bottom: '#3b2f4a' }); k.scale.setScalar(0.62); return k; });
 
-const coins = MAP.coins.map(([x, z], i) => ({ id: `xu-${i}`, x, z, mesh: coin() }));
 const markers = Array.from({ length: 8 }, () => {
   const m = new T.Mesh(new T.ConeGeometry(0.24, 0.5, 4).rotateX(Math.PI), new T.MeshBasicMaterial({ color: '#ffd23f' }));
   m.visible = false;
@@ -69,7 +67,7 @@ const busy = () => ui.busy || village.busy;
 
 const debugLines = world.debugLines();
 debugLines.visible = false;
-scene.add(sky.group, world.group, decor.group, effects.group, village.group, player.root, chicken, arrow, debugLines, ...villagers.map((v) => v.person), ...kids, ...coins.map((c) => c.mesh), ...markers);
+scene.add(sky.group, world.group, decor.group, effects.group, village.group, player.root, chicken, arrow, debugLines, ...villagers.map((v) => v.person), ...kids, ...markers);
 
 // ----- Trạng thái chơi -----
 /** Số giây đã trôi của cảnh đếm ngược và pháo hoa; null là không có cảnh nào. */
@@ -98,7 +96,6 @@ function changed() {
   save(state);
   ui.progress(state, state.chicken === 'dang-bat' ? 'Bắt con gà trống giúp anh Hải' : TASK[state.step]);
   decor.sync(state.picked, ['giao-thua', 'xong'].includes(state.step));
-  for (const c of coins) c.mesh.visible = !state.picked.includes(c.id);
   const party = state.step === 'giao-thua' || (state.step === 'xong' && midnight !== null);
   for (const v of villagers) {
     const at = party ? GATHER[v.id] : undefined;
@@ -212,7 +209,7 @@ function things(): Thing[] {
   return list;
 }
 const nearest = () => things().filter((t) => near(t) < t.reach)
-  .sort((a, b) => +!!a.chat - +!!b.chat || near(a) / a.reach - near(b) / b.reach)[0];
+  .sort((a, b) => +!!a.chat - +!!b.chat || near(a) / a.reach / (a.weight ?? 1) - near(b) / b.reach / (b.weight ?? 1))[0];
 function interact() {
   sound.unlock();
   if (ui.talking) ui.next();
@@ -224,6 +221,7 @@ function targets(): (Spot & { y: number })[] {
   // Đang cầm tô phở thì chỉ đường giao phở trước.
   const order = village.goal();
   if (order) return [{ ...order, y: 2.4 }];
+  if (!['canh-lua', 'giao-thua'].includes(state.step)) { const job = village.quests.targets(); if (job.length) return job.slice(0, markers.length); }
   const s = state, t = MAP.tet, list: (Spot & { y: number })[] = [];
   const npc = (id: NpcId) => list.push({ x: who(id).x, z: who(id).z, y: 2.75 });
   const at = (p: Spot, y = 2.2) => list.push({ x: p.x, z: p.z, y });
@@ -238,7 +236,8 @@ function targets(): (Spot & { y: number })[] {
     if (!has(s, 'dau-xanh')) npc('hai');
     if (!has(s, 'thit') && s.coins >= MEAT_PRICE) npc('ut');
     if (!has(s, 'la-dong')) { const l = t.leaves.filter((_, i) => !s.picked.includes(`la-${i}`)).map(([x, z]) => ({ x, z })).sort((a, b) => near(a) - near(b)); if (l[0]) at(l[0], 1.9); }
-    if (!list.length) for (const c of coins) if (c.mesh.visible && list.length < 3) at(c, 2);
+    // Thiếu xu mua thịt thì chỉ tới người đang cần giúp.
+    if (!list.length) for (const c of village.callers().sort((a, b) => near(a) - near(b)).slice(0, 2)) at(c, 2.75);
   }
   return list;
 }
@@ -250,12 +249,12 @@ function update(dt: number) {
   if (input.hit('KeyE')) interact();
   if (input.hit('KeyM')) toggleSound();
   if (input.hit('KeyF') && !busy() && midnight === null) village.toggleBike();
-  if (input.hit('KeyB') && !ui.busy && midnight === null) village.ui.toggleBook(state);
+  if (input.hit('KeyB') && !ui.busy && midnight === null) village.toggleBook();
   if (input.hit('KeyN')) village.ui.zoomMap();
   if (input.hit('Escape')) { ui.escape(); village.ui.escape(); }
   if (input.hit('KeyR') && !busy() && midnight === null) player.reset();
   if (input.hit('F3')) { showDebug = !showDebug; debugLines.visible = showDebug; ui.debug(showDebug ? '' : null); }
-  for (let n = 1; n <= 5; n++) if (input.hit(`Digit${n}`)) ui.digit(n);
+  for (let n = 1; n <= 7; n++) if (input.hit(`Digit${n}`)) ui.digit(n);
   playMidnight(dt);
 
   const locked = busy() || midnight !== null;
@@ -296,12 +295,6 @@ function update(dt: number) {
     ui.toast('Bắt được rồi! Quay lại gặp anh Hải.');
   }
 
-  for (const c of coins) {
-    if (!c.mesh.visible) continue;
-    c.mesh.position.set(c.x, Math.max(world.floor(c.x, c.z), -0.4) + 1 + Math.sin(time * 2.5 + c.x) * 0.12, c.z);
-    c.mesh.rotation.y = time * 2;
-    if (near(c) < 1.2 && send({ type: 'nhat-xu', id: c.id })) { sound.coin(); ui.toast('+1 xu'); }
-  }
   markers.forEach((m, i) => {
     const g = goals[i];
     m.visible = !!g && midnight === null;
@@ -321,7 +314,7 @@ function update(dt: number) {
   const thing = locked ? undefined : nearest();
   ui.hint(village.hint() ?? (thing ? `E · ${thing.label}` : null));
   ui.frame(dt, state);
-  village.ui.frame(dt, time, state, { x: player.pos.x, z: player.pos.z, heading: player.body.heading }, goals);
+  village.ui.frame(dt, time, state, { x: player.pos.x, z: player.pos.z, heading: player.body.heading }, goals, village.callers(), village.quests.hud());
   if (showDebug) {
     const p = player.pos, i = renderer.info.render;
     ui.debug(`FPS        ${fps.toFixed(0)}\nVị trí     ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}\nTốc độ     ${player.body.speed.toFixed(1)} m/s\nLần vẽ     ${i.calls}\nTam giác   ${i.triangles.toLocaleString('vi-VN')}`);
@@ -337,7 +330,7 @@ function resize() {
 addEventListener('resize', resize);
 resize();
 
-if (state.step === 'gap-ong' && !state.village.stamps.length) ui.toast('Đi về phía nam là phố làng: quán ăn, tiệm net, chợ. Bấm N xem bản đồ.', 7);
+if (state.step === 'gap-ong' && !state.village.stamps.length) ui.toast('Muốn có xu thì giúp người có dấu ! trên đầu. Bấm N xem bản đồ.', 7);
 let last = performance.now();
 renderer.setAnimationLoop((now) => {
   const real = Math.max(0.001, (now - last) / 1000);

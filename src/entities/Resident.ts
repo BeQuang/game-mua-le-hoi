@@ -51,7 +51,7 @@ export class Resident extends Person {
     return from[Math.floor(Math.random() * from.length)];
   }
 
-  update(dt: number, time: number, clock: number, player: Spot) {
+  update(dt: number, time: number, clock: number, player: Spot, hold = false) {
     const want = this.planned(clock);
     if (want !== this.stop) {
       this.stop = want;
@@ -65,7 +65,7 @@ export class Resident extends Person {
       const to = this.path[0], dx = to.x - this.position.x, dz = to.z - this.position.z, d = Math.hypot(dx, dz), step = this.data.pace * dt;
       // Có người chắn ngay trước mặt thì đứng lại nhìn.
       const ahead = (player.x - this.position.x) * dx + (player.z - this.position.z) * dz > 0;
-      if (away < 1.2 && ahead) { turn = Math.atan2(player.x - this.position.x, player.z - this.position.z); this.pose(0, 0); }
+      if (hold || (away < 1.2 && ahead)) { turn = Math.atan2(player.x - this.position.x, player.z - this.position.z); this.pose(0, 0); }
       else {
         turn = Math.atan2(dx, dz);
         this.phase += this.data.pace * dt * 2.3;

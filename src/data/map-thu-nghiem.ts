@@ -41,7 +41,6 @@ export interface MapData {
   gate: Spot;
   lamps: [number, number][];
   trees: { kind: TreeKind; x: number; z: number; s: number }[];
-  coins: [number, number][];
   /** Đồ dùng và trang trí mùa Tết. */
   tet: {
     pot: Spot; table: Spot; wood: Spot; jar: Spot; stall: Spot & { ry: number }; pole: Spot; chicken: Spot;
@@ -117,8 +116,6 @@ export const MAP_THU_NGHIEM: MapData = {
     { kind: 'cay', x: 30, z: 47, s: 1.1 }, { kind: 'cay', x: -5.5, z: 24, s: 0.9 }, { kind: 'cay', x: -44, z: -9, s: 1.2 },
     { kind: 'tre', x: -43.5, z: 6.5, s: 0.9 }, { kind: 'cay', x: 46.5, z: 24, s: 1.1 }, { kind: 'cay', x: 25, z: 9.5, s: 0.8 },
   ],
-  coins: [[-25, -21], [20, 20], [-11, 17], [28, -15], [0, -11], [-30, -8], [30, 6], [4, 26], [-18, 21], [-20, -12], [11, -24], [-3, 36],
-    [0, 79.5], [38.5, 12], [-42.5, 1], [-22.8, 52.5], [36, -5], [16, 52.5], [-42, 37], [-2.6, 51]],
   tet: {
     pot: { x: 0, z: -3 },
     table: { x: -4.5, z: -4.5 },

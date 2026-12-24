@@ -6,7 +6,7 @@ import { apply, boiling, newPlayer, restore, riddleOf, tick, type PlayerState } 
 function gathered(): PlayerState {
   const s = newPlayer('a');
   apply(s, { type: 'bat-dau' });
-  for (let i = 0; i < 5; i++) apply(s, { type: 'nhat-xu', id: `xu-${i}` });
+  s.coins = 5;
   for (let i = 0; i < NEEDS[0].count; i++) assert.ok(apply(s, { type: 'hai-la', id: `la-${i}` }));
   assert.ok(apply(s, { type: 'tra-loi', option: riddleOf(s).answer }));
   assert.ok(!apply(s, { type: 'nhan-dau' }), 'chưa bắt gà thì chưa có đậu');
@@ -59,10 +59,9 @@ test('bỏ mặc nồi thì bếp nguội, quay lại vẫn nấu tiếp đượ
   assert.equal(s.step, 'giao-thua');
 });
 
-test('không nhặt trùng, không mua khi thiếu xu', () => {
+test('không mua khi thiếu xu', () => {
   const s = newPlayer('a');
-  assert.ok(apply(s, { type: 'nhat-xu', id: 'xu-1' }) && !apply(s, { type: 'nhat-xu', id: 'xu-1' }));
-  assert.equal(s.coins, 1);
+  s.coins = 1;
   assert.ok(!apply(s, { type: 'mua-ao', outfit: 'thai' }) && !apply(s, { type: 'mac-ao', outfit: 'thai' }));
   assert.ok(!apply(s, { type: 'mua-ao', outfit: 'constructor' }));
   s.coins = PRICES.thai;

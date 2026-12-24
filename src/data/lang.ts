@@ -3,12 +3,13 @@
  * Vị trí nhà cửa nằm ở `map-thu-nghiem.ts`; luật mua bán nằm ở `src/shared/lang.ts`.
  */
 import type { PlaceId } from './map-thu-nghiem.ts';
+import type { GiftId, ResidentId } from './viec.ts';
 import type { Look } from '../entities/Person.ts';
 
 // ----- Hàng quán -----
-export type ShopId = 'pho' | 'tap-hoa' | 'ca-phe' | 'xe-dap' | 'banh-mi';
+export type ShopId = 'pho' | 'tap-hoa' | 'ca-phe' | 'xe-dap' | 'banh-mi' | 'cho-hoa' | 'noi-that';
 export type BuffId = 'no-bung' | 'tinh-tao';
-export interface Good { id: string; shop: ShopId; name: string; note: string; price: number; buff?: BuffId; seconds?: number; /** Mua một lần, giữ mãi. */ keep?: boolean }
+export interface Good { id: string; shop: ShopId; name: string; note: string; price: number; buff?: BuffId; seconds?: number; /** Mua một lần, giữ mãi. */ keep?: boolean; gift?: GiftId }
 
 export const GOODS: Good[] = [
   { id: 'pho-bo', shop: 'pho', name: 'Phở bò tái nạm', note: 'No bụng 2 phút: đi và chạy nhanh hơn', price: 3, buff: 'no-bung', seconds: 120 },
@@ -19,14 +20,25 @@ export const GOODS: Good[] = [
   { id: 'can-cau', shop: 'tap-hoa', name: 'Cần câu tre', note: 'Ra cuối bến gỗ phía nam để câu cá', price: 4, keep: true },
   { id: 'den-long', shop: 'tap-hoa', name: 'Đèn lồng cầm tay', note: 'Tự sáng khi trời tối', price: 5, keep: true },
   { id: 'xe-dap', shop: 'xe-dap', name: 'Xe đạp', note: 'Bấm F để lên, xuống xe', price: 14, keep: true },
+  { id: 'xe-may', shop: 'xe-dap', name: 'Xe máy đời cũ', note: 'Nhanh hơn xe đạp nhiều, cũng bấm F', price: 45, keep: true },
+  { id: 'hoa-cuc', shop: 'cho-hoa', name: 'Bó hoa cúc', note: 'Quà tặng', price: 3, gift: 'hoa-cuc' },
+  { id: 'keo-dua', shop: 'tap-hoa', name: 'Gói kẹo dừa', note: 'Quà tặng, trẻ con và người già thích', price: 2, gift: 'keo-dua' },
+  { id: 'ca-phe-goi', shop: 'ca-phe', name: 'Gói cà phê rang', note: 'Quà tặng', price: 3, gift: 'ca-phe-goi' },
+  { id: 'nt-tranh', shop: 'noi-that', name: 'Tranh Đông Hồ', note: 'Treo tường cho có không khí Tết', price: 8, keep: true },
+  { id: 'nt-sach', shop: 'noi-that', name: 'Kệ sách', note: 'Đầy truyện cổ tích và truyện tranh', price: 12, keep: true },
+  { id: 'nt-mai', shop: 'noi-that', name: 'Chậu mai vàng', note: 'Nở quanh năm, không cần tưới', price: 15, keep: true },
+  { id: 'nt-ca', shop: 'noi-that', name: 'Bể cá cảnh', note: 'Sáng lung linh ban đêm', price: 20, keep: true },
+  { id: 'nt-tivi', shop: 'noi-that', name: 'Tivi màu', note: 'Cả xóm sang xem nhờ', price: 28, keep: true },
+  { id: 'nt-den', shop: 'noi-that', name: 'Giàn đèn lồng Hội An', note: 'Treo khắp trần nhà', price: 18, keep: true },
 ];
-export const SHOP_NAMES: Record<ShopId, string> = { pho: 'Quán phở bác Tư', 'tap-hoa': 'Tạp hoá cô Sáu', 'ca-phe': 'Cà phê Bờ Ao', 'xe-dap': 'Tiệm xe chú Ba', 'banh-mi': 'Bánh mì dì Năm' };
+export const SHOP_NAMES: Record<ShopId, string> = { pho: 'Quán phở bác Tư', 'tap-hoa': 'Tạp hoá cô Sáu', 'ca-phe': 'Cà phê Bờ Ao', 'xe-dap': 'Tiệm xe chú Ba', 'banh-mi': 'Bánh mì dì Năm', 'cho-hoa': 'Sạp hoa cô Cúc', 'noi-that': 'Sắm đồ cho nhà mình' };
 
 export const BUFFS: Record<BuffId, { name: string; speed: number; spring: number }> = {
   'no-bung': { name: 'No bụng', speed: 1.25, spring: 1 },
   'tinh-tao': { name: 'Tỉnh táo', speed: 1, spring: 1.35 },
 };
 export const BIKE_SPEED = 1.55;
+export const MOTOR_SPEED = 2;
 
 // ----- Việc làm -----
 export const FISH = [
@@ -58,6 +70,9 @@ export const STAMPS: { id: string; name: string; hint: string }[] = [
   { id: 'ghi-ban', name: 'Ghi một bàn thắng', hint: 'Sân bóng phía đông, chạy vào bóng để sút' },
   { id: 'xe-dap', name: 'Sắm xe đạp', hint: 'Tiệm xe chú Ba' },
   { id: 'ngu', name: 'Ngủ một giấc ở nhà', hint: 'Nhà của bạn ở phía tây' },
+  { id: 'nam-viec', name: 'Làm xong năm việc', hint: 'Tìm người có dấu ! trên đầu' },
+  { id: 'ban-than', name: 'Thân với một người (6 tim)', hint: 'Hỏi thăm, giúp việc, tặng quà' },
+  { id: 'sam-nha', name: 'Sắm ba món cho nhà', hint: 'Bàn trà trong nhà của bạn' },
 ];
 export const STAMP_PRIZE = 30;
 
@@ -109,31 +124,31 @@ export const STOPS: Record<string, Stop> = {
 };
 
 // ----- Dân cư -----
-export interface ResidentData { name: string; look: Look; scale?: number; pace: number; /** [giờ bắt đầu, chỗ tới] */ day: [number, string][] }
+export interface ResidentData { id: ResidentId; name: string; look: Look; scale?: number; pace: number; /** [giờ bắt đầu, chỗ tới] */ day: [number, string][] }
 const stroll = (from: number, to: number, stops: string[], home: string): [number, string][] => {
   const day: [number, string][] = [];
   for (let h = from, i = 0; h < to; h += 1, i++) day.push([h, stops[i % stops.length]]);
   return [...day, [to, home]];
 };
 export const RESIDENTS: ResidentData[] = [
-  { name: 'Bác Năm', pace: 1.7, look: { top: '#5d6b4a', bottom: '#2c2a30', hat: 'non', hair: 'ngan' }, day: [[5.5, 'ruong-1'], [11, 'pho-1'], [13, 'ruong-1'], [17, 'cf-1'], [21, 'nha-san']] },
-  { name: 'Cô Lành', pace: 1.8, look: { outfit: 'ba-ba', top: '#4f8a6b', bottom: '#1e1b22', accent: '#d5efe0', hat: 'non', hair: 'bui' }, day: [[5.5, 'ruong-2'], [10, 'cho-2'], [13, 'ruong-2'], [17.5, 'th-1'], [20, 'nha-san']] },
-  { name: 'Tuấn', pace: 2.3, look: { top: '#e8442e', bottom: '#27324f' }, day: [[7, 'pho-3'], [9, 'net-1'], [12.5, 'pho-lang'], [14, 'net-1'], [18, 'bong-1'], [20, 'net-1'], [23, 'nha-1']] },
-  { name: 'Minh', pace: 2.3, look: { top: '#2f9ad6', bottom: '#3a3a44' }, day: [[8, 'net-2'], [12, 'pho-4'], [14, 'net-2'], [22.5, 'nha-2']] },
-  { name: 'Bà Tám', pace: 1.3, look: { outfit: 'ba-ba', top: '#8a5a86', bottom: '#1e1b22', accent: '#f0ddee', hair: 'bui' }, day: [[6, 'cho-1'], [9, 'dinh-1'], [12, 'san-1'], [16, 'cho-4'], [19, 'nha-tay']] },
-  { name: 'Chị Hoa', pace: 1.9, look: { outfit: 'ao-dai', top: '#5fa8d3', bottom: '#fbf7ee', accent: '#ffffff', hair: 'dai' }, day: [[7, 'pho-2'], [9, 'dinh-2'], [12, 'cf-3'], [15, 'th-2'], [17, 'san-2'], [20.5, 'nha-4']] },
-  { name: 'Chú Dũng', pace: 1.8, look: { top: '#c9a24b', bottom: '#4a4038' }, day: [[5, 'ben-1'], [11.5, 'pho-2'], [13, 'cf-4'], [15, 'ben-1'], [20, 'cf-2'], [22.5, 'nha-3']] },
-  { name: 'Ông Tín', pace: 1.2, look: { outfit: 'ngu-than', top: '#54413a', bottom: '#f5f1e6', accent: '#d8c08a', hat: 'khan', beard: true }, day: [[6, 'cf-2'], [10, 'dinh-3'], [13, 'ao-2'], [17, 'san-1'], [20, 'nha-5']] },
-  { name: 'Bé Na', pace: 2.5, scale: 0.68, look: { top: '#ff8ad4', bottom: '#5c4a8a', hair: 'dai' }, day: [[7, 'th-2'], [9, 'bong-1'], [12, 'th-2'], [14, 'ao-1'], [17, 'pho-lang'], [19.5, 'nha-5']] },
-  { name: 'Anh Phúc', pace: 2, look: { top: '#f1f1ec', bottom: '#2b4a6b' }, day: [[6.5, 'ben-2'], [10, 'xe-1'], [12, 'cf-1'], [14, 'cho-3'], [16.5, 'net-3'], [21, 'cf-3'], [23.5, 'nha-1']] },
+  { id: 'bac-nam', name: 'Bác Năm', pace: 1.7, look: { top: '#5d6b4a', bottom: '#2c2a30', hat: 'non', hair: 'ngan' }, day: [[5.5, 'ruong-1'], [11, 'pho-1'], [13, 'ruong-1'], [17, 'cf-1'], [21, 'nha-san']] },
+  { id: 'co-lanh', name: 'Cô Lành', pace: 1.8, look: { outfit: 'ba-ba', top: '#4f8a6b', bottom: '#1e1b22', accent: '#d5efe0', hat: 'non', hair: 'bui' }, day: [[5.5, 'ruong-2'], [10, 'cho-2'], [13, 'ruong-2'], [17.5, 'th-1'], [20, 'nha-san']] },
+  { id: 'tuan', name: 'Tuấn', pace: 2.3, look: { top: '#e8442e', bottom: '#27324f' }, day: [[7, 'pho-3'], [9, 'net-1'], [12.5, 'pho-lang'], [14, 'net-1'], [18, 'bong-1'], [20, 'net-1'], [23, 'nha-1']] },
+  { id: 'minh', name: 'Minh', pace: 2.3, look: { top: '#2f9ad6', bottom: '#3a3a44' }, day: [[8, 'net-2'], [12, 'pho-4'], [14, 'net-2'], [22.5, 'nha-2']] },
+  { id: 'ba-tam', name: 'Bà Tám', pace: 1.3, look: { outfit: 'ba-ba', top: '#8a5a86', bottom: '#1e1b22', accent: '#f0ddee', hair: 'bui' }, day: [[6, 'cho-1'], [9, 'dinh-1'], [12, 'san-1'], [16, 'cho-4'], [19, 'nha-tay']] },
+  { id: 'chi-hoa', name: 'Chị Hoa', pace: 1.9, look: { outfit: 'ao-dai', top: '#5fa8d3', bottom: '#fbf7ee', accent: '#ffffff', hair: 'dai' }, day: [[7, 'pho-2'], [9, 'dinh-2'], [12, 'cf-3'], [15, 'th-2'], [17, 'san-2'], [20.5, 'nha-4']] },
+  { id: 'chu-dung', name: 'Chú Dũng', pace: 1.8, look: { top: '#c9a24b', bottom: '#4a4038' }, day: [[5, 'ben-1'], [11.5, 'pho-2'], [13, 'cf-4'], [15, 'ben-1'], [20, 'cf-2'], [22.5, 'nha-3']] },
+  { id: 'ong-tin', name: 'Ông Tín', pace: 1.2, look: { outfit: 'ngu-than', top: '#54413a', bottom: '#f5f1e6', accent: '#d8c08a', hat: 'khan', beard: true }, day: [[6, 'cf-2'], [10, 'dinh-3'], [13, 'ao-2'], [17, 'san-1'], [20, 'nha-5']] },
+  { id: 'be-na', name: 'Bé Na', pace: 2.5, scale: 0.68, look: { top: '#ff8ad4', bottom: '#5c4a8a', hair: 'dai' }, day: [[7, 'th-2'], [9, 'bong-1'], [12, 'th-2'], [14, 'ao-1'], [17, 'pho-lang'], [19.5, 'nha-5']] },
+  { id: 'anh-phuc', name: 'Anh Phúc', pace: 2, look: { top: '#f1f1ec', bottom: '#2b4a6b' }, day: [[6.5, 'ben-2'], [10, 'xe-1'], [12, 'cf-1'], [14, 'cho-3'], [16.5, 'net-3'], [21, 'cf-3'], [23.5, 'nha-1']] },
   // Ba người hay đi dạo, cứ một giờ lại đổi chỗ cho phố luôn có người qua lại.
-  { name: 'Cô Thu', pace: 1.7, look: { outfit: 'ba-ba', top: '#d9688a', bottom: '#1e1b22', accent: '#ffe3ec', hair: 'dai' }, day: stroll(6.2, 21.5, ['dao-1', 'dao-6', 'dao-2'], 'nha-4') },
-  { name: 'Ông Bảy', pace: 1.4, look: { top: '#7f8c6a', bottom: '#4a4038', beard: true, hat: 'non' }, day: stroll(5.6, 20.5, ['dao-5', 'dao-8', 'dao-4'], 'nha-2') },
-  { name: 'Hùng', pace: 2.1, look: { top: '#ffb02e', bottom: '#27324f' }, day: stroll(7.4, 22.5, ['dao-3', 'dao-9', 'dao-7'], 'nha-3') },
+  { id: 'co-thu', name: 'Cô Thu', pace: 1.7, look: { outfit: 'ba-ba', top: '#d9688a', bottom: '#1e1b22', accent: '#ffe3ec', hair: 'dai' }, day: stroll(6.2, 21.5, ['dao-1', 'dao-6', 'dao-2'], 'nha-4') },
+  { id: 'ong-bay', name: 'Ông Bảy', pace: 1.4, look: { top: '#7f8c6a', bottom: '#4a4038', beard: true, hat: 'non' }, day: stroll(5.6, 20.5, ['dao-5', 'dao-8', 'dao-4'], 'nha-2') },
+  { id: 'hung', name: 'Hùng', pace: 2.1, look: { top: '#ffb02e', bottom: '#27324f' }, day: stroll(7.4, 22.5, ['dao-3', 'dao-9', 'dao-7'], 'nha-3') },
 ];
 
 /** Người bán đứng tại chỗ. `shop` là mở bảng mua bán. */
-export type KeeperId = ShopId | 'net' | 'cho-ca' | 'cho-hoa';
+export type KeeperId = Exclude<ShopId, 'cho-hoa'> | 'net' | 'cho-ca' | 'cho-hoa';
 export const KEEPERS: { id: KeeperId; name: string; look: Look; place?: PlaceId; x: number; z: number; turn: number }[] = [
   { id: 'pho', name: 'Bác Tư', place: 'pho', x: -2.7, z: -2.6, turn: 0, look: { top: '#f4f1ea', bottom: '#2c2a30', hat: 'khan', hatColor: '#c92a2a' } },
   { id: 'tap-hoa', name: 'Cô Sáu', place: 'tap-hoa', x: 2.6, z: -0.9, turn: 0, look: { outfit: 'ba-ba', top: '#2f8f6b', bottom: '#1e1b22', accent: '#d5efe0', hair: 'bui' } },

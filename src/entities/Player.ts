@@ -14,7 +14,7 @@ export class Player {
   /** Hệ số từ món ăn, do phố làng đặt. */
   speed = 1;
   spring = 1;
-  riding = false;
+  riding: false | 'xe-dap' | 'xe-may' = false;
 
   constructor(private world: World, look: Look) {
     this.person = new Person(look);
@@ -44,7 +44,7 @@ export class Player {
     this.root.position.copy(this.pos);
     this.root.rotation.y = b.heading;
     this.person.position.y = this.riding ? 0.28 : 0;
-    if (this.riding) this.person.ride(this.phase * 0.7);
+    if (this.riding) this.person.ride(this.riding === 'xe-may' ? 0 : this.phase * 0.7);
     else this.person.pose(this.phase, b.speed > 0 ? 0.75 : 0, !b.grounded);
   }
 }

@@ -1,7 +1,9 @@
-import { BUFFS, DELIVERIES, FISH, GOODS, NET, SHOP_NAMES, STAMP_PRIZE, STAMPS, type BuffId, type ShopId } from './data/lang';
+import { BUFFS, DELIVERIES, FISH, GOODS, NET, SHOP_NAMES, STAMP_PRIZE, STAMPS, KEEPERS, RESIDENTS, type BuffId, type ShopId } from './data/lang';
 import type { MapData, Spot } from './data/map-thu-nghiem';
 import { spendable, type PlayerState } from './shared/game';
-import { fishValue, netPrize } from './shared/lang';
+import { VIEC } from './data/viec';
+import { friend, reputation, viecOf } from './shared/viec';
+import { fishValue, netPrize, priceOf } from './shared/lang';
 import { HOUSE_SIZE, ROOM } from './shared/layout';
 
 const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
@@ -13,6 +15,7 @@ export class VillageUI {
   private map = $<HTMLCanvasElement>('minimap');
   private base = document.createElement('canvas');
   private big = false;
+  private passTimer = 0;
   private snake: Snake | null = null;
   private onLeave: (score: number) => void = () => {};
 
@@ -49,14 +52,24 @@ export class VillageUI {
       text.textContent = g.name;
       small.textContent = g.note;
       text.append(small);
-      const b = button(owned ? 'Đã có' : `${g.price} xu`, () => buy(g.id));
-      b.disabled = owned || spendable(s) < g.price;
+      const price = priceOf(s.village, g), b = button(owned ? 'Đã có' : `${price} xu`, () => buy(g.id));
+      b.disabled = owned || spendable(s) < price;
       li.append(text, b);
       return li;
     }));
   }
 
-  toggleBook(s: PlayerState) {
+  /** Bảng báo xong việc, hiện vài giây. */
+  pass(title: string, coins: number, liked: boolean) {
+    const e = $('pass');
+    e.hidden = false;
+    e.querySelector('span')!.textContent = title;
+    e.querySelector('i')!.textContent = coins > 0 ? `+${coins} xu` : liked ? 'Được dân làng quý mến' : 'Lần này chưa có thưởng';
+    clearTimeout(this.passTimer);
+    this.passTimer = window.setTimeout(() => { e.hidden = true; }, 3200);
+  }
+
+  toggleBook(s: PlayerState, on: { track: (id: string) => void; drop: (id: string) => void }) {
     if (!$('stampbook').hidden) return this.close('stampbook');
     const v = s.village, n = v.stamps.length;
     $('stampbook').hidden = false;
@@ -68,6 +81,29 @@ export class VillageUI {
       const more = t.id === 'giao-pho' ? ` (${Math.min(3, v.delivered)}/3)` : t.id === 'cau-ca' ? ` (${Math.min(5, v.caught)}/5)` : t.id === 'net' ? ` (cao nhất ${v.netBest})` : '';
       small.textContent = t.hint + (done ? '' : more);
       li.append(small);
+      return li;
+    }));
+    const redraw = () => { $('stampbook').hidden = true; this.toggleBook(s, on); };
+    const jobs = Object.keys(v.quests).map((id) => {
+      const q = viecOf(id)!, li = document.createElement('li'), text = document.createElement('div'), small = document.createElement('small');
+      text.textContent = q.title;
+      small.textContent = q.steps[v.quests[id].step].hint;
+      text.append(small);
+      const follow = button(v.track === id ? 'Đang theo' : 'Theo dõi', () => { on.track(id); redraw(); });
+      follow.disabled = v.track === id;
+      li.append(text, follow);
+      if (!q.bound) li.append(button('Bỏ', () => { on.drop(id); redraw(); }));
+      return li;
+    });
+    $('joblist').replaceChildren(...jobs);
+    if (!jobs.length) $('joblist').textContent = 'Chưa nhận việc nào. Tìm người có dấu ! trên đầu hoặc trên bản đồ.';
+    const rep = reputation(v), big = VIEC.find((q) => q.rep)!;
+    $('rep').textContent = `Uy tín trong làng: ${rep}.${rep < big.rep! ? ` Đạt ${big.rep} sẽ có người nhờ việc lớn.` : ''} Thân với chủ quán (3 tim) thì được giảm giá.`;
+    $('friends').replaceChildren(...[...RESIDENTS, ...KEEPERS].filter((p) => friend(v, p.id)).sort((a, b) => friend(v, b.id) - friend(v, a.id)).map((p) => {
+      const li = document.createElement('li'), b = document.createElement('b'), f = friend(v, p.id);
+      li.textContent = p.name;
+      b.textContent = f > 0 ? `♥ ${f}` : `giận ${-f}`;
+      li.append(b);
       return li;
     }));
     const fish = FISH.filter((f) => v.fish[f.id]).map((f) => `${v.fish[f.id]} ${f.name.toLowerCase()}`).join(', ');
@@ -131,12 +167,23 @@ export class VillageUI {
     label('Đình', 0, -21); label('Sân đình', 0, -4); label('Ao', 20, 21); label('Ruộng', 36, -5); label('Sân bóng', 38, 22); label('Bến câu', 0, 74); label('Chợ', -40, 41); label('Nhà mình', -36, 11);
     label('Phở', -25, 33); label('Tạp hoá', -13, 33); label('Net', 12, 33); label('Cà phê', 25, 33); label('Xe', -9.2, 48.5); label('Bánh mì', 5, 50.5);
   }
-  private drawMap(p: Spot & { heading: number }, goals: Spot[], time: number) {
+  private drawMap(p: Spot & { heading: number }, goals: Spot[], calls: Spot[], time: number) {
     const g = this.map.getContext('2d')!;
     g.drawImage(this.base, 0, 0);
     if (this.big) this.drawLabels(g);
     const r = this.big ? 11 : 24;
-    for (const q of goals) { const [x, y] = this.at(q.x, q.z); g.fillStyle = '#ffd23f'; g.strokeStyle = '#4a0c0e'; g.lineWidth = r / 4; g.beginPath(); g.arc(x, y, r * (0.8 + Math.sin(time * 5) * 0.15), 0, 7); g.fill(); g.stroke(); }
+    for (const q of goals) { const [x, y] = this.at(q.x, q.z); g.fillStyle = '#ff4d3d'; g.strokeStyle = '#fff'; g.lineWidth = r / 4; g.beginPath(); g.arc(x, y, r * (0.8 + Math.sin(time * 5) * 0.15), 0, 7); g.fill(); g.stroke(); }
+    const c = this.big ? 17 : 32;
+    for (const q of calls) {
+      const at = this.at(q.x, q.z), x = at[0], y = at[1] - (this.big ? 34 : 0);
+      g.fillStyle = '#ffd23f';
+      g.strokeStyle = '#4a0c0e';
+      g.lineWidth = c / 5;
+      g.beginPath(); g.arc(x, y, c, 0, 7); g.fill(); g.stroke();
+      g.fillStyle = '#4a0c0e';
+      g.fillRect(x - c * 0.16, y - c * 0.6, c * 0.32, c * 0.7);
+      g.fillRect(x - c * 0.16, y + c * 0.28, c * 0.32, c * 0.3);
+    }
     const [x, y] = this.at(p.x, p.z);
     g.save();
     g.translate(x, y);
@@ -167,16 +214,18 @@ export class VillageUI {
     setTimeout(() => { e.hidden = true; }, 2200);
   }
 
-  frame(dt: number, time: number, s: PlayerState, p: Spot & { heading: number }, goals: Spot[]) {
+  frame(dt: number, time: number, s: PlayerState, p: Spot & { heading: number }, goals: Spot[], calls: Spot[], job: string | null) {
     const v = s.village, h = Math.floor(v.clock), clock = `Ngày ${v.days} · ${String(h).padStart(2, '0')}:${String(Math.floor((v.clock - h) * 6) * 10).padStart(2, '0')}`;
     if ($('clock').textContent !== clock) $('clock').textContent = clock;
     const chips = Object.keys(v.buffs).map((id) => `${BUFFS[id as BuffId].name} ${Math.ceil(v.buffs[id as BuffId]!)}s`);
     if (v.job) chips.unshift(`Giao phở tới ${DELIVERIES.find((d) => d.id === v.job!.to)!.name}: ${Math.ceil(v.job.left)}s`);
+    $('job').hidden = !job;
+    if (job && $('job').textContent !== job) $('job').textContent = job;
     const text = chips.join(' · ');
     $('status').hidden = !text;
     if ($('status').textContent !== text) $('status').textContent = text;
     this.updateArcade(dt, v.netBest);
-    this.drawMap(p, goals, time);
+    this.drawMap(p, goals, calls, time);
   }
 }
 
