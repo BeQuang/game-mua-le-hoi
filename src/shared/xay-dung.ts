@@ -19,6 +19,7 @@ import { BAO_CAT, GOC_VIT } from '../data/vit-vang.ts';
 import { SAN_XE } from './bong-xe.ts';
 import { TIEM_AO } from '../data/tu-do.ts';
 import { HX } from './hoi-xuan.ts';
+import { DT } from '../data/the-thao.ts';
 import { KL } from '../data/khung-long.ts';
 import { BOWLING, CAU_TAU, KHACH_SAN, NHA_PB, PB, QUAN_GAME, TU_GAME, tuNha } from '../data/pho-bien.ts';
 import { bayBia, duongNgua, KINH, MA_QUAN, QUAN_CHU_KHAO } from '../data/kinh-thanh.ts';
@@ -195,7 +196,7 @@ function build(): Layout {
     'bay-bayT': { every: 40, chance: 0, kinds: [['pho-d', 5.6, 9, 6]] },
   };
   const walk = (r: Road, gap: number, each: (x: number, z: number, y: number, tx: number, tz: number, bridge: boolean, i: number) => void) => { let run = gap / 2, n = 0; for (let i = 1; i < r.line.length; i++) { const a = r.line[i - 1], b = r.line[i], l = Math.hypot(b.x - a.x, b.z - a.z); while (run < l) { const t = run / l; each(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, a.y + (b.y - a.y) * t, a.tx, a.tz, a.bridge || b.bridge, n++); run += gap; } run -= l; } };
-  const moon = (r: Road) => (rnd = /^(bd|kl)/.test(r.a) || /^(bd|kl)/.test(r.b) ? bien : /^(trang|den\d|vt|pt)/.test(r.a) || r.b === 'vt1' || r.b === 'pt1' || r.b.startsWith('trang') ? own : main);
+  const moon = (r: Road) => (rnd = /^(bd|kl|tt)/.test(r.a) || /^(bd|kl|tt)/.test(r.b) ? bien : /^(trang|den\d|vt|pt)/.test(r.a) || r.b === 'vt1' || r.b === 'pt1' || r.b.startsWith('trang') ? own : main);
   for (const r of field().roads) {
     moon(r);
     const spec = LINED[`${r.a}-${r.b}`];
@@ -372,6 +373,16 @@ function build(): Layout {
     addPlatform({ x: CAU_TAU.x - CAU_TAU.doan * 5, z: CAU_TAU.z, w: CAU_TAU.doan * 10, d: 5.4, ry: 0, y: CAU_TAU.y }); spots.push({ x: -906, z: 50, region: pb }, { x: -926, z: 51, region: pb });
     for (const z of [-20, 44, 60, 124]) spots.push({ x: -808.5, z, region: pb }); for (const [x, z] of [[-771, 46], [-771, 54], [-771, -24], [-825, 124], [-750.500, 60]]) spots.push({ x, z, region: pb }); rnd = cu;
   }
+  { // ===== ĐẢO THỂ THAO =====
+    const cu = rnd, tt = 'the-thao' as const, { cong: C, nha: N, duoc: Q, pk: P, pk2: P2, br: B, vt: V } = DT; rnd = bien; const chan = (x: number, z: number, w: number, d: number, h: number) => put('thung-rac', x, z, 0, { s: 0.01, box: [w, d, h] });
+    put('tt-cong', C.x, C.z, Math.PI); for (const s of [-1, 1]) put('thung-rac', C.x + s * 6.6, C.z, 0, { s: 0.01, round: 0.5 }); taken.add(C.x, C.z, 9); big('tt-nha', N.x, N.z, Math.PI, 16, 9, 7, { tint: '#ffe6c9' }); put('tt-duoc', Q.x, Q.z, 0, { round: 2.4 }); taken.add(Q.x, Q.z, 5);
+    for (const p of [P, P2]) { put('pk-san', p.x, p.z, 0); addPlatform({ x: p.x, z: p.z, w: 10, d: 18, ry: 0, y: bigHeight(p.x, p.z) + 0.05 }); chan(p.x, p.z, 7, 0.12, 0.95); taken.add(p.x, p.z - 4, 7); taken.add(p.x, p.z + 4, 7); }
+    put('br-san', B.x, B.z, 0); addPlatform({ x: B.x, z: B.z, w: 15.6, d: 13.6, ry: 0, y: bigHeight(B.x, B.z) + 0.05 }); put('br-cot', B.x, B.z - 6.15, 0); chan(B.x, B.z - 6.5, 0.5, 0.5, 3.4); put('br-gia', B.x + 6.6, B.z + 5.4, 0.7, { round: 0.6 }); taken.add(B.x, B.z, 11);
+    put('vt-mang', V.x, V.z, 0); for (const s of [-1, 1]) { chan(V.x, V.z + s * 5.6, 9, 4.4, 3.1); addPlatform({ x: V.x, z: V.z + s * 5.8, w: 9, d: 2.3, ry: 0, y: bigHeight(V.x, V.z) + 3.2 }); } taken.add(V.x, V.z, 10); for (const [x, z, ry] of [[-318, 838, HALF_PI], [-372, 842, -HALF_PI]] as const) { put('vt-doc', x, z, ry, { box: [3.4, 4, 0.5] }); taken.add(x, z, 4); }
+    for (const [x, z, ry] of [[-399, 806, HALF_PI], [-300, 806, -HALF_PI]] as const) { big('khan-dai', x, z, ry, 14, 5, 4); }
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283 + 0.26, x = DT.x + Math.sin(a) * 58, z = 808 + Math.cos(a) * 58; if (roadGap(x, z) > 1.4 && taken.free(x, z, 1)) { put('tt-co', x, z, a, { tint: ['#e8425a', '#2f7fd6', '#ffd23f', '#2fa36b', '#ff8a2e'][i % 5], round: 0.12 }); taken.add(x, z, 1); } }
+    for (let i = 0, t = 0; i < 66 && t < 2000; t++) { const a = rnd() * 6.283, r = 20 + Math.sqrt(rnd()) * 88, x = DT.x + Math.sin(a) * r, z = DT.z + Math.cos(a) * r, y = bigHeight(x, z); if (y < 0.9 || roadGap(x, z) < 2.4 || !taken.free(x, z, 2.6)) continue; put('dua-nhe', x, z, rnd() * 6, { plant: true, s: 1 + rnd() * 0.5, round: 0.35 }); taken.add(x, z, 3); i++; }
+    for (const [x, z] of [[-336, 779], [-356, 779], [-362, 819], [-378, 794], [-326, 816], [-352, 829], [-338, 829], [-308, 795], [-345, 822]] as const) spots.push({ x, z, region: tt }); rnd = cu; }
   { // ===== THUNG LŨNG KHỦNG LONG =====
     const cu = rnd, kl = 'khung-long' as const, { cong: C, nha: N, xuong: S, chuong: R, ho: H, leu: L } = KL; rnd = bien;
     put('kl-cong', C.x, C.z, C.ry); for (const s of [-1, 1]) put('thung-rac', C.x + Math.cos(C.ry) * s * 6.9, C.z - Math.sin(C.ry) * s * 6.9, 0, { s: 0.01, round: 1.35 }); taken.add(C.x, C.z, 11);

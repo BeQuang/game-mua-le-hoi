@@ -28,6 +28,8 @@ export class KhungLong implements TroNho {
     { name: 'Khai quật hoá thạch', note: 'Hai mươi bốn nhát chổi, tìm đủ bốn bộ xương giấu trong hố', x: KL.ho.x, z: KL.ho.z + 5.4, game: 'khai-quat' },
     { name: 'Safari chạy trốn Bạo Chúa', note: 'Né gỗ đá, ném thịt câu giờ, chạy hơn một vòng thung lũng', x: KL.safari.x, z: KL.safari.z, game: 'safari' },
   ];
+  /** Đoàn safari với bạn bè: số cuộc, số xe của mình. */
+  chung: { n: number; lan: number } | null = null; daChoi = 0; banBe: (n: number) => { ten: string; lan: number; a: number; b: number; c: number }[] = () => []; private doan: { xe: Xe; s: number }[] = [];
   ho: Ho | null = null; chay: Chay | null = null; o = 24;
   private y = bigHeight(KL.ho.x, KL.ho.z); private het = 0; private dem = 0; private quit = -9; private gam = 6; private may = new T.Vector3(); private nhin = new T.Vector3(); private nha = 0;
   private rex = new BaoChua(); private xR = { a: 0, x: KL.chuong.x + 12, z: KL.chuong.z, ry: 0, lech: 0, an: 0 };
@@ -50,13 +52,13 @@ export class KhungLong implements TroNho {
   }
   hud() {
     const h = this.ho, c = this.chay; if (h) return h.xong ? 'Xong rồi, coi thành quả nào!' : `WASD chọn ô, Space quét · còn ${h.con} nhát · ${h.du.filter(Boolean).length}/4 bộ xương`;
-    if (c) return this.dem > 0 ? `Nổ máy... ${Math.ceil(this.dem)}` : c.xong ? (c.xong > 0 ? 'Thoát rồi!' : 'Hết xe để chạy!') : `A D né · Space ném thịt (${c.thit}) · Bạo Chúa cách ${Math.max(0, Math.round(c.gap))} m · xe còn ${'♥'.repeat(c.mang)} · ${Math.min(99, Math.round((c.s / c.dai) * 100))}%`; return null;
+    if (c) return this.dem > 0 ? this.chung ? `Chờ đoàn xe · ${Math.ceil(this.dem)}` : `Nổ máy... ${Math.ceil(this.dem)}` : c.xong ? (c.xong > 0 ? 'Thoát rồi!' : 'Hết xe để chạy!') : `A D né · Space ném thịt (${c.thit}) · Bạo Chúa cách ${Math.max(0, Math.round(c.gap))} m · xe còn ${'♥'.repeat(c.mang)} · ${Math.min(99, Math.round((c.s / c.dai) * 100))}%`; return null;
   }
   hook() {
     if (!this.busy) return false; const { ui } = this.w.d, t = performance.now() / 1000; if (this.het) return true; if (t - this.quit < 2) { this.dong(); ui.toast('Thôi để lần sau nha!'); } else { this.quit = t; ui.toast('Bấm E lần nữa để nghỉ chơi.', 2); } return true;
   }
   private mo(film: (c: T.PerspectiveCamera) => void) { const { player, view, input } = this.w.d; if (this.w.busyNow) { this.w.d.ui.toast('Làm xong việc đang dở đã nhé.'); return false; } this.w.vui.sung.toggle(false); player.busy = true; input.free = false; this.het = 0; this.quit = -9; this.may.copy(view.camera.position); this.nhin.copy(player.pos).y += 1.2; view.film = film; return true; }
-  private dong() { const { player, view } = this.w.d, la = !!this.chay; this.ho = this.chay = null; view.film = null; player.busy = false; player.mount = null; player.gesture = null; this.tro.visible = this.mieng.visible = false; this.jeep?.root.removeFromParent(); for (const m of this.vatM.values()) m.removeFromParent(); this.vatM.clear(); if (la) this.w.warp(KL.safari.x - 4, KL.safari.z + 3, -1.2); else this.w.warp(KL.ho.x, KL.ho.z + 5.6, Math.PI); if (!la) this.xepHo(); this.xR.x = KL.chuong.x; this.xR.z = KL.chuong.z; }
+  private dong() { const { player, view } = this.w.d, la = !!this.chay; this.ho = this.chay = null; this.chung = null; for (const d of this.doan) d.xe.root.visible = false; view.film = null; player.busy = false; player.mount = null; player.gesture = null; this.tro.visible = this.mieng.visible = false; this.jeep?.root.removeFromParent(); for (const m of this.vatM.values()) m.removeFromParent(); this.vatM.clear(); if (la) this.w.warp(KL.safari.x - 4, KL.safari.z + 3, -1.2); else this.w.warp(KL.ho.x, KL.ho.z + 5.6, Math.PI); if (!la) this.xepHo(); this.xR.x = KL.chuong.x; this.xR.z = KL.chuong.z; }
   private thuong(id: string, score: number, ten: string, dep: boolean) { const w = this.w, cu = w.state.rong.games[id] ?? 0, xu = w.state.coins; if (score) w.send({ type: 'tro-choi', id, score }); if (dep) { w.celebrate(); w.d.sound.win(); } else w.d.sound.bad(); w.reward(ten, w.state.coins - xu, score > cu ? `${score} điểm, kỷ lục mới!` : `${score} điểm, kỷ lục ${cu}`); }
   private quay(c: T.PerspectiveCamera, a: T.Vector3Like, b: T.Vector3Like, k: number, fov = 52) { this.may.lerp(V.copy(a as T.Vector3), k); this.nhin.lerp(V.copy(b as T.Vector3), k * 1.3); c.position.copy(this.may); c.lookAt(this.nhin); if (c.fov !== fov) { c.fov = fov; c.updateProjectionMatrix(); } }
 
@@ -85,17 +87,22 @@ export class KhungLong implements TroNho {
   }
 
   // ===== SAFARI =====
-  vaoChay() {
+  vaoChay(rnd: () => number = Math.random) {
     const { player, world, sound } = this.w.d; if (!this.mo((c) => { const q = this.chay; if (!q) return; const lui = this.dem > 0 ? 13 : 14 + Math.max(0, 6 - q.gap) * 0.5, a = choSafari(q.s - lui, q.lech * 0.5 + 3), b = choSafari(q.s + 9, q.lech * 0.4), y = world.floor(b.x, b.z), rung = q.va && q.bom > 1 ? Math.sin(performance.now() * 0.06) * 0.25 : 0; this.quay(c, { x: a.x, y: y + 10.4 + rung, z: a.z }, { x: b.x, y: y + 0.6, z: b.z }, this.dem > 1.8 ? 0.06 : 0.14, 60); })) return;
-    this.chay = moiChay(Math.random); this.dem = 3; const p = choSafari(0); this.jeep ??= new Xe('xe-jeep', p.x, p.z, p.ry, world, '#7a8a4a'); this.jeep.solid(false); this.group.add(this.jeep.root); player.mount = this.jeep; this.xR.lech = 0; this.keu(); sound.horn(); this.w.d.ui.toast('Bạo Chúa xổng chuồng! A D né gỗ đá, nhặt thịt rồi bấm Space ném cho nó nhai.', 5);
+    this.chay = moiChay(rnd); this.dem = 3; const p = choSafari(0); this.jeep ??= new Xe('xe-jeep', p.x, p.z, p.ry, world, '#7a8a4a'); this.jeep.solid(false); this.group.add(this.jeep.root); player.mount = this.jeep; this.xR.lech = 0; this.keu(); sound.horn(); this.w.d.ui.toast('Bạo Chúa xổng chuồng! A D né gỗ đá, nhặt thịt rồi bấm Space ném cho nó nhai.', 5);
   }
+  vaoChung(n: number, lan: number, qua: number) { let g = (n * 7919) % 2147483647 || 7; this.vaoChay(() => ((g = (g * 16807) % 2147483647) / 2147483647)); if (!this.chay) return; this.chung = { n, lan }; this.daChoi = Math.max(this.daChoi, n); this.chay.lech = [0, -2, 2][lan]; this.dem = Math.max(0.5, 10 - qua); }
+  goi(): unknown[] | null { const c = this.chung, k = this.chay, r = (x: number) => Math.round(x * 100) / 100; return c && k ? ['sf', c.n, c.lan, r(k.lech), r(this.dem > 0 ? 0 : k.s), k.xong > 0 ? r(k.t) : k.xong < 0 ? 9000 : 0, []] : null; }
   private keu() { const { sound } = this.w.d; sound.gam(); this.gam = 8; this.nha = 1.5; }
   private chayTron(dt: number, time: number) {
-    const c = this.chay!, { input, world, sound, ui } = this.w.d; if (input.hit('KeyX')) return this.dong(); const j = this.jeep!, b = j.body, cu = c.lech;
+    const c = this.chay!, { input, world, sound, ui } = this.w.d; if (input.hit('KeyX')) return this.dong(); const ban = this.chung ? this.banBe(this.chung.n) : [], j = this.jeep!, b = j.body, cu = c.lech;
     if (this.dem > 0) this.dem -= dt; else if (!c.xong) {
       const k = buocChay(c, +input.down('KeyD', 'ArrowRight') - +input.down('KeyA', 'ArrowLeft'), input.hit('Space') || input.clicked, dt), dau = V.set(b.x, b.y + 3, b.z).clone();
       if (k === 'go' || k === 'da') { sound.boom(); this.w.shout('Rầm!', dau); } else if (k === 'thit') { sound.coin(); this.w.shout('+1 thịt', dau); } else if (k === 'gio') { sound.good(); this.w.shout('Vọt lẹ!', dau); } else if (k === 'nem') { sound.squirt(); this.w.shout('Ăn đi nè!', dau); } else if (k === 'ngoam') { sound.bad(); sound.boom(); this.keu(); ui.toast(c.mang === 2 ? 'Nó ngoạm mất cái bánh dự phòng rồi!' : 'Nó ngoạm mất cái cản sau rồi!', 2.4); } else if (k === 'dich') { sound.whistle(); this.het = 0.01; } else if (k === 'thua') { sound.bad(); this.keu(); this.het = 0.01; ui.toast('Nó tha luôn chiếc xe về làm đồ chơi!', 3); }
-    } else { this.het += dt; if (c.xong > 0) { c.s += c.v * dt; c.gap += 9 * dt; } else c.v *= 1 - dt * 3; if (this.het > 2.4) { const s = diemChay(c), thang = c.xong > 0, m = c.mang; this.dong(); this.thuong('safari', s, thang ? `Thoát Bạo Chúa, xe còn ${m} mạng!` : 'Bị Bạo Chúa bắt kịp', thang); return; } }
+    } else { this.het += dt; if (c.xong > 0) { c.s += c.v * dt; c.gap += 9 * dt; } else c.v *= 1 - dt * 3; if (this.het > 2.4) { const s = diemChay(c), thang = c.xong > 0, m = c.mang, hang = 1 + ban.filter((f) => f.c > 0 && f.c < c.t).length, dong = ban.length + 1; this.dong(); this.thuong('safari', s, thang ? dong > 1 ? `Thoát Bạo Chúa, về thứ ${hang}/${dong}!` : `Thoát Bạo Chúa, xe còn ${m} mạng!` : 'Bị Bạo Chúa bắt kịp', thang); return; } }
+    // Đoàn xe của bạn bè: ai chạy cuối thì Bạo Chúa rượt người đó, người chạy trước được thở một chút.
+    ban.forEach((f, i) => { const d = (this.doan[i] ??= (() => { const xe = new Xe('xe-jeep', b.x, b.z, 0, world, ['#c98f4e', '#4f6f8a'][i]); xe.solid(false); this.group.add(xe.root); return { xe, s: 0 }; })()); d.s = Math.abs(f.b - d.s) > 25 ? f.b : d.s + (f.b - d.s) * Math.min(1, dt * 7) + (f.b > 0 && !f.c ? 13 * dt * 0.4 : 0); const q = choSafari(d.s, f.a), e = d.xe.body; Object.assign(e, { v: f.b > 0 ? 14 : 0, x: q.x, z: q.z, y: world.floor(q.x, q.z), heading: q.ry }); d.xe.root.visible = f.c < 9000; d.xe.draw(dt, time); d.xe.sight(0); d.xe.root.visible = f.c < 9000; }); this.doan.forEach((d, i) => { if (i >= ban.length) d.xe.root.visible = false; });
+    if (!c.xong && this.dem <= 0 && ban.some((f) => !f.c && f.b > 0 && f.b < c.s - 4)) c.gap = Math.min(30, c.gap + 1.1 * dt);
     const at = choSafari(c.s, c.lech); Object.assign(b, { x: at.x, z: at.z, y: world.floor(at.x, at.z), heading: at.ry - KEP((c.lech - cu) / Math.max(0.001, dt) * 0.045, -0.35, 0.35), v: c.v, roll: 0, pitch: c.cham > 0 ? Math.sin(time * 40) * 0.03 : 0 }); j.draw(dt, time); j.sight(0);
     // Bạo chúa bám theo lòng đường, lệch dần về phía xe.
     this.xR.lech += (c.lech - this.xR.lech) * Math.min(1, dt * 1.5); const cach = c.xong < 0 ? 3.6 : c.gap + 5.5, r = choSafari(c.s - cach, this.xR.lech), nhai = c.nhai > 0; this.rex.ha = nhai ? Math.abs(Math.sin(time * 7)) * 0.5 : this.nha > 0 ? 1 : c.gap < 6 ? 0.55 + Math.sin(time * 9) * 0.3 : 0.15; this.rex.dat(r.x, world.floor(r.x, r.z), r.z, r.ry, this.dem > 0 ? 0.1 : c.xong < 0 ? 0.5 : nhai ? 8 : 15, dt, time); if (this.dem <= 0 && !c.xong && Math.floor(this.rex.pha / Math.PI) !== Math.floor((this.rex.pha - 15 * dt * 0.62) / Math.PI) && c.gap < 14) sound.kick();

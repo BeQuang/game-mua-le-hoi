@@ -136,6 +136,9 @@ export class Person extends T.Group {
   /** Đeo thêm món đồ vào một khớp; toạ độ tính từ gốc chân nhân vật lúc đứng thẳng. */
   deo(o: T.Object3D, khop: 'dau' | 'hong', x: number, y: number, z: number) { const a = BONES.find((b) => b.name === khop)!.at; o.position.set(x - a[0], y - a[1], z - a[2]); this.bone[khop].add(o); }
 
+  /** Cầm một món trong bàn tay phải; món đó có gốc ở chỗ nắm và chĩa lên theo trục y. */
+  cam(o: T.Object3D) { o.position.set(0.02, -0.06, 0.03); o.rotation.set(1.75, 0, 0); this.bone.tay_1.add(o); }
+
   /** Ghi góc đích cho khớp; lúc vẽ mới xoay mềm dần tới đó, nên gọi nhiều tư thế trong một khung hình thì lần cuối thắng. */
   private turn(j: Joint, x = 0, y = 0, z = 0, quick = 14) {
     const g = (this.goal[j] ??= [0, 0, 0, 0]);
@@ -326,6 +329,12 @@ export class Person extends T.Group {
     this.pose(0, 0); this.turn('lung', 0.85, 0.2); this.turn('dau', -0.6, 0, 0, 12); this.turn('dui_0', -0.35); this.turn('goi_0', 0.3); this.turn('dui_1', 0.3);
     this.turn('vai_1', -1.75, 0, 0.1, 20); this.turn('khuyu_1', -0.1); this.turn('vai_0', -0.2 - k * 0.5, 0, -0.15, 40); this.turn('khuyu_0', -1.5 + k * 0.5, 0, 0, 40);
   }
+  /** Vung vợt chồng lên dáng chạy: `k` từ 1 lúc vừa đánh về 0 là thủ vợt trước ngực. */
+  vot(k: number) { const v = k > 0 ? Math.sin(Math.min(1, k) * Math.PI) : 0; this.turn('nguc', 0.05, -v * 0.45, 0, 30); this.turn('vai_1', -0.75 - v * 0.75, -0.2 - v * 0.6, 0.35 - v * 0.5, 34); this.turn('khuyu_1', -0.95 + v * 0.6, 0, 0, 34); this.turn('vai_0', -0.55, 0, -0.3); this.turn('khuyu_0', -0.8); }
+  /** Ném bóng rổ: `k` 0 ôm bóng trước ngực, 1 đưa bóng qua đầu, hơn 1 là vẩy cổ tay. */
+  nem(k: number) { const g = Math.min(1, k), v = Math.max(0, k - 1); this.shift(-0.12 * Math.sin(g * Math.PI)); this.turn('dau', -0.25); for (const i of [0, 1] as const) { const n = i ? 1 : -1; this.turn(`vai_${i}`, -0.75 - g * 1.75 - v * 0.3, 0, -n * 0.12, 24); this.turn(`khuyu_${i}`, -1.25 + v * 3, 0, 0, 24); this.turn(`dui_${i}`, -0.35 * Math.sin(g * Math.PI)); this.turn(`goi_${i}`, 0.6 * Math.sin(g * Math.PI)); } }
+  /** Đứng ván trượt, vai quay về hướng chạy: `k` 0 đứng thẳng, 1 co gối sát ván. */
+  truot(k: number) { this.shift(-k * 0.34); this.turn('hong', 0); this.turn('lung', 0.12 + k * 0.4, 0, 0, 20); this.turn('nguc', 0.05); this.turn('dau', -0.1 - k * 0.2, 0.7, 0, 16); for (const i of [0, 1] as const) { const n = i ? 1 : -1; this.turn(`dui_${i}`, -k * 1.15, 0, n * (0.26 + k * 0.1), 22); this.turn(`goi_${i}`, 0.12 + k * 1.75, 0, 0, 22); this.turn(`chan_${i}`, -k * 0.6, 0, 0, 22); this.turn(`vai_${i}`, -0.15 - k * 0.4, 0, n * (0.75 + k * 0.35), 18); this.turn(`khuyu_${i}`, -0.35); } }
   /** Đánh gôn: hai tay chụm trước bụng, `g` là góc gậy, âm lúc đưa gậy lên. */
   gon(g: number) {
     this.pose(0, 0); this.shift(-0.05);

@@ -81,7 +81,7 @@ export class BanDo {
         const crop = onRoad[q] ? -1 : paddy(x, z), k = Math.min(1, h / 80);
         c = crop >= 0 ? [[128, 152, 84], [142, 192, 84], [190, 196, 92], [224, 188, 84]][crop] : [121 + 60 * k, 176 - 8 * k, 74 + 60 * k];
         const reg = crop < 0 ? regionAt(x, z)?.id : undefined;
-        if (reg === 'dinh-tuyet' && h > 11) c = [236, 242, 248]; else if (reg === 'doi-cat') c = [236, 207, 142]; else if (reg === 'cao-nguyen') c = [176, 134, 92]; else if (reg === 'dao-lua' && h > 8) c = [112, 94, 92]; else if (reg === 'cang') c = [196, 192, 182]; else if (reg === 'khung-long') c = [126, 158, 84]; else if (reg === 'pho-bien') c = x < -873 ? [240, 220, 166] : [172, 196, 128];
+        if (reg === 'dinh-tuyet' && h > 11) c = [236, 242, 248]; else if (reg === 'doi-cat') c = [236, 207, 142]; else if (reg === 'cao-nguyen') c = [176, 134, 92]; else if (reg === 'dao-lua' && h > 8) c = [112, 94, 92]; else if (reg === 'cang') c = [196, 192, 182]; else if (reg === 'the-thao') c = [150, 196, 120]; else if (reg === 'khung-long') c = [126, 158, 84]; else if (reg === 'pho-bien') c = x < -873 ? [240, 220, 166] : [172, 196, 128];
         const n = noise(x * 0.04, z * 0.04) * 12 - 6;
         c = c.map((v) => v + lit + n);
       }
