@@ -122,7 +122,7 @@ export class SungNuoc implements TroNho {
     const { player, sound, world } = this.w.d, p = d.p, hit = (x: number, y: number, z: number, h = 1.7, r = 0.45) => Math.hypot(p.x - x, p.z - z) < r && p.y > y - 0.1 && p.y < y + h, g = this.game;
     if (d.who === 'me') {
       if (g) for (const k of g.kids) if (!(k.out > 0) && hit(k.x, k.p.position.y, k.z, 1.4, 0.5)) { k.wet += 1; if (k.wet > 7) { k.out = 0.9; g.score += 2; sound.good(); if (g.kids.every((q) => q.out > 0)) g.wait = 1.8; } return true; }
-      if (this.w.vui.chung.splash(p) || this.w.vui.luon.hit(p) || this.w.truyen.soak(p)) return true;
+      if (this.w.vui.chung.splash(p) || this.w.vui.luon.hit(p) || this.w.truyen.soak(p) || this.w.vui.tron.hit(p)) return true;
       for (const q of this.w.nguoi.list) if (Math.hypot(p.x - q.x, p.z - q.z) < 0.5 && hit(q.x, q.y, q.z)) {
         if (q.jump <= 0 && q.say <= 0) { q.jump = 0.9; q.say = 3; const l = Math.hypot(q.x - player.pos.x, q.z - player.pos.z) || 1; q.jx = ((q.x - player.pos.x) / l) * 1.6; q.jz = ((q.z - player.pos.z) / l) * 1.6; this.w.speak(q, pick(WET)); sound.talk(); this.naughty += 1; if (this.naughty > 6) { this.naughty = 3; this.w.duoi.add(0.5, 'Bà con than phiền có người phun nước lung tung!'); } }
         return true;

@@ -18,6 +18,8 @@ export class Player {
   speed = 1;
   spring = 1;
   /** Tài riêng của nhân vật đang chọn. */
+  /** Đang giả làm đồ vật, người thật ẩn đi. */
+  an = false;
   gift = { run: 1, jump: 1, swim: 1 };
   /** Đang ngồi trò chơi hoặc ngắm bắn: chỗ khác lo việc đặt vị trí. */
   busy = false;
@@ -101,7 +103,7 @@ export class Player {
     this.pos.copy(b);
     this.root.position.copy(this.pos);
     this.root.rotation.set(0, b.heading, 0);
-    this.person.visible = true;
+    this.person.visible = !this.an;
     const lie = b.swim && b.speed > 0 ? 1.15 - (b.under ? b.vy * 0.16 : 0) : b.under && b.vy < -0.5 ? 2.2 : 0, k = 1 - Math.exp(-7 * dt);
     this.person.rotation.x += (lie - this.person.rotation.x) * k;
     this.person.position.set(0, this.riding ? 0.28 : this.person.rotation.x * 0.95, -this.person.rotation.x * 0.7);

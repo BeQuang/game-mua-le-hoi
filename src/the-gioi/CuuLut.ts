@@ -25,6 +25,8 @@ export class CuuLut implements TroNho {
   readonly group = new T.Group();
   /** Bật từ điện thoại: nước nổi suốt để đi thuyền chơi khắp Miền Tây. */
   noi = false;
+  /** Phòng chơi chung đang có nước nổi. */
+  chung: boolean | null = null;
   private be = soloMesh('be-cuu-ho');
   private chu = new Person({ outfit: 'ba-ba', top: '#f2701d', bottom: '#22252b', hat: 'luoi-trai', hatColor: '#f2701d', hair: 'ngan' });
   private song = song();
@@ -116,7 +118,7 @@ export class CuuLut implements TroNho {
     for (const n of this.nem) n.m.removeFromParent(); this.nem = [];
     w.troi.hold = g.hold; if (!g.hold) w.troi.set('nang', 4);
     if (w.driving === g.xe) w.leave({ x: BO.x + 2, z: BO.z });
-    w.xe.remove(g.xe); if (!this.noi) LUT.up = 0;
+    w.xe.remove(g.xe); if (!this.noi && !this.chung) LUT.up = 0;
     w.warp(BO.x + 2, BO.z + 1.4, Math.PI);
     if (bo) return w.d.ui.toast('Nghỉ một chuyến. Chú Tư còn chờ bạn đó.', 3);
     const old = w.state.rong.games['cuu-lut'] ?? 0, before = w.state.coins;
@@ -125,7 +127,7 @@ export class CuuLut implements TroNho {
   }
 
   update(dt: number, time: number) {
-    const w = this.w, g = this.g, { player, ui, sound } = w.d, p = player.pos, want = g || this.noi ? LUT_CAO : 0;
+    const w = this.w, g = this.g, { player, ui, sound } = w.d, p = player.pos, want = g || this.noi || this.chung ? LUT_CAO : 0;
     if (LUT.up !== want) LUT.up = want > LUT.up ? Math.min(want, LUT.up + dt * 0.28) : Math.max(want, LUT.up - dt * 0.6);
     const far = Math.hypot(p.x - LUT.x, p.z - LUT.z); this.group.visible = far < 420; if (!this.group.visible && !g) return;
     const muc = matNuoc(B.x, B.z), y = muc + Math.sin(time * 0.9) * 0.05;
