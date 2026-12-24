@@ -86,6 +86,26 @@ export class Person extends T.Group {
     this.flaps.forEach((f, i) => { f.rotation.x = (i ? 1 : -1) * (this.skirt ? 0.04 + Math.abs(step) * 0.5 : Math.abs(step) * 0.75 + (airborne ? 0.25 : 0)); });
   }
 
+  /** Ngồi ghế thấp; người gọi tự hạ thấp cả nhân vật. */
+  sit(time: number, reach = 0.7) {
+    this.pose(0, 0);
+    for (const l of this.legs) l.rotation.x = -1.4;
+    this.arms.forEach((a, i) => { a.rotation.x = -reach + Math.sin(time * 2 + i * 2) * 0.12; });
+    this.flaps.forEach((f, i) => { f.rotation.x = i ? 0.2 : -1.2; });
+  }
+  /** Đạp xe. */
+  ride(phase: number) {
+    this.pose(0, 0);
+    this.legs.forEach((l, i) => { l.rotation.x = -0.75 + Math.sin(phase + i * Math.PI) * 0.35; });
+    for (const a of this.arms) a.rotation.x = -1.05;
+    this.flaps.forEach((f, i) => { f.rotation.x = i ? 0.25 : -0.9; });
+  }
+  /** Cúi xuống làm ruộng. */
+  stoop(time: number) {
+    this.pose(0, 0);
+    for (const a of this.arms) a.rotation.x = -1.1 + Math.sin(time * 3) * 0.5;
+  }
+
   dispose() { this.traverse((o) => { if (o instanceof T.Mesh) o.geometry.dispose(); }); }
 
   wave(time: number) { this.arms[1].rotation.x = -2.6 + Math.sin(time * 5) * 0.3; }

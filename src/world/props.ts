@@ -41,8 +41,6 @@ export function tree(b: Builder, kind: TreeKind, i: number) {
   }
 }
 
-export const TREE_RADIUS: Record<TreeKind, number> = { cay: 0.45, dua: 0.35, tre: 1.1 };
-
 export function coin(): T.Mesh {
   const b = new Builder();
   b.add(new T.CylinderGeometry(0.42, 0.42, 0.1, 16), '#ffc933', { rx: Math.PI / 2 }).box('#8a5a10', 0, 0, 0, 0.2, 0.2, 0.12);

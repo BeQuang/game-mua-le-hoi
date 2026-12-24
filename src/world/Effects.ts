@@ -17,7 +17,7 @@ const dot = (() => {
   return new T.CanvasTexture(c);
 })();
 
-function points(count: number, size: number, blending: T.Blending = T.AdditiveBlending) {
+export function points(count: number, size: number, blending: T.Blending = T.AdditiveBlending) {
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.BufferAttribute(new Float32Array(count * 3).fill(-999), 3));
   g.setAttribute('color', new T.BufferAttribute(new Float32Array(count * 3).fill(1), 3));

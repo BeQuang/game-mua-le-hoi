@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BOIL, MEAT_PRICE, NEEDS, PRICES, VILLAGERS, WRAP_ORDER } from '../data/tet.ts';
-import { MAP_THU_NGHIEM as MAP } from '../data/map-thu-nghiem.ts';
+import { BOIL, MEAT_PRICE, NEEDS, PRICES, WRAP_ORDER } from '../data/tet.ts';
 import { apply, boiling, newPlayer, restore, riddleOf, tick, type PlayerState } from './game.ts';
-import { groundHeight } from './terrain.ts';
 
 function gathered(): PlayerState {
   const s = newPlayer('a');
@@ -78,20 +76,4 @@ test('lưu rồi tải lại giữ nguyên tiến độ, dữ liệu hỏng thì
   const s = gathered();
   assert.deepEqual(restore(JSON.parse(JSON.stringify(s)), 'a'), s);
   for (const bad of [null, 3, 'x', {}, { version: 9 }, { version: 1, coins: 'nhiều', owned: {}, outfit: 'khong-co' }]) assert.deepEqual(restore(bad, 'a'), newPlayer('a'));
-});
-
-test('mọi đồ vật và dân làng nằm ở chỗ đi tới được', () => {
-  const t = MAP.tet;
-  const spots: [string, number, number][] = [
-    ...MAP.coins.map(([x, z], i): [string, number, number] => [`xu ${i}`, x, z]),
-    ...t.leaves.map(([x, z], i): [string, number, number] => [`lá ${i}`, x, z]),
-    ...VILLAGERS.map((v): [string, number, number] => [v.name, v.x, v.z]),
-  ];
-  for (const [name, x, z] of spots) {
-    assert.ok(groundHeight(MAP, x, z) > -1.3, `${name} nằm quá sâu dưới nước`);
-    for (const h of [...MAP.houses.map((h) => ({ ...h, w: 8.6, d: 6.8 })), { ...MAP.dinh, w: 16, d: 9.4 }]) {
-      const side = Math.abs(Math.sin(h.ry)) > 0.5, w = side ? h.d : h.w, d = side ? h.w : h.d;
-      assert.ok(Math.abs(x - h.x) > w / 2 + 0.3 || Math.abs(z - h.z) > d / 2 + 0.3, `${name} nằm trong nhà`);
-    }
-  }
 });

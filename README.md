@@ -1,7 +1,7 @@
 # Làng Mùa Hội
 
 Game 3D thế giới mở về một ngôi làng Việt Nam, sự kiện thay đổi theo lịch lễ hội thật.
-Hiện tại: **bản 0.2.0, đêm nấu bánh chưng**: xin nguyên liệu, gói bánh, canh lửa, đón giao thừa, sắm áo mới. Một lượt chơi vài phút.
+Hiện tại: **bản 0.3.0, phố làng**: ngôi làng nhỏ có hàng quán vào được bên trong, dân làng sống theo giờ giấc, ngày và đêm. Nhiệm vụ Tết (xin nguyên liệu, gói bánh chưng, canh lửa, đón giao thừa) vẫn còn nguyên.
 
 ## Chạy game
 
@@ -20,6 +20,10 @@ Dùng VS Code thì mở folder này rồi gõ `npm ci`, sau đó `npm run dev`. 
 | Space | Nhảy |
 | E | Nói chuyện, tương tác |
 | Kéo chuột, lăn chuột | Xoay, phóng to thu nhỏ |
+| F | Lên, xuống xe đạp (mua ở tiệm chú Ba) |
+| B | Sổ tay làng: 9 việc để làm |
+| N | Phóng to, thu nhỏ bản đồ |
+| Esc | Đóng bảng đang mở |
 | F3 | Bảng kiểm tra và khung va chạm |
 | M | Tắt, bật tiếng |
 | 1 đến 5 | Chọn đáp án, chọn lớp bánh |
@@ -31,12 +35,14 @@ Dùng VS Code thì mở folder này rồi gõ `npm ci`, sau đó `npm run dev`. 
 |---|---|
 | `ke-hoach/` | Kế hoạch: ý tưởng, lộ trình, map thử, lịch lễ hội, kỹ thuật |
 | `src/data/map-thu-nghiem.ts` | **Bố cục map**: sửa vị trí nhà, cây, ao, đồi, xu ở đây |
+| `src/data/lang.ts` | **Phố làng**: món bán, giá, việc làm, dân cư, giờ giấc, câu nói, mạng đường đi |
 | `src/data/festivals.ts` | Danh sách lễ hội |
 | `src/data/tet.ts` | **Nội dung mùa Tết**: lời thoại, câu đố, giá áo, thời gian nấu bánh |
 | `src/shared/` | Luật chơi, di chuyển, va chạm; không dùng Three.js. Tốc độ, lực nhảy nằm trong `TUNING` của `movement.ts` |
 | `src/entities/` | Nhân vật, trang phục, con gà |
 | `src/data/trang-phuc-mau.ts` | Bộ nhân vật mẫu mặc trang phục Việt Nam; xem tại `/xem-mau.html` khi đang chạy `npm run dev` |
-| `src/world/` | Dựng địa hình, nhà, cây, đồ trang trí Tết, bầu trời, pháo hoa |
+| `src/village/` | Đời sống phố làng: nối dân cư, con vật, xe cộ, mua bán, câu cá |
+| `src/world/` | Dựng địa hình, nhà, phố làng, cây, đồ trang trí Tết, bầu trời, pháo hoa |
 | `src/core/` | Phím chuột, máy quay, âm thanh, bộ gộp khối |
 | `src/systems/` | Lưu game, lịch âm dương |
 | `ban-thu-web/index.html` | Bản chơi thử đầu tiên với đủ 12 mùa hội, dùng để tham khảo (cần mạng) |
