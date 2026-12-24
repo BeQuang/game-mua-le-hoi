@@ -5,6 +5,7 @@ import type { Collision } from './Collision.ts';
 import { bigHeight, field, inVillage, noise, roadGap, toSegment, type Road } from './dia-hinh.ts';
 import { addPlatform } from './san.ts';
 import { DAT } from './xay.ts';
+import { MAU_DOI_CO, SAN_CO, VAT_CAN, deCo } from './cuop-co.ts';
 import { CUA } from './hang.ts';
 import { COT, HC, NEM } from './hoi-cho.ts';
 import { BAI, CHUONG, THU_LAC } from './tia-hut.ts';
@@ -363,6 +364,11 @@ function build(): Layout {
     put('ban-ghe-nhua', X - 11, Z + 12, 0, { s: 1.35, round: 0.6 }); put('xe-keo-bong', X + 7, Z - 12, 0.5, { round: 1 }); put('loc-do', COT[12].x + 1.1, COT[12].z + 1.1, 0.7, { y: bigHeight(COT[12].x, COT[12].z) + 1.6, round: 0.2 }); for (const c of COT) put('thung-rac', c.x, c.z, 0, { s: 0.01, round: 0.35 });
     for (let i = 0; i < 4; i++) put('day-den-long', X - 9 + i * 6, Z - 8, HALF_PI, { s: 1 }); for (let i = 0; i < 3; i++) for (const s of [-1, 1]) put('day-den-long', X + s * 6, Z - 3 + i * 6.4 - 1, 0, { s: 0.95 }); taken.add(X, Z, HC.r); taken.add(X, Z - 32, 9); }
   // Bãi Đất Trống: chừa trống cả bãi, chỉ có tấm bảng ở mép bắc.
+  { // Công viên Té Nước: tường hơi, đế cờ, rào phao quanh sân, cổng ở phía tây.
+    const { x: X, z: Z, rong: R, dai: D } = SAN_CO; for (const v of VAT_CAN) put(v.m, X + v.x, Z + v.z, v.ry ?? 0, { tint: v.tint, ...(v.tron ? { round: v.tron } : { box: v.ry ? [v.d, v.w, v.cao] : [v.w, v.d, v.cao] }) });
+    for (const d of [0, 1] as const) put('cc-de', X, Z + deCo(d).z, 0, { tint: MAU_DOI_CO[d] });
+    for (let i = 0; i < 8; i++) for (const s of [-1, 1]) if (i < 7) put('cc-rao', X + s * (R + 2.2), Z - 23.4 + i * 7.8 * 1, HALF_PI, { s: 1.72, box: [7.8, 0.2, 1.3] }); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) put('cc-rao', X - 12.6 + i * 8.4, Z + s * (D + 3.4), 0, { s: 1.86, box: [8.4, 0.2, 1.3] });
+    put('cong-te-nuoc', X - 22, Z, -HALF_PI, { round: 0.01 }); taken.add(X, Z - 13, 22); taken.add(X, Z + 13, 22); taken.add(X - 22, Z, 7); }
   put('x-bang', DAT.bang.x, DAT.bang.z, Math.PI, { box: [2.2, 0.3, 2.4], tint: '#d9483b' }); taken.add(DAT.x, DAT.z, DAT.r + 1); taken.add(DAT.bang.x, DAT.bang.z, 4);
   // Miệng Hang Sơn Rồng ở Rừng Tháp Cổ.
   big('mieng-hang', CUA.x, CUA.z, CUA.ry, 18, 8, 8, { y: bigHeight(CUA.x, CUA.z) - 0.3, box: [18, 8, 6] }); taken.add(CUA.x, CUA.z + 6, 7);

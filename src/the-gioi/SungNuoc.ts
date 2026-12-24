@@ -11,7 +11,7 @@ import type { TheGioi } from './TheGioi';
 const MAX = 260, AT = { x: -245, z: 261 }, R = 12, V = new T.Vector3(), W = new T.Vector3(), M = new T.Matrix4(), Q = new T.Quaternion(), S = new T.Vector3(), UP = new T.Vector3(0, 0, 1);
 const WET = ['Ối! Mát quá trời!', 'Á! Ướt hết áo mới rồi!', 'Ha ha, đang nóng nực, cảm ơn nha!', 'Nè nè, ai chơi kỳ vậy!', 'Trời đâu có mưa ta?', 'Tới Tết té nước rồi hả?', 'Coi chừng cái điện thoại của tôi!'];
 /** Ai bắn giọt nước này: mình, bạn chơi chung (chỉ để nhìn), hay đám trẻ trong trận súng nước. */
-type Owner = 'me' | 'ban' | 'tre' | 'luon' | 'vit';
+type Owner = 'me' | 'ban' | 'tre' | 'luon' | 'vit' | 'co';
 interface Drop { p: T.Vector3; v: T.Vector3; t: number; who: Owner; big: number }
 interface Kid { p: Person; gun: T.Object3D; x: number; z: number; wet: number; out: number; side: number; far: number; shot: number; phase: number; turn: number }
 
@@ -122,13 +122,14 @@ export class SungNuoc implements TroNho {
     const { player, sound, world } = this.w.d, p = d.p, hit = (x: number, y: number, z: number, h = 1.7, r = 0.45) => Math.hypot(p.x - x, p.z - z) < r && p.y > y - 0.1 && p.y < y + h, g = this.game;
     if (d.who === 'me') {
       if (g) for (const k of g.kids) if (!(k.out > 0) && hit(k.x, k.p.position.y, k.z, 1.4, 0.5)) { k.wet += 1; if (k.wet > 7) { k.out = 0.9; g.score += 2; sound.good(); if (g.kids.every((q) => q.out > 0)) g.wait = 1.8; } return true; }
-      if (this.w.vui.chung.splash(p) || this.w.vui.luon.hit(p) || this.w.truyen.soak(p) || this.w.vui.tron.hit(p) || this.w.vui.vit.hit(p)) return true;
+      if (this.w.vui.chung.splash(p) || this.w.vui.luon.hit(p) || this.w.truyen.soak(p) || this.w.vui.tron.hit(p) || this.w.vui.vit.hit(p) || this.w.vui.co.hit(p)) return true;
       for (const q of this.w.nguoi.list) if (Math.hypot(p.x - q.x, p.z - q.z) < 0.5 && hit(q.x, q.y, q.z)) {
         if (q.jump <= 0 && q.say <= 0) { q.jump = 0.9; q.say = 3; const l = Math.hypot(q.x - player.pos.x, q.z - player.pos.z) || 1; q.jx = ((q.x - player.pos.x) / l) * 1.6; q.jz = ((q.z - player.pos.z) / l) * 1.6; this.w.speak(q, pick(WET)); sound.talk(); this.naughty += 1; if (this.naughty > 6) { this.naughty = 3; this.w.duoi.add(0.5, 'Bà con than phiền có người phun nước lung tung!'); } }
         return true;
       }
     }
     if (d.who === 'vit' && this.w.vui.vit.trung(p)) return true;
+    if (d.who === 'co' && this.w.vui.co.trung(p)) return true;
     if (d.who === 'luon' && this.w.vui.luon.splash(p)) return true;
     if (d.who === 'tre' && g && g.safe <= 0 && hit(player.pos.x, player.pos.y, player.pos.z, 1.7, 0.55)) { g.dry--; g.safe = 1; sound.pour(); sound.bad(); const e = document.getElementById('flash')!; e.style.background = '#6fd0ff'; e.animate([{ opacity: 0.35 }, { opacity: 0 }], 500); return true; }
     return p.y < Math.max(SEA, bigHeight(p.x, p.z)) || (d.t > 0.12 && world.collision.resolve(p.x, p.z, 0.02, p.y - 0.2)[0] !== p.x);
@@ -148,7 +149,7 @@ export class SungNuoc implements TroNho {
       this.gun.position.set(mx, my, mz); this.gun.rotation.set(view.pitch, a, 0, 'YXZ');
       const near = isWater(p.x, p.z) || [0, 1.57, 3.14, 4.71].some((k) => isWater(p.x + Math.sin(k) * 3, p.z + Math.cos(k) * 3));
       this.firing = input.mouse && !this.w.busy && this.tank > (this.firing ? 1 : 12);
-      this.tank = Math.max(0, Math.min(100, this.tank + (near ? 60 : this.firing ? -9 : this.game || this.w.vui.vit.on ? 16 : this.w.vui.luon.on ? 26 : 9) * dt));
+      this.tank = Math.max(0, Math.min(100, this.tank + (near ? 60 : this.firing ? -9 : this.game || this.w.vui.vit.on || this.w.vui.co.on ? 16 : this.w.vui.luon.on ? 26 : 9) * dt));
       if (this.firing) {
         // Nhắm tới điểm giữa màn hình cách 16 mét, bù thêm độ rơi của tia nước.
         const c = view.camera.position, aim = W.copy(dir).multiplyScalar(view.shoulder + 16).add(c), from = new T.Vector3(mx + dir.x * 0.5, my + 0.1 + dir.y * 0.5, mz + dir.z * 0.5), to = aim.clone().sub(from).normalize(); to.y += 0.13;

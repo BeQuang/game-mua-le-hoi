@@ -118,7 +118,7 @@ export class TheGioi {
   get busy() { return !!this.moDau?.on || this.ban.open || !$('picker').hidden || this.phone.open || this.anh.on || (this.vui?.chung.typing ?? false) || !!this.d.view.sky; }
   get driving(): Xe | null { return this.xe.driving; }
   /** Đang đua, đang làm việc hay đang chơi dở thì không được dịch chuyển. */
-  get busyNow() { return this.dua.active || !!this.viec.job || this.vui.busy || this.vui.vit.on || this.duoi.stars > 0; }
+  get busyNow() { return this.dua.active || !!this.viec.job || this.vui.busy || this.vui.vit.on || this.vui.co.on || this.duoi.stars > 0; }
   escape() { if (this.ban.open) this.ban.toggle(false); this.closePicker(); this.vui.ao.close(); this.phone.close(); if (this.anh.on) this.anh.toggle(false); }
 
   /** Bảng chọn dùng chung: trạm xe buýt, gara, chọn nhân vật... */

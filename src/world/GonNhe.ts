@@ -36,6 +36,8 @@ export function gonNhe(root: T.Object3D, o = 0.2, xa = 46, ratXa = 170): void {
     m.onBeforeShadow = () => g.setDrawRange(...r.gon); m.onAfterShadow = sau;
     // Khối nhân bản thì đo từ khung bao của cả cụm; cụm rải khắp thế giới có khung bao rất lớn nên vẫn vẽ đủ.
     const cum = m instanceof T.InstancedMesh ? m : null; if (cum) { if (!cum.boundingSphere) cum.computeBoundingSphere(); } else if (!g.boundingSphere) g.computeBoundingSphere();
+    // Cụm chưa có bản nào lúc này thì không biết nó ở đâu, nên chỉ làm nhẹ bóng đổ.
+    if (cum && cum.boundingSphere!.radius <= 0) return;
     m.onBeforeRender = (_r, _s, c) => { S.copy((cum ?? g).boundingSphere!).applyMatrix4(m.matrixWorld); const d = V.setFromMatrixPosition(c.matrixWorld).distanceTo(S.center) - S.radius; if (d > xa) g.setDrawRange(...(d > ratXa ? r.tho : r.gon)); };
     m.onAfterRender = sau;
   });

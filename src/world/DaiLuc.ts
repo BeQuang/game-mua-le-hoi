@@ -9,6 +9,7 @@ import { SAN_XE } from '../shared/bong-xe';
 import { bigHeight, field, inVillage, N, noise, roadGap, smooth } from '../shared/dia-hinh';
 import { CAO_HANG } from '../shared/hang';
 import { CAO_VU_TRU } from '../shared/mat-trang';
+import { banGon } from './GonNhe';
 import { groundHeight } from '../shared/terrain';
 import { addWorldCollision, layout, paddy, type Item } from '../shared/xay-dung';
 import { buildRoads } from './DuongLon';
@@ -95,7 +96,8 @@ export function markedGeometry(name: string): T.BufferGeometry {
 
 /** Một loại vật được vẽ nhiều bản; mỗi khung hình chỉ gửi những bản đang thấy. */
 class Kind {
-  readonly mesh: T.InstancedMesh;
+  /** Bản đủ nét cho vật ở gần, bản gọn cho vật ở xa. */
+  readonly tam: T.InstancedMesh[];
   private all: { m: T.Matrix4; at: T.Vector3; r: number; far: number; tint: T.Color }[];
   private shown = '';
   constructor(name: string, items: Item[], private plant: boolean) {
@@ -110,33 +112,39 @@ class Kind {
       const tint = i.tint ? new T.Color(i.tint) : this.plant ? new T.Color(1 + Math.sin(k * 12.9) * 0.1, 1 + Math.sin(k * 7.3) * 0.07, 1 + Math.cos(k * 5.1) * 0.1) : new T.Color(1, 1, 1);
       return { m, at: ball.center.clone().applyMatrix4(m), r, far: i.small ? 75 : Math.min(560, 70 + r * (plant ? 52 : 46)), tint };
     });
-    this.mesh = new T.InstancedMesh(g, plant ? TREE : TOWN, items.length);
-    if (plant) this.mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(items.length * 3), 3);
-    else g.setAttribute('iTint', new T.InstancedBufferAttribute(new Float32Array(items.length * 3), 3));
-    this.mesh.frustumCulled = false;
-    this.mesh.castShadow = this.mesh.receiveShadow = true;
-    this.mesh.count = 0;
+    const gon = banGon(g, GON), hinh = [g]; if (gon) { const h = new T.BufferGeometry(); for (const [k, a] of Object.entries(base.attributes)) h.setAttribute(k, a); h.setIndex(g.index); h.setDrawRange(...gon.gon); hinh.push(h); }
+    this.tam = hinh.map((h, xa) => {
+      const m = new T.InstancedMesh(h, plant ? TREE : TOWN, items.length);
+      if (plant) m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(items.length * 3), 3);
+      else h.setAttribute('iTint', new T.InstancedBufferAttribute(new Float32Array(items.length * 3), 3));
+      m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.count = 0; m.visible = false; m.userData.gon = true;
+      if (gon && !xa) { m.onBeforeShadow = () => h.setDrawRange(...gon.gon); m.onAfterShadow = () => h.setDrawRange(0, gon.het); }
+      return m;
+    });
   }
   /** Tạm cất một vật (vừa bị xe húc văng). */
   hide(k: number, off: boolean) { if (off) this.off.add(k); else this.off.delete(k); this.shown = '?'; }
   private off = new Set<number>();
   update(eye: T.Vector3, view: T.Frustum, scale: number, ball: T.Sphere) {
-    const keep: number[] = [];
+    const keep: number[][] = this.tam.map(() => []);
     for (let i = 0; i < this.all.length; i++) {
       const a = this.all[i], d = a.at.distanceTo(eye) - a.r;
       if (this.off.has(i) || d > a.far * scale || (d > 48 && !view.intersectsSphere(ball.set(a.at, a.r)))) continue;
-      keep.push(i);
+      keep[keep.length > 1 && d > XA_GON ? 1 : 0].push(i);
     }
-    const key = keep.join();
+    const key = keep.join('|');
     if (key === this.shown) return;
     this.shown = key;
-    const tint = (this.plant ? this.mesh.instanceColor! : this.mesh.geometry.getAttribute('iTint')) as T.BufferAttribute;
-    keep.forEach((i, k) => { this.mesh.setMatrixAt(k, this.all[i].m); tint.setXYZ(k, this.all[i].tint.r, this.all[i].tint.g, this.all[i].tint.b); });
-    this.mesh.count = keep.length;
-    this.mesh.visible = keep.length > 0;
-    for (const a of [this.mesh.instanceMatrix, tint] as T.BufferAttribute[]) { a.clearUpdateRanges(); a.addUpdateRange(0, keep.length * a.itemSize); a.needsUpdate = true; }
+    this.tam.forEach((mesh, q) => {
+      const tint = (this.plant ? mesh.instanceColor! : mesh.geometry.getAttribute('iTint')) as T.BufferAttribute, l = keep[q];
+      mesh.count = l.length; mesh.visible = l.length > 0; if (!l.length) return;
+      l.forEach((i, k) => { mesh.setMatrixAt(k, this.all[i].m); tint.setXYZ(k, this.all[i].tint.r, this.all[i].tint.g, this.all[i].tint.b); });
+      for (const a of [mesh.instanceMatrix, tint] as T.BufferAttribute[]) { a.clearUpdateRanges(); a.addUpdateRange(0, l.length * a.itemSize); a.needsUpdate = true; }
+    });
   }
 }
+/** Xa hơn chừng này mét thì vẽ bản gọn; gom đỉnh trong ô lưới cỡ `GON`. */
+const XA_GON = 34, GON = 0.14;
 
 interface Chunk { x: number; z: number; near?: T.Mesh; far: T.Mesh }
 
@@ -188,7 +196,7 @@ export class DaiLuc {
     this.group.add(buildRoads(collision));
     const by = new Map<string, Item[]>();
     for (const i of layout().items) by.set(i.m, [...(by.get(i.m) ?? []), i]);
-    for (const [name, items] of by) { const k = new Kind(name, items, !!items[0].plant); this.kinds.push(k); this.named.set(name, { k, items }); this.group.add(k.mesh); }
+    for (const [name, items] of by) { const k = new Kind(name, items, !!items[0].plant); this.kinds.push(k); this.named.set(name, { k, items }); this.group.add(...k.tam); }
     this.sea = waterMaterial('#6fded0', '#1f86b0', 1);
     this.group.add(this.water());
     this.moving();
