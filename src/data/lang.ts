@@ -73,6 +73,8 @@ export const STAMPS: { id: string; name: string; hint: string }[] = [
   { id: 'nam-viec', name: 'Làm xong năm việc', hint: 'Tìm người có dấu ! trên đầu' },
   { id: 'ban-than', name: 'Thân với một người (6 tim)', hint: 'Hỏi thăm, giúp việc, tặng quà' },
   { id: 'sam-nha', name: 'Sắm ba món cho nhà', hint: 'Bàn trà trong nhà của bạn' },
+  { id: 'ca-chep', name: 'Thả cá chép tiễn ông Táo', hint: 'Bà Mận bên bờ ao' },
+  { id: 'mua-lan', name: 'Đánh trống cho lân múa', hint: 'Anh Lực lân ở sân đình' },
 ];
 export const STAMP_PRIZE = 30;
 

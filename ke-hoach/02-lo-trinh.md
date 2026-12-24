@@ -29,13 +29,14 @@ Nếu trễ thì cắt bớt nội dung, không dời Tết.
 
 ## Giai đoạn 3: Nội dung Tết (18/1 đến 30/1)
 
-- [ ] Ông Công Ông Táo (30/1): bắt và thả cá chép
+- [x] Ông Công Ông Táo (30/1): bắt và thả cá chép
 - [x] Gói bánh chưng, canh nồi bánh
 - [x] Trang trí sân đình, dân làng mặc trang phục truyền thống
 - [x] Lì xì, pháo hoa giao thừa
-- [ ] Múa lân, chợ hoa
+- [x] Múa lân
+- [ ] Chợ hoa
 
-**Phần có thể cắt nếu trễ:** chợ hoa, múa lân.
+**Phần có thể cắt nếu trễ:** chợ hoa.
 
 ## Giai đoạn 4: Chơi thử và ra mắt Tết (31/1 đến 6/2)
 

@@ -100,6 +100,12 @@ export class Person extends T.Group {
     for (const a of this.arms) a.rotation.x = -1.05;
     this.flaps.forEach((f, i) => { f.rotation.x = i ? 0.25 : -0.9; });
   }
+  /** Đánh trống: left, right là 1 lúc vừa gõ, giảm dần về 0. */
+  drum(left: number, right: number) {
+    this.pose(0, 0);
+    this.arms[1].rotation.x = -1.75 + left * 0.75;
+    this.arms[0].rotation.x = -1.75 + right * 0.75;
+  }
   /** Cúi xuống làm ruộng. */
   stoop(time: number) {
     this.pose(0, 0);

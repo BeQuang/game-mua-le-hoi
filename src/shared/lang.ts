@@ -69,6 +69,13 @@ export function priceOf(v: VillageState, g: Good) {
 }
 export const homeGoods = (v: VillageState) => GOODS.filter((g) => g.shop === 'noi-that' && v.items.includes(g.id)).length;
 
+/** Đóng dấu từ nơi khác trong làng; đủ sổ thì trả về tiền thưởng. */
+export function addStamp(v: VillageState, id: string): number {
+  if (v.stamps.includes(id)) return 0;
+  v.stamps.push(id);
+  return v.stamps.length === STAMPS.length ? STAMP_PRIZE : 0;
+}
+
 /** Trả về số xu thay đổi, hoặc null nếu lệnh không hợp lệ. */
 export function applyVillage(v: VillageState, c: VillageCommand, w: Wallet): number | null {
   const before = v.stamps.length;

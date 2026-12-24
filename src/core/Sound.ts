@@ -45,9 +45,10 @@ export class Sound {
   }
 
   /** Nhạc nền kiểu đàn tranh; festive thì nhanh hơn và có trống. */
-  update(fire: number, festive: boolean) {
+  update(fire: number, festive: boolean, quiet = false) {
     if (!this.ac || this.ac.state !== 'running') return;
     this.fire?.gain.setTargetAtTime(fire * 0.05, this.ac.currentTime, 0.2);
+    if (quiet) { this.nextBeat = this.ac.currentTime + 0.3; return; }
     const t = this.ac.currentTime, step = festive ? 0.21 : 0.42;
     if (this.nextBeat < t - 1) this.nextBeat = t;
     while (this.nextBeat < t + 0.1) {
@@ -72,6 +73,20 @@ export class Sound {
   horn() { this.seq([76, 76], 0.16, 0.08); }
   cricket() { this.seq([98, 98, 98], 0.07, 0.012); }
   boom() { if (this.ac) { this.drum(this.ac.currentTime, 0.4, 95); this.hiss(0.9, 900, 0.16); } }
+  /** Mặt trống, vành trống, chũm choẹ; gõ lệch thì tiếng nhỏ hơn. */
+  hitDrum(lane: 0 | 1 | 2, clean: boolean) {
+    if (!this.ac) return;
+    const t = this.ac.currentTime, v = clean ? 1 : 0.4;
+    if (lane === 0) { this.drum(t, 0.55 * v, 150); this.hiss(0.08, 1200, 0.1 * v); } else if (lane === 1) this.drum(t, 0.3 * v, 620); else { this.hiss(0.45, 9000, 0.14 * v); this.hiss(0.12, 5000, 0.08 * v); }
+  }
+  /** Nhạc đệm cho bài trống, gọi mỗi nửa phách. */
+  backing(half: number) {
+    if (!this.ac) return;
+    const t = this.ac.currentTime;
+    if (half % 2 === 0) this.drum(t, half % 8 === 0 ? 0.13 : 0.06, half % 8 === 0 ? 90 : 420);
+    const n = MELODY[((half % MELODY.length) + MELODY.length) % MELODY.length];
+    if (n >= 0) this.pluck(SCALE[n], t, 0.045, 0.7);
+  }
   tickTock() { if (this.ac) this.drum(this.ac.currentTime, 0.45, 130); }
 
   private seq(notes: number[], gap: number, volume: number) {

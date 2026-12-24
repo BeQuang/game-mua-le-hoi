@@ -9,6 +9,7 @@ import { lookOf } from './data/trang-phuc-mau';
 import { Chicken } from './entities/Chicken';
 import { Person } from './entities/Person';
 import { Player } from './entities/Player';
+import { Festival } from './festival/Festival';
 import { apply, boiling, has, riddleOf, tick, type Command, type PlayerState } from './shared/game';
 import { darkness } from './shared/lang';
 import { daysBetween } from './systems/calendar';
@@ -62,12 +63,13 @@ const carried = { cui: new T.Mesh(new T.CylinderGeometry(0.1, 0.1, 0.9, 7).rotat
 for (const m of Object.values(carried)) { m.position.set(0, 1, 0.48); player.root.add(m); }
 
 const village = new Village({ world, state, player, ui, sound, camera: view.camera, send: (c) => send(c), refresh: () => changed() });
-/** Có bảng nào đang mở, của mùa Tết hoặc của phố làng. */
-const busy = () => ui.busy || village.busy;
+const festival = new Festival({ world, state, player, ui, panel: village.ui, sound, view, effects, send: (c) => send(c) });
+/** Có bảng nào đang mở, của mùa Tết, của phố làng hoặc của hội làng. */
+const busy = () => ui.busy || village.busy || festival.busy;
 
 const debugLines = world.debugLines();
 debugLines.visible = false;
-scene.add(sky.group, world.group, decor.group, effects.group, village.group, player.root, chicken, arrow, debugLines, ...villagers.map((v) => v.person), ...kids, ...markers);
+scene.add(sky.group, world.group, decor.group, effects.group, village.group, festival.group, player.root, chicken, arrow, debugLines, ...villagers.map((v) => v.person), ...kids, ...markers);
 
 // ----- Trạng thái chơi -----
 /** Số giây đã trôi của cảnh đếm ngược và pháo hoa; null là không có cảnh nào. */
@@ -192,7 +194,7 @@ function playMidnight(dt: number) {
 // ----- Tương tác -----
 const near = (s: Spot) => Math.hypot(player.pos.x - s.x, player.pos.z - s.z);
 function things(): Thing[] {
-  const list: Thing[] = village.things();
+  const list: Thing[] = [...village.things(), ...festival.things()];
   list.push(...villagers.map((v) => ({ x: v.x, z: v.z, reach: 2.6, label: v.id === 'ban' ? 'Xem sạp vải của chị Ban' : `Nói chuyện với ${v.name}`, act: () => talkTo(v) })));
   const t = MAP.tet;
   if (state.step === 'goi-banh') list.push({ ...t.table, reach: 2.8, label: 'Gói bánh', act: openWrap });
@@ -221,6 +223,8 @@ function targets(): (Spot & { y: number })[] {
   // Đang cầm tô phở thì chỉ đường giao phở trước.
   const order = village.goal();
   if (order) return [{ ...order, y: 2.4 }];
+  const carp = festival.targets();
+  if (carp.length) return carp;
   if (!['canh-lua', 'giao-thua'].includes(state.step)) { const job = village.quests.targets(); if (job.length) return job.slice(0, markers.length); }
   const s = state, t = MAP.tet, list: (Spot & { y: number })[] = [];
   const npc = (id: NpcId) => list.push({ x: who(id).x, z: who(id).z, y: 2.75 });
@@ -249,9 +253,9 @@ function update(dt: number) {
   if (input.hit('KeyE')) interact();
   if (input.hit('KeyM')) toggleSound();
   if (input.hit('KeyF') && !busy() && midnight === null) village.toggleBike();
-  if (input.hit('KeyB') && !ui.busy && midnight === null) village.toggleBook();
+  if (input.hit('KeyB') && !ui.busy && !festival.busy && midnight === null) village.toggleBook();
   if (input.hit('KeyN')) village.ui.zoomMap();
-  if (input.hit('Escape')) { ui.escape(); village.ui.escape(); }
+  if (input.hit('Escape')) { ui.escape(); village.ui.escape(); festival.escape(); }
   if (input.hit('KeyR') && !busy() && midnight === null) player.reset();
   if (input.hit('F3')) { showDebug = !showDebug; debugLines.visible = showDebug; ui.debug(showDebug ? '' : null); }
   for (let n = 1; n <= 7; n++) if (input.hit(`Digit${n}`)) ui.digit(n);
@@ -261,16 +265,17 @@ function update(dt: number) {
   player.update(dt, input, view.yaw, locked);
   if (!busy() && tick(state, dt)) { changed(); sound.win(); ui.toast('Bánh chín rồi! Báo trưởng làng đón giao thừa.'); }
   world.update(time);
-  view.update(dt, player.pos, input, world);
-  sky.target = darkness(state.village.clock);
+  view.update(dt, festival.focus ?? player.pos, input, world);
+  sky.target = Math.max(darkness(state.village.clock), festival.dim);
   sky.update(dt, player.pos);
   sky.syncFog(scene);
   decor.update(time, sky.night);
   const cooking = state.step === 'canh-lua', fire = cooking ? state.boil.fire / 100 : 0;
   effects.update(dt, time, player.pos, fire, cooking && boiling(state.boil), state.step === 'xong' && sky.night > 0.8, sky.night);
   village.update(dt, time, sky.night, locked);
+  festival.update(dt, time, input, locked);
   if ((saveWait -= dt) <= 0) { saveWait = 10; save(state); }
-  sound.update(fire, midnight !== null);
+  sound.update(fire, midnight !== null, festival.drumming);
 
   // Dân làng: vẫy tay nếu đang cần gặp, quay mặt về người chơi khi lại gần, xem pháo hoa lúc giao thừa.
   const goals = targets();
@@ -297,7 +302,7 @@ function update(dt: number) {
 
   markers.forEach((m, i) => {
     const g = goals[i];
-    m.visible = !!g && midnight === null;
+    m.visible = !!g && midnight === null && !festival.busy;
     if (g) { m.position.set(g.x, world.floor(g.x, g.z) + g.y + Math.sin(time * 4) * 0.12, g.z); m.rotation.y = time * 2; }
   });
   const goal = [...goals].sort((a, b) => near(a) - near(b))[0];
@@ -314,7 +319,7 @@ function update(dt: number) {
   const thing = locked ? undefined : nearest();
   ui.hint(village.hint() ?? (thing ? `E · ${thing.label}` : null));
   ui.frame(dt, state);
-  village.ui.frame(dt, time, state, { x: player.pos.x, z: player.pos.z, heading: player.body.heading }, goals, village.callers(), village.quests.hud());
+  village.ui.frame(dt, time, state, { x: player.pos.x, z: player.pos.z, heading: player.body.heading }, goals, [...village.callers(), ...festival.callers()], festival.hud() ?? village.quests.hud());
   if (showDebug) {
     const p = player.pos, i = renderer.info.render;
     ui.debug(`FPS        ${fps.toFixed(0)}\nVị trí     ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}\nTốc độ     ${player.body.speed.toFixed(1)} m/s\nLần vẽ     ${i.calls}\nTam giác   ${i.triangles.toLocaleString('vi-VN')}`);
@@ -341,4 +346,4 @@ renderer.setAnimationLoop((now) => {
 });
 
 // Chỉ có khi phát triển: gõ `game` trong Console để thử nhanh.
-if (import.meta.env.DEV) Object.assign(window, { game: { village, sky, ui, player, view, world, state, send, chicken, update, things, targets, stop: () => renderer.setAnimationLoop(null), draw: () => renderer.render(scene, view.camera), info: renderer.info } });
+if (import.meta.env.DEV) Object.assign(window, { game: { village, festival, sky, ui, player, view, world, state, send, chicken, update, things, targets, stop: () => renderer.setAnimationLoop(null), draw: () => renderer.render(scene, view.camera), info: renderer.info } });
