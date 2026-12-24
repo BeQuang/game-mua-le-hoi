@@ -17,6 +17,7 @@ import { THOI_TIET, type ThoiTietId } from '../data/thoi-tiet';
 import { TEN_DOI } from './BongXe';
 import { dungDo } from './TronTim';
 import type { TinBida } from './QuanBida';
+import type { MangBai, TinBai } from './TienLen';
 import type { TheGioi } from './TheGioi';
 
 const COLOR = ['#ff8a3d', '#4fc3ff', '#ffd23f', '#7de06a', '#ff7fc0', '#b79bff', '#5fe0cf', '#ff6b6b'], EMOTE = ['Vẫy tay', 'Nhảy vui', 'Nhảy hội', 'Múa quạt'], KEY = 'lang-mua-hoi.choi-chung';
@@ -32,7 +33,7 @@ interface Friend {
   to: { x: number; y: number; z: number; ry: number; vx: number; vz: number; at: number; pitch: number; roll: number; steer: number };
   pet: ConThu | null; raw: string; ride: string; act: string; shot: number; gun: T.Object3D | null; chat: number; said: string; saidAt: number; emote: number; emoteId: number; emoteAt: number; dare: number; done: number; born: number;
   /** Trốn tìm: lượt đã tham gia, vai, món đồ đang giả. */
-  tron: { n: number; vai: number; do: number }; ru: number; moi: boolean; /** Bóng đá xe: trận đang đá, đội, và gói trạng thái nếu là máy giữ trận. */ san: { n: number; doi: 0 | 1 }; ruSan: number; /** Lượt tranh quà đã rủ. */ ruQua: number; ruBida: number; /** Khu đất tự xây của bạn, dạng chuỗi. */ dat: string; bida?: TinBida | null; lop: T.Object3D | null; lopKey: number; troi: string;
+  tron: { n: number; vai: number; do: number }; ru: number; moi: boolean; /** Bóng đá xe: trận đang đá, đội, và gói trạng thái nếu là máy giữ trận. */ san: { n: number; doi: 0 | 1 }; ruSan: number; /** Lượt tranh quà đã rủ. */ ruQua: number; ruBida: number; /** Khu đất tự xây của bạn, dạng chuỗi. */ dat: string; /** Bàn Tiến lên đang ngồi, và lượt rủ cuối đã báo. */ bai: TinBai | null; ruBai: number; bida?: TinBida | null; lop: T.Object3D | null; lopKey: number; troi: string;
 }
 const now0 = () => performance.now() / 1000;
 interface Hunt { n: number; it: string }
@@ -111,6 +112,7 @@ export class ChoiChung implements TroNho {
       { text: 'Rủ cả phòng đua', note: 'Chọn đường đua, mọi người cùng xuất phát', tag: 'Chọn', off: !list.length, act: () => w.picker('Rủ đua ở đâu?', 'Ai nhận lời sẽ được đưa tới vạch xuất phát.', RACES.map((r) => ({ text: r.name, note: r.note, tag: 'Rủ', act: () => { w.closePicker(); this.dare = { n: this.dare.n + 1, race: r.id }; this.push({ d: [this.dare.n, r.id] }); this.go(r.id); } }))) },
       this.hunt.it ? { text: 'Dừng chơi đuổi bắt', tag: 'Dừng', act: () => { this.setHunt({ n: this.hunt.n + 1, it: '' }); w.closePicker(); } } : { text: 'Chơi đuổi bắt', note: 'Một người đuổi, chạm trúng ai thì tới lượt người đó', tag: 'Bắt đầu', off: !list.length, act: () => { this.setHunt({ n: this.hunt.n + 1, it: pick([this.me, ...list.map((f) => f.id)]) }); w.closePicker(); } },
       this.w.vui.tron.ban ? { text: 'Nghỉ trốn tìm', tag: 'Nghỉ', act: () => { this.w.vui.tron.thoat(); this.tronTell(); w.closePicker(); } } : { text: 'Trốn tìm biến hình', note: 'Ở Bãi Rơm: người trốn biến thành đồ vật, người tìm cầm súng nước', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.tronRu(); } },
+      { text: 'Đánh Tiến lên', note: 'Bốn ghế, thiếu người thì máy ngồi thế', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.getOff(); w.vui.bai.ru(); } },
       { text: 'Bóng đá xe', note: 'Chia hai đội, thiếu người thì máy đá thay', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.bongRu(); } },
       { text: 'Tranh Quà Noel', note: 'Hứng quà từ xe tuần lộc, ai nhiều hơn thì thắng', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.quaRu(); } },
       ...list.map((f) => ({ text: `Đánh bida với ${f.name}`, note: 'Lỗ tám bóng ở Quán Bida Cô Ba', tag: 'Rủ', act: () => { w.closePicker(); this.bidaRu(f); } })),
@@ -241,6 +243,14 @@ export class ChoiChung implements TroNho {
   dats() { return [...this.friends.values()].map((f) => ({ id: f.id, ten: f.name, dat: f.dat })); }
   /** Khu đất vừa đổi thì gửi lại cả bản vẽ, tối đa chưa tới một nghìn ký tự. */
   private datTell() { const k = this.w.state.rong.dat; if (k !== this.datKey) { this.datKey = k; this.push({ dt: k }); } }
+  // ----- Tiến lên: mỗi máy tự chia bài theo cùng hạt giống, chỉ gửi nước đánh -----
+  bai(): MangBai | null { return this.line ? { me: this.me, ten: this.name, ban: [...this.friends.values()].map((f) => ({ id: f.id, ten: f.name, tin: f.bai })), gui: (t) => this.push({ tl: t }) } : null; }
+  private baiHear(f: Friend, v: unknown, name: string) {
+    const t = v && typeof v === 'object' ? (v as Record<string, unknown>) : null, n = t ? Math.round(num(t.n, 0, 1e9)) : 0, q = this.w.vui.bai;
+    f.bai = t && n ? { n, v: Math.round(num(t.v, 0, 9999)), hat: Math.round(num(t.hat, 0, 2.1e9)), dau: Math.round(num(t.dau, -1, 3)), ghe: arr(t.ghe).slice(0, 4).map((x) => text(x, 40)), nuoc: arr(t.nuoc).slice(0, 80).map((x) => (typeof x === 'string' && /^[0-9.]{0,40}$/.test(x) ? x : '')), dong: false } : null;
+    if (n <= f.ruBai) return; f.ruBai = n; if (!f.bai || f.bai.v || !f.bai.ghe.length || n <= q.daChoi || !f.moi || q.busy) return;
+    this.w.d.sound.horn(); this.w.picker(`${name} rủ đánh Tiến lên!`, 'Chiếu bài ở Hội Chợ Đêm, chơi lấy điểm cho vui.', [{ text: 'Vào bàn', note: 'Bạn được đưa tới hội chợ', tag: 'Vào', act: () => { this.w.closePicker(); if (this.w.busyNow) return this.w.d.ui.toast('Làm xong việc đang dở đã nhé.'); this.getOff(); q.nhanLoi(n, f.id, name); } }, { text: 'Để sau', tag: 'Thôi', act: () => this.w.closePicker() }]);
+  }
   private bidaTell() {
     const q = this.w.vui.bida, g = q.goi(), tin = g ? [...g, this.bidaMoi] : null, key = JSON.stringify(tin); if (key !== this.bidaKey) { this.bidaKey = key; this.push({ bd: tin }); }
     if (q.ban && ![...this.friends.values()].some((f) => f.bida?.n === q.ban!.n)) q.nghe(null);
@@ -289,7 +299,7 @@ export class ChoiChung implements TroNho {
         const x = num(p[0], -960, 960), y = num(p[1], -30, 900), z = num(p[2], -960, 960), ry = num(p[3], -99, 99);
         let h = 0; for (const c of q.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
         const root = new T.Group(), person = new Person(lookOf('ba-ba')); root.add(person); this.group.add(root);
-        f = { id: q.id, name, color: COLOR[h % COLOR.length], person, root, look: '', xe: null, xeKey: '', tag, tagText: '', x, y, z, ry, v: 0, way: 'bo', phase: 0, to: { x, y, z, ry, vx: 0, vz: 0, at: 0, pitch: 0, roll: 0, steer: 0 }, pet: null, raw: '', ride: '', act: '', gun: null, shot: num(arr(d.s)[0], 0, 1e9), chat: num(arr(d.c)[0], 0, 1e9), said: '', saidAt: -99, emote: num(arr(d.e)[0], 0, 1e9), emoteId: 0, emoteAt: -99, dare: num(arr(d.d)[0], 0, 1e9), done: num(arr(d.f)[0], 0, 1e9), born: 0, tron: { n: 0, vai: 0, do: 0 }, ru: 0, moi: false, san: { n: 0, doi: 0 }, ruSan: 0, ruQua: 0, ruBida: num(arr(d.bd)[0], 0, 1e9), dat: '', lop: null, lopKey: -1, troi: '' };
+        f = { id: q.id, name, color: COLOR[h % COLOR.length], person, root, look: '', xe: null, xeKey: '', tag, tagText: '', x, y, z, ry, v: 0, way: 'bo', phase: 0, to: { x, y, z, ry, vx: 0, vz: 0, at: 0, pitch: 0, roll: 0, steer: 0 }, pet: null, raw: '', ride: '', act: '', gun: null, shot: num(arr(d.s)[0], 0, 1e9), chat: num(arr(d.c)[0], 0, 1e9), said: '', saidAt: -99, emote: num(arr(d.e)[0], 0, 1e9), emoteId: 0, emoteAt: -99, dare: num(arr(d.d)[0], 0, 1e9), done: num(arr(d.f)[0], 0, 1e9), born: 0, tron: { n: 0, vai: 0, do: 0 }, ru: 0, moi: false, san: { n: 0, doi: 0 }, ruSan: 0, ruQua: 0, ruBida: num(arr(d.bd)[0], 0, 1e9), dat: '', bai: null, ruBai: num((d.tl as TinBai | undefined)?.n, 0, 1e9), lop: null, lopKey: -1, troi: '' };
         tag.style.color = f.color; this.friends.set(q.id, f);
         sound.good(); ui.toast(`${name} vào chơi cùng!`, 3);
       }
@@ -319,7 +329,7 @@ export class ChoiChung implements TroNho {
       f.ruQua = hn;
       if (hn > qua.daChoi && ht < 50 && !qua.busy) { sound.horn(); const at = now0(); this.w.picker(`${f.name} rủ chơi Tranh Quà Noel!`, 'Hứng quà từ xe tuần lộc. Vào trễ một chút cũng được.', [{ text: 'Chơi luôn', note: 'Bạn được đưa tới sân ở Làng Noel', tag: 'Vào', act: () => { this.w.closePicker(); const t = ht + now0() - at; if (t > 65) return this.w.d.ui.toast('Lượt đó sắp hết rồi, đợi lượt sau nhé.'); this.getOff(); qua.vao(hn, true, t); } }, { text: 'Để lần sau', tag: 'Thôi', act: () => this.w.closePicker() }]); }
     }
-    this.bidaHear(f, arr(d.bd), name); f.dat = typeof d.dt === 'string' ? d.dt.slice(0, 960) : '';
+    this.bidaHear(f, arr(d.bd), name); this.baiHear(f, d.tl, name); f.dat = typeof d.dt === 'string' ? d.dt.slice(0, 960) : '';
     f.moi = true;
     const raw = p.join();
     if (raw !== f.raw) {

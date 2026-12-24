@@ -1,6 +1,6 @@
 import { BAC, bacCua, canDiem, HE_SO, KY_NANG, type NangId } from '../data/ky-nang.ts';
 import { REGIONS } from '../data/the-gioi.ts';
-import { TRUYEN } from '../data/cot-truyen.ts';
+import { PHAN, TRUYEN } from '../data/cot-truyen.ts';
 import { DOC, DOC_XA, DOC_THUONG, DOC_XU, TRO_CHOI, ANH, ANH_THUONG, ANH_XU, BIRDS, BIRD_BONUS, BIRD_PAY, BIRD_SET, FINE, GARA, HEROES, RACES, REGION_PAY, VIEC_XE, heroOf, raceOf, type ViecXe } from '../data/rong.ts';
 import { KET_DAY, NHA_DAT, nhaOf } from '../data/nha.ts';
 import { NGOC, NGOC_DU, NGOC_XU, RUONG, RUONG_XU } from '../data/lan-bien.ts';
@@ -98,12 +98,14 @@ export type RongCommand =
   | { type: 'nop-phat'; stars: number } | { type: 'thoat-duoi' }
   | { type: 'nho-cho'; x: number; z: number }
   | { type: 'truyen'; ch: number; step: number }
+  /** Nhảy cóc tới đầu một phần sau, không thưởng. */
+  | { type: 'nhay-chuong'; ch: number }
   | { type: 'chup-anh'; id: string }
   | { type: 'tro-choi'; id: string; score: number }
   | { type: 'bay-doc'; i: number; metres: number }
   | { type: 'mua-nha'; id: string } | { type: 'lay-loi'; id: string } | { type: 'giup-nguoi'; id: SuKienId } | { type: 'chuyen-phu'; id: string } | { type: 'phi-vu'; id: string; cach: string; sao: number; ban: BanId } | { type: 'cau-ca'; id: string; kg: number } | { type: 'sang-ngay'; d: number } | { type: 'mo-ngoc'; i: number }
   | { type: 'go-nhu'; i: number } | { type: 'nhan-nuoi'; id: ThuId } | { type: 'dan-thu'; id: ThuId | '' } | { type: 'thu-tha' } | { type: 'dang-anh'; id: string } | { type: 'tai-tro' } | { type: 'mua-ve' } | { type: 'xong-canh'; id: CanhId; sao: number } | { type: 'mua-do'; ngan: Ngan; id: string } | { type: 'mac-do'; bo: BoDo | null } | { type: 'nhat-pha-le'; i: number };
-export const RONG_TYPES = new Set([...VUON_TYPES, 'xay', 'pha', 'don-dat', 'giai-phong', 'go-nhu', 'moc', 'luyen', 'phi-vu', 'xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi', 'bay-doc', 'mua-nha', 'lay-loi', 'giup-nguoi', 'chuyen-phu', 'cau-ca', 'sang-ngay', 'mo-ngoc', 'nhan-nuoi', 'dan-thu', 'thu-tha', 'dang-anh', 'tai-tro', 'mua-do', 'mac-do', 'xong-canh', 'mua-ve', 'nhat-pha-le']);
+export const RONG_TYPES = new Set([...VUON_TYPES, 'xay', 'pha', 'don-dat', 'nhay-chuong', 'giai-phong', 'go-nhu', 'moc', 'luyen', 'phi-vu', 'xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi', 'bay-doc', 'mua-nha', 'lay-loi', 'giup-nguoi', 'chuyen-phu', 'cau-ca', 'sang-ngay', 'mo-ngoc', 'nhan-nuoi', 'dan-thu', 'thu-tha', 'dang-anh', 'tai-tro', 'mua-do', 'mac-do', 'xong-canh', 'mua-ve', 'nhat-pha-le']);
 
 export const newRong = (): RongState => ({ dat: '', vuon: newVuon(), pho: [], moc: [], nang: {}, vu: {}, trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null, story: [0, 0], photos: [], games: {}, jumps: [], leap: 0, time: 0, nha: [], loi: {}, helped: 0, phu: [], ngoc: [], phaLe: [], nhu: [], phim: {}, tu: { co: [], mac: null }, thu: [], theo: '', tha: 0, mang: newMang(), ca: {}, ngay: { d: 0, n: {}, xong: [] } });
 
@@ -134,6 +136,7 @@ export function heroOpen(r: RongState, id: string): boolean {
     case 'su-gia': return r.moc.includes(MOC_NGUOI);
     case 'co-thu': return (r.games.bida ?? 0) >= 80;
     case 'ong-dia': return (r.games['mai-hoa'] ?? 0) >= 90;
+    case 'vua-bai': return (r.games['tien-len'] ?? 0) >= 70;
     case 'co-loto': return (r.games['lo-to'] ?? 0) >= 60;
     case 'gon-thu': return (r.games.gon ?? 0) >= 60;
     case 'tham-hiem': return r.nhu.length >= NHU.length;
@@ -257,6 +260,7 @@ function run(r: RongState, c: RongCommand, money: { coins: number; spendable: nu
     case 'toi-vung': if (!REGIONS.some((q) => q.id === c.id) || r.seen.includes(c.id)) return null; r.seen.push(c.id); return REGION_PAY;
     case 'nop-phat': if (!(c.stars >= 1 && c.stars <= 5)) return null; r.fines++; return -Math.min(money.coins, Math.ceil(c.stars) * FINE);
     case 'thoat-duoi': r.escapes++; return 0;
+    case 'nhay-chuong': if (c.ch <= r.story[0] || !PHAN.some((p) => p.tu === c.ch)) return null; r.story = [c.ch, 0]; return 0;
     case 'truyen': {
       // Chỉ đi tới đúng bước kế tiếp; xong bước cuối thì sang chương sau và nhận thưởng.
       const [ch, step] = r.story, q = TRUYEN[ch];

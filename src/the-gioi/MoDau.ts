@@ -12,6 +12,7 @@ export const CANH_PHIM: Canh[] = [
   { ten: 'Làng Mùa Hội', note: 'Nơi mọi chuyện bắt đầu', x: 0, z: 2, y: 4, r: 38, cao: 15, a: 20, b: -25, gio: 8 },
   { ten: 'Phố Thị', note: 'Lái xe, chạy việc, đua đường phố', x: 350, z: -55, y: 18, r: 135, cao: 78, a: 300, b: 340, gio: 9 },
   { ten: 'Bóng Đá Xe', note: 'Một mình đá với máy, hoặc rủ bạn vô phòng', x: 507, z: -20, y: 2, r: 46, cao: 22, a: 200, b: 160, gio: 10 },
+  { ten: 'Hội Chợ Đêm', note: 'Lô tô, múa lân trên cột, xe loa rước khách', x: 382, z: 162, y: 3, r: 34, cao: 13, a: 215, b: 170, gio: 17.8 },
   { ten: 'Nhà Truyền Thống', note: 'Đi càng nhiều, nhà càng đầy', x: 386, z: 88, y: 5, r: 34, cao: 13, a: 30, b: -20, gio: 15 },
   { ten: 'Phố Cổ Đèn Lồng', note: 'Đêm nào cũng có người kể chuyện', x: 262, z: 278, y: 3, r: 40, cao: 17, a: 60, b: 20, gio: 18.4 },
   { ten: 'Miền Tây Sông Nước', note: 'Chợ nổi, câu cá, mùa nước lên, trồng rau', x: -354, z: 28, y: 2, r: 44, cao: 15, a: 60, b: 20, gio: 7 },
@@ -48,7 +49,7 @@ export class MoDau {
   mo() {
     const r = this.w.state.rong, p = phanTram(r), moi = !r.story[0] && !r.story[1] && p < 1;
     $('vaochoi').textContent = moi ? 'Bắt đầu chơi' : 'Chơi tiếp';
-    $('modaunote').textContent = moi ? `${REGIONS.length} vùng đất, ${TRUYEN.length} chương truyện, hơn 30 trò chơi. Đi đâu trước cũng được.` : `Đã khám phá ${p}% · ${r.story[0] < TRUYEN.length ? `đang ở chương ${r.story[0] + 1}: ${TRUYEN[r.story[0]].ten}` : 'đã đi hết cốt truyện'}`;
+    $('modaunote').textContent = moi ? `${REGIONS.length} vùng đất, ${TRUYEN.length} chương truyện, hơn 40 trò chơi. Đi đâu trước cũng được.` : `Đã khám phá ${p}% · ${r.story[0] < TRUYEN.length ? `đang ở chương ${r.story[0] + 1}: ${TRUYEN[r.story[0]].ten}` : 'đã đi hết cốt truyện'}`;
     $('modau').hidden = false; document.body.classList.add('modau'); this.w.d.view.film = (c) => this.quay(c, CANH_PHIM[0], performance.now() / 60000 % 1, true); $('vaochoi').focus({ preventScroll: true });
   }
   private dong() { $('modau').hidden = true; document.body.classList.remove('modau'); this.w.d.view.film = null; $<HTMLCanvasElement>('c').focus(); }

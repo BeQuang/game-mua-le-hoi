@@ -55,6 +55,12 @@ export type Buoc = Chung & (
 );
 export interface Chuong { ten: string; mo: string; xu: number; xe?: XeId; buoc: Buoc[] }
 
+/** Các phần của cốt truyện: tên và chương mở đầu, tính từ 0. */
+export const PHAN: { ten: string; tu: number }[] = [
+  { ten: 'Phần một: Trống đồng mất tích', tu: 0 }, { ten: 'Phần hai: Bốn linh vật', tu: 10 }, { ten: 'Phần ba: Ba người một phi vụ', tu: 17 }, { ten: 'Phần bốn: Mảnh sao rơi', tu: 24 },
+  { ten: 'Phần năm: Bóng đen trên mái điện', tu: 30 }, { ten: 'Phần sáu: Tấm vé Vịt Vàng', tu: 35 }, { ten: 'Phần bảy: Người khách từ sao Hôm', tu: 40 }, { ten: 'Phần tám: Tiếng rao trở về', tu: 45 },
+];
+export const phanOf = (ch: number) => PHAN.filter((p) => ch >= p.tu).at(-1)!;
 export const VAI: Record<string, Look> = {
   'Má Bảy Lô Tô': { outfit: 'ao-dai', top: '#b3203a', bottom: '#1e1b22', accent: '#ffd23f', hair: 'bui', hairColor: '#d8d2c8', hat: 'hoa', hatColor: '#ffd23f', face: 'nu' },
   'Kim Sa': { outfit: 'ao-dai', top: '#e0338a', bottom: '#fffaf0', accent: '#ffd23f', hair: 'dai', hat: 'hoa', hatColor: '#ffd23f' },

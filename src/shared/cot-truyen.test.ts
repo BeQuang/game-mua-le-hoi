@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { TRUYEN, VAI } from '../data/cot-truyen.ts';
+import { PHAN, TRUYEN, VAI } from '../data/cot-truyen.ts';
 import { ANH, TRO_CHOI, raceOf } from '../data/rong.ts';
 import { XE } from '../data/xe.ts';
 import { MAP_THU_NGHIEM as MAP } from '../data/map-thu-nghiem.ts';
@@ -52,4 +52,8 @@ test('cốt truyện đi đúng thứ tự, xong chương mới có thưởng', 
   assert.equal(got, TRUYEN.reduce((s, q) => s + q.xu, 0));
   for (const q of TRUYEN) if (q.xe) assert.ok(r.cars.includes(q.xe));
   assert.equal(applyRong(r, { type: 'truyen', ch: TRUYEN.length, step: 0 }, money), null);
+});
+test('nhảy cóc cốt truyện chỉ đi tới đầu phần sau và không có thưởng', () => {
+  const r = newRong(), money = { coins: 0, spendable: 0 }; assert.deepEqual(PHAN.map((p) => p.tu).sort((a, b) => a - b), PHAN.map((p) => p.tu)); assert.ok(PHAN.every((p) => TRUYEN[p.tu]));
+  assert.equal(applyRong(r, { type: 'nhay-chuong', ch: 7 }, money), null); assert.equal(applyRong(r, { type: 'nhay-chuong', ch: 45 }, money), 0); assert.deepEqual(r.story, [45, 0]); assert.equal(applyRong(r, { type: 'nhay-chuong', ch: 10 }, money), null);
 });

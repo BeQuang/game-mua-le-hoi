@@ -360,7 +360,7 @@ function build(): Layout {
   { const { x: X, z: Z } = HC, y = bigHeight(X, Z); put('cong-hoi-cho', X, Z - 20, 0, { round: 0.01 }); for (const s of [-1, 1]) put('thung-rac', X + s * 4.2, Z - 20, 0, { s: 0.01, round: 0.5 });
     put('san-khau-lo-to', X, Z + 13, Math.PI, { y, box: [10, 5.4, 5] }); addPlatform({ x: X, z: Z + 13, w: 10, d: 5, ry: 0, y: y + 0.75 }); put('gia-long', X - 1.5, Z + 12.4, Math.PI, { y: y + 0.75, round: 0.9 });
     put('quay-nem', NEM.x, NEM.z, Math.PI, { y: bigHeight(NEM.x - 3, NEM.z) }); for (const [x, w, d] of [[0.75, 0.6, 4.6], [5, 3.6, 4.8]]) put('thung-rac', NEM.x - x, NEM.z, 0, { s: 0.01, box: [w, 3, d] });
-    put('xe-keo-bong', X + 7, Z - 12, 0.5, { round: 1 }); put('loc-do', COT[12].x + 1.1, COT[12].z + 1.1, 0.7, { y: bigHeight(COT[12].x, COT[12].z) + 1.6, round: 0.2 }); for (const c of COT) put('thung-rac', c.x, c.z, 0, { s: 0.01, round: 0.35 });
+    put('ban-ghe-nhua', X - 11, Z + 12, 0, { s: 1.35, round: 0.6 }); put('xe-keo-bong', X + 7, Z - 12, 0.5, { round: 1 }); put('loc-do', COT[12].x + 1.1, COT[12].z + 1.1, 0.7, { y: bigHeight(COT[12].x, COT[12].z) + 1.6, round: 0.2 }); for (const c of COT) put('thung-rac', c.x, c.z, 0, { s: 0.01, round: 0.35 });
     for (let i = 0; i < 4; i++) put('day-den-long', X - 9 + i * 6, Z - 8, HALF_PI, { s: 1 }); for (let i = 0; i < 3; i++) for (const s of [-1, 1]) put('day-den-long', X + s * 6, Z - 3 + i * 6.4 - 1, 0, { s: 0.95 }); taken.add(X, Z, HC.r); taken.add(X, Z - 32, 9); }
   // Bãi Đất Trống: chừa trống cả bãi, chỉ có tấm bảng ở mép bắc.
   put('x-bang', DAT.bang.x, DAT.bang.z, Math.PI, { box: [2.2, 0.3, 2.4], tint: '#d9483b' }); taken.add(DAT.x, DAT.z, DAT.r + 1); taken.add(DAT.bang.x, DAT.bang.z, 4);
