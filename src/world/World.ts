@@ -8,7 +8,7 @@ import { floorHeight, groundHeight } from '../shared/terrain';
 import { CAO_VU_TRU, caoTrang } from '../shared/mat-trang';
 import { DaiLuc } from './DaiLuc';
 import { groundMaterial, pavingTexture, plazaTexture, waterMaterial } from './MatDat';
-import { SEA } from '../data/the-gioi';
+import { matNuoc } from '../shared/lut';
 import { house } from './props';
 import { ThienNhien } from './ThienNhien';
 
@@ -49,7 +49,7 @@ export class World {
   /** Máy quay không được chui vào đây. */
   blocksView(p: T.Vector3, inside: string | undefined) {
     if (p.y > CAO_VU_TRU) return p.y < (caoTrang(p.x, p.z) ?? 0) + 0.4;
-    if (p.y < (this.diving ? this.height(p.x, p.z) : Math.max(this.height(p.x, p.z), SEA)) + 0.4 || this.collision.insideBox(p) || this.underRoof(p, inside)) return true;
+    if (p.y < (this.diving ? this.height(p.x, p.z) : Math.max(this.height(p.x, p.z), matNuoc(p.x, p.z))) + 0.4 || this.collision.insideBox(p) || this.underRoof(p, inside)) return true;
     const r = p.y < this.map.groundY + 4.6 ? this.room(p) : undefined;
     return !!r && r.id !== inside;
   }

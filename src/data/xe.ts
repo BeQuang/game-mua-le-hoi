@@ -1,7 +1,7 @@
 import { RUNWAY } from './the-gioi.ts';
 
 /** XE CỘ: thông số lái và chỗ đậu sẵn trong thế giới. Đơn vị mét, giây. Mũi xe hướng +z. */
-export type XeId = 'xe-con' | 'xe-the-thao' | 'xe-jeep' | 'xe-cong-an' | 'taxi' | 'xe-tai' | 'xe-buyt' | 'xe-tay-ga' | 'xich-lo' | 'xe-lam' | 'ca-no' | 'ghe-ba-la' | 'ghe-hang' | 'thuyen-rong' | 'moto-nuoc' | 'may-bay' | 'truc-thang' | 'dieu-luon' | 'xe-trang' | 'xe-cuu-thuong' | 'xe-cuu-hoa' | 'khinh-khi-cau' | 'xe-dia-hinh' | 'xe-truot-tuyet' | 'xe-dien' | 'voi';
+export type XeId = 'xe-con' | 'xe-the-thao' | 'xe-jeep' | 'xe-cong-an' | 'taxi' | 'xe-tai' | 'xe-buyt' | 'xe-tay-ga' | 'xich-lo' | 'xe-lam' | 'ca-no' | 'ghe-ba-la' | 'ghe-hang' | 'thuyen-rong' | 'moto-nuoc' | 'xuong-cuu-ho' | 'may-bay' | 'truc-thang' | 'dieu-luon' | 'xe-trang' | 'xe-cuu-thuong' | 'xe-cuu-hoa' | 'khinh-khi-cau' | 'xe-dia-hinh' | 'xe-truot-tuyet' | 'xe-dien' | 'voi';
 export type Way = 'bo' | 'nuoc' | 'bay' | 'len-thang' | 'luon';
 export interface XeSpec {
   name: string; way: Way; model: string;
@@ -40,6 +40,7 @@ export const XE: Record<XeId, XeSpec> = {
   'xich-lo': { ...CAR, name: 'Xích lô', model: 'xich-lo', top: 11, pull: 4, turn: 2, rough: 0.7, long: 1.3, half: 0.6, view: 7, seat: [0, 0.5, -0.75], pose: 'lai', paint: ['#d9483b', '#2f7fd6', '#3f9f6a'], hum: 0 },
   'xe-lam': { ...CAR, name: 'Xe lam', model: 'xe-lam', top: 17, pull: 6, turn: 2, rough: 0.7, long: 1.7, half: 0.8, view: 8, paint: ['#ffb02e', '#3f9f6a', '#d9483b'], hum: 85 },
   'ca-no': { name: 'Ca nô', way: 'nuoc', model: 'ca-no', top: 27, pull: 8, turn: 1.5, rough: 1, long: 2.8, half: 1.1, view: 10, seat: [0, 0.05, -0.55], pose: 'ngoi', paint: ['#f2f0ea', '#d9483b', '#2f7fd6'], hum: 65 },
+  'xuong-cuu-ho': { name: 'Xuồng cứu hộ', way: 'nuoc', model: 'xuong-cuu-ho', top: 22, pull: 11, turn: 1.9, rough: 1, long: 2.3, half: 1.15, view: 10, seat: [0, -0.33, -1.25], pose: 'ngoi', paint: ['#f2701d'], hum: 72 },
   'moto-nuoc': { name: 'Mô tô nước', way: 'nuoc', model: 'moto-nuoc', top: 32, pull: 12, turn: 2.2, rough: 1, long: 1.4, half: 0.5, view: 8, seat: [0, 0.2, -0.3], pose: 'lai', paint: ['#ffd23f', '#e6478f', '#3fc0c9'], hum: 100 },
   'ghe-ba-la': { name: 'Ghe tam bản', way: 'nuoc', model: 'ghe-ba-la', top: 9, pull: 4, turn: 1.3, rough: 1, long: 2.8, half: 0.9, view: 8, seat: [0, 0.12, -1.6], pose: 'dung', hum: 0 },
   'ghe-hang': { name: 'Ghe chợ nổi', way: 'nuoc', model: 'ghe-hang', top: 13, pull: 4, turn: 1, rough: 1, long: 3.8, half: 1.3, view: 11, seat: [0, 0.3, -2.9], pose: 'dung', hum: 50 },

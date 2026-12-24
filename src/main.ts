@@ -224,7 +224,7 @@ function things(): Thing[] {
   return list;
 }
 const nearest = () => things().filter((t) => near(t) < t.reach)
-  .sort((a, b) => +!!a.chat - +!!b.chat || near(a) / a.reach / (a.weight ?? 1) - near(b) / b.reach / (b.weight ?? 1))[0];
+  .sort((a, b) => +!!a.chat - +!!b.chat || (near(a) / a.reach + 0.02) / (a.weight ?? 1) - (near(b) / b.reach + 0.02) / (b.weight ?? 1))[0];
 function interact() {
   sound.unlock();
   if (ui.talking) ui.next();

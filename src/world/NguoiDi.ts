@@ -3,6 +3,7 @@ import { linesFor, looksFor, SCARED } from '../data/nguoi-di';
 import { ROAD, regionAt } from '../data/the-gioi';
 import { Person } from '../entities/Person';
 import { field, inVillage, type Road } from '../shared/dia-hinh';
+import { dang } from '../shared/lut';
 import { layout } from '../shared/xay-dung';
 import type { World } from './World';
 import { soloMesh } from './DaiLuc';
@@ -33,7 +34,7 @@ export class NguoiDi {
         ry = lane(road, dir, d, side, V); x = V.x; z = V.z; walk = { road, dir, at: d, side };
       }
       const d = Math.hypot(x - at.x, z - at.z);
-      if (d < 26 || d > 80 || inVillage(x, z)) continue;
+      if (d < 26 || d > 80 || inVillage(x, z) || dang(x, z) > 1) continue;
       const y = this.world.floor(x, z);
       if (y < 0.3 || this.list.some((w) => Math.hypot(w.x - x, w.z - z) < 1.6)) continue;
       const person = new Person(pick(looksFor(regionAt(x, z)?.id)));
@@ -51,7 +52,7 @@ export class NguoiDi {
     if (this.list.length < this.crowd && this.wait <= 0) { this.wait = 0.2; this.spawn(at); }
     for (let i = this.list.length - 1; i >= 0; i--) {
       const w = this.list[i], d = Math.hypot(w.x - at.x, w.z - at.z), p = w.person;
-      if (d > 105 || this.list.length > this.crowd) { p.removeFromParent(); p.dispose(); this.list.splice(i, 1); continue; }
+      if (d > 105 || this.list.length > this.crowd || dang(w.x, w.z) > 1.5) { p.removeFromParent(); p.dispose(); this.list.splice(i, 1); continue; }
       w.say = Math.max(0, w.say - dt);
       const wet = this.rain > 0.3 && w.seed < 6.5;
       if (wet && !w.umb) { w.umb = soloMesh('o-che', pick(['#d9483b', '#2f7fd6', '#ffd23f', '#8a6fd0', '#3f9f6a', '#f2f0ea'])); w.umb.position.set(0.27, 0.86, 0.16); w.umb.rotation.z = -0.1; p.add(w.umb); } else if (!wet && w.umb) { w.umb.removeFromParent(); w.umb = undefined; }

@@ -1,6 +1,7 @@
 import type { MapData } from '../data/map-thu-nghiem.ts';
 import type { Collision } from './Collision.ts';
 import { HALF, SEA } from '../data/the-gioi.ts';
+import { dang } from './lut.ts';
 import { CAO_VU_TRU } from './mat-trang.ts';
 import { deckAt, floorHeight } from './terrain.ts';
 
@@ -18,10 +19,10 @@ export function spawnBody(m: MapData): Body {
 
 /** Luật di chuyển, dùng chung cho máy người chơi và máy chủ sau này. */
 export function stepBody(b: Body, input: MoveInput, dt: number, m: MapData, collision: Collision) {
-  const len = Math.hypot(input.dx, input.dz);
+  const len = Math.hypot(input.dx, input.dz), lut = dang(b.x, b.z), bien = SEA + lut;
   b.speed = 0;
   if (len > 0) {
-    b.speed = (input.run ? TUNING.run : TUNING.walk) * (b.swim ? TUNING.swim * (b.under ? 1.3 : 1) : b.y < 0 && b.y > SEA - 1.5 ? TUNING.wade : 1) * (input.speed ?? 1);
+    b.speed = (input.run ? TUNING.run : TUNING.walk) * (b.swim ? TUNING.swim * (b.under ? 1.3 : 1) : b.y < lut && b.y > bien - 1.5 && (!lut || b.y < bien) ? TUNING.wade : 1) * (input.speed ?? 1);
     // Đi nhanh thì chia bước nhỏ để không xuyên qua vách mỏng.
     const parts = Math.max(1, Math.ceil((b.speed * dt) / 0.2)), k = (b.speed * dt) / len / parts, dx = input.dx * k, dz = input.dz * k;
     for (let i = 0; i < parts; i++) {
@@ -31,22 +32,22 @@ export function stepBody(b: Body, input: MoveInput, dt: number, m: MapData, coll
     const diff = Math.atan2(dx, dz) - b.heading;
     b.heading += Math.atan2(Math.sin(diff), Math.cos(diff)) * (1 - Math.exp(-12 * dt));
   }
-  const floor = floorHeight(m, b.x, b.z, b.y + STEP), deep = floor < TUNING.deepest;
-  b.swim = deep && b.y <= SEA + TUNING.float + 0.08;
+  const floor = floorHeight(m, b.x, b.z, b.y + STEP), deep = floor - lut < TUNING.deepest;
+  b.swim = deep && b.y <= bien + TUNING.float + 0.08;
   if (b.swim && (b.under || (input.dive ?? 0) < 0)) {
-    const top = SEA + TUNING.float;
+    const top = bien + TUNING.float;
     b.vy += ((input.dive ?? 0) * 3.6 - b.vy) * (1 - Math.exp(-4 * dt));
     b.y = Math.min(top, Math.max(floor + 0.35, b.y + b.vy * dt));
     b.under = b.y < top - 0.2; b.grounded = true;
     return;
   }
   b.under = false;
-  if (b.swim) { b.vy = 0; b.grounded = true; b.y += (SEA + TUNING.float - b.y) * (1 - Math.exp(-6 * dt)); return; }
+  if (b.swim) { b.vy = 0; b.grounded = true; b.y += (bien + TUNING.float - b.y) * (1 - Math.exp(-6 * dt)); return; }
   b.grounded = b.y <= floor + 0.05;
   if (b.grounded && input.jump) { b.vy = TUNING.jump * (input.spring ?? 1); b.grounded = false; }
   b.vy -= TUNING.gravity * (b.y > CAO_VU_TRU ? 0.3 : 1) * dt;
   b.y += b.vy * dt;
-  if (deep) { if (b.y < SEA + TUNING.float) { b.y = SEA + TUNING.float; b.vy = 0; } return; }
+  if (deep) { if (b.y < bien + TUNING.float) { b.y = bien + TUNING.float; b.vy = 0; } return; }
   // Bám đất khi xuống dốc thoải để không bị nảy.
   if (b.y <= floor || (b.vy <= 0 && b.y - floor < 0.3)) { b.y = floor; b.vy = 0; b.grounded = true; }
 }

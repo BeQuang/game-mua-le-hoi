@@ -285,7 +285,7 @@ export class TheGioi {
 
   marks(): Mark[] {
     const p = this.d.player.pos;
-    return [...RACES.map((r) => ({ x: r.at[0], z: r.at[1], kind: 'dua' as const, name: r.name })).filter((r) => this.ban.open || Math.hypot(r.x - p.x, r.z - p.z) < 170), ...(this.ban.open ? DOC.map(([x, z], i) => ({ x, z, kind: 'doc' as const, name: this.state.rong.jumps.includes(i) ? 'Dốc bay (xong)' : 'Dốc bay' })) : []), ...NHA_DAT.filter((n) => this.ban.open || Math.hypot(n.x - p.x, n.z - p.z) < 130).map((n) => ({ x: n.x, z: n.z, kind: this.state.rong.nha.includes(n.id) ? 'nha' as const : 'ban' as const, name: n.name })), ...this.duoi.marks(), ...this.vui.su.marks(), ...this.vui.chung.marks(), ...this.truyen.marks(), ...this.truyen.hostMarks(this.ban.open), ...this.xe.parked.filter((x) => x !== this.xe.driving && !x.guard && !x.driver && Math.hypot(x.body.x - p.x, x.body.z - p.z) < 130).map((x) => ({ x: x.body.x, z: x.body.z, kind: 'xe' as const }))];
+    return [...RACES.map((r) => ({ x: r.at[0], z: r.at[1], kind: 'dua' as const, name: r.name })).filter((r) => this.ban.open || Math.hypot(r.x - p.x, r.z - p.z) < 170), ...(this.ban.open ? DOC.map(([x, z], i) => ({ x, z, kind: 'doc' as const, name: this.state.rong.jumps.includes(i) ? 'Dốc bay (xong)' : 'Dốc bay' })) : []), ...NHA_DAT.filter((n) => this.ban.open || Math.hypot(n.x - p.x, n.z - p.z) < 130).map((n) => ({ x: n.x, z: n.z, kind: this.state.rong.nha.includes(n.id) ? 'nha' as const : 'ban' as const, name: n.name })), ...this.duoi.marks(), ...this.vui.su.marks(), ...this.vui.lut.marks(), ...this.vui.chung.marks(), ...this.truyen.marks(), ...this.truyen.hostMarks(this.ban.open), ...this.xe.parked.filter((x) => x !== this.xe.driving && !x.guard && !x.driver && Math.hypot(x.body.x - p.x, x.body.z - p.z) < 130).map((x) => ({ x: x.body.x, z: x.body.z, kind: 'xe' as const }))];
   }
 
   /** Thời tiết: gọi riêng vì cần biết trời sáng hay tối. */
@@ -324,7 +324,7 @@ export class TheGioi {
     this.vo.update(dt);
     this.anh.update(dt);
     this.collect(dt, time);
-    this.aim = this.dua.aim ?? this.viec.aim ?? this.vui.su.aim ?? (this.truyen.follow && !this.truyen.fresh ? this.truyen.aim : null);
+    this.aim = this.dua.aim ?? this.viec.aim ?? this.vui.lut.aim ?? this.vui.su.aim ?? (this.truyen.follow && !this.truyen.fresh ? this.truyen.aim : null);
     if (!locked && x && input.hit('KeyQ')) ui.toast(`Đài: ${sound.tune()}`, 2);
     if (!x && sound.station) sound.tune(-sound.station);
     this.xe.crowd = this.dua.active ? 6 : this.busyRoad;

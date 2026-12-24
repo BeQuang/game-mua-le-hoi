@@ -4,6 +4,7 @@ import { CROSS, ROAD, SEA } from '../data/the-gioi';
 import { Person, type Look } from '../entities/Person';
 import type { Circle } from '../shared/Collision';
 import { field, inVillage, ROAD_LIFT, type Road } from '../shared/dia-hinh';
+import { dang } from '../shared/lut';
 import { angle, newXe, stepXe, type XeBody, type XeEvent, type XeInput } from '../shared/xe';
 import { soloMesh } from './DaiLuc';
 import type { World } from './World';
@@ -130,7 +131,7 @@ export class XeCo {
       const r = pick(this.roads), dir: 1 | -1 = Math.random() < 0.5 ? 1 : -1, d = Math.random() * r.length;
       lane(r, dir, d, 0, V);
       const far = Math.hypot(V.x - at.x, V.z - at.z);
-      if (far < 95 || far > 230 || (r.kind === 'dat' && Math.random() < 0.6) || inVillage(V.x, V.z)) continue;
+      if (far < 95 || far > 230 || (r.kind === 'dat' && Math.random() < 0.6) || inVillage(V.x, V.z) || dang(V.x, V.z) > 0.5) continue;
       if (this.traffic.some((q) => q.road === r && Math.hypot(q.xe.body.x - V.x, q.xe.body.z - V.z) < 16)) continue;
       let roll = Math.random() * TRAFFIC.reduce((s, q) => s + q[1], 0);
       const id = TRAFFIC.find((q) => (roll -= q[1]) < 0)![0], xe = new Xe(id, V.x, V.z, 0, this.world);
@@ -213,7 +214,7 @@ export class XeCo {
     this.wait -= dt;
     for (let i = this.traffic.length - 1; i >= 0; i--) {
       const d = this.traffic[i], far = Math.hypot(d.xe.body.x - at.x, d.xe.body.z - at.z);
-      if (far > 280 || this.traffic.length > this.crowd + 2) { d.xe.dispose(); this.traffic.splice(i, 1); continue; }
+      if (far > 280 || this.traffic.length > this.crowd + 2 || dang(d.xe.body.x, d.xe.body.z) > 2) { d.xe.dispose(); this.traffic.splice(i, 1); continue; }
       this.flow(d, dt, time, at, foot);
       d.xe.sight(d.xe.root.position.distanceTo(eye));
     }

@@ -169,6 +169,7 @@ export class DienThoai {
     this.w.picker('Thời tiết', 'Để tự nhiên thì trời đổi vài phút một lần, tuỳ vùng.', [
       { text: 'Để tự nhiên', tag: t.hold ? 'Chọn' : 'Đang bật', off: !t.hold, act: () => { t.hold = null; this.weather(); } },
       ...THOI_TIET.map((q) => ({ text: q.name, tag: t.hold === q.id ? 'Đang giữ' : 'Giữ', off: t.hold === q.id, act: () => { t.hold = q.id; this.weather(); } })),
+      { text: 'Mùa nước nổi ở Miền Tây', note: 'Nước dâng tới nửa vách nhà, chèo thuyền được cả trên ruộng', tag: this.w.vui.lut.noi ? 'Rút nước' : 'Dâng nước', act: () => { this.w.vui.lut.bat(!this.w.vui.lut.noi); this.weather(); } },
     ]);
   }
   private keys() {

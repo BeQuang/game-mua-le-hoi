@@ -4,7 +4,8 @@ import type { MapData } from '../data/map-thu-nghiem.ts';
 import { HALF, SEA } from '../data/the-gioi.ts';
 import { XE, type XeId, type XeSpec } from '../data/xe.ts';
 import type { Collision } from './Collision.ts';
-import { deckHeight, inVillage, isWater, roadGap } from './dia-hinh.ts';
+import { bigHeight, deckHeight, inVillage, isWater, roadGap } from './dia-hinh.ts';
+import { dang, matNuoc } from './lut.ts';
 import { floorHeight, groundHeight } from './terrain.ts';
 
 /** Luật lái xe, thuyền, máy bay. Kiểu trò chơi: dễ lái, không mô phỏng từng bánh. Không dùng Three.js. */
@@ -63,7 +64,7 @@ function shift(b: XeBody, s: XeSpec, dx: number, dz: number, c: Collision, ok: (
 }
 
 function drive(b: XeBody, s: XeSpec, i: XeInput, dt: number, m: MapData, c: Collision): XeEvent {
-  const hard = onPavement(b.x, b.z), top = s.top * (hard ? 1 : s.rough) * (i.boost ?? 1), slow = b.v > top;
+  const hard = onPavement(b.x, b.z), ngap = dang(b.x, b.z) && matNuoc(b.x, b.z) > b.y + 0.35, top = s.top * (hard ? 1 : s.rough) * (i.boost ?? 1) * (ngap ? 0.3 : 1), slow = b.v > top;
   if (b.grounded) {
     if (i.gas > 0) b.v += slow ? -6 * dt : s.pull * (i.boost ?? 1) * i.gas * (1 - 0.75 * Math.max(0, b.v / top)) * (b.v < 0 ? 2.4 : 1) * dt;
     else if (i.gas < 0) b.v = b.v > 0.4 ? Math.max(0, b.v - s.pull * 2.2 * dt) : Math.max(-s.top * 0.3, b.v - s.pull * 0.6 * dt);
@@ -83,7 +84,7 @@ function drive(b: XeBody, s: XeSpec, i: XeInput, dt: number, m: MapData, c: Coll
   });
   if (force && force >= Math.abs(b.v)) b.v *= -0.25;
   const floor = floorHeight(m, b.x, b.z, b.y + 0.9);
-  if (floor < SINK && b.y < SEA - 0.2) return { kind: 'chim' };
+  if (floor < SINK && b.y < matNuoc(b.x, b.z) - 0.2) return { kind: 'chim' };
   const drop = b.vy;
   if (b.grounded && b.y - floor < 0.34 + Math.abs(b.v) * 0.012 && !(b.vy > 2.5)) { b.vy = (floor - was) / Math.max(dt, 0.001); b.y = floor; } else { b.vy = Math.min(b.vy, 9) - (b.y > CAO_VU_TRU ? 5.5 : 17) * dt; b.y += b.vy * dt; b.grounded = false; }
   let event: XeEvent = null;
@@ -106,15 +107,15 @@ function sail(b: XeBody, s: XeSpec, i: XeInput, dt: number, _m: MapData, c: Coll
   b.heading += turn * dt;
   b.slip = near(b.slip, -turn * f * 0.3, 1 - Math.exp(-2.5 * dt));
   const sin = Math.sin(b.heading), cos = Math.cos(b.heading);
-  const force = shift(b, s, (sin * b.v + cos * b.slip) * dt, (cos * b.v - sin * b.slip) * dt, c, (x, z) => (inVillage(x, z) ? groundHeight(_m, x, z) < SEA - 0.4 : isWater(x, z)) && Math.abs(x) < EDGE && Math.abs(z) < EDGE);
+  const force = shift(b, s, (sin * b.v + cos * b.slip) * dt, (cos * b.v - sin * b.slip) * dt, c, (x, z) => (inVillage(x, z) ? groundHeight(_m, x, z) < SEA - 0.4 : isWater(x, z) || (dang(x, z) > 0 && bigHeight(x, z) < matNuoc(x, z) - 0.35)) && Math.abs(x) < EDGE && Math.abs(z) < EDGE);
   if (force && force >= Math.abs(b.v)) b.v *= -0.3;
-  b.y = SEA;
+  b.y = matNuoc(b.x, b.z);
   b.pitch = near(b.pitch, -Math.min(0.16, Math.max(0, b.v) * 0.006), 1 - Math.exp(-4 * dt));
   b.roll = near(b.roll, b.steer * Math.min(0.3, f * 0.013), 1 - Math.exp(-5 * dt));
   return force > 4 ? { kind: 'va', force } : null;
 }
 
-const level = (b: XeBody, m: MapData) => Math.max(floorHeight(m, b.x, b.z, b.y + 1.2), SEA);
+const level = (b: XeBody, m: MapData) => Math.max(floorHeight(m, b.x, b.z, b.y + 1.2), matNuoc(b.x, b.z));
 
 /** Trực thăng: Space lên, Shift xuống, W S tiến lùi, A D xoay. */
 function hover(b: XeBody, s: XeSpec, i: XeInput, dt: number, m: MapData, c: Collision): XeEvent {
@@ -161,7 +162,7 @@ function fly(b: XeBody, s: XeSpec, i: XeInput, dt: number, m: MapData, c: Collis
   } else {
     b.y = Math.min(CEILING, b.y + b.vy * dt);
     const f = level(b, m);
-    if (b.y <= f) { const hard = -b.vy, wet = f <= SEA + 0.05; b.y = f; b.grounded = true; b.vy = 0; if (wet) return { kind: 'chim' }; if (hard > 8.5 || Math.abs(b.roll) > 0.7) { b.v *= 0.3; return { kind: 'roi', force: hard + 4 }; } }
+    if (b.y <= f) { const hard = -b.vy, wet = f <= matNuoc(b.x, b.z) + 0.05; b.y = f; b.grounded = true; b.vy = 0; if (wet) return { kind: 'chim' }; if (hard > 8.5 || Math.abs(b.roll) > 0.7) { b.v *= 0.3; return { kind: 'roi', force: hard + 4 }; } }
   }
   // Tới rìa thế giới thì gió đẩy quay đầu.
   if (Math.abs(b.x) > EDGE - 30 || Math.abs(b.z) > EDGE - 30) b.heading += angle(Math.atan2(-b.x, -b.z) - b.heading) * 1.2 * dt;

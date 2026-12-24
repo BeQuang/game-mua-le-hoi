@@ -117,7 +117,7 @@ export class SuKien implements TroNho {
   update(dt: number, time: number) {
     const { player, world, sound, ui } = this.w.d, p = this.pos, w = this.w, e = this.now;
     if (!e) {
-      const quiet = w.dua.active || !!w.viec.job || w.duoi.stars > 0 || w.vui.play || w.truyen.hot || !player.body.grounded && !w.driving || inVillage(p.x, p.z) || p.y > 40 && !!w.driving && w.driving.spec.way !== 'bo';
+      const quiet = w.dua.active || !!w.viec.job || w.duoi.stars > 0 || w.vui.play || w.vui.lut.on || w.truyen.hot || !player.body.grounded && !w.driving || inVillage(p.x, p.z) || p.y > 40 && !!w.driving && w.driving.spec.way !== 'bo';
       if (quiet || (this.wait -= dt) > 0) return;
       this.wait = 12;
       const all: SuKienId[] = ['cuop', 'lac', 'hong', 'vi', 'hat', ...(w.driving?.spec.way === 'bo' ? ['thach', 'thach'] as const : [])];

@@ -1,7 +1,7 @@
 import * as T from 'three';
-import { SEA } from '../data/the-gioi';
 import { wayTo } from '../shared/chi-duong';
 import { waterWay } from '../shared/duong-nuoc';
+import { matNuoc } from '../shared/lut';
 import { angle } from '../shared/xe';
 import type { Xe } from '../world/XeCo';
 import type { TheGioi } from './TheGioi';
@@ -46,7 +46,7 @@ export function follow(w: TheGioi, xe: Xe, r: Trail, at: number, v: number, side
   V.set(a.x + (c.x - a.x) * t - Math.cos(face) * side + Math.sin(face) * back, 0, a.z + (c.z - a.z) * t + Math.sin(face) * side + Math.cos(face) * back);
   const k = dt ? 1 - Math.exp(-5 * dt) : 1, turn = angle(face - b.heading), y0 = b.y;
   b.x += (V.x - b.x) * k; b.z += (V.z - b.z) * k;
-  b.y = xe.spec.way === 'nuoc' ? SEA : w.d.world.floor(b.x, b.z, b.y + 2);
+  b.y = xe.spec.way === 'nuoc' ? matNuoc(b.x, b.z) : w.d.world.floor(b.x, b.z, b.y + 2);
   if (dt) b.pitch += (-Math.atan2(b.y - y0, Math.max(0.1, v * dt)) - b.pitch) * Math.min(1, 6 * dt);
   b.heading += turn * (dt ? 1 - Math.exp(-6 * dt) : 1); b.v = v; b.steer = Math.max(-1, Math.min(1, -turn * 3));
   xe.solid(xe.spec.way !== 'nuoc'); xe.draw(dt, time);
