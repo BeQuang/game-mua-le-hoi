@@ -21,13 +21,14 @@ export const HIEN_VAT: { m: string; mau?: string; loi: string }[] = [
   { m: 'thu-nghe-than', loi: 'Tượng Nghê canh nhà, tặng những người bạn bốn chân.' },
   { m: 'lan-dau', loi: 'Mỗi gương mặt là một cuộc đời đã sống thử.' },
   { m: 'xe-dap', mau: '#4b86c2', loi: 'Xe của một bác bạn từng dừng lại giúp giữa đường.' },
+  { m: 'dien-thoai-ban', loi: 'Máy quay số của làng, trong danh bạ toàn bạn chí cốt.' },
   { m: 'vit-khong-lo', loi: 'Tượng vịt thu nhỏ, nhắc bà con luôn thủ sẵn súng nước.' },
 ];
-/** Chỗ đặt bệ, tính từ giữa nhà: mười bệ vách sau, ba bệ mỗi bên, bốn bệ hai bên cửa. */
+/** Chỗ đặt bệ, tính từ giữa nhà: mười bệ vách sau, ba bệ mỗi bên, năm bệ hai bên cửa. */
 export const BE: [number, number, number][] = [
   ...Array.from({ length: 10 }, (_, i): [number, number, number] => [-12.6 + i * 2.8, -8.5, 0]),
   ...[-4.4, 0, 4.4].map((z): [number, number, number] => [13.4, z, -Math.PI / 2]), ...[4.4, 0, -4.4].map((z): [number, number, number] => [-13.4, z, Math.PI / 2]),
-  ...[12.6, 8.4, -8.4, -12.6].map((x): [number, number, number] => [x, 8.5, Math.PI]),
+  ...[12.6, 8.4, 5.4, -8.4, -12.6].map((x): [number, number, number] => [x, 8.5, Math.PI]),
 ];
 /** Mốc phần trăm và tiền thưởng của Cô Lan thuyết minh. */
 export const MOC = [{ p: 5, xu: 10 }, { p: 15, xu: 25 }, { p: 30, xu: 50 }, { p: 50, xu: 90 }, { p: 70, xu: 150 }, { p: 85, xu: 220 }, { p: 100, xu: 500 }];

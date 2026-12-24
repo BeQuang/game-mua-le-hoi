@@ -98,6 +98,8 @@ export class CotTruyen {
   get chasing() { return this.follow && this.going && this.now?.k === 'duoi'; }
   /** Đang giữa một đoạn đuổi bắt hoặc chạy đua với giờ. */
   get hot() { return this.follow && this.going; }
+  /** Tên người mà bước này đang dựng sẵn, để danh bạ khỏi dựng trùng. */
+  get vaiDang() { return this.npc && this.now && 'who' in this.now ? this.now.who : null; }
   get title() { if (this.side) return this.side.q.ten; const c = TRUYEN[this.w.state.rong.story[0]]; return c ? `Chương ${this.w.state.rong.story[0] + 1}: ${c.ten}` : 'Cốt truyện đã hoàn thành'; }
   get task() { return this.now?.task ?? 'Cảm ơn bạn đã đi hết câu chuyện'; }
   get weather() { return this.follow && !this.fresh ? this.now?.troi ?? null : null; }

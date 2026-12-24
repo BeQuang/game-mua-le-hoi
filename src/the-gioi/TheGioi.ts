@@ -206,11 +206,11 @@ export class TheGioi {
   get look() { const b = this.state.rong.tu.mac; return b ? boThanhLook(b) : lookOf(this.state.outfit); }
   dress() { const h = heroOf(this.state.rong.hero); this.d.player.wear(this.truyen?.role ? VAI[this.truyen.role] : h.look ?? this.look); this.nangLen(); }
   /** Tính lại sức chạy, nhảy, bơi từ nhân vật, thú cưng và bậc kỹ năng. */
-  nangLen() { const h = heroOf(this.state.rong.hero), { player } = this.d; const pet = thuOf(this.state.rong.theo); player.gift = { run: (h.run ?? 1) * (pet?.run ?? 1) * this.luyen.he('chay', HE_SO.chay), jump: (h.jump ?? 1) * this.luyen.he('chay', HE_SO.chay), swim: (h.swim ?? 1) * (pet?.swim ?? 1) * this.luyen.he('nuoc', HE_SO.boi) }; }
+  nangLen() { const h = heroOf(this.state.rong.hero), { player } = this.d; const pet = thuOf(this.state.rong.theo); player.gift = { run: (h.run ?? 1) * (pet?.run ?? 1) * this.luyen.he('chay', HE_SO.chay) * (this.vui?.than.duoc ? 1.45 : 1), jump: (h.jump ?? 1) * this.luyen.he('chay', HE_SO.chay), swim: (h.swim ?? 1) * (pet?.swim ?? 1) * this.luyen.he('nuoc', HE_SO.boi) }; }
   send = (c: Command) => {
     const was = this.state.rong.ngay.xong.length, ok = this.d.send(c), q = this.state.rong.ngay;
     if (q.xong.length > was) this.good = { left: 4.5, text: q.xong.length === 3 ? `Xong cả ba việc hôm nay! +${NGAY_XU + NGAY_DU} xu` : `Xong việc hôm nay: ${VIEC_NGAY[q.xong.at(-1)!].name(viecNgay(q.d).find((v) => v.k === q.xong.at(-1))?.n ?? 1).toLowerCase()}. +${NGAY_XU} xu (${q.xong.length}/3)` };
-    if (ok) this.truyen.onCommand(c);
+    if (ok) { this.truyen.onCommand(c); this.vui?.than.onCommand(c); }
     if (ok) this.luyen.lam(c);
     return ok;
   };

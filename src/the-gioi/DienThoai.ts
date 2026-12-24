@@ -23,6 +23,7 @@ const ICON: Record<string, string> = {
   sao: 'M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z', map: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14', xe: 'M3 14l2-6h14l2 6v4h-3M3 14v4h3M3 14h18M6 18h12M7 18a1.5 1.5 0 1 0 .1 0M17 18a1.5 1.5 0 1 0 .1 0',
   nguoi: 'M12 12a4 4 0 1 0-.1 0M4 21c0-4 4-6 8-6s8 2 8 6', dua: 'M5 21V4M5 4h14l-3 4 3 4H5', choi: 'M7 8h10a5 5 0 0 1 0 10c-2 0-3-2-5-2s-3 2-5 2A5 5 0 0 1 7 8M8 11v4M6 13h4M16 12h.1M18 14h.1',
   dai: 'M4 9h16v11H4zM4 9l12-5M8 14.5a2 2 0 1 0 .1 0M14 13h4M14 16h4', anh: 'M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0-.1 0', album: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.1', mua: 'M7 14a4 4 0 0 1 0-8 5 5 0 0 1 9.600 0A4 4 0 0 1 17 14zM8 17l-1 3M12 17l-1 3M16 17l-1 3',
+  goi: 'M6 3h4l2 5-2.500 1.500a11 11 0 0 0 5 5L16 12l5 2v4a2 2 0 0 1-2 2C11 20 4 13 4 5a2 2 0 0 1 2-2z',
   mang: 'M12 20c-9-6-9-14-4-14 2 0 3 1 4 3 1-2 2-3 4-3 5 0 5 8-4 14z', thu: 'M12 13c-3 0-5 3-5 5s2 2 5 2 5 0 5-2-2-5-5-5zM5 9.500a1.500 2 0 1 0 .1 0M9.500 5a1.500 2 0 1 0 .1 0M14.500 5a1.500 2 0 1 0 .1 0M19 9.500a1.500 2 0 1 0 .1 0',
   vit: 'M4 14c0-3 3-4 6-4 0-4 2-6 4.500-6S19 6 19 8l3 1-3 1c0 7-3 10-8 10-4 0-7-2-7-6z', nong: 'M12 21v-9M12 14c-5 0-7-3-7-7 5 0 7 3 7 7zM12 12c0-5 3-7 7-7 0 5-3 7-7 7zM5 21h14', nang: 'M4 20V14M9 20V10M14 20V6M19 20V3M2 21h20',
   ngay: 'M5 5h14v15H5zM5 9h14M9 3v4M15 3v4M8.5 14l2.5 2.5 4.500-4.500',
@@ -63,6 +64,7 @@ export class DienThoai {
     app('dua', 'Đường đua', '#e8782a', () => this.races());
     app('choi', 'Trò chơi', '#d64f8c', () => this.games());
     app('anh', 'Máy ảnh', '#3a3f55', () => { this.close(); w.anh.toggle(true); });
+    app('goi', 'Danh bạ', '#2f9f6a', () => { this.close(); w.vui.than.xem(); });
     app('mang', 'Buôn Làng', '#e6478f', () => this.social());
     app('thu', 'Thú cưng', '#b8732a', () => { this.close(); w.vui.thu.list(); });
     app('album', 'Album', '#c9922a', () => this.album());
