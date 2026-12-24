@@ -90,7 +90,7 @@ export class DienThoai {
   private tales() {
     this.close();
     const w = this.w, heard = w.state.rong.phu, now = w.truyen.aside;
-    w.picker('Người lạ và chuyện lạ', now ? `Đang giúp ${now.who}: ${w.truyen.task}.` : `Đã nghe ${heard.length}/${CHUYEN_PHU.length} câu chuyện. Người có chuyện muốn kể đứng ở dấu ? màu tím trên bản đồ.`, [
+    w.picker('Người lạ và chuyện lạ', now ? `${now.who ? `Đang giúp ${now.who}` : now.ten}: ${w.truyen.task}.` : `Đã nghe ${heard.length}/${CHUYEN_PHU.length} câu chuyện. Người có chuyện muốn kể đứng ở dấu ? màu tím trên bản đồ.`, [
       ...(now ? [{ text: now.ten, note: 'Bỏ dở thì lần sau kể lại từ đầu', tag: 'Gác lại', act: () => { w.closePicker(); w.truyen.dropSide(); } }] : []),
       ...CHUYEN_PHU.filter((q) => q !== now).map((q) => ({ text: heard.includes(q.id) ? q.ten : q.who, note: heard.includes(q.id) ? `Chuyện của ${q.who}` : regionAt(...q.at)?.name ?? 'Ở đâu đó', tag: heard.includes(q.id) ? 'Xong' : 'Dẫn đường', off: heard.includes(q.id), act: () => this.pin(q.at[0], q.at[1], q.who) })),
     ]);

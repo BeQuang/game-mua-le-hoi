@@ -14,6 +14,7 @@ import { isWater } from '../shared/dia-hinh';
 import type { Thing } from '../village/Village';
 import { soloMesh } from '../world/DaiLuc';
 import type { Xe } from '../world/XeCo';
+import type { BAN_VU } from '../data/phi-vu';
 import { column, follow, hoop, trail, type Trail } from './chung';
 import type { TheGioi } from './TheGioi';
 
@@ -30,7 +31,7 @@ export class CotTruyen {
   private npc: { person: Person; x: number; z: number; ry: number } | null = null;
   private props: { mesh: T.Object3D; x: number; z: number; done: boolean; ring?: T.Group; run?: { v: number; left: number; ry: number } }[] = [];
   /** Chuyện phụ đang chơi, và người mở chuyện đứng chờ ở khắp các vùng. */
-  private side: { q: ChuyenPhu; step: number; follow: boolean } | null = null;
+  private side: { q: Pick<ChuyenPhu, 'id' | 'ten' | 'buoc'> & { nhan?: string; who?: string }; step: number; follow: boolean; ban?: (typeof BAN_VU)[number]; xong?: (giay: number, hong: number) => void; giay: number; hong: number } | null = null;
   private hosts: { q: ChuyenPhu; person: Person | null; x: number; z: number }[] = [];
   /** Xe đang chở khách của bước 'cho'. */
   private cab: Xe | null = null;
@@ -75,8 +76,13 @@ export class CotTruyen {
   dropSide(text = 'Gác chuyện này lại, lúc nào rảnh thì quay lại nhé.') { if (!this.side) return; this.follow = this.side.follow; this.side = null; this.clear(); this.key = ''; if (text) this.w.d.ui.toast(text, 3); }
   private openSide(q: ChuyenPhu) {
     const { ui, sound } = this.w.d;
-    ui.say(q.who, q.noi, () => { this.clear(); this.side = { q, step: 0, follow: this.follow }; this.follow = true; this.key = ''; this.wait = 0.2; this.card(); sound.good(); });
+    ui.say(q.who, q.noi, () => { this.clear(); this.side = { q, step: 0, follow: this.follow, giay: 0, hong: 0 }; this.follow = true; this.key = ''; this.wait = 0.2; this.card(); sound.good(); });
   }
+  /** Chơi một chuỗi bước ngoài cốt truyện, như phi vụ; `ban` là bạn đồng hành, xong thì báo số giây và số lần hỏng. */
+  play(q: { id: string; ten: string; buoc: Buoc[]; nhan: string }, ban: (typeof BAN_VU)[number], xong: (giay: number, hong: number) => void) {
+    this.clear(); this.side = { q, step: 0, follow: this.side?.follow ?? this.follow, ban, xong, giay: 0, hong: 0 }; this.follow = true; this.key = ''; this.wait = 0.2; this.card(); this.w.d.sound.good();
+  }
+  private get xa() { return NHIN.xa * (this.side?.ban?.xa ?? 1); }
   get done() { return !this.side && this.w.state.rong.story[0] >= TRUYEN.length; }
   /** Độ cao mặt đất của bước đang chơi, kể cả khi bước đó ở trên Mặt Trăng. */
   private ground(x: number, z: number) { return this.w.d.world.floor(x, z, this.now?.trang ? TRANG.y + 60 : undefined); }
@@ -128,6 +134,7 @@ export class CotTruyen {
     if (b.k === 'duoi' && this.loan && !this.going && this.w.driving?.spec.way !== XE[b.xe].way) return { x: this.loan.body.x, z: this.loan.body.z };
     if ((b.k === 'duoi' || b.k === 'theo') && this.car) return { x: this.car.body.x, z: this.car.body.z };
     const rest = this.props.filter((q) => !q.done).sort((a, c) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(c.x - p.x, c.z - p.z));
+    if (b.k === 'nhat' && rest[0] && this.w.driving?.spec.way === 'len-thang') return { x: rest[0].x, z: rest[0].z, y: rest[0].mesh.position.y };
     return b.k === 'thu-tu' ? null : rest[0] ?? null;
   }
   private gap(x: Xe) { const p = this.w.d.player.pos; return Math.hypot(x.body.x - p.x, x.body.z - p.z); }
@@ -174,7 +181,7 @@ export class CotTruyen {
       this.props.push({ mesh, x, z, done: false, run: { v: 0, left: 9, ry: Math.random() * 6 } });
     }
     if (b.k === 'len') this.guard(b);
-    if (b.k === 'toi' || b.k === 'cho') this.left = b.giay ?? 0;
+    if (b.k === 'toi' || b.k === 'cho') this.left = (b.giay ?? 0) * (this.side?.ban?.gio ?? 1);
     if (b.k === 'theo' || b.k === 'duoi') {
       const spec = XE[b.xe];
       this.road = trail([b.tu, ...(b.k === 'theo' ? [b.den] : [...b.qua, b.tu])], spec.way);
@@ -184,7 +191,7 @@ export class CotTruyen {
       if (spec.seat) { this.car.driver = new Person({ top: '#7a1f6b', bottom: '#1e1b22', hat: 'bao-hiem', hatColor: '#ffd23f' }); this.car.seat(this.car.driver); this.car.root.add(this.car.driver); }
     }
     this.lend(b);
-    if (b.k === 'thoat') { this.w.duoi.heat = b.sao; }
+    if (b.k === 'thoat') { this.w.duoi.heat = Math.max(1, b.sao + (this.side?.ban?.sao ?? 0)); }
   }
   private lend(b: Buoc) {
     // Đang ngồi đúng loại xe thì khỏi cho mượn thêm.
@@ -216,6 +223,7 @@ export class CotTruyen {
       if (this.side !== s) return;
       if (!last) { s.step++; this.clear(); this.key = ''; sound.good(); return; }
       this.dropSide('');
+      if (s.xong) return s.xong(s.giay, s.hong);
       this.w.send({ type: 'chuyen-phu', id: s.q.id });
       const n = this.w.state.rong.phu.length;
       this.w.reward(`Xong chuyện: ${s.q.ten}`, this.w.state.coins - before, n === CHUYEN_PHU.length ? 'Đã nghe hết mọi câu chuyện! Mở nhân vật Người Kể Chuyện' : `Đã nghe ${n}/${CHUYEN_PHU.length} câu chuyện`);
@@ -227,7 +235,7 @@ export class CotTruyen {
   private guard(b: Buoc & { k: 'len' }) {
     if (this.bag.key !== this.key) this.bag = { key: this.key, got: new Set() };
     b.lay.forEach(([x, z], i) => { const p = this.put(x, z, 0.5, b.model === 'so-sach' ? 'thung-hang' : ['long-den', 'trong-dong', 'qua-con'][i % 3]); p.mesh.scale.setScalar(b.model === 'so-sach' ? 0.34 : [0.9, 0.42, 2.4][i % 3]); p.done = this.bag.got.has(i); p.mesh.visible = !p.done; });
-    const shape = new T.CircleGeometry(NHIN.xa, 20, Math.PI / 2 - NHIN.goc, NHIN.goc * 2).rotateX(-Math.PI / 2).rotateY(Math.PI);
+    const shape = new T.CircleGeometry(this.xa, 20, Math.PI / 2 - NHIN.goc, NHIN.goc * 2).rotateX(-Math.PI / 2).rotateY(Math.PI);
     for (const loop of b.gac) {
       // Đi qua lại giữa các mốc bằng lối thông trong mê cung.
       const go = loop.flatMap((q, i) => { const n = loop[(i + 1) % loop.length]; return trongMe(...q) && trongMe(...n) ? duongMe(oCua(...q), oCua(...n)).slice(0, -1) : [q]; });
@@ -252,8 +260,8 @@ export class CotTruyen {
       const turn = Math.atan2(Math.sin(want - g.p.rotation.y), Math.cos(want - g.p.rotation.y)); g.p.rotation.y += turn * Math.min(1, 4 * dt);
       const y = world.floor(g.x, g.z); g.p.position.set(g.x, y, g.z); g.p.pose(time * 4, g.wait > 0 || alert ? 0 : 0.6);
       // Thấy được khi ở trong vệt đèn và không bị rào che; đứng sát hoặc chạy gần thì nghe tiếng.
-      const off = Math.atan2(p.x - g.x, p.z - g.z) - g.p.rotation.y, inCone = d < NHIN.xa && Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) < NHIN.goc;
-      let clear = d < NHIN.xa + 1;
+      const off = Math.atan2(p.x - g.x, p.z - g.z) - g.p.rotation.y, inCone = d < this.xa && Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) < NHIN.goc;
+      let clear = d < this.xa + 1;
       for (let k = 1; clear && k < 12; k++) { const u = k / 12, x = g.x + (p.x - g.x) * u, z = g.z + (p.z - g.z) * u, [a, c] = col.resolve(x, z, 0.05, y + 0.3); if (a !== x || c !== z) clear = false; }
       const heard = d < (player.body.speed > 5 ? 6 : 1.5);
       g.see = Math.max(0, Math.min(1, g.see + (clear && (inCone || heard) ? dt * (d < 4 ? 2 : 1) : -dt * 0.5)));
@@ -279,6 +287,7 @@ export class CotTruyen {
   private dressUp() { const r = this.role; if (r !== this.worn) { this.worn = r; this.w.dress(); } }
   private retry(why: string) {
     const { ui, sound } = this.w.d, b = this.now!, from = this.begin;
+    if (this.side) this.side.hong++;
     sound.bad();
     this.wait = 2;
     this.w.fade(why, () => {
@@ -290,7 +299,7 @@ export class CotTruyen {
     });
   }
   /** Thẻ tên chương hiện giữa màn hình. */
-  private card() { const [c] = this.w.state.rong.story, q = TRUYEN[c], s = this.side?.q, e = $('chapter'); e.hidden = true; void e.offsetWidth; e.children[0].textContent = s ? 'Người lạ và chuyện lạ' : `Chương ${c + 1}`; e.children[1].textContent = s?.ten ?? q.ten; e.children[2].textContent = s ? s.who : q.mo; e.hidden = false; }
+  private card() { const [c] = this.w.state.rong.story, q = TRUYEN[c], s = this.side?.q, e = $('chapter'); e.hidden = true; void e.offsetWidth; e.children[0].textContent = s ? s.nhan ?? 'Người lạ và chuyện lạ' : `Chương ${c + 1}`; e.children[1].textContent = s?.ten ?? q.ten; e.children[2].textContent = s ? s.who ?? 'Vừa nhanh, vừa êm, đừng để ai thấy' : q.mo; e.hidden = false; }
 
   things(): Thing[] {
     const b = this.now, out: Thing[] = [], { ui, sound } = this.w.d;
@@ -385,7 +394,7 @@ export class CotTruyen {
   update(dt: number, time: number) {
     this.greet(time); this.dressUp();
     const b = this.now, { player, ui, sound, world } = this.w.d, p = player.pos;
-    this.wait -= dt;
+    this.wait -= dt; if (this.side) this.side.giay += dt;
     if (!b || !this.follow) { if (this.key) { this.clear(); this.key = ''; } return; }
     const key = this.side ? `${this.side.q.id}.${this.side.step}` : this.w.state.rong.story.join('.');
     if (key !== this.key && this.wait <= 0) { this.key = key; this.setup(b); }
@@ -412,7 +421,7 @@ export class CotTruyen {
       const d = Math.hypot(q.x - p.x, q.z - p.z);
       if (b.k === 'nhat') {
         q.mesh.rotation.y = time * 1.5;
-        if (d < (x ? 3.6 : 2) && Math.abs(q.mesh.position.y - p.y) < (b.trang ? 1.9 : 3)) { q.done = true; q.mesh.visible = false; sound.coin(); if (this.props.every((o) => o.done)) { this.next(); return; } ui.toast('Nhặt được rồi!'); }
+        if (d < (x ? (x.spec.way === 'len-thang' ? 7 : 3.6) : 2) && Math.abs(q.mesh.position.y - p.y) < (b.trang ? 1.9 : x?.spec.way === 'len-thang' ? 5 : 3)) { q.done = true; q.mesh.visible = false; sound.coin(); if (this.props.every((o) => o.done)) { this.next(); return; } ui.toast('Nhặt được rồi!'); }
       }
     }
     if (b.k === 'thu-tu') for (const q of this.props) { q.ring!.visible = q.done; }

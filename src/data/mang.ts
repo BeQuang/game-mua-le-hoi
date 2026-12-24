@@ -1,5 +1,5 @@
 /** MẠNG XÃ HỘI "Buôn Làng": bài tự đăng khi người chơi làm chuyện gì đó, người theo dõi, bài của bà con. */
-export type BaiId = 'truyen' | 'dua' | 'vung' | 'xe' | 'nha' | 'ca' | 'giup' | 'phu' | 'doc' | 'thoat' | 'ngoc' | 'thu' | 'anh' | 'phat' | 'tro' | 'pha-le' | 'phim';
+export type BaiId = 'truyen' | 'dua' | 'vung' | 'xe' | 'nha' | 'ca' | 'giup' | 'phu' | 'doc' | 'thoat' | 'ngoc' | 'thu' | 'anh' | 'phat' | 'tro' | 'pha-le' | 'phim' | 'vu';
 /** Mỗi loại bài: lời đăng (`{v}` là tên riêng), người theo dõi được thêm, vài lời bình. */
 export const BAI: Record<BaiId, { loi: string[]; fan: number; binh: string[] }> = {
   truyen: { loi: ['Vừa trải qua "{v}". Kể ra chắc không ai tin!', '"{v}": xong. Chân run mà miệng cười.'], fan: 90, binh: ['Trưởng làng: Giỏi lắm con!', 'Bà Tám: Kể lại từ đầu coi, tui pha trà rồi nè.', 'Bé Na: Cho con đi với lần sau nha!'] },
@@ -9,6 +9,7 @@ export const BAI: Record<BaiId, { loi: string[]; fan: number; binh: string[] }> 
   nha: { loi: ['Từ hôm nay mình là chủ của {v}!', 'Ký giấy xong rồi. {v} mời bà con ghé chơi!'], fan: 70, binh: ['Bà Mận: Còn trẻ mà giỏi quá.', 'Đại gia Hội An: Chào hàng xóm mới.'] },
   ca: { loi: ['Lần đầu câu được {v}. Tay còn tanh nè!', '{v} cắn câu! Suýt nữa bị kéo xuống nước.'], fan: 14, binh: ['Lão Ngư: Ta từng câu con lớn gấp ba.', 'Ông Bảy: Kho tiêu là nhất.'] },
   giup: { loi: ['Giữa đường gặp chuyện, giúp được ai thì giúp thôi.', 'Hôm nay làm được một việc nhỏ, vui cả ngày.'], fan: 40, binh: ['Bác Năm: Người đâu mà dễ thương.', 'Cô Lành: Phải chi ai cũng vậy.'] },
+  vu: { loi: ['Tối qua mình bận chút việc. Việc tên là "{v}".', '"{v}": kế hoạch hoàn hảo, trừ mấy chỗ không hoàn hảo.'], fan: 70, binh: ['Bông thợ máy: Suỵt! Ai cho đăng vậy trời.', 'Đại uý Thắng: Tôi thấy bài này rồi nha.', 'Tèo: Phần của tui đâu?'] },
   phu: { loi: ['Nghe được một chuyện hay: "{v}".', '"{v}". Ai rảnh ngồi xuống mình kể cho nghe.'], fan: 35, binh: ['Người kể chuyện: Đúng rồi, chuyện phải được kể lại.', 'Bà Tám: Sao tui chưa nghe vụ này?'] },
   doc: { loi: ['Bay {v} mét! Bụng còn để lại trên dốc.', '{v} mét trên không. Cảm giác như chim Lạc.'], fan: 16, binh: ['Bé Na: Bay nữa đi!', 'Bác Tư: Trời đất ơi, coi chừng té!'] },
   thoat: { loi: ['Xin lỗi mấy chú công an, cháu hứa không chạy ẩu nữa.', 'Tắt đèn, trốn trong hẻm, nín thở... rồi thoát!'], fan: 25, binh: ['Công an phường: Chúng tôi có đọc bài này nha.', 'Tèo: Dạy em với!'] },

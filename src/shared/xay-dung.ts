@@ -7,6 +7,7 @@ import { addPlatform } from './san.ts';
 import { TIEM_AO } from '../data/tu-do.ts';
 import { BAY, DEM, MAI, PHIM } from '../data/phim.ts';
 import { BAN_CO, KARAOKE, XE_PHO } from '../data/pho-vui.ts';
+import { HAM } from '../data/phi-vu.ts';
 import { CAU_GA } from '../data/duong-sat.ts';
 import { duongSat, ganRay, trongGa } from './duong-sat.ts';
 import { PARKED } from '../data/xe.ts';
@@ -303,6 +304,7 @@ function build(): Layout {
   put('ruong-bau', -66, 745, 0.4); put('leu-cat', -80, 735, 0, { tint: '#d9483b' }); taken.add(-73, 740, 8); put('thap-cham-2', 300, 652, 0, { box: [5.6, 5.6, 12] }); taken.add(300, 652, 6); put('hai-dang', -820, 60, 0, { round: 4.4 }); taken.add(-820, 60, 6); put('tuong-phat', 800, -330, -1.6, { round: 5.4 }); taken.add(800, -330, 7); put('coi-xay', 430, 770, 2.4, { round: 2.6 }); taken.add(430, 770, 5);
 
   // ===== GÓC VUI TRONG PHỐ =====
+  big('ham-phi-vu', HAM.x, HAM.z, 0, 7, 3, 2.9);
   put('ban-co', BAN_CO.x, BAN_CO.z, 0, { round: 0.85 }); taken.add(BAN_CO.x, BAN_CO.z, 3); big('karaoke', KARAOKE.x, KARAOKE.z, KARAOKE.ry, 9, 6, 5.4); big('xe-pho', XE_PHO.x, XE_PHO.z, XE_PHO.ry, 3.6, 1.1, 2.6);
 
   // ===== ĐƯỜNG SẮT TRÊN CAO =====
