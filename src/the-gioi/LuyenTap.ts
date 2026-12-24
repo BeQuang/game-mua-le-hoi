@@ -18,6 +18,7 @@ export class LuyenTap {
   lam(c: Command) {
     if (c.type === 'xong-chuyen' || c.type === 'giup-nguoi' || c.type === 'chuyen-phu') this.them('kheo', 2); else if (c.type === 'tro-choi' && c.score > 0) this.them('kheo', 1); else if (c.type === 'phi-vu' || c.type === 'xong-canh') this.them('kheo', 3);
     if (c.type === 'tro-choi' && c.id === 'ky-xa') this.them('cuoi', c.score * 2);
+    if (c.type === 'tro-choi' && c.id === 'bong-xe') this.them('lai', c.score * 6);
   }
   /** Tông xe thì chuyến lái vừa rồi coi như bỏ. */
   tong() { delete this.gom.lai; }

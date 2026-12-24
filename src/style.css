@@ -182,3 +182,13 @@ body:has(#tu:not([hidden])) :is(#minimap, #speed) { visibility: hidden; }
 body:has(#canphim:not([hidden])) :is(#quest, #minimap, #speed, #trip, #region, #hint, #keys, #top, #toast, #nitro, #status, #bubble0, #bubble1) { visibility: hidden; }
 .khung { position: fixed; z-index: 6; left: 50%; top: 53%; translate: -50% -50%; width: min(var(--w), 94vw, calc(80vh * var(--r))); height: auto; border-radius: 18px; box-shadow: 0 18px 60px #000a; touch-action: none; cursor: pointer; }
 .khung[hidden] { display: none; }
+#bongxe { position: fixed; inset: 0; z-index: 3; pointer-events: none; font-weight: 800; color: #fff; }
+#bongxe[hidden] { display: none; }
+.bx-so { position: absolute; top: 14px; left: 50%; translate: -50% 0; display: flex; align-items: stretch; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 24px #0006; font-variant-numeric: tabular-nums; }
+.bx-doi { min-width: 58px; padding: 4px 12px; font-size: 32px; text-align: center; text-shadow: 0 1px 3px #0008; }
+.bx-gio { display: grid; place-items: center; min-width: 92px; padding: 0 12px; background: #14161df0; color: #ffd23f; font-size: 24px; white-space: nowrap; }
+.bx-nito { position: absolute; left: 50%; bottom: 34px; translate: -50% 0; width: min(320px, 60vw); height: 24px; border-radius: 12px; overflow: hidden; background: #14161dd0; box-shadow: 0 0 0 2px #fff5; }
+.bx-day { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #ff7a2e, #ffd23f); }
+.bx-chu { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; text-shadow: 0 1px 3px #000; }
+.bx-dem { position: absolute; left: 50%; top: 33%; translate: -50% -50%; font-size: clamp(56px, 11vw, 128px); white-space: nowrap; text-shadow: 0 0 5px #000a, 0 5px 26px #000a; }
+body:has(#bongxe:not([hidden])) :is(#quest, #keys, #top, #status, #speed) { visibility: hidden; }

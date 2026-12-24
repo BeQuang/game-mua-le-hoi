@@ -4,6 +4,7 @@ import { MC, RAO } from './me-cung.ts';
 import type { Collision } from './Collision.ts';
 import { bigHeight, field, inVillage, noise, roadGap, toSegment, type Road } from './dia-hinh.ts';
 import { addPlatform } from './san.ts';
+import { SAN_XE } from './bong-xe.ts';
 import { TIEM_AO } from '../data/tu-do.ts';
 import { bayBia, duongNgua, KINH, MA_QUAN, QUAN_CHU_KHAO } from '../data/kinh-thanh.ts';
 import { BAY, DEM, MAI, PHIM } from '../data/phim.ts';
@@ -301,6 +302,20 @@ function build(): Layout {
   for (const [x, z] of [[-502, -692], [-455, -692], [-450, -722], [-508, -724]] as const) { put('den-duong', x, z, 0, { round: 0.2 }); spots.push({ x: x + 1.5, z, region: 'phim' }); }
   taken.add(-480, -690, 14);
   for (const [x, z, ry] of TIEM_AO) big('tiem-ao', x, z, ry, 6, 4, 4);
+  // ===== SÂN BÓNG XE =====
+  {
+    const { x: X, z: Z, dai: D, rong: R, goc: G } = SAN_XE, vach = (x: number, z: number, ry: number, l: number) => put('vach-san', X + x, Z + z, ry, { keo: [l / 8, 1, 1], box: [l, 0.5, 4.6] });
+    put('mat-san-xe', X, Z, 0, { y: bigHeight(X, Z) + 0.06, keo: [D / 40, 1, R / 24] }); taken.add(X, Z, 38);
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 6; i++) { const l = ((D - G) * 2) / 6; vach(-(D - G) + l * (i + 0.5), s * (R + 0.25), 0, l); }
+      const mo = SAN_XE.khungZ, l = R - G - mo; for (const q of [-1, 1]) { vach(s * (D + 0.25), q * (mo + l / 2), HALF_PI, l); vach(s * (D - G / 2 + 0.18), q * (R - G / 2 + 0.18), s * q * HALF_PI / 2, G * Math.SQRT2); }
+      put('khung-thanh-xe', X + s * D, Z, -s * HALF_PI, { keo: [mo / 6, SAN_XE.khungY / 5.2, 0.9], tint: s < 0 ? '#ff7a2e' : '#2f8fe8', box: [mo * 2, 0.4, 0.1] });
+      put('thung-rac', X + s * (D + 4), Z, HALF_PI, { s: 0.01, box: [mo * 2, 0.4, 4.4] });
+    }
+    for (const x of [-16.5, 16.5]) put('khan-dai-xe', X + x, Z + R + 3, Math.PI, { box: [16, 7, 5] });
+    put('bang-ti-so', X, Z + R + 5, Math.PI, {}); for (const s of [-1, 1]) put('thung-rac', X + s * 5, Z + R + 5, 0, { s: 0.01, round: 0.4 });
+    for (const x of [-30, -8, 8, 30]) { put('den-duong', X + x, Z + R + 1.4, 0, { round: 0.2 }); spots.push({ x: X + x + 1, z: Z + R + 1.8, region: 'pho-thi' }); }
+  }
   // ===== KINH THÀNH MÂY VÀNG =====
   {
     const { x: X, z: Z, tuong: R } = KINH, kt = 'kinh-thanh' as const;

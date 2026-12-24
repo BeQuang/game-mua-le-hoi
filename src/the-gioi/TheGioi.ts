@@ -344,10 +344,10 @@ export class TheGioi {
       if (!locked && input.hit('KeyH') && x.spec.hum) { sound.horn(); this.horn = 0.6; }
       this.onEvent(e, x);
     }
-    const q = this.xe.driving, b = q?.body;
+    const q = this.xe.driving ?? this.vui.bong.xe, b = q?.body;
     view.drive = q && b ? { heading: b.heading, speed: b.v, back: q.spec.view, up: Math.max(1.5, q.spec.view * 0.2), tilt: q.spec.way === 'bay' || q.spec.way === 'luon' ? b.pitch : 0 } : null;
     sound.engine(q?.spec.hum ?? 0, b ? Math.abs(b.v) / q!.spec.top : 0);
-    this.xe.update(dt, time, pos, camera.position, !q);
+    this.xe.update(dt, time, pos, camera.position, !this.xe.driving);
     this.nguoi.update(dt, time, pos, q, this.xe.traffic.map((d) => d.xe));
     const lit = [...this.xe.traffic.map((d) => d.xe), ...(q && q.spec.way === 'bo' ? [q] : [])];
     world.land.lights = lit.map((k) => ({ x: k.body.x, y: k.body.y, z: k.body.z, ry: k.body.heading }));

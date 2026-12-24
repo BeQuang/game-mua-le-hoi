@@ -70,7 +70,7 @@ export const PEAKS: { x: number; z: number; h: number; w: number }[] = [
 ];
 /** Đất phẳng để xây dựng: hình chữ nhật và độ cao mặt nền. */
 export const FLATS: { x0: number; x1: number; z0: number; z1: number; y: number; soft: number }[] = [
-  { x0: 238, x1: 478, z0: -168, z1: 70, y: 1.8, soft: 26 }, { x0: 345, x1: 525, z0: -300, z1: -228, y: 2.6, soft: 26 },
+  { x0: 238, x1: 478, z0: -168, z1: 70, y: 1.8, soft: 26 }, { x0: 473, x1: 541, z0: -42, z1: 12, y: 2.1, soft: 5 }, { x0: 345, x1: 525, z0: -300, z1: -228, y: 2.6, soft: 26 },
   { x0: 218, x1: 322, z0: 238, z1: 340, y: 1.6, soft: 20 }, { x0: -52, x1: 18, z0: -305, z1: -262, y: 7, soft: 26 }, { x0: -272, x1: -208, z0: -292, z1: -232, y: 4.2, soft: 22 },
   { x0: -152, x1: -102, z0: -462, z1: -430, y: 54, soft: 14 }, { x0: -78, x1: -26, z0: -514, z1: -480, y: 92, soft: 16 }, { x0: 24, x1: 52, z0: -312, z1: -290, y: 8, soft: 12 },
   // Khu vui chơi Bãi Biển và bãi dựng rạp xiếc trên đảo phía nam.
@@ -199,6 +199,7 @@ export const POIS: Poi[] = [
   { id: 'hai-dang', name: 'Hải đăng Gió Lớn', x: -385, z: 275, icon: 'bien' },
   { id: 'bai-bien', name: 'Bãi Biển Nắng', x: -262, z: 300, icon: 'bien', bus: [-284, 228] },
   { id: 'khu-vui', name: 'Khu vui chơi Sóng Xanh', x: -312, z: 306, icon: 'bien' },
+  { id: 'bong-xe', name: 'Sân Bóng Xe Tia Chớp', x: 507, z: 8, icon: 'cho' },
   { id: 'san-bong', name: 'Sân bóng Cây Bàng', x: 288, z: 112, icon: 'cho' },
   { id: 'rap-xiec', name: 'Rạp xiếc Sao Băng', x: 30, z: 490, icon: 'nha' },
   { id: 'lang-noel', name: 'Làng Noel', x: 112, z: -640, icon: 'nui', bus: [104, -612] },
