@@ -3,7 +3,7 @@ import type { CanhId } from './phim.ts';
 import type { ThoiTietId } from './thoi-tiet.ts';
 import type { XeId } from './xe.ts';
 
-/** CỐT TRUYỆN bốn phần, 30 chương đi qua khắp các vùng: Trống đồng mất tích, Bốn linh vật, Ba người một phi vụ, Mảnh sao rơi. Thêm chương, sửa lời thoại ở đây. */
+/** CỐT TRUYỆN năm phần, 35 chương đi qua khắp các vùng: Trống đồng mất tích, Bốn linh vật, Ba người một phi vụ, Mảnh sao rơi, Bóng đen trên mái điện. Thêm chương, sửa lời thoại ở đây. */
 export type Diem = [x: number, z: number];
 export interface Chung {
   /** Dòng nhắc việc hiện trên màn hình. */
@@ -72,6 +72,9 @@ export const VAI: Record<string, Look> = {
   'Sáu Lươn': { top: '#6b2f8a', bottom: '#1e1b22', hat: 'canh-chuon', hatColor: '#ffd23f', beard: true },
   'Bông thợ máy': { top: '#ff8a5a', bottom: '#3a4660', hat: 'bao-hiem', hatColor: '#f4f2ec', hair: 'dai' },
   'Chú Cuội': { outfit: 'ba-ba', top: '#7a5a3a', bottom: '#4a3826', hat: 'khan', hatColor: '#c9304b', sash: '#ffd23f' },
+  'Công chúa Ngọc Lan': { outfit: 'ao-dai', top: '#f0b429', bottom: '#f5f1e6', accent: '#b3261e', hat: 'vuong-mien', hatColor: '#ffd23f', hair: 'dai' },
+  'Quan Chủ Khảo': { outfit: 'ngu-than', top: '#3a2a6a', bottom: '#f5f1e6', accent: '#ffd23f', hat: 'canh-chuon', hatColor: '#22242c', beard: true, hairColor: '#e8e4da' },
+  'Chín Thợ Ngói': { outfit: 'ba-ba', top: '#22242c', bottom: '#1e1b22', accent: '#e8a21c', scarf: 'ran', beard: true, hairColor: '#c9c4ba' },
   'Đại uý Thắng': { top: '#5f8f4a', bottom: '#3f5f34', hat: 'bao-hiem', hatColor: '#5f8f4a' },
 };
 
@@ -253,5 +256,40 @@ export const TRUYEN: Chuong[] = [
     { k: 'bay', dem: true, muon: { xe: 'truc-thang', at: [636, 742, -2.4] }, qua: [[600, 660, 50], [500, 560, 70], [380, 400, 80], [220, 200, 70], [80, 60, 50]], task: 'Lái trực thăng rải bụi sao dọc đường về làng' },
     { k: 'gap', dem: true, who: 'Cụ Từ giữ đình', at: [6, 2], task: 'Về đình gặp Cụ Từ', lines: ['Cháu ngó lên trời coi! Chưa bao giờ trăng sáng dữ vậy, mà có cái cây xanh xanh trên đó nữa kìa!', 'Thằng Cuội nó khoẻ hả? Hồi nhỏ ông nội của ông nội ông kể, nó thiếu nhà ông một bữa cơm đó.', 'Cả làng chờ cháu thắp đèn. Đi thắp ba ngọn đèn trời đi, rồi mình rước đèn.'] },
     { k: 'lam', dem: true, at: [[-6, 14], [2, 17], [10, 14]], label: 'Thắp đèn', model: 'den-ong-sao', task: 'Thắp ba ngọn đèn', thay: ['Ngọn thứ nhất cho người giữ biển.', 'Ngọn thứ hai cho người giữ đất.', 'Ngọn thứ ba cho người giữ trăng. Trên cao, mặt trăng chớp ba cái, như ai đó đang vẫy tay.'] },
+  ] },
+  // ----- PHẦN NĂM: BÓNG ĐEN TRÊN MÁI ĐIỆN -----
+  { ten: 'Bóng đen trên mái điện', mo: 'Ngoài đảo Kinh Thành, đêm nào cũng có người chạy trên mái ngói.', xu: 40, buoc: [
+    { k: 'gap', who: 'Cụ Từ giữ đình', at: [6, 2], task: 'Cụ Từ nhận được thư từ Kinh Thành', lines: ['Cháu ơi, có thư từ Kinh Thành Mây Vàng gửi về. Ông đọc mà nổi da gà.', 'Người ta nói đêm nào cũng có bóng đen chạy lộp cộp trên mái điện. Sáng ra thì mất khi cái ấn, khi cái đèn, mà hôm sau lại thấy nằm y chỗ cũ, sạch bong!', 'Trộm gì mà trộm xong đem trả? Cháu ra đó coi giùm ông với. Đường cầu bắt đầu từ sân bay đó.'] },
+    { k: 'toi', at: [818, -626], r: 20, task: 'Tới Ngọ Môn trên đảo Kinh Thành' },
+    { k: 'gap', who: 'Công chúa Ngọc Lan', at: [806, -678], task: 'Vào thành gặp Công chúa Ngọc Lan', lines: ['Bạn là người tìm ra trống đồng đó hả? May quá! Mình là Ngọc Lan, giữ kho sách trong thành.', 'Mọi người gọi mình là công chúa cho vui thôi, chớ mình quét lá nhiều hơn ai hết.', 'Bóng đen để lại dấu ở ba chỗ. Bạn coi thử giùm mình nha.'] },
+    { k: 'lam', at: [[797, -712], [836, -706], [803, -754]], label: 'Xem dấu vết', task: 'Xem dấu vết quanh điện', thay: ['Một nhúm rơm khô với bùn đất sét. Trộm mà mang theo đất sét?', 'Dấu chân nhỏ, bên sâu bên cạn. Người này đi hơi khập khiễng.', 'Một viên ngói bể được dán lại, khéo tới mức nhìn kỹ mới thấy.'] },
+    { k: 'gap', who: 'Công chúa Ngọc Lan', at: [806, -678], task: 'Kể lại cho Ngọc Lan', lines: ['Đất sét, ngói dán, chân khập khiễng... lạ thiệt đó.', 'Ban đêm lính gác không cho người ngoài vô điện đâu. Muốn ở lại thì bạn phải có tên trong bảng vàng.', 'Quan chủ khảo đang mở khoa thi kìa. Bạn thi đi, được ba chục điểm là có thẻ ra vào rồi.'] },
+    { k: 'tro', id: 'thi-trang', diem: 30, at: [838, -690], task: 'Thi Trạng Nguyên, được 30 điểm trở lên', sau: { who: 'Quan Chủ Khảo', lines: ['Khá! Chữ chưa đẹp nhưng bụng sáng. Đây, thẻ bài ra vào thành.', 'Ta nói nhỏ nghe: đêm qua cái ấn vàng của ta cũng đi chơi. Sáng về, nó được đánh bóng loáng.'] } },
+  ] },
+  { ten: 'Vó ngựa trong đêm', mo: 'Bóng đen có ngựa. Vậy thì mình cũng phải có ngựa.', xu: 42, buoc: [
+    { k: 'gap', who: 'Công chúa Ngọc Lan', at: [806, -678], task: 'Gặp Ngọc Lan bàn cách bắt bóng đen', lines: ['Lính gác nói bóng đen cưỡi ngựa nhanh lắm, thoắt cái là mất hút.', 'Bạn biết cưỡi ngựa chưa? Quản ngựa chỉ giao bạch mã cho người bắn cung giỏi thôi.', 'Qua chỗ quản ngựa gần cổng tập thử nha. Sáu chục điểm là ông ấy gật đầu.'] },
+    { k: 'tro', id: 'ky-xa', diem: 60, at: [800, -663], task: 'Cưỡi ngựa bắn cung, được 60 điểm trở lên' },
+    { k: 'gap', dem: true, who: 'Công chúa Ngọc Lan', at: [806, -678], muon: { xe: 'bach-ma', at: [800, -665, 1.57] }, task: 'Đêm xuống, quay lại gặp Ngọc Lan', lines: ['Suỵt... nghe không? Lộp cộp, lộp cộp. Ở trên nóc điện đó!', 'Bóng đen nhảy lên ngựa rồi! Bạch mã kìa, đuổi theo mau!'] },
+    { k: 'duoi', dem: true, xe: 'ngua', tu: [824, -665], qua: [[859, -712], [812, -759], [765, -712], [812, -665], [812, -616], [812, -665], [859, -712], [812, -759], [765, -712]], giu: 8, task: 'Cưỡi bạch mã, bám sát bóng đen', sau: { who: 'Bóng Đen', lines: ['Hí hí... ngựa cậu khoẻ quá, tôi chịu. Nhưng mà tôi không phải ăn trộm đâu nghen!', 'Cái này rớt ra thì cậu giữ đi. Coi cho kỹ rồi hãy la làng!'] } },
+    { k: 'nhat', dem: true, at: [[789, -700, 0.1]], model: 'boc-vai', task: 'Nhặt cái bọc bóng đen đánh rơi', sau: { who: 'Công chúa Ngọc Lan', lines: ['Trong bọc có gì vậy? Một cái bay thợ hồ, một cuộn dây dọi... với nửa tờ giấy vẽ mái điện.', 'Chỗ nào trên mái cũng có đánh dấu đỏ. Nửa tờ kia chắc nằm trong kho sách, mà kho đó lính gác không cho ai vô ban đêm, kể cả mình.'] } },
+  ] },
+  { ten: 'Nửa tờ bản vẽ', mo: 'Có những bí mật người ta cất kỹ tới mức quên luôn.', xu: 44, buoc: [
+    { k: 'gap', dem: true, who: 'Công chúa Ngọc Lan', at: [800, -672], task: 'Hẹn Ngọc Lan bên cổng', lines: ['Mình vẽ lại vòng đi tuần của lính rồi nè. Bốn người, đi đều như đồng hồ.', 'Ba cái hộp đựng bản vẽ cũ nằm quanh điện. Bạn đi khom, né ánh đèn, lấy đủ rồi ra cổng gặp mình.', 'Nếu bị bắt thì... thì nói là đi lạc nha.'] },
+    { k: 'len', dem: true, vao: [798, -678, 3.14], gac: [[[790, -690], [790, -738]], [[790, -754], [834, -754]], [[833, -744], [833, -712]], [[800, -705], [826, -705]]], lay: [[786, -746], [838, -750], [828, -752]], model: 'bao-vat', den: [800, -674], task: 'Lấy ba hộp bản vẽ, đừng để lính gác thấy', sau: { who: 'Công chúa Ngọc Lan', lines: ['Đủ rồi! Ghép vô coi... trời đất ơi.', 'Đây là bản vẽ mái điện của năm mươi năm trước. Dấu đỏ là chỗ rui kèo bị mọt. Có dòng chữ: "Gió lớn một trận là sập. Đã báo ba lần. Không ai nghe."', 'Ký tên: Chín Thợ Ngói. Ông này nghỉ làm lâu rồi, nghe nói ở Phố Cổ.'] } },
+    { k: 'gap', who: 'Chín Thợ Ngói', at: [262, 262], task: 'Qua Phố Cổ tìm Chín Thợ Ngói', lines: ['Bóng đen hả? Ờ... ờ thì tôi đó. Chân tôi té giàn giáo hồi trẻ nên chạy hơi lộp cộp.', 'Tôi xin sửa mái điện hoài mà người ta cười, nói ông già lẩm cẩm. Thôi thì đêm đêm tôi tự leo lên vá.', 'Mấy món đồ kia dơ quá tôi chịu không nổi, tiện tay đem về đánh bóng rồi trả. Chớ ai thèm lấy!'] },
+    { k: 'chon', who: 'Chín Thợ Ngói', at: [262, 262], task: 'Nói gì với ông Chín đây', hoi: ['Giờ cậu tính báo lính bắt tôi hả?'], chon: [['Con xin làm phụ hồ cho ông', ['Phụ hồ? Cậu nói thiệt hả? Năm mươi năm nay chưa ai xin phụ tôi hết.', 'Được! Mà phải lẹ, đầu gối tôi nhức từ sáng, vậy là sắp có giông lớn.']], ['Để con nói cho cả thành cùng nghe', ['Nói thì tôi nói rồi, ba lần lận. Nhưng mà cậu có tên trên bảng vàng, chắc người ta nghe hơn.', 'Lẹ nha cậu. Đầu gối tôi nhức từ sáng, vậy là sắp có giông lớn.']]] },
+  ] },
+  { ten: 'Trước cơn giông', mo: 'Đầu gối ông Chín chưa bao giờ báo sai.', xu: 46, buoc: [
+    { k: 'gap', who: 'Chín Thợ Ngói', at: [262, 262], troi: 'may', task: 'Gặp ông Chín, chuẩn bị ngói', lines: ['Ngói lưu ly phải lấy ở lò Phố Cổ, chỗ khác nung không ra màu vàng đó đâu.', 'Cậu khiêng giùm tôi bốn chồng ngói lên xe. Nhẹ tay nghen, bể một viên là tôi khóc một bữa.'] },
+    { k: 'nhat', troi: 'may', at: [[255, 270, 0.4], [292, 292, 0.4], [238, 300, 0.4], [270, 262, 0.4]], model: 'chong-ngoi', task: 'Gom bốn chồng ngói quanh Phố Cổ' },
+    { k: 'cho', troi: 'giong', who: 'Chín Thợ Ngói', at: [286, 249.5], den: [812, -628], giay: 230, muon: { xe: 'xe-tai', at: [292, 250, 1.57] }, task: 'Chở ông Chín và ngói ra Kinh Thành trước khi giông tới', noi: ['Chạy đều tay thôi, ngói kỵ nhất là ổ gà.', 'Hồi trẻ tôi lợp cái mái đó với ba tôi. Ông dặn: mái nhà che người ta, nên mình phải lo cho cái mái.', 'Gió lên rồi đó. Cậu nghe tiếng sấm không?', 'Người ta hay ngó cột rồng, ngó ngai vàng. Ít ai ngó lên coi cái gì đang che mưa cho mình.', 'Thấy mái vàng rồi kìa! Còn kịp, còn kịp!'] },
+    { k: 'lam', troi: 'giong', at: [[797, -716], [827, -716], [797, -744], [827, -744]], label: 'Chống cột', model: 'cot-chong', task: 'Chống bốn góc điện trước khi gió lớn', thay: ['Góc thứ nhất đã vững. Trên mái có tiếng răng rắc.', 'Góc thứ hai xong! Lính gác chạy tới, không phải để bắt mà để khiêng gỗ giùm.', 'Góc thứ ba! Quan chủ khảo xắn tay áo, đưa ngói lên từng viên.', 'Góc cuối cùng! Gió rít một hơi dài... và mái điện vẫn đứng yên.'], sau: { who: 'Công chúa Ngọc Lan', lines: ['Đứng vững rồi! Nếu trễ một đêm nữa thì...', 'Ông Chín ơi, ông cứu cả toà điện đó! Vậy mà năm mươi năm nay không ai chịu nghe.'] } },
+  ] },
+  { ten: 'Người lo cái mái', mo: 'Sau cơn giông, trời xanh như chưa từng có chuyện gì.', xu: 160, xe: 'bach-ma', buoc: [
+    { k: 'gap', who: 'Quan Chủ Khảo', at: [838, -690], task: 'Gặp Quan Chủ Khảo', lines: ['Ta coi lại sổ cũ rồi. Ba lá đơn của ông Chín nằm dưới đáy tủ, còn nguyên niêm phong. Không ai mở ra đọc.', 'Lỗi đó là của chúng ta. Hôm nay ta muốn tự miệng xin lỗi ông ấy trước sân chầu.', 'Cậu đi mời khách giùm ta nha: chụp một tấm Điện Mây Vàng thiệt đẹp gửi về làng, để ai cũng biết mà tới.'] },
+    { k: 'chup', anh: 'dien-vang', task: 'Bấm C, chụp Điện Mây Vàng' },
+    { k: 'dua', race: 'ngua', hang: 3, task: 'Đua ngựa mừng mái mới, về hạng ba trở lên' },
+    { k: 'gap', who: 'Chín Thợ Ngói', at: [812, -704], task: 'Gặp ông Chín giữa sân chầu', lines: ['Trời ơi, sao đông dữ vậy? Tôi quen đứng trên mái ngó xuống, giờ người ta đứng dưới ngó lên tôi, run quá.', 'Có mấy đứa nhỏ xin theo học nghề. Ba đứa lận! Tôi tưởng tay nghề này chết theo tôi rồi chớ.', 'Cậu gõ giùm tôi hồi trống. Mái mới thì phải có tiếng trống cho nó quen nhà.'] },
+    { k: 'lam', at: [[812, -699]], label: 'Đánh trống', model: 'trong-dong', task: 'Đánh hồi trống mừng mái mới', thay: ['TÙNG! TÙNG! TÙNG! Tiếng trống dội vào mái ngói vàng rồi bay khắp thành. Không viên ngói nào rung.'], sau: { who: 'Công chúa Ngọc Lan', lines: ['Bạch mã giờ là của bạn đó, nó chịu bạn rồi. Lúc nào nhớ thì bấm G mà gọi.', 'Còn đêm đêm nếu nghe lộp cộp trên mái thì đừng sợ nha. Ông Chín dẫn học trò đi thực tập đó!'] } },
   ] },
 ];
