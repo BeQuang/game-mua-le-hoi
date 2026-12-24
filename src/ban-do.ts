@@ -1,5 +1,6 @@
 import type { MapData, Spot } from './data/map-thu-nghiem';
 import { CELL, FLATS, HALF, POIS, REGIONS, RUNWAY, regionAt, type PlaceIcon } from './data/the-gioi';
+import { duongSat } from './shared/duong-sat';
 import { field, inVillage, N, noise } from './shared/dia-hinh';
 import { HOUSE_SIZE, ROOM } from './shared/layout';
 import { layout, paddy } from './shared/xay-dung';
@@ -12,7 +13,7 @@ export interface MapView { x: number; z: number; heading: number; yaw: number; s
 const ICON: Record<PlaceIcon, [string, string]> = {
   dinh: ['#b5352a', 'M-5 5H5V0L0 -6L-5 0Z'], buyt: ['#2f7fd6', 'M-5 -5H5V4H-5Z'], gara: ['#7a5bd0', 'M-6 5V-2L0 -6L6 -2V5H3V0H-3V5Z'], sung: ['#555', ''], 'benh-vien': ['#e8485a', 'M-2 -6H2V-2H6V2H2V6H-2V2H-6V-2H-2Z'], 'cong-an': ['#2f8f4a', 'M0 -6L2 -2L6 -2L3 1L4 6L0 3L-4 6L-3 1L-6 -2L-2 -2Z'],
   xang: ['#d9483b', 'M-4 6V-6H2V6ZM3 -3L6 0V4H4V0H3Z'], 'may-bay': ['#2f9fb8', 'M0 -6L1.5 -1L7 2V3.5L1.5 2L1 5L3 6.5H-3L-1 5L-1.5 2L-7 3.5V2L-1.5 -1Z'], thuyen: ['#2f7f9f', 'M-6 2H6L3.500 6H-3.500ZM-.5 1V-6L5 1Z'], chua: ['#c9702a', 'M-6 -1L0 -6L6 -1H4V6H-4V-1Z'],
-  thap: ['#a5492f', 'M-3 6L-2 -4L0 -7L2 -4L3 6Z'], bien: ['#e0a52e', 'M-6 0A6 6 0 0 1 6 0H.7V6H-.7V0Z'], nui: ['#4f8f4a', 'M-7 5L-2 -5L1 0L3 -2L7 5Z'], cho: ['#d97a2e', 'M-6 -4H6V-1H-6ZM-5 0H5V5H-5Z'], nha: ['#5b6fb8', 'M-3 6V-6H3V6Z'],
+  tau: ['#d9402f', 'M-4 -6H4L5 3H-5ZM-3 -4V-1H3V-4ZM-4 4L-6 7H-4L-3 5H3L4 7H6L4 4Z'], thap: ['#a5492f', 'M-3 6L-2 -4L0 -7L2 -4L3 6Z'], bien: ['#e0a52e', 'M-6 0A6 6 0 0 1 6 0H.7V6H-.7V0Z'], nui: ['#4f8f4a', 'M-7 5L-2 -5L1 0L3 -2L7 5Z'], cho: ['#d97a2e', 'M-6 -4H6V-1H-6ZM-5 0H5V5H-5Z'], nha: ['#5b6fb8', 'M-3 6V-6H3V6Z'],
 };
 
 /** Bản đồ nhỏ xoay theo hướng nhìn, và bản đồ lớn kéo, phóng, ghim điểm đến. */
@@ -100,6 +101,9 @@ export class BanDo {
       g.lineWidth = (r.w * (pass ? 0.92 : 1.32)) * S;
       g.beginPath(); r.line.forEach((s, i) => g[i ? 'lineTo' : 'moveTo'](...at(s.x, s.z))); g.stroke();
     }
+    // Đường sắt trên cao: nét đen trắng xen kẽ.
+    for (const [color, w, dash] of [['#3a404a', 4.4, []], ['#f6f0e2', 2.4, [7, 7]]] as const) { g.strokeStyle = color; g.lineWidth = w * S; g.setLineDash(dash.map((v) => v * S)); g.lineCap = 'butt'; g.beginPath(); duongSat().line.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...at(p.x, p.z))); g.closePath(); g.stroke(); }
+    g.setLineDash([]); g.lineCap = 'round';
     g.fillStyle = '#6a6d76'; g.fillRect(...at(RUNWAY.x0, RUNWAY.z - RUNWAY.w / 2), (RUNWAY.x1 - RUNWAY.x0) * S, RUNWAY.w * S);
     for (const i of layout().items) if (i.box) { g.save(); g.translate(...at(i.x, i.z)); g.rotate(-i.ry); g.fillStyle = i.m.startsWith('co-') ? '#c98a3a' : i.box[2] > 25 ? '#6f86a8' : '#a8735a'; g.fillRect((-i.box[0] / 2) * S, (-i.box[1] / 2) * S, i.box[0] * S, i.box[1] * S); g.restore(); } else if (i.m.startsWith('nui')) { g.fillStyle = '#5a7f58'; g.beginPath(); g.arc(...at(i.x, i.z), i.round! * S, 0, 7); g.fill(); }
   }
@@ -185,6 +189,7 @@ export class BanDo {
       return l < R ? [X + W / 2, Y + W / 2] : stick ? [W / 2 + (X / l) * R, W / 2 + (Y / l) * R] : null;
     };
     for (const p of POIS) { const q = to(p.x, p.z, false); if (q) this.icon(g, p.icon, q[0], q[1], 1.5); }
+    for (const p of duongSat().ga) { const q = to(p.x, p.z, false); if (q) this.icon(g, 'tau', q[0], q[1], 1.5); }
     for (const m of v.marks) { const q = to(m.x, m.z, m.kind === 'dich' || m.kind === 'dua' || m.kind === 'ban-be' || (m.kind === 'viec' && inVillage(v.x, v.z))); if (q) this.mark(g, m, q[0], q[1], 1.7, v.time); }
     if (v.pin) { const q = to(v.pin.x, v.pin.z, true)!; this.mark(g, { ...v.pin, kind: 'dich' }, q[0], q[1], 1.8, v.time); }
     this.arrow(g, mid, low, a + Math.PI - v.heading, 1.9);
@@ -208,6 +213,7 @@ export class BanDo {
     const used: number[][] = [], label = (t: string, x: number, y: number, size: number, color = '#fff') => { g.font = `700 ${size * d}px "Be Vietnam Pro", "Segoe UI", sans-serif`; const w = g.measureText(t).width / 2, h = size * 0.6 * d; if (used.some((q) => Math.abs(q[0] - x) < q[2] + w && Math.abs(q[1] - y) < q[3] + h)) return; used.push([x, y, w, h]); g.lineWidth = size * 0.28 * d; g.strokeStyle = '#1f1530cc'; g.fillStyle = color; g.strokeText(t, x, y); g.fillText(t, x, y); };
     if (this.zoom < 2.2) for (const r of REGIONS) if (r.r > 1) { const [x, y] = to(r.x, r.z); label(r.name, x, y + (r.id === 'lang' ? 30 * d : r.r * 0.42 * s), 15, '#ffe9b0'); }
     for (const p of POIS) { const [x, y] = to(p.x, p.z); this.icon(g, p.icon, x, y, u); if (this.zoom > 1.1) label(p.name, x, y + 19 * u, 12); }
+    for (const p of duongSat().ga) { const [x, y] = to(p.x, p.z); this.icon(g, 'tau', x, y, u * 0.85); if (this.zoom > 1.1) label(p.name, x, y + 17 * u, 12); }
     if (this.zoom > 3) for (const [t, x, z] of [['Ao', 20, 21], ['Ruộng', 36, -5], ['Sân bóng', 38, 22], ['Bến câu', 0, 74], ['Chợ', -40, 41], ['Nhà mình', -36, 11], ['Phở', -25, 33], ['Tạp hoá', -13, 33], ['Net', 12, 33], ['Cà phê', 25, 33], ['Xe', -9.2, 48.5], ['Bánh mì', 5, 50.5]] as const) label(t, ...to(x, z), 12);
     for (const m of v.marks) { const [x, y] = to(m.x, m.z); this.mark(g, m, x, y, u * (this.zoom < 1.5 && m.kind !== 'dich' ? 0.5 : 0.85), v.time); if (m.name && this.zoom > 0.9) label(m.name, x, y - 16 * u, 12, '#ffd23f'); }
     if (v.pin) { const [x, y] = to(v.pin.x, v.pin.z); this.mark(g, { ...v.pin, kind: 'dich' }, x, y, u, v.time); }

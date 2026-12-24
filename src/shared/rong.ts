@@ -97,6 +97,7 @@ export function heroOpen(r: RongState, id: string): boolean {
     case 'chieng': return (r.games['cong-chieng'] ?? 0) >= 6;
     case 'rong': return (r.games['cau-hang'] ?? 0) >= 25;
     case 'noel': return medalOf('tuyet', r.best.tuyet) > 0;
+    case 'truong-tau': return (r.games['lai-tau'] ?? 0) >= 26;
     case 'chi-hang': return (r.games['an-banh'] ?? 0) >= 60;
     case 'dong-the': return CANH.every((c) => (r.phim[c.id] ?? 0) >= 2);
     case 'phi-hanh': return r.phaLe.length >= PHA_LE.length;

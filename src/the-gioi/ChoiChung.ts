@@ -39,6 +39,7 @@ export class ChoiChung implements TroNho {
   private friends = new Map<string, Friend>();
   private me = '';
   private name = '';
+  get on() { return !!this.line; }
   private room = 'lang';
   private wait = 0;
   private slow = 0;

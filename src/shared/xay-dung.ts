@@ -6,6 +6,8 @@ import { bigHeight, field, inVillage, noise, roadGap, toSegment, type Road } fro
 import { addPlatform } from './san.ts';
 import { TIEM_AO } from '../data/tu-do.ts';
 import { BAY, DEM, MAI, PHIM } from '../data/phim.ts';
+import { CAU_GA } from '../data/duong-sat.ts';
+import { duongSat, ganRay, trongGa } from './duong-sat.ts';
 import { PARKED } from '../data/xe.ts';
 
 /** Một vật đặt trong thế giới. `box`/`round` là vật cản; `tint` tô màu tường, sơn. */
@@ -299,6 +301,14 @@ function build(): Layout {
   // Đảo xa: vài thứ để người đi tới được có cái mà ngắm.
   put('ruong-bau', -66, 745, 0.4); put('leu-cat', -80, 735, 0, { tint: '#d9483b' }); taken.add(-73, 740, 8); put('thap-cham-2', 300, 652, 0, { box: [5.6, 5.6, 12] }); taken.add(300, 652, 6); put('hai-dang', -820, 60, 0, { round: 4.4 }); taken.add(-820, 60, 6); put('tuong-phat', 800, -330, -1.6, { round: 5.4 }); taken.add(800, -330, 7); put('coi-xay', 430, 770, 2.4, { round: 2.6 }); taken.add(430, 770, 5);
 
+  // ===== ĐƯỜNG SẮT TRÊN CAO =====
+  for (const g of duongSat().ga) {
+    const ry = g.ben > 0 ? g.ry : g.ry + Math.PI, [x, z] = trongGa(g, 8.3, 0), [px, pz] = trongGa(g, 4.1, 0), nen = g.nen;
+    put('san-ga', g.x, g.z, ry, { y: g.y }); put('ga-cua', x, z, ry, { y: nen }); put('ga-thap', x, z, ry, { y: nen, keo: [1, g.y + 4 - nen, 1], box: [3.6, 3.6, g.y + 4 - nen] }); taken.add(x, z, 6);
+    addPlatform({ x: px, z: pz, w: 5, d: 34, ry, y: g.y + 1 }); const [cx, cz] = trongGa(g, 8.9, 0); addPlatform({ x: cx, z: cz, w: 6.4, d: 5.6, ry, y: nen + 0.21 });
+  }
+  addPlatform({ x: CAU_GA[0], z: (CAU_GA[1] + CAU_GA[2]) / 2, w: CAU_GA[3], d: CAU_GA[2] - CAU_GA[1], ry: 0, y: 0.72 });
+
   // ===== CÂY CỐI TỰ NHIÊN =====
   const TREES: Partial<Record<RegionId, { d: number; kinds: string[] }>> = {
     'ban-may': { d: 0.34, kinds: ['thong', 'thong', 'cay-nhe-2', 'cay-nhe-1', 'tre-nhe'] }, 'doi-che': { d: 0.22, kinds: ['cay-nhe-2', 'cay-nhe-1', 'thong'] }, 'rung-thap': { d: 0.78, kinds: ['cay-nhe-1', 'cay-nhe-2', 'tre-nhe', 'cay-nhe-1', 'co-thu'] },
@@ -316,7 +326,7 @@ function build(): Layout {
     let m = region === 'dinh-tuyet' ? (y > 9 ? 'thong-tuyet' : 'thong') : y < 1 && region !== 'mien-tay' ? 'dua-nhe' : spec.kinds[Math.floor(q * spec.kinds.length)];
     if (y > 34 && region === 'ban-may') { if (y > 76) continue; m = 'thong'; }
     if (m === 'co-thu' && q < 0.93) m = 'cay-nhe-1';
-    if (roadGap(x, z) < 1.8 || !taken.free(x, z, m === 'co-thu' ? 4 : 1.2) || paddy(x, z) >= 0) continue;
+    if (roadGap(x, z) < 1.8 || ganRay(x, z) || !taken.free(x, z, m === 'co-thu' ? 4 : 1.2) || paddy(x, z) >= 0) continue;
     put(m, x, z, turn, { s: 0.9 + size, plant: true, round: m === 'co-thu' ? 1.5 : m === 'tre-nhe' ? 0.7 : 0.35, y: y - 0.1 });
     taken.add(x, z, 1);
   }
@@ -345,6 +355,14 @@ export function addWorldCollision(c: Collision) {
     if (i.box) c.addBox(i.x, i.z, i.box[0], i.box[1], i.ry, i.y + i.box[2]);
     if (i.round) { const q = c.addCircle(i.x, i.z, i.round * (i.m.startsWith('nui') ? 1 : i.s), i.y + (i.plant ? 6 : i.m === 'hai-dang' ? 24 : i.m.startsWith('nui') ? 36 * i.s : 8)); if (NHE[i.m] && i.round < 5) q.soft = { item: i, speed: NHE[i.m][0], drag: NHE[i.m][1], gone: false }; }
   }
+  // Trụ cầu cạn và lan can sân ga của đường sắt trên cao.
+  const { tru, ga } = duongSat();
+  for (const t of tru) c.addCircle(t.x, t.z, 0.75, t.y - 0.5);
+  for (const g of ga) {
+    const ry = g.ry, wall = (ra: number, doc: number, w: number, d: number) => { const [x, z] = trongGa(g, ra, doc); c.addBox(x, z, w, d, ry, g.y + 2, true, g.y + 0.4); };
+    wall(6.6, -9.7, 0.16, 14.6); wall(6.6, 9.7, 0.16, 14.6); wall(4.2, -17, 4.8, 0.16); wall(4.2, 17, 4.8, 0.16);
+  }
+  c.addBox(CAU_GA[0], (CAU_GA[1] + CAU_GA[2]) / 2, CAU_GA[3], CAU_GA[2] - CAU_GA[1], 0, 0.5); // thuyền không chui qua bến gỗ
   c.addCircle(380, -75, 5.5, 97);
   // Vách gara ba mặt.
   const g = layout().items.find((i) => i.m === 'gara')!;

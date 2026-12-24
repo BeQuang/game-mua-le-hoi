@@ -134,6 +134,8 @@ export class Sound {
     m.g.gain.setTargetAtTime(hum ? 0.028 + k * 0.03 : 0, t, 0.12);
   }
   crash(force: number) { if (this.ac) { const v = Math.min(0.5, 0.08 + force * 0.018); this.drum(this.ac.currentTime, v, 120); this.hiss(0.3, 3200, v * 0.6); } }
+  /** Bánh tàu lăn qua mối ray: hai tiếng cụp nhẹ. */
+  rail(k: number) { if (this.ac) for (const d of [0, 0.11]) this.drum(this.ac.currentTime + d, 0.09 * k, 105); }
   shutter() { this.hiss(0.05, 6000, 0.18); if (this.ac) this.drum(this.ac.currentTime + 0.07, 0.12, 700); }
   /** Nhạc hộp của đu quay. */
   box(i: number) { if (this.ac) this.pluck([74, 78, 81, 78, 76, 79, 83, 79, 74, 81, 86, 81][((i % 12) + 12) % 12], this.ac.currentTime, 0.05, 0.9); }

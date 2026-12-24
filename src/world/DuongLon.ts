@@ -7,7 +7,7 @@ const TONE: Record<RoadKind, string> = { 'dai-lo': '#4d4f57', pho: '#53555c', 'c
 const WALK = '#c9c1b0', KERB = '#e4ddcb', PAINT = '#f4efdf', SUN = '#f2c23a', CONCRETE = '#cfc6b3', RAIL = '#f1ece0';
 
 /** Gom tứ giác màu thành một hình. */
-class Quads {
+export class Quads {
   private p: number[] = [];
   private c: number[] = [];
   private tone = new T.Color();

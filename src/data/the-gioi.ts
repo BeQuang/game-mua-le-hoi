@@ -167,7 +167,7 @@ export const RUNWAY = { x0: 350, x1: 520, z: -268, w: 16 };
 export const inRect = (p: Spot, r: { x0: number; x1: number; z0: number; z1: number }) => p.x > r.x0 && p.x < r.x1 && p.z > r.z0 && p.z < r.z1;
 
 /** Nơi đáng ghé: hiện trên bản đồ. `bus`: có trạm xe buýt để đi nhanh. */
-export type PlaceIcon = 'dinh' | 'buyt' | 'gara' | 'sung' | 'benh-vien' | 'cong-an' | 'xang' | 'may-bay' | 'thuyen' | 'chua' | 'thap' | 'bien' | 'nui' | 'cho' | 'nha';
+export type PlaceIcon = 'dinh' | 'buyt' | 'gara' | 'sung' | 'benh-vien' | 'cong-an' | 'xang' | 'may-bay' | 'tau' | 'thuyen' | 'chua' | 'thap' | 'bien' | 'nui' | 'cho' | 'nha';
 export interface Poi { id: string; name: string; x: number; z: number; icon: PlaceIcon; bus?: [number, number] }
 export const POIS: Poi[] = [
   { id: 'dinh', name: 'Đình làng', x: 0, z: -14, icon: 'dinh', bus: [5.5, 34.5] },
