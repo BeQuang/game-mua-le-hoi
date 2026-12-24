@@ -25,7 +25,7 @@ export class Collision {
   }
 
   /** w, d là kích thước khi mặt tiền hướng nam. */
-  addBox(x: number, z: number, w: number, d: number, ry: number, top: number, thin = false, base?: number) {
+  addBox(x: number, z: number, w: number, d: number, ry: number, top: number, thin = false, base?: number): Box {
     const s = Math.sin(ry), c = Math.cos(ry);
     let b: Box;
     if (Math.abs(s) < 0.001 || Math.abs(c) < 0.001) {
@@ -37,6 +37,12 @@ export class Collision {
     }
     this.boxes.push(b);
     this.file(b.x0, b.x1, b.z0, b.z1, (q) => q.boxes.push(b));
+    return b;
+  }
+  /** Dỡ một vật cản đứng yên. */
+  remove(o: Box | Circle) {
+    const bo = <X>(a: X[], x: X) => { const i = a.indexOf(x); if (i >= 0) a.splice(i, 1); };
+    if ('x0' in o) { bo(this.boxes, o); this.file(o.x0, o.x1, o.z0, o.z1, (q) => bo(q.boxes, o)); } else { bo(this.circles, o); this.file(o.x - o.r, o.x + o.r, o.z - o.r, o.z + o.r, (q) => bo(q.circles, o)); }
   }
   addCircle(x: number, z: number, r: number, top?: number, base?: number): Circle {
     const c = { x, z, r, top, base };

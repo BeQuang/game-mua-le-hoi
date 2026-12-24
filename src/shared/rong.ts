@@ -20,6 +20,7 @@ import { GOC_VIT, gocVitOf } from '../data/vit-vang.ts';
 import { LAO_NONG } from '../data/nong-trai.ts';
 import { HIEP_SI, SU_KIEN, type SuKienId } from '../data/su-kien.ts';
 import { XE, type XeId } from '../data/xe.ts';
+import { applyXay, goi, mo, type XayCommand } from './xay.ts';
 import { XE_LOA_DIEM } from './ruoc-loa.ts';
 import { DIA_BAY_DIEM } from './tia-hut.ts';
 import { NHU, NHU_DU, NHU_XU } from './hang.ts';
@@ -62,6 +63,8 @@ export interface RongState {
   phaLe: number[];
   /** Nhũ vàng đã gõ trong Hang Sơn Rồng. */
   nhu: number[];
+  /** Bãi Đất Trống: các viên đã xây, gói gọn thành chuỗi. */
+  dat: string;
   /** Số sao mỗi cảnh đóng thế. */
   phim: Partial<Record<CanhId, number>>;
   /** Tủ đồ: món đã mua (`ngăn:món`) và bộ đang mặc; chưa phối đồ thì theo sạp chị Ban. */
@@ -81,7 +84,7 @@ export interface RongState {
   moc: number[];
 }
 export type RongCommand =
-  | VuonCommand
+  | VuonCommand | XayCommand
   | { type: 'giai-phong'; id: string }
   | { type: 'moc'; i: number }
   | { type: 'luyen'; id: NangId; n: number }
@@ -100,9 +103,9 @@ export type RongCommand =
   | { type: 'bay-doc'; i: number; metres: number }
   | { type: 'mua-nha'; id: string } | { type: 'lay-loi'; id: string } | { type: 'giup-nguoi'; id: SuKienId } | { type: 'chuyen-phu'; id: string } | { type: 'phi-vu'; id: string; cach: string; sao: number; ban: BanId } | { type: 'cau-ca'; id: string; kg: number } | { type: 'sang-ngay'; d: number } | { type: 'mo-ngoc'; i: number }
   | { type: 'go-nhu'; i: number } | { type: 'nhan-nuoi'; id: ThuId } | { type: 'dan-thu'; id: ThuId | '' } | { type: 'thu-tha' } | { type: 'dang-anh'; id: string } | { type: 'tai-tro' } | { type: 'mua-ve' } | { type: 'xong-canh'; id: CanhId; sao: number } | { type: 'mua-do'; ngan: Ngan; id: string } | { type: 'mac-do'; bo: BoDo | null } | { type: 'nhat-pha-le'; i: number };
-export const RONG_TYPES = new Set([...VUON_TYPES, 'giai-phong', 'go-nhu', 'moc', 'luyen', 'phi-vu', 'xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi', 'bay-doc', 'mua-nha', 'lay-loi', 'giup-nguoi', 'chuyen-phu', 'cau-ca', 'sang-ngay', 'mo-ngoc', 'nhan-nuoi', 'dan-thu', 'thu-tha', 'dang-anh', 'tai-tro', 'mua-do', 'mac-do', 'xong-canh', 'mua-ve', 'nhat-pha-le']);
+export const RONG_TYPES = new Set([...VUON_TYPES, 'xay', 'pha', 'don-dat', 'giai-phong', 'go-nhu', 'moc', 'luyen', 'phi-vu', 'xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi', 'bay-doc', 'mua-nha', 'lay-loi', 'giup-nguoi', 'chuyen-phu', 'cau-ca', 'sang-ngay', 'mo-ngoc', 'nhan-nuoi', 'dan-thu', 'thu-tha', 'dang-anh', 'tai-tro', 'mua-do', 'mac-do', 'xong-canh', 'mua-ve', 'nhat-pha-le']);
 
-export const newRong = (): RongState => ({ vuon: newVuon(), pho: [], moc: [], nang: {}, vu: {}, trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null, story: [0, 0], photos: [], games: {}, jumps: [], leap: 0, time: 0, nha: [], loi: {}, helped: 0, phu: [], ngoc: [], phaLe: [], nhu: [], phim: {}, tu: { co: [], mac: null }, thu: [], theo: '', tha: 0, mang: newMang(), ca: {}, ngay: { d: 0, n: {}, xong: [] } });
+export const newRong = (): RongState => ({ dat: '', vuon: newVuon(), pho: [], moc: [], nang: {}, vu: {}, trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null, story: [0, 0], photos: [], games: {}, jumps: [], leap: 0, time: 0, nha: [], loi: {}, helped: 0, phu: [], ngoc: [], phaLe: [], nhu: [], phim: {}, tu: { co: [], mac: null }, thu: [], theo: '', tha: 0, mang: newMang(), ca: {}, ngay: { d: 0, n: {}, xong: [] } });
 
 export const medalOf = (id: string, seconds: number | undefined) => { const r = raceOf(id); if (!r || !seconds) return 0; return seconds <= r.medal[0] ? 3 : seconds <= r.medal[1] ? 2 : seconds <= r.medal[2] ? 1 : 0; };
 /** Tiền lời đang nằm trong két của một tiệm. */
@@ -232,6 +235,7 @@ function run(r: RongState, c: RongCommand, money: { coins: number; spendable: nu
       const m = MOC[c.i]; if (!m || r.moc.includes(c.i) || phanTram(r) < m.p) return null;
       r.moc.push(c.i); return m.xu;
     }
+    case 'xay': case 'pha': case 'don-dat': return applyXay(r, c, buy);
     case 'gieo': case 'tuoi': case 'gat': case 'ban-nong': case 'mo-luong': case 'mua-bom': return applyVuon(r.vuon, c, r.time, r.ngay.d, buy);
     case 'hong-chuyen': r.streak = 0; return 0;
     case 'xong-dua': {
@@ -353,6 +357,7 @@ export function restoreRong(raw: unknown): RongState {
   base.moc = list<number>(r.moc, (i) => !!MOC[i]);
   base.pho = list<string>(r.pho, (id) => !!gocVitOf(id));
   base.vuon = restoreVuon(r.vuon);
+  base.dat = goi(mo(r.dat));
   base.nang = nums(r.nang, (k) => KY_NANG.some((q) => q.id === k)); for (const k of KY_NANG) if (base.nang[k.id]) base.nang[k.id] = Math.min(canDiem(k.id, BAC), base.nang[k.id]!);
   base.ca = nums(r.ca, (id) => !!caOf(id)); for (const id of Object.keys(base.ca)) base.ca[id] = Math.min(caOf(id)!.kg[1], base.ca[id]);
   base.phu = list<string>(r.phu, (id) => CHUYEN_PHU.some((q) => q.id === id));

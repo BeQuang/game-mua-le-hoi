@@ -219,3 +219,12 @@ body:has(#bongxe:not([hidden])) :is(#quest, #keys, #top, #status, #speed) { visi
 .lucgon[hidden] { display: none; }
 .lucgon i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 10px; background: #fff6e4d9; }
 .lucgon b { position: absolute; top: -9px; bottom: -9px; width: 5px; margin-left: -2px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 2px #7a1520; }
+.xaybang { position: fixed; left: 50%; bottom: 12px; translate: -50% 0; z-index: 4; width: min(760px, calc(100vw - 460px)); min-width: 380px; padding: 10px 12px; border-radius: 16px; background: #2a1c14e6; color: #fff6e4; box-shadow: 0 8px 28px #0007; font-size: 13px; }
+.xaybang[hidden] { display: none; }
+.xaybang div { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
+.xaybang button { padding: 5px 9px; border: 0; border-radius: 8px; background: #503626; color: #fff6e4; font: inherit; font-weight: 600; cursor: pointer; }
+.xaybang button:hover { filter: brightness(1.2); }
+.xaybang .chon { background: #ffd23f; color: #2a1c14; }
+.xb-mau button { width: 26px; height: 22px; padding: 0; }
+.xb-mau .chon { outline: 3px solid #ffd23f; outline-offset: 1px; }
+.xaybang .xb-chu { display: block; margin: 0; white-space: pre-line; line-height: 1.55; opacity: .92; }

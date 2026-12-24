@@ -9,6 +9,7 @@ export function addPlatform(p: Platform, lan = 0) {
   for (let x = p.x - r; x < p.x + r + CELL; x += CELL) for (let z = p.z - r; z < p.z + r + CELL; z += CELL) seen.add(key(Math.min(x, p.x + r), Math.min(z, p.z + r)));
   for (const k of seen) cells.set(k, [...(cells.get(k) ?? []), p]);
 }
+export function removePlatform(p: Platform) { for (const [k, c] of cells) if (c.includes(p)) cells.set(k, c.filter((q) => q !== p)); }
 export function platformAt(x: number, z: number, from = Infinity): number | null {
   let best: number | null = null;
   for (const p of cells.get(key(x, z)) ?? []) {

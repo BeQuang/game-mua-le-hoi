@@ -72,6 +72,7 @@ export const PEAKS: { x: number; z: number; h: number; w: number }[] = [
 ];
 /** Đất phẳng để xây dựng: hình chữ nhật và độ cao mặt nền. */
 export const FLATS: { x0: number; x1: number; z0: number; z1: number; y: number; soft: number }[] = [
+  { x0: -393, x1: -327, z0: 139, z1: 205, y: 1.85, soft: 10 }, // Bãi Đất Trống
   { x0: 238, x1: 478, z0: -168, z1: 70, y: 1.8, soft: 26 }, { x0: 473, x1: 541, z0: -42, z1: 12, y: 2.1, soft: 5 }, { x0: -524, x1: -470, z0: -154, z1: -114, y: 1.8, soft: 9 }, { x0: 345, x1: 525, z0: -300, z1: -228, y: 2.6, soft: 26 },
   { x0: 218, x1: 322, z0: 238, z1: 340, y: 1.6, soft: 20 }, { x0: -52, x1: 18, z0: -305, z1: -262, y: 7, soft: 26 }, { x0: -272, x1: -208, z0: -292, z1: -232, y: 4.2, soft: 22 },
   { x0: -152, x1: -102, z0: -462, z1: -430, y: 54, soft: 14 }, { x0: -78, x1: -26, z0: -514, z1: -480, y: 92, soft: 16 }, { x0: 24, x1: 52, z0: -312, z1: -290, y: 8, soft: 12 },
@@ -205,6 +206,7 @@ export const POIS: Poi[] = [
   { id: 'gon', name: 'Sân Gôn Cánh Cò', x: 356, z: -297, icon: 'nui' },
   { id: 'hang', name: 'Hang Sơn Rồng', x: -275, z: -245, icon: 'nui' },
   { id: 'tia-hut', name: 'Bãi đáp Tí Sao', x: -430, z: -50, icon: 'nui' },
+  { id: 'dat-trong', name: 'Bãi Đất Trống', x: -360, z: 139, icon: 'nha' },
   { id: 'hoi-cho', name: 'Hội Chợ Đêm', x: 382, z: 141, icon: 'cho' },
   { id: 'bida', name: 'Quán Bida Cô Ba', x: 280, z: -66, icon: 'nui' },
   { id: 'duong-may', name: 'Đường Lên Mây', x: 195, z: 331, icon: 'nui' },

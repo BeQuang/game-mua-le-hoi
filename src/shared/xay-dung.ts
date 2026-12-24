@@ -4,6 +4,7 @@ import { MC, RAO } from './me-cung.ts';
 import type { Collision } from './Collision.ts';
 import { bigHeight, field, inVillage, noise, roadGap, toSegment, type Road } from './dia-hinh.ts';
 import { addPlatform } from './san.ts';
+import { DAT } from './xay.ts';
 import { CUA } from './hang.ts';
 import { COT, HC, NEM } from './hoi-cho.ts';
 import { BAI, CHUONG, THU_LAC } from './tia-hut.ts';
@@ -361,6 +362,8 @@ function build(): Layout {
     put('quay-nem', NEM.x, NEM.z, Math.PI, { y: bigHeight(NEM.x - 3, NEM.z) }); for (const [x, w, d] of [[0.75, 0.6, 4.6], [5, 3.6, 4.8]]) put('thung-rac', NEM.x - x, NEM.z, 0, { s: 0.01, box: [w, 3, d] });
     put('xe-keo-bong', X + 7, Z - 12, 0.5, { round: 1 }); put('loc-do', COT[12].x + 1.1, COT[12].z + 1.1, 0.7, { y: bigHeight(COT[12].x, COT[12].z) + 1.6, round: 0.2 }); for (const c of COT) put('thung-rac', c.x, c.z, 0, { s: 0.01, round: 0.35 });
     for (let i = 0; i < 4; i++) put('day-den-long', X - 9 + i * 6, Z - 8, HALF_PI, { s: 1 }); for (let i = 0; i < 3; i++) for (const s of [-1, 1]) put('day-den-long', X + s * 6, Z - 3 + i * 6.4 - 1, 0, { s: 0.95 }); taken.add(X, Z, HC.r); taken.add(X, Z - 32, 9); }
+  // Bãi Đất Trống: chừa trống cả bãi, chỉ có tấm bảng ở mép bắc.
+  put('x-bang', DAT.bang.x, DAT.bang.z, Math.PI, { box: [2.2, 0.3, 2.4], tint: '#d9483b' }); taken.add(DAT.x, DAT.z, DAT.r + 1); taken.add(DAT.bang.x, DAT.bang.z, 4);
   // Miệng Hang Sơn Rồng ở Rừng Tháp Cổ.
   big('mieng-hang', CUA.x, CUA.z, CUA.ry, 18, 8, 8, { y: bigHeight(CUA.x, CUA.z) - 0.3, box: [18, 8, 6] }); taken.add(CUA.x, CUA.z + 6, 7);
   // Sân Gôn Cánh Cò: nhà câu lạc bộ, bảng ở chỗ phát, cây trồng hai bên đường bóng.

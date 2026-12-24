@@ -275,7 +275,7 @@ function update(dt: number) {
   Person.eye.copy(view.camera.position);
   if (input.hit('KeyE')) interact();
   if (input.hit('KeyM')) toggleSound();
-  if (input.hit('KeyF') && !busy() && midnight === null && !wide.toggle()) village.toggleBike();
+  if (input.hit('KeyF') && !busy() && !wide.vui.dat.busy && midnight === null && !wide.toggle()) village.toggleBike();
   if (input.hit('KeyB') && (village.ui.reading || !busy()) && midnight === null) village.toggleBook();
   if (input.hit('KeyN') && !ui.busy && !village.busy && !festival.busy) wide.ban.toggle();
   if (input.hit('Escape')) { ui.escape(); village.ui.escape(); festival.escape(); wide.escape(); }
@@ -283,7 +283,7 @@ function update(dt: number) {
   if (input.hit('KeyC') && midnight === null && (wide.anh.on || (!busy() && !wide.vui.busy))) wide.anh.toggle();
   if (input.hit('KeyT') && midnight === null && (wide.phone.open || !busy()) && !wide.vui.busy) wide.phone.toggle();
   if (!busy() && !wide.vui.busy && midnight === null) { if (input.hit('KeyJ')) wide.jobKey(); if (input.hit('KeyG')) wide.gara.call(); if (input.hit('KeyP')) wide.gara.heroes(); }
-  if (input.hit('KeyR') && !busy() && midnight === null) { if (wide.driving) wide.leave(); player.reset(); }
+  if (input.hit('KeyR') && !busy() && !wide.vui.dat.busy && midnight === null) { if (wide.driving) wide.leave(); player.reset(); }
   if (input.hit('F3')) { showDebug = !showDebug; debugLines.visible = showDebug; ui.debug(showDebug ? '' : null); }
   for (let n = 1; n <= 7; n++) if (input.hit(`Digit${n}`)) ui.digit(n);
   playMidnight(dt);
@@ -395,11 +395,26 @@ function setQuality(q: number) {
   sky.sun.shadow.map = null; renderer.shadowMap.needsUpdate = true;
   resize();
 }
+/** Đo tốc độ máy: quay máy nhìn quanh tám giây rồi báo số hình một giây. */
+let phepDo: { ms: number[]; t: number } | null = null;
+function doMay(real: number) {
+  if (!phepDo) return;
+  phepDo.t += real; if (phepDo.t > 1) phepDo.ms.push(real * 1000); view.yaw += real * 0.8;
+  if (phepDo.t < 9) return;
+  const ms = phepDo.ms.sort((a, b) => a - b), tb = 1000 / (ms.reduce((s, v) => s + v, 0) / ms.length), kem = 1000 / ms[Math.floor(ms.length * 0.99)], i = renderer.info.render, gl = renderer.getContext(), ten = String(gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER)); phepDo = null;
+  const loi = tb >= 55 ? 'Máy chạy êm, cứ để đồ hoạ đẹp.' : tb >= 35 ? 'Chạy ổn. Thấy khựng thì giảm một bậc.' : quality ? 'Hơi nặng, nên giảm đồ hoạ một bậc rồi đo lại.' : 'Máy hơi yếu với game này. Thử chọn Đường vắng và đóng bớt thẻ trình duyệt.';
+  wide.picker('Kết quả đo máy', loi, [
+    { text: `Trung bình ${tb.toFixed(0)} hình một giây`, note: `Lúc chậm nhất còn ${kem.toFixed(0)}. Đồ hoạ đang để mức ${['nhẹ', 'vừa', 'đẹp'][quality]}, khung ${renderer.domElement.width} × ${renderer.domElement.height}`, tag: 'Đo lại', act: () => { wide.closePicker(); phepDo = { ms: [], t: 0 }; } },
+    { text: 'Card đồ hoạ', note: `${ten.slice(0, 90)} · ${i.calls} lần vẽ, ${Math.round(i.triangles / 1000)} nghìn tam giác`, tag: '', off: true, act: () => {} },
+    { text: 'Về cài đặt', tag: 'Mở', act: () => wide.picker('Cài đặt', 'Máy chạy giật thì giảm bớt ở đây.', wide.phone.settings()) },
+  ]);
+}
 wide.phone.settings = () => {
   const again = () => wide.picker('Cài đặt', 'Máy chạy giật thì giảm bớt ở đây.', wide.phone.settings());
   return [
     ...['Đồ hoạ nhẹ', 'Đồ hoạ vừa', 'Đồ hoạ đẹp'].map((text, q) => ({ text, note: ['Tắt bóng đổ, bớt cỏ, chạy nhẹ nhất', 'Bóng đổ vừa, cây cỏ vừa', 'Đủ bóng đổ, cỏ dày, nhìn xa'][q], tag: quality === q ? 'Đang dùng' : 'Chọn', off: quality === q, act: () => { auto = false; setQuality(q); again(); } })),
     { text: 'Bay một vòng thế giới', note: 'Phim giới thiệu các vùng, chừng một phút rưỡi', tag: 'Xem', act: () => { wide.closePicker(); if (wide.busyNow) ui.toast('Đang dở việc, xong rồi hãy xem.'); else moDau.chieu(); } },
+    { text: 'Đo tốc độ máy', note: 'Nhìn quanh chỗ đang đứng tám giây rồi báo kết quả', tag: 'Đo', act: () => { wide.closePicker(); phepDo = { ms: [], t: 0 }; } },
     { text: 'Tự giảm khi máy chậm', note: `Đang chạy khoảng ${fps.toFixed(0)} hình một giây`, tag: auto ? 'Đang bật' : 'Đang tắt', act: () => { auto = !auto; again(); } },
     ...([['Đường vắng', 8], ['Đường vừa', 20], ['Đường đông', 32]] as const).map(([text, n]) => ({ text, note: `${n} xe chạy quanh bạn`, tag: wide.busyRoad === n ? 'Đang dùng' : 'Chọn', off: wide.busyRoad === n, act: () => { wide.busyRoad = n; again(); } })),
   ];
@@ -411,7 +426,7 @@ renderer.setAnimationLoop((now) => {
   last = now;
   fps += (1 / real - fps) * 0.05;
   update(Math.min(0.05, real));
-  adapt(Math.min(0.1, real));
+  adapt(Math.min(0.1, real)); doMay(real);
   // Bóng đổ vẽ lại cả làng thêm một lần nữa, nên chỉ làm ở khung hình lẻ, mắt không nhận ra.
   renderer.shadowMap.needsUpdate ||= (khung++ & 1) === 0;
   renderer.render(scene, view.camera);
