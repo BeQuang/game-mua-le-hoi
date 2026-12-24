@@ -5,7 +5,7 @@ import { bigHeight } from '../shared/dia-hinh';
 import { buocLan, LAN, nem, soDiem, tongDiem, xepKy, xongLan, type Ky, type Lan } from '../shared/bowling';
 import { bong as bongRoi, choiGame, KHOI, moiGame, type Game } from '../shared/may-game';
 import type { Thing } from '../village/Village';
-import { soloMesh, soMesh } from '../world/DaiLuc';
+import { cupDien, soloMesh, soMesh } from '../world/DaiLuc';
 import type { Place, TroNho } from './KhuVui';
 import type { TheGioi } from './TheGioi';
 
@@ -30,17 +30,24 @@ export class PhoBien implements TroNho {
   // Bowling.
   pha: Pha | null = null; cu: number[] = []; ky: Ky[] = xepKy(); lan: Lan | null = null; x = 0; goc = 0; luc = 0; xoay = 0;
   private t = 0; private nha = new T.Group(); private bong = soloMesh('bong-bowling', '#38c6d8'); private kys = soMesh('ky-bowling', 30, () => '#ffffff'); private ngam: T.Mesh; private bang = document.createElement('div'); private thanh = document.createElement('div'); private may = new T.Vector3(); private nhin = new T.Vector3(); private keu = 0;
+  private sao = new T.Group(); private quang!: T.Sprite; private bangs: T.Object3D[] = [];
+  /** Cả phố đang tắt đèn (chương 59 và 60, hoặc đúng tám giờ tối mỗi ngày). */
+  tatDen = false;
   // Game thùng.
   game: Game | null = null; private hop = document.createElement('div'); private ve2: CanvasRenderingContext2D; private het = 0; private gui = false; private dau = 0;
   constructor(private w: TheGioi) {
     const y = bigHeight(BOWLING.x, BOWLING.z); this.nha.position.set(BOWLING.x, y, BOWLING.z); this.nha.rotation.y = TAY; this.group.add(this.nha);
     this.bong.visible = false; this.bong.scale.setScalar(1); this.kys.frustumCulled = false; this.ngam = new T.Mesh(new T.PlaneGeometry(0.07, 4.4).rotateX(-Math.PI / 2).translate(0, 0, -2.6), new T.MeshBasicMaterial({ color: '#fff27a', transparent: true, opacity: 0.75, depthWrite: false })); this.ngam.visible = false; this.nha.add(this.bong, this.kys, this.ngam); this.veKy();
-    const treo = (m: T.Mesh, n: { x: number; z: number }, x: number, yy: number, z: number) => { const [a, b] = tuNha(n, x, z); m.position.set(a, bigHeight(n.x, n.z) + yy, b); m.rotation.y = TAY; this.group.add(m); };
+    const treo = (m: T.Mesh, n: { x: number; z: number }, x: number, yy: number, z: number) => { const [a, b] = tuNha(n, x, z); m.position.set(a, bigHeight(n.x, n.z) + yy, b); m.rotation.y = TAY; this.bangs.push(m); this.group.add(m); };
     treo(bangDen('BOWLING BA LÀN', '#ff5fa8', 10.6, 1.4), BOWLING, 0, 5.92, 13.4); treo(bangDen('GAME THÙNG', '#8f6bff', 9.6, 1.5), QUAN_GAME, 0, 5.82, 5.4);
     for (const [m, z, h, , ten, mau] of KHACH_SAN) treo(bangDen(ten, mau, 7.2, 1.5), { x: -839.6, z }, m === 'ks-bien-a' ? 4.8 : m === 'ks-bien-b' ? 5.2 : 0, h + 1.05 + (m === 'ks-bien-c' ? 3.1 : 0), 6.1);
     // Bảng tên phố trên đầu cầu tàu, đọc được từ cả hai phía.
     const g = new T.Group(), cot = new T.MeshLambertMaterial({ color: '#fbf4e8' }); g.position.set(CAU_TAU.x + 2, CAU_TAU.y, CAU_TAU.z); g.rotation.y = -TAY; for (const s of [-1, 1]) { const c = new T.Mesh(new T.CylinderGeometry(0.14, 0.18, 6.4, 8), cot); c.position.set(s * 6.2, 3.1, 0); c.castShadow = true; g.add(c); } for (const [yy, d] of [[4.6, 0.12], [6.2, 0.12]]) { const c = new T.Mesh(new T.BoxGeometry(12.6, d, 0.14), cot); c.position.y = yy; g.add(c); }
-    for (const s of [0, 1]) { const b = bangDen('PHỐ BIỂN ĐÈN MÀU', s ? '#38d6e8' : '#ff5fa8', 11.6, 1.5); (b.material as T.MeshBasicMaterial).side = T.FrontSide; b.position.set(0, 5.4, s ? -0.05 : 0.05); b.rotation.y = s * Math.PI; g.add(b); } this.group.add(g);
+    for (const s of [0, 1]) { const b = bangDen('PHỐ BIỂN ĐÈN MÀU', s ? '#38d6e8' : '#ff5fa8', 11.6, 1.5); (b.material as T.MeshBasicMaterial).side = T.FrontSide; b.position.set(0, 5.4, s ? -0.05 : 0.05); b.rotation.y = s * Math.PI; this.bangs.push(b); g.add(b); } this.group.add(g);
+    // Ngôi sao cuối cầu tàu của Cụ Ánh: năm cánh năm màu, hiện ra khi cốt truyện phần mười đã bật lên.
+    this.sao.position.set(CAU_TAU.x - CAU_TAU.doan * 10 + 1.2, CAU_TAU.y, CAU_TAU.z); this.sao.rotation.y = Math.PI / 2; { const c = new T.Mesh(new T.CylinderGeometry(0.13, 0.2, 5.4, 8), cot); c.position.y = 2.7; c.castShadow = true; this.sao.add(c); }
+    for (let i = 0; i < 5; i++) { const a = (i * Math.PI * 2) / 5, o = (r: number, g: number) => new T.Vector3(Math.sin(g) * r, 7.4 + Math.cos(g) * r, 0), d = Math.PI / 5, q = new T.CatmullRomCurve3([o(0.95, a - d), o(2.4, a), o(0.95, a + d)], false, 'catmullrom', 0.02), m = new T.MeshBasicMaterial({ color: ['#ff7fae', '#ffd23f', '#38d6e8', '#b48bff', '#ff9a5a'][i] }); this.sao.add(new T.Mesh(new T.TubeGeometry(q, 24, 0.09, 7), m)); }
+    { const c = document.createElement('canvas'), x = c.getContext('2d')!; c.width = c.height = 128; const l = x.createRadialGradient(64, 64, 4, 64, 64, 64); l.addColorStop(0, '#fff2c8cc'); l.addColorStop(0.35, '#ffc98a55'); l.addColorStop(1, '#ffc98a00'); x.fillStyle = l; x.fillRect(0, 0, 128, 128); this.quang = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, blending: T.AdditiveBlending })); this.quang.scale.setScalar(13); this.quang.position.y = 7.4; this.sao.add(this.quang); } this.group.add(this.sao);
     this.bang.className = 'bangqua'; this.thanh.className = 'lucgon'; this.thanh.innerHTML = '<i></i><b></b>'; this.hop.className = 'maygame'; this.hop.innerHTML = '<h3></h3><canvas width="360" height="480"></canvas><p></p>'; this.bang.hidden = this.thanh.hidden = this.hop.hidden = true; document.body.append(this.bang, this.thanh, this.hop); this.ve2 = this.hop.querySelector('canvas')!.getContext('2d')!;
   }
   get busy() { return !!this.pha || !!this.game; }
@@ -115,6 +122,10 @@ export class PhoBien implements TroNho {
     x.fillStyle = '#ffe45c'; x.font = '800 20px system-ui'; x.fillText(String(g.diem).padStart(5, '0'), 14, 26); if (this.dau > 0 || g.thua) { x.fillStyle = '#0d0a1ccc'; x.fillRect(0, 200, W, 76); x.fillStyle = g.thua ? '#ff5f7a' : '#5fe08a'; x.textAlign = 'center'; x.font = '900 32px system-ui'; x.fillText(g.thua ? 'HẾT LƯỢT' : 'SẴN SÀNG!', W / 2, 250); x.textAlign = 'left'; }
     x.fillStyle = '#00000030'; for (let y = 0; y < H; y += 4) x.fillRect(0, y, W, 1);
   }
-  update(dt: number, time: number) { const p = this.w.d.player.pos; this.group.visible = Math.hypot(p.x + 810, p.z - 60) < 420; this.nha.visible = Math.hypot(p.x - BOWLING.x, p.z - BOWLING.z) < 90; if (this.game) this.chayGame(dt); else if (this.pha) this.chayBowling(dt, time); }
+  /** Bật tắt đèn theo cốt truyện; xong phần mười thì tám giờ tối cả phố tắt một phút cho ngôi sao sáng một mình. */
+  private dem(time: number) {
+    const [ch, b] = this.w.state.rong.story, m = ch * 10 + b, gio = this.w.state.village.clock; this.sao.visible = m >= 594; this.tatDen = m === 581 || (m >= 593 && m < 596) || (ch >= 60 && gio >= 20 && gio < 20.25); for (const q of this.bangs) q.visible = !this.tatDen; (this.quang.material as T.SpriteMaterial).opacity = (this.tatDen ? 1 : 0.55) * (0.9 + Math.sin(time * 1.7) * 0.1);
+  }
+  update(dt: number, time: number) { const p = this.w.d.player.pos; this.group.visible = Math.hypot(p.x + 810, p.z - 60) < 420; this.nha.visible = Math.hypot(p.x - BOWLING.x, p.z - BOWLING.z) < 90; if (this.group.visible) this.dem(time); else this.tatDen = false; cupDien.on = this.tatDen; if (this.game) this.chayGame(dt); else if (this.pha) this.chayBowling(dt, time); }
 }
 const E0 = new T.Vector3(0, 0, 0);

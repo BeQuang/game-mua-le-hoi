@@ -1,7 +1,7 @@
 import { RUNWAY } from './the-gioi.ts';
 
 /** XE CỘ: thông số lái và chỗ đậu sẵn trong thế giới. Đơn vị mét, giây. Mũi xe hướng +z. */
-export type XeId = 'xe-con' | 'xe-the-thao' | 'xe-jeep' | 'xe-cong-an' | 'taxi' | 'xe-tai' | 'xe-buyt' | 'xe-tay-ga' | 'xich-lo' | 'xe-lam' | 'ca-no' | 'ghe-ba-la' | 'ghe-hang' | 'thuyen-rong' | 'moto-nuoc' | 'xuong-cuu-ho' | 'thuyen-vit' | 'ghe-ngo' | 'can-dau-van' | 'may-bay' | 'truc-thang' | 'dieu-luon' | 'xe-trang' | 'xe-cuu-thuong' | 'xe-cuu-hoa' | 'khinh-khi-cau' | 'xe-dia-hinh' | 'xe-truot-tuyet' | 'xe-dien' | 'voi' | 'ngua' | 'bach-ma' | 'xe-vit' | 'dia-bay' | 'xe-loa';
+export type XeId = 'xe-mui-tran' | 'xe-con' | 'xe-the-thao' | 'xe-jeep' | 'xe-cong-an' | 'taxi' | 'xe-tai' | 'xe-buyt' | 'xe-tay-ga' | 'xich-lo' | 'xe-lam' | 'ca-no' | 'ghe-ba-la' | 'ghe-hang' | 'thuyen-rong' | 'moto-nuoc' | 'xuong-cuu-ho' | 'thuyen-vit' | 'ghe-ngo' | 'can-dau-van' | 'may-bay' | 'truc-thang' | 'dieu-luon' | 'xe-trang' | 'xe-cuu-thuong' | 'xe-cuu-hoa' | 'khinh-khi-cau' | 'xe-dia-hinh' | 'xe-truot-tuyet' | 'xe-dien' | 'voi' | 'ngua' | 'bach-ma' | 'xe-vit' | 'dia-bay' | 'xe-loa';
 export type Way = 'bo' | 'nuoc' | 'bay' | 'len-thang' | 'luon';
 export interface XeSpec {
   name: string; way: Way; model: string;
@@ -29,6 +29,7 @@ export const XE: Record<XeId, XeSpec> = {
   'xe-con': { ...CAR, name: 'Xe con', model: 'xe-con', top: 27, pull: 9, turn: 1.9, wheels: { model: 'banh-xe', at: four(0.88, 1.3, -1.3) }, paint: PAINT },
   taxi: { ...CAR, name: 'Taxi', model: 'xe-con', top: 27, pull: 9, turn: 1.9, wheels: { model: 'banh-xe', at: four(0.88, 1.3, -1.3) }, paint: ['#3fae5a', '#f2f0ea', '#ffcf3f'] },
   'xe-the-thao': { ...CAR, name: 'Xe thể thao Tia Chớp', model: 'xe-the-thao', top: 42, pull: 15, turn: 2.1, rough: 0.4, wheels: { model: 'banh-xe', at: four(0.92, 1.4, -1.35) }, paint: ['#e8302a', '#ffd23f', '#2fb8d6', '#6d3fd0'], hum: 95 },
+  'xe-mui-tran': { ...CAR, name: 'Xe mui trần Đèn Màu', model: 'xe-mui-tran', top: 36, pull: 12, turn: 2, rough: 0.45, long: 2.35, seat: [0.38, 0.4, -0.02], pose: 'ngoi', wheels: { model: 'banh-xe', at: four(0.9, 1.42, -1.42) }, paint: ['#ff7fae', '#4fcfd8', '#f6e3b0', '#ff8a5a', '#a98bff'], hum: 66 },
   'xe-jeep': { ...CAR, name: 'Xe jeep vượt đồi', model: 'xe-jeep', top: 25, pull: 11, turn: 1.9, rough: 0.92, wheels: { model: 'banh-to', at: four(0.9, 1.25, -1.25, 0.48) }, paint: ['#7a8a4a', '#c98f4e', '#4f6f8a'], hum: 60 },
   'xe-cong-an': { ...CAR, name: 'Xe tuần tra', model: 'xe-cong-an', top: 32, pull: 11, turn: 2, wheels: { model: 'banh-xe', at: four(0.88, 1.3, -1.3) }, paint: ['#f4f4f0'] },
   'xe-tai': { ...CAR, name: 'Xe tải', model: 'xe-tai', top: 21, pull: 6, turn: 1.3, long: 3.4, half: 1.1, view: 13, wheels: { model: 'banh-to', at: [[0.95, 0.48, 2.1], [-0.95, 0.48, 2.1], [0.95, 0.48, -2.2], [-0.95, 0.48, -2.2]] }, paint: ['#2f7fd6', '#3f9f6a', '#d9843b'], hum: 45 },
@@ -66,6 +67,7 @@ export const XE: Record<XeId, XeSpec> = {
 /** Xe đậu sẵn: loại, x, z, hướng mũi xe. */
 const H = Math.PI / 2;
 export const PARKED: [XeId, number, number, number][] = [
+  ['xe-mui-tran', -853.4, -4, Math.PI], ['xe-mui-tran', -853.4, 76, Math.PI], ['xe-tay-ga', -853.6, 104, Math.PI], ['moto-nuoc', -934, 58, -1.57], ['ca-no', -936, 41, -1.57],
   // Đảo làng.
   ['xe-tay-ga', 29, 44.5, H], ['xich-lo', -30, 43.6, -H], ['xe-jeep', 44, 43.8, H],
   // Phố Thị.

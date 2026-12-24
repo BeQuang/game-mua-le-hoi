@@ -59,6 +59,8 @@ function groundTone(x: number, z: number, y: number, slope: number, out: T.Color
 
 /** Vật liệu nhà cửa: `iTint` tô tường và sơn, `aGlow` là cửa sổ, bóng đèn sáng về đêm. */
 export const night = { value: 0 };
+/** Cúp điện cả phố: mọi ô cửa và đèn đường quanh người chơi tắt ngóm. */
+export const cupDien = { on: false };
 export function townMaterial() {
   const m = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
   m.onBeforeCompile = (s) => {
@@ -346,7 +348,7 @@ export class DaiLuc {
   get cabinCount() { return this.cabins.length; }
 
   update(dt: number, time: number, dark: number, at: T.Vector3, camera: T.PerspectiveCamera, light: T.Color, sky: T.Color) {
-    night.value = at.y > CAO_HANG ? 0.2 : at.y > CAO_VU_TRU ? 0.6 : smooth(dark, 0.35, 0.8); // trên Mặt Trăng trời đen nên đèn lúc nào cũng sáng
+    night.value = cupDien.on ? 0 : at.y > CAO_HANG ? 0.2 : at.y > CAO_VU_TRU ? 0.6 : smooth(dark, 0.35, 0.8); // trên Mặt Trăng trời đen nên đèn lúc nào cũng sáng
     const u = this.sea.uniforms;
     u.uTime.value = time; u.uLight.value.copy(light); u.uSky.value.copy(sky);
     camera.updateMatrixWorld();

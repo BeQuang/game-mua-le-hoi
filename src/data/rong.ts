@@ -4,7 +4,7 @@ import type { XeId } from './xe.ts';
 /** NỘI DUNG THẾ GIỚI MỞ: việc theo xe, cuộc đua, chim Lạc, gara, nhân vật. Sửa số, thêm mục ở đây. */
 export type ViecXe = 'cho-khach' | 'cho-hang' | 'xe-buyt' | 'thuyen' | 'bay' | 'tuan-tra' | 'cuu-thuong' | 'cuu-hoa';
 export const VIEC_XE: Record<ViecXe, { name: string; xe: XeId[]; start: string; /** Tiền mỗi 100 m và tiền mở cửa. */ rate: number; base: number }> = {
-  'cho-khach': { name: 'Chở khách', xe: ['xe-tay-ga', 'taxi', 'xe-con', 'xich-lo', 'xe-lam', 'xe-the-thao', 'xe-jeep', 'xe-dien', 'voi'], start: 'Có khách gọi xe! Tới chỗ khách đang vẫy.', rate: 1.1, base: 3 },
+  'cho-khach': { name: 'Chở khách', xe: ['xe-tay-ga', 'taxi', 'xe-con', 'xe-mui-tran', 'xich-lo', 'xe-lam', 'xe-the-thao', 'xe-jeep', 'xe-dien', 'voi'], start: 'Có khách gọi xe! Tới chỗ khách đang vẫy.', rate: 1.1, base: 3 },
   'cho-hang': { name: 'Giao hàng', xe: ['xe-tai'], start: 'Nhận hàng rồi! Giao đủ ba nơi, đừng làm vỡ.', rate: 1.3, base: 6 },
   'xe-buyt': { name: 'Chạy tuyến xe buýt', xe: ['xe-buyt'], start: 'Tới lượt chạy tuyến! Dừng đúng từng trạm.', rate: 1.2, base: 5 },
   thuyen: { name: 'Giao hàng đường thuỷ', xe: ['ca-no', 'moto-nuoc', 'xuong-cuu-ho', 'ghe-ba-la', 'ghe-hang', 'thuyen-rong'], start: 'Bà con nhờ chở ít hàng qua sông, qua vịnh.', rate: 1.5, base: 4 },
@@ -38,6 +38,7 @@ export const RACES: Race[] = [
   { id: 'tuyet', name: 'Đổ đèo Đỉnh Tuyết', way: 'bo', note: 'Xe trượt tuyết lao từ đỉnh núi xuống Làng Noel', at: [57, -806, Math.PI], xe: 'xe-truot-tuyet', gates: [[18, -862], [152, -782], [-8, -756], [128, -706], [-12, -664], [112, -606]], medal: [58, 74, 96], pay: 34, doi: ['xe-truot-tuyet', 'xe-truot-tuyet', 'xe-truot-tuyet'] },
   { id: 'cat', name: 'Rally Đồi Cát', way: 'bo', note: 'Một vòng quanh sa mạc, cát bay mù trời', at: [-474, 322, -Math.PI / 2], xe: 'xe-dia-hinh', gates: [[-560, 330], [-690, 318], [-738, 430], [-650, 556], [-512, 505], [-470, 322]], medal: [52, 66, 88], pay: 32, doi: ['xe-dia-hinh', 'xe-jeep', 'xe-dia-hinh'] },
   { id: 'ngoc', name: 'Vòng Đảo Ngọc', way: 'bo', note: 'Hai vòng ven biển, đường nhựa mịn', at: [560, 427, 1.9], xe: 'xe-the-thao', gates: [[628, 408], [716, 478], [716, 572], [628, 600], [536, 560], [548, 432]], laps: 2, medal: [62, 80, 105], pay: 36, doi: ['xe-the-thao', 'xe-the-thao', 'xe-con'] },
+  { id: 'den-mau', name: 'Đại lộ Đèn Màu', way: 'bo', note: 'Ba vòng quanh Phố Biển, xe mui trần, gió lộng', at: [-858, 112, Math.PI], xe: 'xe-mui-tran', gates: [[-858, 50], [-858, -30], [-800, -30], [-800, 50], [-742, 50], [-742, 130], [-800, 130], [-858, 130]], laps: 3, medal: [92, 112, 145], pay: 34, doi: ['xe-mui-tran', 'xe-the-thao', 'xe-mui-tran'] },
   { id: 'cang', name: 'Cảng đêm', way: 'bo', note: 'Ba vòng giữa rừng thùng hàng', at: [562, 34, Math.PI / 2], xe: 'xe-con', gates: [[724, 34], [724, -50], [556, -50], [556, 34]], laps: 3, medal: [92, 115, 145], pay: 34 },
   { id: 'voi', name: 'Hội đua voi', way: 'bo', note: 'Voi chạy chậm mà vui, cả buôn ra cổ vũ', at: [-590, -198, -Math.PI / 2], xe: 'voi', gates: [[-656, -224], [-722, -262]], medal: [24, 30, 42], pay: 26, doi: ['voi', 'voi', 'voi'] },
   { id: 'ngua', name: 'Đua ngựa Kinh Thành', way: 'bo', note: 'Hai vòng quanh hoàng cung, vó ngựa rầm rập', at: [818, -665, Math.PI / 2], xe: 'ngua', gates: [[859, -712], [812, -759], [765, -712], [812, -665]], laps: 2, medal: [52, 62, 85], pay: 30, doi: ['ngua', 'bach-ma', 'ngua'] },
@@ -138,7 +139,7 @@ export const ANH_XU = 3, ANH_THUONG = 20;
 
 /** Gara Tám Tốc Độ: giá xe riêng và giá độ xe. */
 export const GARA: { price: Partial<Record<XeId, number>>; paint: number; tune: number[]; nitro: number } = {
-  price: { 'xe-tay-ga': 30, 'xich-lo': 18, 'xe-lam': 35, 'xe-con': 60, 'xe-jeep': 75, 'xe-tai': 80, 'xe-the-thao': 140, 'xe-dien': 25, 'xe-dia-hinh': 48, 'xe-truot-tuyet': 45 }, paint: 4, tune: [15, 28, 45], nitro: 30,
+  price: { 'xe-tay-ga': 30, 'xich-lo': 18, 'xe-lam': 35, 'xe-con': 60, 'xe-jeep': 75, 'xe-tai': 80, 'xe-the-thao': 140, 'xe-mui-tran': 120, 'xe-dien': 25, 'xe-dia-hinh': 48, 'xe-truot-tuyet': 45 }, paint: 4, tune: [15, 28, 45], nitro: 30,
 };
 /** Mức truy đuổi: phạt bao nhiêu xu mỗi sao. */
 export const FINE = 4;
