@@ -8,7 +8,7 @@ import { soloMesh } from '../world/DaiLuc';
 import type { Place, TroNho } from './KhuVui';
 import type { TheGioi } from './TheGioi';
 
-const DO_AO = ['#2f8fd6', '#5a6270', '#8a2f2f'], CAO_KHEO = 1.1, V = new T.Vector3(), KEP = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
+const LAN_X = [0, -2.3, 2.3], DO_AO = ['#2f8fd6', '#5a6270', '#8a2f2f'], CAO_KHEO = 1.1, V = new T.Vector3(), KEP = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 /** Bãi Hội Xuân: đánh đu tiên giật giải, đấu vật với ba đô, đua cà kheo. */
 export class HoiXuan implements TroNho {
   readonly group = new T.Group();
@@ -18,6 +18,8 @@ export class HoiXuan implements TroNho {
     { name: 'Hội Xuân: đua cà kheo', note: 'Bước trái phải cho đều, đừng để té', x: HX.kheo.x, z: HX.kheo.z0 + 2.6, game: 'ca-kheo' },
   ];
   du: Du | null = null; vat: Vat | null = null; kheo: Kheo | null = null;
+  /** Đua cà kheo với bạn bè: số cuộc, làn của mình. */
+  chung: { n: number; lan: number } | null = null; daChoi = 0; banBe: (n: number) => { ten: string; lan: number; a: number; b: number; c: number }[] = () => []; private lx = 0;
   private het = 0; private dem = 0; private nhun = 0; private rung = 0; private ngo = 0; private chop = 0;
   private ban = soloMesh('du-ban'); private tui: T.Mesh[] = []; private dos: Person[] = []; private xem: Person[] = []; private gay: T.Mesh[] = []; private doi: { p: Person; g: T.Mesh[]; s: number; v: number }[] = []; private y: number; private yv: number; private nut = document.createElement('div'); private thanh = document.createElement('div'); private may = new T.Vector3(); private nhin = new T.Vector3();
   constructor(private w: TheGioi) {
@@ -35,7 +37,7 @@ export class HoiXuan implements TroNho {
   hud() {
     if (this.du) return this.het ? 'Đu đang chậm lại...' : this.dem > 0 ? 'Bám chắc dây nghen!' : `Space nhún lúc ngang đáy · ${Math.ceil(this.du.giay - this.du.t)} giây · ${Math.round((Math.abs(this.du.cao) * 180) / Math.PI)}° · giải ${this.du.giai}/3`;
     if (this.vat) return this.het ? null : `${DO_VAT[this.vat.do].ten} · bấm đúng phím đỡ đòn, X xin thua`;
-    if (this.kheo) return this.dem > 0 ? 'A bước trái, D bước phải, thay phiên nhau' : `Nghiêng bên nào bước bên đó (A D) · còn ${Math.ceil(DUONG_KHEO - this.kheo.s)} m`; return null;
+    if (this.kheo) return this.dem > 0 ? this.chung ? `Chờ bạn bè lên cà kheo · ${Math.ceil(this.dem)}` : 'A bước trái, D bước phải, thay phiên nhau' : `Nghiêng bên nào bước bên đó (A D) · còn ${Math.ceil(DUONG_KHEO - this.kheo.s)} m`; return null;
   }
   hook() { if (!this.busy) return false; if (this.du && !this.het && this.dem <= 0) this.bamNhun(); return true; }
   private mo(film: (c: T.PerspectiveCamera) => void) { const { player, view, input, sound } = this.w.d; if (this.w.busyNow) { this.w.d.ui.toast('Làm xong việc đang dở đã nhé.'); return false; } this.w.vui.sung.toggle(false); player.busy = true; input.free = false; this.het = 0; this.dem = 2; this.may.copy(view.camera.position); this.nhin.copy(player.pos).y += 1.2; view.film = film; sound.whistle(); return true; }
@@ -72,20 +74,26 @@ export class HoiXuan implements TroNho {
   }
 
   // ===== CÀ KHEO =====
-  vaoKheo() { if (!this.mo((c) => { const s = this.kheo?.s ?? 0, z = HX.kheo.z0 - s; this.quay(c, HX.kheo.x - 1.2, this.yk(z) + 4.1, z + 7.6, HX.kheo.x, this.yk(z) + 1.9, z - 5); })) return; this.kheo = moiKheo(); this.thanh.classList.add('thang'); for (const d of this.doi) d.s = 0; this.thanh.hidden = false; }
+  vaoChung(n: number, lan: number, qua: number) { this.lx = LAN_X[lan]; this.vaoKheo(); if (!this.kheo) { this.lx = 0; return; } this.chung = { n, lan }; this.daChoi = Math.max(this.daChoi, n); this.dem = Math.max(0.5, 10 - qua); }
+  /** Chỉnh đồng hồ theo bạn: ai đi trước thì máy kia đi theo. */
+  khop(n: number, t: number) { if (this.chung?.n === n && this.dem > 0 && t > -this.dem + 0.3) this.dem = Math.max(0.01, -t); }
+  goi(): unknown[] | null { const c = this.chung, k = this.kheo, r = (x: number) => Math.round(x * 100) / 100; return c && k ? ['ck', c.n, c.lan, r(this.dem > 0 ? -this.dem : k.t), r(k.s), k.xong ? r(k.t) : 0, []] : null; }
+  vaoKheo() { if (!this.mo((c) => { const s = this.kheo?.s ?? 0, z = HX.kheo.z0 - s; this.quay(c, HX.kheo.x + this.lx - 1.2, this.yk(z) + 4.1, z + 7.6, HX.kheo.x + this.lx, this.yk(z) + 1.9, z - 5); })) return; this.w.warp(HX.kheo.x + this.lx, HX.kheo.z0 + 0.5, Math.PI); this.w.d.player.busy = true; this.kheo = moiKheo(); this.thanh.classList.add('thang'); for (const d of this.doi) d.s = 0; this.thanh.hidden = false; }
   private yk(z: number) { return bigHeight(HX.kheo.x, z); }
   /** Đặt người đứng trên đôi cà kheo tại chỗ (x, z), nhịp bước, độ nghiêng. */
   private dungKheo(g: T.Mesh[], x: number, z: number, nhip: number, bien: number, nghieng: number) { const y = this.yk(z), s = Math.sin(nhip); g.forEach((m, i) => { const n = i ? 1 : -1, l = Math.max(0, n * Math.cos(nhip)) * bien; m.visible = true; m.position.set(x + n * 0.17, y + l * 0.16, z - n * s * bien * 0.3); m.rotation.set(n * s * bien * 0.16, 0, -nghieng, 'YXZ'); }); }
   private chayKheo(dt: number, time: number) {
-    const k = this.kheo!, { player, input, sound } = this.w.d; if (input.hit('KeyX')) { this.dong(HX.kheo.x, HX.kheo.z0 + 2.6, Math.PI); return; }
-    if (this.dem > 0) { this.dem -= dt; if (this.dem <= 0) sound.gong(2); } else if (!k.xong) {
-      const a = [input.hit('KeyA'), input.hit('ArrowLeft')].includes(true), d = [input.hit('KeyD'), input.hit('ArrowRight')].includes(true), q = buocKheo(k, a ? -1 : d ? 1 : null, dt, Math.sin(time * 0.9) + Math.sin(time * 2.3) * 0.5); if (q === 'buoc') sound.tickTock(); else if (q === 'te') { sound.bad(); this.w.shout('Ui da!', V.set(HX.kheo.x, this.yk(HX.kheo.z0 - k.s) + 2.2, HX.kheo.z0 - k.s)); } else if (q === 'dich') { sound.win(); this.het = 0.01; } for (const o of this.doi) if (o.s < DUONG_KHEO) o.s = Math.min(DUONG_KHEO, o.s + o.v * dt * (0.85 + Math.sin(time * 1.3 + o.v * 9) * 0.25));
-    } else if ((this.het += dt) > 1.8) { const hang = 1 + this.doi.filter((o) => o.s >= DUONG_KHEO && o.v * 0.9 * k.t > DUONG_KHEO).length, s = diemKheo(k, hang), t = k.t.toFixed(1); this.dong(HX.kheo.x, HX.kheo.z1 - 2.4, Math.PI); this.thuong('ca-kheo', s, `Về thứ ${hang}, ${t} giây`, hang === 1); return; }
+    const k = this.kheo!, { player, input, sound } = this.w.d; if (input.hit('KeyX')) { this.dong(HX.kheo.x, HX.kheo.z0 + 2.6, Math.PI); this.lx = 0; this.chung = null; return; }
+    const ban = this.chung ? this.banBe(this.chung.n) : []; if (this.dem > 0) { this.dem -= dt; if (this.dem <= 0) sound.gong(2); } else if (!k.xong) {
+      const a = [input.hit('KeyA'), input.hit('ArrowLeft')].includes(true), d = [input.hit('KeyD'), input.hit('ArrowRight')].includes(true), q = buocKheo(k, a ? -1 : d ? 1 : null, dt, Math.sin(time * 0.9) + Math.sin(time * 2.3) * 0.5); if (q === 'buoc') sound.tickTock(); else if (q === 'te') { sound.bad(); this.w.shout('Ui da!', V.set(HX.kheo.x, this.yk(HX.kheo.z0 - k.s) + 2.2, HX.kheo.z0 - k.s)); } else if (q === 'dich') { sound.win(); this.het = 0.01; } for (const [i, o] of this.doi.entries()) if (o.s < DUONG_KHEO && !ban.some((b) => b.lan === this.lanMay(i, this.chung?.lan ?? 0))) o.s = Math.min(DUONG_KHEO, o.s + o.v * dt * (0.85 + Math.sin(time * 1.3 + o.v * 9) * 0.25));
+    } else if ((this.het += dt) > 1.8) { const lan = this.chung?.lan ?? 0, may = this.doi.filter((o, i) => { const l = this.lanMay(i, lan); return !ban.some((b) => b.lan === l) && o.v * 0.9 * k.t > DUONG_KHEO; }).length, hang = 1 + may + ban.filter((b) => b.c > 0 && b.c < k.t).length, s = diemKheo(k, hang), t = k.t.toFixed(1); this.dong(HX.kheo.x + this.lx, HX.kheo.z1 - 2.4, Math.PI); this.lx = 0; this.chung = null; this.thuong('ca-kheo', s, `Về thứ ${hang}, ${t} giây`, hang === 1); return; }
     this.thanh.hidden = k.xong; (this.thanh.children[0] as HTMLElement).style.width = '50%'; (this.thanh.children[1] as HTMLElement).style.left = `${50 + KEP(k.nghieng / 0.55, -1, 1) * 48}%`;
     const z = HX.kheo.z0 - k.s, te = k.te > 0 ? Math.min(1, (1.7 - k.te) / 0.35) * Math.min(1, k.te / 0.3) : 0, ng = k.nghieng * (te ? 1 : 0.8), nhip = k.s * 2.4, bien = Math.min(1, k.v / 2.2);
-    player.hold(HX.kheo.x, this.yk(z) + CAO_KHEO * (1 - te), z, Math.PI, false, (q) => { q.rotation.z = te ? Math.sign(k.nghieng) * te * 1.3 : ng; q.pose(nhip, bien * 0.7); }); this.dungKheo(this.gay, HX.kheo.x, z, nhip, bien, te ? k.nghieng * 2.6 : ng);
+    player.hold(HX.kheo.x + this.lx, this.yk(z) + CAO_KHEO * (1 - te), z, Math.PI, false, (q) => { q.rotation.z = te ? Math.sign(k.nghieng) * te * 1.3 : ng; q.pose(nhip, bien * 0.7); }); this.dungKheo(this.gay, HX.kheo.x + this.lx, z, nhip, bien, te ? k.nghieng * 2.6 : ng);
   }
-  private doiThu(time: number) { const chay = !!this.kheo; this.doi.forEach((o, i) => { const x = HX.kheo.x + (i ? 2.3 : -2.3), z = HX.kheo.z0 - o.s - (chay ? 0 : 1.5 + i * 0.8), n = o.s * 2.5 + i, b = chay && o.s > 0 && o.s < DUONG_KHEO ? 0.8 : 0.05; this.dungKheo(o.g, x, z, n, b, Math.sin(time * 1.7 + i) * 0.05); o.p.position.set(x, this.yk(z) + CAO_KHEO, z); o.p.rotation.set(0, Math.PI, Math.sin(time * 1.7 + i) * 0.05); if (chay && o.s >= DUONG_KHEO) o.p.wave(time); else o.p.pose(n, b * 0.7); }); }
+  /** Làn của đối thủ thứ i khi mình đứng làn `lan`. */
+  private lanMay(i: number, lan: number) { return [0, 1, 2].filter((l) => l !== lan)[i]; }
+  private doiThu(time: number) { const chay = !!this.kheo, ban = this.chung ? this.banBe(this.chung.n) : []; this.doi.forEach((o, i) => { const l = this.lanMay(i, this.chung?.lan ?? 0), f = ban.find((b) => b.lan === l), x = HX.kheo.x + LAN_X[l]; o.p.visible = !f; if (f) { o.s += (f.b - o.s) * 0.2; const z = HX.kheo.z0 - o.s; return this.dungKheo(o.g, x, z, o.s * 2.4, 0.7, 0); } const z = HX.kheo.z0 - o.s - (chay ? 0 : 1.5 + i * 0.8), n = o.s * 2.5 + i, b = chay && o.s > 0 && o.s < DUONG_KHEO ? 0.8 : 0.05; this.dungKheo(o.g, x, z, n, b, Math.sin(time * 1.7 + i) * 0.05); o.p.position.set(x, this.yk(z) + CAO_KHEO, z); o.p.rotation.set(0, Math.PI, Math.sin(time * 1.7 + i) * 0.05); if (chay && o.s >= DUONG_KHEO) o.p.wave(time); else o.p.pose(n, b * 0.7); }); }
 
   update(dt: number, time: number) {
     const { player } = this.w.d, p = player.pos, xa = Math.hypot(p.x - 350, p.z - 170); this.group.visible = xa < 120; if (!this.group.visible) return;

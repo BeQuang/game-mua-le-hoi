@@ -30,6 +30,8 @@ export class PhoBien implements TroNho {
   // Bowling.
   pha: Pha | null = null; cu: number[] = []; ky: Ky[] = xepKy(); lan: Lan | null = null; x = 0; goc = 0; luc = 0; xoay = 0;
   private t = 0; private nha = new T.Group(); private bong = soloMesh('bong-bowling', '#38c6d8'); private kys = soMesh('ky-bowling', 30, () => '#ffffff'); private ngam: T.Mesh; private bang = document.createElement('div'); private thanh = document.createElement('div'); private may = new T.Vector3(); private nhin = new T.Vector3(); private keu = 0;
+  /** Ném chung với bạn bè: số cuộc và làn của mình. */
+  chung: { n: number; lan: number } | null = null; daChoi = 0; banBe: (n: number) => { ten: string; lan: number; a: number; nem: number[] }[] = () => []; private lanSo = 1; private banKey = '';
   private sao = new T.Group(); private quang!: T.Sprite; private bangs: T.Object3D[] = [];
   /** Cả phố đang tắt đèn (chương 59 và 60, hoặc đúng tám giờ tối mỗi ngày). */
   tatDen = false;
@@ -66,40 +68,45 @@ export class PhoBien implements TroNho {
 
   // ===== BOWLING =====
   private sang(p: Pha) { this.pha = p; this.t = 0; this.w.d.sound.tickTock(); }
+  vaoChung(n: number, lan: number, qua: number) { void qua; this.lanSo = lan; this.vao(); if (this.pha) { this.chung = { n, lan }; this.daChoi = Math.max(this.daChoi, n); } else this.lanSo = 1; }
+  /** Gói gửi cho bạn bè: ky đang đứng ở làn mình (mười bit) và các cú đã ném. */
+  goi(): unknown[] | null { const c = this.chung; if (!c || !this.pha) return null; const chuan = xepKy(); let a = 0; for (const k of this.ky) if (!k.nga) { let i = 0, d = 9; chuan.forEach((q, j) => { const e = Math.hypot(q.x - k.x, q.z - k.z); if (e < d) { d = e; i = j; } }); a |= 1 << i; } return ['bw', c.n, c.lan, a, 0, 0, this.cu]; }
+  private get ban() { return this.chung ? this.banBe(this.chung.n) : []; }
   vao() {
-    const { player, view, input, sound } = this.w.d; if (this.w.busyNow) return this.w.d.ui.toast('Làm xong việc đang dở đã nhé.'); this.w.vui.sung.toggle(false); const [x, z] = tuNha(BOWLING, 0, 7.4); this.w.warp(x, z, Math.PI / 2); player.busy = true; input.free = false;
-    this.cu = []; this.ky = xepKy(); this.lan = null; this.x = this.goc = 0; this.may.copy(this.nha.localToWorld(V.set(0, 2.2, 9.6))); this.nhin.copy(this.nha.localToWorld(V.set(0, 0.6, -4))); view.film = (c) => this.quay(c); this.bang.hidden = false; this.sang('dung'); this.ghi(); this.veKy(); sound.good();
+    const { player, view, input, sound } = this.w.d; if (this.w.busyNow) return this.w.d.ui.toast('Làm xong việc đang dở đã nhé.'); this.w.vui.sung.toggle(false); const [x, z] = tuNha(BOWLING, LX[this.lanSo], 7.4); this.w.warp(x, z, Math.PI / 2); player.busy = true; input.free = false;
+    this.cu = []; this.ky = xepKy(); this.lan = null; this.x = this.goc = 0; this.may.copy(this.nha.localToWorld(V.set(LX[this.lanSo], 2.2, 9.6))); this.nhin.copy(this.nha.localToWorld(V.set(LX[this.lanSo], 0.6, -4))); view.film = (c) => this.quay(c); this.bang.hidden = false; this.sang('dung'); this.ghi(); this.veKy(); sound.good();
   }
   private nemBong() { this.lan = nem(this.ky, this.x, this.goc, this.luc, this.xoay); this.pha = 'lan'; this.t = 0; this.w.d.sound.kick(); }
   private ghi() {
     const s = soDiem(this.cu), o = (n: number[], i: number) => (n[i] === undefined ? '' : n[i] === 10 && (i === 0 || n[i - 1] === 10 || (i === 2 && n[0] + n[1] === 10)) ? 'X' : i > 0 && n[i - 1] !== 10 && n[i - 1] + n[i] === 10 ? '/' : n[i] === 0 ? '–' : String(n[i]));
-    this.bang.textContent = ['Bowling Ba Làn', ...Array.from({ length: LAN.luot }, (_, f) => { const q = s.o[f]; return `${f === s.luot && !s.xong ? '› ' : ''}Lượt ${f + 1}: ${q ? `${q.cu.map((_, i) => o(q.cu, i)).join(' ')}${q.tong !== null ? `  =  ${q.tong}` : ''}` : f === s.luot && this.cu.length ? '' : ''}`; }), `Tổng: ${tongDiem(this.cu)}`].join('\n');
+    this.bang.textContent = ['Bowling Ba Làn', ...Array.from({ length: LAN.luot }, (_, f) => { const q = s.o[f]; return `${f === s.luot && !s.xong ? '› ' : ''}Lượt ${f + 1}: ${q ? `${q.cu.map((_, i) => o(q.cu, i)).join(' ')}${q.tong !== null ? `  =  ${q.tong}` : ''}` : f === s.luot && this.cu.length ? '' : ''}`; }), `Tổng: ${tongDiem(this.cu)}`, ...this.ban.map((b) => { const q = soDiem(b.nem); return `${b.ten.slice(0, 14)}: ${tongDiem(b.nem)}${q.xong ? ' (xong)' : ` (lượt ${q.luot + 1})`}`; })].join('\n');
   }
   private tinhCu() {
     const nga = this.ky.filter((k) => k.nga).length, truoc = soDiem(this.cu), { ui, sound } = this.w.d; this.cu.push(nga); const doi = this.cu.at(-1)!, s = soDiem(this.cu); this.ghi();
     if (truoc.con === 10 && doi === 10) { ui.toast('STRIKE! Đổ sạch mười ky!', 2.4); sound.win(); this.w.celebrate(); } else if (doi === truoc.con) { ui.toast('SPARE! Vét sạch ky còn lại!', 2.4); sound.good(); } else if (!doi) { ui.toast(this.lan!.bong.mang ? 'Rơi máng mất rồi. Chỉnh hướng lại nhé.' : 'Trượt hết ky. Lần sau nhắm vào mũi tên.', 2.2); sound.bad(); } else ui.toast(`Đổ ${doi} ky`, 1.6);
     if (s.xong) { this.pha = 'xong'; this.t = 0; return; } this.ky = s.con === 10 ? xepKy() : this.ky.filter((k) => !k.nga); this.lan = null; this.goc = 0; this.sang('dung'); this.veKy();
   }
-  private ketThuc() { const w = this.w, score = tongDiem(this.cu), cu = w.state.rong.games.bowling ?? 0, xu = w.state.coins; this.ra(); if (score) w.send({ type: 'tro-choi', id: 'bowling', score }); if (score >= 60) { w.celebrate(); w.d.sound.win(); } w.reward(`Bowling: ${score} điểm`, w.state.coins - xu, score > cu ? 'Kỷ lục mới!' : `Kỷ lục ${cu}`); }
-  ra() { if (!this.pha) return; const { player, view } = this.w.d; this.pha = null; this.lan = null; view.film = null; player.busy = false; player.root.visible = true; this.bang.hidden = this.thanh.hidden = true; this.bong.visible = this.ngam.visible = false; this.ky = xepKy(); this.veKy(); const [x, z] = tuNha(BOWLING, 0, 10.4); this.w.warp(x, z, TAY); }
+  private ketThuc() { const w = this.w, score = tongDiem(this.cu), cu = w.state.rong.games.bowling ?? 0, xu = w.state.coins, ban = this.ban; this.ra(); if (score) w.send({ type: 'tro-choi', id: 'bowling', score }); const hon = ban.filter((b) => tongDiem(b.nem) > score).length; if (ban.length ? !hon : score >= 60) { w.celebrate(); w.d.sound.win(); } w.reward(ban.length ? `Bowling: ${score} điểm, đang hạng ${hon + 1}/${ban.length + 1}` : `Bowling: ${score} điểm`, w.state.coins - xu, score > cu ? 'Kỷ lục mới!' : `Kỷ lục ${cu}`); }
+  ra() { if (!this.pha) return; const { player, view } = this.w.d; this.pha = null; this.lan = null; this.chung = null; this.lanSo = 1; view.film = null; player.busy = false; player.root.visible = true; this.bang.hidden = this.thanh.hidden = true; this.bong.visible = this.ngam.visible = false; this.ky = xepKy(); this.veKy(); const [x, z] = tuNha(BOWLING, 0, 10.4); this.w.warp(x, z, TAY); }
   private veKy() {
     const dat = (n: number, x: number, z: number, k?: Ky) => { let y = MAT; if (k?.nga) { const u = Math.min(1, k.t / 0.32), g = u * u * 1.5; Q.setFromEuler(E.set(Math.cos(k.huong) * -g, 0, Math.sin(k.huong) * -g)); y += Math.sin(g) * 0.06 + Math.sin(Math.min(1, k.t / 0.5) * Math.PI) * 0.16; } else Q.identity(); this.kys.setMatrixAt(n, M.compose(V.set(x, y, z), Q, k?.nga && k.t > 1.2 ? E0 : MOT)); };
-    const chuan = xepKy(); for (let l = 0; l < 3; l++) for (let i = 0; i < 10; i++) { if (l === 1) { const k = this.ky[i]; if (k) dat(l * 10 + i, k.x, VACH - k.z, k); else this.kys.setMatrixAt(l * 10 + i, M.makeScale(0, 0, 0)); } else dat(l * 10 + i, LX[l] + chuan[i].x, VACH - chuan[i].z); } this.kys.instanceMatrix.needsUpdate = true;
+    const chuan = xepKy(), ban = this.ban; for (let l = 0; l < 3; l++) for (let i = 0; i < 10; i++) { const b = ban.find((q) => q.lan === l); if (l === this.lanSo) { const k = this.ky[i]; if (k) dat(l * 10 + i, LX[l] + k.x, VACH - k.z, k); else this.kys.setMatrixAt(l * 10 + i, M.makeScale(0, 0, 0)); } else if (b && !(b.a & (1 << i))) this.kys.setMatrixAt(l * 10 + i, M.makeScale(0, 0, 0)); else dat(l * 10 + i, LX[l] + chuan[i].x, VACH - chuan[i].z); } this.kys.instanceMatrix.needsUpdate = true;
   }
   private quay(c: T.PerspectiveCamera) {
-    const b = this.lan?.bong, xa = b ? Math.min(b.z, 12.6) : 0, lan = this.pha === 'lan' || this.pha === 'xem' || this.pha === 'xong'; this.nha.localToWorld(V.set(lan ? 0.5 : this.x * 0.5 + 0.75, lan ? 1.35 : 1.95, lan ? VACH + 2.2 - xa : 9.7)); this.may.lerp(V, 0.12); this.nha.localToWorld(V.set(0, 0.35, lan ? VACH - Math.max(xa + 3, 8) : -3)); this.nhin.lerp(V, 0.14); c.position.copy(this.may); c.lookAt(this.nhin); if (c.fov !== 50) { c.fov = 50; c.updateProjectionMatrix(); }
+    const b = this.lan?.bong, xa = b ? Math.min(b.z, 12.6) : 0, lan = this.pha === 'lan' || this.pha === 'xem' || this.pha === 'xong'; this.nha.localToWorld(V.set(LX[this.lanSo] + (lan ? 0.5 : this.x * 0.5 + 0.75), lan ? 1.35 : 1.95, lan ? VACH + 2.2 - xa : 9.7)); this.may.lerp(V, 0.12); this.nha.localToWorld(V.set(LX[this.lanSo], 0.35, lan ? VACH - Math.max(xa + 3, 8) : -3)); this.nhin.lerp(V, 0.14); c.position.copy(this.may); c.lookAt(this.nhin); if (c.fov !== 50) { c.fov = 50; c.updateProjectionMatrix(); }
   }
   private chayBowling(dt: number, time: number) {
     const { player, input, sound, ui } = this.w.d; this.t += dt; if (input.hit('KeyX')) { ui.toast('Trả giày bowling. Hẹn ván sau!'); return this.ra(); } if (input.hit('Space') || (input.clicked && (this.pha === 'luc' || this.pha === 'xoay'))) this.hook(); if (!this.pha) return;
+    if (this.chung) { const k = JSON.stringify(this.ban); if (k !== this.banKey) { this.banKey = k; this.ghi(); this.veKy(); } }
     const lech = +input.down('KeyD', 'ArrowRight') - +input.down('KeyA', 'ArrowLeft'), i = this.thanh.children[0] as HTMLElement, k = this.thanh.children[1] as HTMLElement;
     if (this.pha === 'dung') { this.x = Math.max(-0.42, Math.min(0.42, this.x + lech * dt * 0.42)); this.goc = Math.max(-0.075, Math.min(0.075, this.goc + input.dragX * 0.00018)); }
     if (this.pha === 'luc') { const u = (this.t / 0.95) % 2; this.luc = u < 1 ? u : 2 - u; } if (this.pha === 'xoay') this.xoay = Math.sin(this.t * 3.4);
     this.thanh.hidden = this.pha !== 'luc' && this.pha !== 'xoay'; i.style.width = this.pha === 'luc' ? `${this.luc * 100}%` : '0'; k.style.left = `${this.pha === 'xoay' ? 50 + this.xoay * 48 : this.luc * 100}%`;
     if (this.pha === 'lan') { const l = this.lan!, v = buocLan(l, Math.min(dt, 0.05)); if (v > 1.2 && time > this.keu) { sound.tickTock(); if (v > 4) sound.kick(); this.keu = time + 0.07; } this.veKy(); if (xongLan(l)) { this.pha = 'xem'; this.t = 0; } }
     else if (this.pha === 'xem' && this.t > 0.7) this.tinhCu();
-    const b = this.lan?.bong, dung = this.pha === 'dung' || this.pha === 'luc' || this.pha === 'xoay'; this.bong.visible = dung || (!!b && b.z < LAN.het - 0.1); if (b) { this.bong.position.set(b.x, b.mang ? MAT - 0.02 : MAT + LAN.r, VACH - b.z); this.bong.rotation.set(-b.lan, 0, 0); } else this.bong.position.set(this.x, MAT + LAN.r + (this.pha === 'dung' ? 0 : Math.abs(Math.sin(this.t * 2)) * 0.1), VACH);
-    this.ngam.visible = dung; this.ngam.position.set(this.x, MAT + 0.012, VACH); this.ngam.rotation.y = -this.goc;
-    const [px, pz] = tuNha(BOWLING, this.x - 0.42, VACH + 0.75), da = this.pha === 'lan' && this.t < 0.6; player.hold(px, this.nha.position.y + 0.21, pz, Math.PI / 2, false, (q) => { if (da) q.wave(time * 2); else q.pose(0, 0); });
+    const b = this.lan?.bong, dung = this.pha === 'dung' || this.pha === 'luc' || this.pha === 'xoay'; this.bong.visible = dung || (!!b && b.z < LAN.het - 0.1); if (b) { this.bong.position.set(LX[this.lanSo] + b.x, b.mang ? MAT - 0.02 : MAT + LAN.r, VACH - b.z); this.bong.rotation.set(-b.lan, 0, 0); } else this.bong.position.set(LX[this.lanSo] + this.x, MAT + LAN.r + (this.pha === 'dung' ? 0 : Math.abs(Math.sin(this.t * 2)) * 0.1), VACH);
+    this.ngam.visible = dung; this.ngam.position.set(LX[this.lanSo] + this.x, MAT + 0.012, VACH); this.ngam.rotation.y = -this.goc;
+    const [px, pz] = tuNha(BOWLING, LX[this.lanSo] + this.x - 0.42, VACH + 0.75), da = this.pha === 'lan' && this.t < 0.6; player.hold(px, this.nha.position.y + 0.21, pz, Math.PI / 2, false, (q) => { if (da) q.wave(time * 2); else q.pose(0, 0); });
   }
 
   // ===== GAME THÙNG =====
