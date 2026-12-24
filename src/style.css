@@ -18,6 +18,7 @@ button.small { min-height: 36px; padding: 4px 12px; font-size: 14px; }
 #needs { margin-top: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; font-size: 15px; }
 #needs .done { color: #b9f29b; }
 #top { position: fixed; right: 14px; top: 14px; display: flex; gap: 8px; align-items: center; }
+#clock { margin: 0; padding: 5px 14px; border-radius: 10px; background: #5c0f12e0; font-weight: 600; font-variant-numeric: tabular-nums; }
 #coins { margin: 0; padding: 5px 14px; border-radius: 10px; background: #5c0f12e0; color: #ffd23f; font-weight: 700; }
 #debug { position: fixed; right: 14px; top: 220px; margin: 0; padding: 10px 14px; border-radius: 10px; background: #000b; font: 14px/1.5 Consolas, monospace; pointer-events: none; }
 #keys { position: fixed; left: 14px; bottom: 8px; right: 14px; margin: 0; font-size: 14px; text-shadow: 0 1px 3px #000; pointer-events: none; }
@@ -47,12 +48,32 @@ button.small { min-height: 36px; padding: 4px 12px; font-size: 14px; }
 @keyframes shake { 25% { transform: translateX(calc(-50% - 7px)); } 75% { transform: translateX(calc(-50% + 7px)); } }
 #layers { justify-content: center; }
 #layers button::before { content: ''; display: inline-block; width: 14px; height: 14px; margin-right: 8px; border-radius: 3px; vertical-align: -2px; background: var(--c); border: 1px solid #0005; }
-#goods li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #fff3; }
-#goods div { flex: 1; min-width: 0; }
-#goods small { display: block; font-size: 14px; }
-#closeshop, #closeresult { margin-top: 14px; }
+#goods li, .goods li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #fff3; }
+#goods div, .goods div { flex: 1; min-width: 0; }
+#goods small, .goods small { display: block; font-size: 14px; }
+#closeshop, #closeresult, #closemenu, #closebook, #leavearcade { margin-top: 14px; }
 #big { position: fixed; inset: 0; margin: 0; display: grid; place-items: center; text-align: center; font-size: clamp(40px, 9vw, 110px); line-height: 1.1; font-weight: 800; color: #ffd23f; text-shadow: 0 4px 24px #000a; pointer-events: none; }
 #stars { font-size: 34px; line-height: 1.2; color: #ffd23f; }
 #lixi { font-weight: 700; }
+h3 { margin: 16px 0 4px; font-size: 17px; color: #ffd23f; }
+#job { padding-top: 6px; border-top: 1px solid #fff4; font-size: 15px; }
+#friends { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; }
+#friends li { display: flex; justify-content: space-between; }
+#friends b { color: #ff9db0; font-variant-numeric: tabular-nums; }
+#pass { position: fixed; left: 0; right: 0; top: 30%; padding: 16px; display: grid; justify-items: center; background: linear-gradient(90deg, #0000, #1c1430f0 25% 75%, #0000); pointer-events: none; animation: dim 0.3s; }
+#pass b { font-size: 40px; line-height: 1.15; color: #ffd23f; }
+#pass span { font-size: 20px; font-weight: 600; }
+#pass i { font-style: normal; font-size: 24px; font-weight: 700; color: #b9f29b; }
+#minimap { position: fixed; right: 14px; bottom: 40px; width: 176px; height: 176px; border: 3px solid #ffd98a; border-radius: 50%; cursor: pointer; }
+#minimap.big { width: min(70vh, 86vw); height: min(70vh, 86vw); border-radius: 18px; }
+#status { position: fixed; left: 14px; bottom: 40px; margin: 0; padding: 6px 14px; border-radius: 10px; background: #1c1430e6; font-weight: 600; pointer-events: none; }
+.bubble { position: fixed; left: 0; top: 0; margin: 0; max-width: 240px; padding: 5px 12px; border-radius: 12px; background: #fffdf4f2; color: #33211a; font-size: 14px; font-weight: 600; pointer-events: none; }
+#stamps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin: 12px 0; font-weight: 600; }
+#stamps small { display: block; font-size: 14px; font-weight: 400; padding-left: 1.3em; }
+#stamps .done { color: #b9f29b; }
+#screen { display: block; width: min(480px, 100%); margin: 10px auto 0; border: 4px solid #17171f; border-radius: 8px; }
+#fade { position: fixed; inset: 0; display: grid; place-items: center; background: #0a0a18; font-size: 28px; font-weight: 700; animation: dim 0.6s; transition: opacity 0.6s; }
+#fade.off { opacity: 0; }
+@keyframes dim { from { opacity: 0; } }
 @media (max-width: 740px) { #boil { top: auto; bottom: 150px; } }
 @media (prefers-reduced-motion: reduce) { .shake, #stack i { animation: none; } }

@@ -12,10 +12,13 @@
       <h1>Làng Mùa Hội</h1>
       <p id="season"></p>
       <p id="task" aria-live="polite"></p>
+      <p id="job" hidden></p>
       <ul id="needs" hidden></ul>
     </section>
     <div id="top">
+      <p id="clock"></p>
       <p id="coins"></p>
+      <button id="book" class="small">Sổ tay (B)</button>
       <button id="mute" class="small"></button>
     </div>
     <pre id="debug" hidden></pre>
@@ -25,7 +28,7 @@
       <p><span>Bánh chín</span><b class="bar" id="cooked"><i></i></b></p>
       <p id="boilnote"></p>
     </section>
-    <p id="keys">WASD đi · Shift chạy · Space nhảy · E tương tác · kéo chuột xoay · lăn chuột zoom · M tắt tiếng · R về điểm xuất phát</p>
+    <p id="keys">WASD đi · Shift chạy · Space nhảy · E tương tác · F xe đạp · B sổ tay · N bản đồ · kéo chuột xoay · lăn chuột zoom · M tắt tiếng · R về điểm xuất phát</p>
     <p id="toast" role="status" hidden></p>
     <button id="hint" hidden></button>
     <section id="talk" class="panel" hidden><h2 id="who"></h2><p id="say"></p><div id="choices" class="row"></div></section>
@@ -41,7 +44,39 @@
       <ul id="goods"></ul>
       <button id="closeshop">Đóng</button>
     </section>
+    <canvas id="minimap" aria-label="Bản đồ làng, bấm để phóng to"></canvas>
+    <p id="status" hidden></p>
+    <p id="bubble0" class="bubble" hidden></p>
+    <p id="bubble1" class="bubble" hidden></p>
+    <section id="menu" class="panel" hidden>
+      <h2 id="menutitle"></h2>
+      <p id="menunote"></p>
+      <ul id="menulist" class="goods"></ul>
+      <button id="closemenu">Đóng (Esc)</button>
+    </section>
+    <section id="stampbook" class="panel" hidden>
+      <h2>Sổ tay làng</h2>
+      <p id="booknote"></p>
+      <h3>Việc đang làm</h3>
+      <ul id="joblist" class="goods"></ul>
+      <h3>Dấu trong sổ</h3>
+      <ul id="stamps"></ul>
+      <h3>Người quen</h3>
+      <p id="rep"></p>
+      <ul id="friends"></ul>
+      <p id="bookfish"></p>
+      <button id="closebook">Đóng (B)</button>
+    </section>
+    <section id="arcade" class="panel" hidden>
+      <h2>Rắn săn mồi</h2>
+      <p id="arcadescore"></p>
+      <canvas id="screen"></canvas>
+      <p id="arcadeend" hidden></p>
+      <button id="leavearcade">Rời máy (Esc)</button>
+    </section>
+    <div id="pass" role="status" hidden><b>Xong việc!</b><span></span><i></i></div>
     <p id="big" hidden></p>
+    <div id="fade" hidden></div>
     <section id="result" class="panel" hidden>
       <h2>Chúc mừng năm mới!</h2>
       <p id="stars"></p>

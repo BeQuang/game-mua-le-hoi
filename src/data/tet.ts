@@ -87,7 +87,7 @@ export const TALK = {
   haiWait: ['Con gà vẫn chạy ngoài kia kìa! Giữ Shift để chạy nhanh hơn nó.'],
   haiDone: ['Bắt được rồi à, nhanh thật! Đậu xanh của em đây.'],
   ut: [`Thịt ba chỉ ngon lắm con, ${MEAT_PRICE} xu một miếng.`],
-  utPoor: [`Con chưa đủ ${MEAT_PRICE} xu rồi. Xu rơi quanh làng nhiều lắm, đi nhặt rồi quay lại nha.`],
+  utPoor: [`Con chưa đủ ${MEAT_PRICE} xu rồi. Ra phố làng hỏi việc đi, người nào có dấu chấm than trên đầu là đang cần giúp đó.`],
   utDone: ['Của con đây. Gói bánh nhớ để thịt ở giữa nha!'],
   idle: {
     tham: ['Tết này chị đi hát quan họ, em nhớ qua nghe nhé.'],

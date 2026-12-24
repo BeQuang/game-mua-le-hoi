@@ -36,6 +36,9 @@ export class UI {
     return b;
   }
 
+  /** Phím Esc: đóng bảng đang mở (hội thoại phải nghe hết). */
+  escape() { if (this.pick) this.closeWrap(); for (const id of ['shop', 'result']) if (!$(id).hidden) this.close(id); }
+
   private close(id: string) { $(id).hidden = true; this.canvas.focus(); }
 
   say(who: string, lines: string[], end: () => void = () => {}, choices?: Choice[]) {
@@ -118,7 +121,7 @@ export class UI {
   }
 
   big(text: string) { $('big').textContent = text; $('big').hidden = !text; }
-  toast(text: string) { $('toast').textContent = text; $('toast').hidden = false; this.toastLeft = 2.6; }
+  toast(text: string, seconds = 2.6) { $('toast').textContent = text; $('toast').hidden = false; this.toastLeft = seconds; }
   season(text: string) { $('season').textContent = text; }
   muted(m: boolean) { $('mute').textContent = m ? 'Bật tiếng' : 'Tắt tiếng'; }
   hint(text: string | null) { const h = $('hint'); h.hidden = !text; if (text && h.textContent !== text) h.textContent = text; }

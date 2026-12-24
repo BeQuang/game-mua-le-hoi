@@ -1,4 +1,5 @@
 import { BOIL, FIRST_OUTFIT, LIXI, MEAT_PRICE, NEEDS, PRICES, RIDDLES, WRAP_ORDER, type Item, type Layer } from '../data/tet.ts';
+import { applyVillage, newVillage, restoreVillage, type VillageCommand, type VillageState } from './lang.ts';
 
 /**
  * Luật chơi mùa Tết. Không dùng Three.js, không đụng tới màn hình, để máy chủ dùng lại được.
@@ -13,7 +14,7 @@ export interface PlayerState {
   id: string;
   step: Step;
   coins: number;
-  /** Mã các đồng xu và lá dong đã nhặt trong lượt này. */
+  /** Mã các lá dong đã hái trong lượt này. */
   picked: string[];
   bag: Partial<Record<Item, number>>;
   chicken: 'chua' | 'dang-bat' | 'da-bat';
@@ -25,11 +26,13 @@ export interface PlayerState {
   rounds: number;
   outfit: string;
   owned: string[];
+  /** Phố làng: đồ đạc, việc làm, giờ giấc. */
+  village: VillageState;
 }
 
 export type Command =
+  | VillageCommand
   | { type: 'bat-dau' }
-  | { type: 'nhat-xu'; id: string }
   | { type: 'hai-la'; id: string }
   | { type: 'tra-loi'; option: number }
   | { type: 'nhan-bat-ga' } | { type: 'bat-ga' } | { type: 'nhan-dau' }
@@ -44,7 +47,7 @@ const freshBoil = (): Boil => ({ fire: BOIL.fireStart, water: BOIL.waterStart, c
 const freshRound = () => ({ step: 'gap-ong' as Step, picked: [], bag: {}, chicken: 'chua' as const, layers: [], mistakes: 0, boil: freshBoil(), stars: 0 });
 
 export const newPlayer = (id: string): PlayerState =>
-  ({ version: 1, id, coins: 0, bestStars: 0, rounds: 0, outfit: FIRST_OUTFIT, owned: [FIRST_OUTFIT], ...freshRound() });
+  ({ version: 1, id, coins: 0, bestStars: 0, rounds: 0, outfit: FIRST_OUTFIT, owned: [FIRST_OUTFIT], village: newVillage(), ...freshRound() });
 
 export const riddleOf = (s: PlayerState) => RIDDLES[s.rounds % RIDDLES.length];
 export const has = (s: PlayerState, item: Item) => (s.bag[item] ?? 0) >= NEEDS.find((n) => n.item === item)!.count;
@@ -65,11 +68,6 @@ export function apply(s: PlayerState, c: Command): boolean {
     case 'bat-dau':
       if (s.step !== 'gap-ong') return false;
       s.step = 'nguyen-lieu';
-      return true;
-    case 'nhat-xu':
-      if (s.picked.includes(c.id)) return false;
-      s.picked.push(c.id);
-      s.coins++;
       return true;
     case 'hai-la':
       if (!gathering || has(s, 'la-dong') || s.picked.includes(c.id)) return false;
@@ -95,7 +93,7 @@ export function apply(s: PlayerState, c: Command): boolean {
       if (s.step !== 'goi-banh') return false;
       if (WRAP_ORDER[s.layers.length] !== c.layer) { s.mistakes++; return false; }
       s.layers.push(c.layer);
-      if (s.layers.length === WRAP_ORDER.length) { s.step = 'canh-lua'; s.boil = freshBoil(); }
+      if (s.layers.length === WRAP_ORDER.length) { s.step = 'canh-lua'; s.boil = freshBoil(); s.village.clock = 20; }
       return true;
     case 'lay-cui': case 'lay-nuoc': {
       if (s.step !== 'canh-lua') return false;
@@ -115,6 +113,8 @@ export function apply(s: PlayerState, c: Command): boolean {
     case 'don-giao-thua':
       if (s.step !== 'giao-thua') return false;
       s.step = 'xong';
+      s.village.clock = 0;
+      s.village.days++;
       s.rounds++;
       s.bestStars = Math.max(s.bestStars, s.stars);
       s.coins += lixi(s.stars);
@@ -135,8 +135,15 @@ export function apply(s: PlayerState, c: Command): boolean {
       if (!s.owned.includes(c.outfit) || s.outfit === c.outfit) return false;
       s.outfit = c.outfit;
       return true;
+    default: {
+      const gain = applyVillage(s.village, c, { coins: s.coins, spendable: spendable(s) });
+      if (gain === null) return false;
+      s.coins += gain;
+      return true;
+    }
   }
 }
+
 
 export const lixi = (stars: number) => LIXI.base + stars * LIXI.perStar;
 
@@ -162,7 +169,8 @@ export function restore(raw: unknown, id: string): PlayerState {
   const base = newPlayer(id), r = raw as Partial<PlayerState> | null;
   if (!r || typeof r !== 'object' || r.version !== 1) return base;
   for (const k of Object.keys(base) as (keyof PlayerState)[])
-    if (k !== 'id' && r[k] !== undefined && r[k] !== null && typeof r[k] === typeof base[k] && Array.isArray(r[k]) === Array.isArray(base[k])) Object.assign(base, { [k]: r[k] });
+    if (k !== 'id' && k !== 'village' && r[k] !== undefined && r[k] !== null && typeof r[k] === typeof base[k] && Array.isArray(r[k]) === Array.isArray(base[k])) Object.assign(base, { [k]: r[k] });
+  base.village = restoreVillage(r.village);
   if (!Object.hasOwn(PRICES, base.outfit)) base.outfit = FIRST_OUTFIT;
   if (!Number.isFinite(base.coins) || base.coins < 0) base.coins = 0;
   // Thoát giữa lúc canh lửa thì nhóm lại bếp từ đầu.

@@ -20,6 +20,7 @@ Nếu trễ thì cắt bớt nội dung, không dời Tết.
 - [x] Tách luật chơi khỏi phần vẽ, vào `src/shared/` (làm trước tiên)
 - [x] Lưu và tải game
 - [x] Túi đồ và xu, sạp đổi trang phục
+- [x] Phố làng: quán phở, tạp hoá, tiệm net, cà phê, tiệm xe, chợ, bến câu, sân bóng, nhà của người chơi (xem `07-pho-lang.md`)
 - [ ] Hệ thống nhiệm vụ đọc từ dữ liệu
 - [ ] Hệ thống mùa hội: đổi trang trí, nhiệm vụ, ánh sáng theo lịch
 - [x] Ngày đêm, âm thanh
@@ -54,5 +55,5 @@ Nếu trễ thì cắt bớt nội dung, không dời Tết.
 ## Sau Tết: nội dung
 
 - [ ] Hoa ban (13/3), Giỗ Tổ (16/4), rồi lần lượt các mùa còn lại
-- [ ] Việc hằng ngày: trồng lúa, câu cá, buôn bán
+- [ ] Việc hằng ngày: trồng lúa, buôn bán (câu cá và giao phở đã có)
 - [ ] Vùng mới: phố cổ, miền Tây sông nước, bản làng Tây Bắc
