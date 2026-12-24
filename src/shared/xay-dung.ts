@@ -4,6 +4,7 @@ import { MC, RAO } from './me-cung.ts';
 import type { Collision } from './Collision.ts';
 import { bigHeight, field, inVillage, noise, roadGap, toSegment, type Road } from './dia-hinh.ts';
 import { addPlatform } from './san.ts';
+import { SAN_QUA } from './tranh-qua.ts';
 import { BAO_TANG, BE } from '../data/bao-tang.ts';
 import { BOM, CAN, CHO, GIENG, KHO_THOC, TRAI } from '../data/nong-trai.ts';
 import { BAO_CAT, GOC_VIT } from '../data/vit-vang.ts';
@@ -342,6 +343,9 @@ function build(): Layout {
     for (let i = 0; i < 6; i++) for (const s of [-1, 1]) put('phuong-nhe', X + s * (19 + (i % 2) * 5), Z + 34 - i * 5, i, { s: 1.1, round: 0.4, plant: true });
     for (const s of [-1, 1]) spots.push({ x: X + s * 6, z: Z + 82, region: kt }); taken.add(MA_QUAN.x, MA_QUAN.z, 5); for (const b of [...bayBia(0), ...bayBia(1)]) { const p = duongNgua(b.s, b.lech); taken.add(p.x, p.z, 1.6); }
   }
+  // Sân Tranh Quà Noel: vòng kẹo gậy, đèn và chỗ ông già Noel đứng.
+  for (let i = 0; i < 16; i++) { const a = (i + 0.5) * (Math.PI / 8), r = SAN_QUA.r + 1.6; put('keo-gay', SAN_QUA.x + Math.sin(a) * r, SAN_QUA.z + Math.cos(a) * r, a + HALF_PI, { round: 0.25 }); }
+  taken.add(SAN_QUA.x, SAN_QUA.z, SAN_QUA.r + 2);
   // Đảo xa: vài thứ để người đi tới được có cái mà ngắm.
   put('ruong-bau', -66, 745, 0.4); put('leu-cat', -80, 735, 0, { tint: '#d9483b' }); taken.add(-73, 740, 8); put('thap-cham-2', 300, 652, 0, { box: [5.6, 5.6, 12] }); taken.add(300, 652, 6); put('hai-dang', -820, 60, 0, { round: 4.4 }); taken.add(-820, 60, 6); put('tuong-phat', 800, -330, -1.6, { round: 5.4 }); taken.add(800, -330, 7); put('coi-xay', 430, 770, 2.4, { round: 2.6 }); taken.add(430, 770, 5);
 
