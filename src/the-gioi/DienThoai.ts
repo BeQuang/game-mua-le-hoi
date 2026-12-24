@@ -36,8 +36,8 @@ const ICON: Record<string, string> = {
 };
 
 const NHOM = [
-  { ten: 'Chơi được với bạn bè', co: /Bowling|cà kheo|Safari|Bóng Đá Xe|Đường Lên Mây|Bida|Tranh Quà|Trốn Tìm|Đất Trống|Tiến lên|Cướp Cờ|Tàu lượn|ghe ngo|Nhà Ma|súng nước|Cứu Hộ/i },
-  { ten: 'Đua và so tài', co: /pickleball|ba điểm|Trượt ván|Khai quật|Game thùng|Bắn ná|rước khách|Sân Gôn|Sút|Cưỡi ngựa|Cẩu hàng|Lái tàu|Hứng sao|Lướt cùng|Lươn Máy|Vịt Vàng|hiện vật|Thi|Phi Vụ/i },
+  { ten: 'Chơi được với bạn bè', co: /pickleball|ba điểm|Bowling|cà kheo|Safari|Bóng Đá Xe|Đường Lên Mây|Bida|Tranh Quà|Trốn Tìm|Đất Trống|Tiến lên|Cướp Cờ|Tàu lượn|ghe ngo|Nhà Ma|súng nước|Cứu Hộ/i },
+  { ten: 'Đua và so tài', co: /Trượt ván|Khai quật|Game thùng|Bắn ná|rước khách|Sân Gôn|Sút|Cưỡi ngựa|Cẩu hàng|Lái tàu|Hứng sao|Lướt cùng|Lươn Máy|Vịt Vàng|hiện vật|Thi|Phi Vụ/i },
   { ten: 'Hội làng và âm nhạc', co: /Hội Xuân|Nhạc|chiêng|còn|niêu|Kéo co|Rước|né lân|cờ tướng|Hội Chợ|Mai Hoa|cổ chai|Karaoke/i },
   { ten: 'Câu cá, nông trại, thú cưng', co: /Câu cá|Nông trại|Nhận nuôi|phở/i },
   { ten: 'Ngắm cảnh và đi chơi', co: /./ },

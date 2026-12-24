@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buocPk, buocRo, buocTruot, danhPk, diemPk, diemRo, diemTruot, donBong, lucChuan, moiPk, moiRo, moiTruot, type TranPk } from './the-thao.ts';
+import { nhanPk, moiPkMang, type TinPk, buocPk, buocRo, buocTruot, danhPk, diemPk, diemRo, diemTruot, donBong, lucChuan, moiPk, moiRo, moiTruot, type TranPk } from './the-thao.ts';
 import { bigHeight, roadGap } from './dia-hinh.ts';
 import { DT } from '../data/the-thao.ts';
 
@@ -14,6 +14,16 @@ test('pickleball: trận nào cũng tới bảy điểm, đối thủ sau khó h
   const thang = [0, 1, 2].map((d) => { let n = 0, day = 0; for (let i = 1; i <= 24; i++) { const g = tran(d, i, 0.16); assert.ok(g.xong, 'trận không kết thúc'); assert.equal(Math.max(...g.diem), 7); if (g.diem[0] === 7) { n++; assert.ok(diemPk(g) >= 58); } else assert.ok(diemPk(g) <= 50); day = Math.max(day, g.day); } assert.ok(day >= 5, `đánh qua lại dài nhất ${day}`); return n; });
   assert.ok(thang[0] >= 15 && thang[0] > thang[2] && thang[2] >= 2, thang.join(' '));
   const im = moiPk(0), r = ngau(5); im.giao = 1; for (let i = 0; i < 60 * 300 && !im.xong; i++) { if (im.pha === 'giao' && !im.giao) danhPk(im, false, 0, r); buocPk(im, 0, 0, 1 / 60, r); } assert.equal(im.diem[1], 7);
+});
+test('pickleball hai người qua mạng: tin tới trễ vẫn cùng tỉ số, cùng người thắng', () => {
+  for (let s = 1; s <= 12; s++) {
+    const r = ngau(s * 97 + 11), g = [moiPkMang(0), moiPkMang(1)], hop: { t: number; ai: number; tin: TinPk }[] = []; let i = 0;
+    for (; i < 60 * 900 && !(g[0].xong && g[1].xong); i++) {
+      for (const h of hop.filter((q) => q.t <= i)) nhanPk(g[h.ai], h.tin); hop.splice(0, hop.length, ...hop.filter((q) => q.t > i));
+      g.forEach((q, k) => { let mx = 0, mz = 0; if (q.pha === 'giao' && !q.giao && q.t > 0.5) danhPk(q, false, r() - 0.5, r); else if (q.pha === 'choi') { const [x, z] = q.ai ? donBong(q.bong) : [0, 6]; mx = x - q.me.x; mz = Math.max(z, 0.5) + 0.2 - q.me.z; if (Math.hypot(mx, mz) < 0.12) mx = mz = 0; if (q.ai && q.nay === 1 && q.bong.vy < 1 && r() < 0.15) danhPk(q, r() < 0.2, r() * 2 - 1, r); } buocPk(q, mx, mz, 1 / 60, r); if (q.tin) { hop.push({ t: i + 6 + Math.floor(r() * 12), ai: 1 - k, tin: q.tin }); q.tin = null; } });
+    }
+    assert.ok(g[0].xong && g[1].xong, `trận ${s} không xong`); assert.deepEqual(g[0].diem, [g[1].diem[1], g[1].diem[0]]);
+  }
 });
 test('bóng rổ: thả đúng vạch xanh thì vào hết, thả bừa thì trượt nhiều, không quá sáu mươi giây', () => {
   const nem = (sai: () => number, s: number) => { const r = ngau(s), g = moiRo(); let muc = lucChuan(0) + sai(); for (let i = 0; i < 60 * 80 && !g.xong; i++) { const giu = g.luc < muc; const k = buocRo(g, giu, 1 / 60, r); if (k === 'nem') muc = lucChuan(Math.min(4, g.cho)) + sai(); } return g; };

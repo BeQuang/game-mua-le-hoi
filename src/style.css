@@ -240,3 +240,7 @@ body:has(#bongxe:not([hidden])) :is(#quest, #keys, #top, #status, #speed) { visi
 .nutdon b { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; font-size: 40px; color: #7a1520; background: radial-gradient(#fff6e4 58%, transparent 59%), conic-gradient(#ffc93a var(--c), #7a152088 0); }
 .nutdon span { padding: 5px 12px; border-radius: 10px; background: #7a1520d9; color: #fff6e4; font-weight: 700; font-size: 15px; }
 .thevat.thang { background: linear-gradient(90deg, #c8262ccc, #2f8f4acc 38% 62%, #c8262ccc); }
+/* Bảng tỉ số góc phải cho các trò ở Đảo Thể Thao. */
+.bangky { position: fixed; right: 16px; top: 76px; z-index: 3; padding: 10px 16px; border-radius: 10px; background: #1a2140e0; color: #fff6e4; font-weight: 600; font-size: 14px; line-height: 1.55; white-space: pre-line; pointer-events: none; }
+.bangky::first-line { color: #ffd76a; }
+.bangky[hidden] { display: none; }
