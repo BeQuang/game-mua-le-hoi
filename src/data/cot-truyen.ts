@@ -3,7 +3,7 @@ import type { CanhId } from './phim.ts';
 import type { ThoiTietId } from './thoi-tiet.ts';
 import type { XeId } from './xe.ts';
 
-/** CỐT TRUYỆN mười phần, 60 chương đi qua khắp các vùng: Trống đồng mất tích, Bốn linh vật, Ba người một phi vụ, Mảnh sao rơi, Bóng đen trên mái điện, Tấm vé Vịt Vàng, Người khách từ sao Hôm, Tiếng rao trở về, Mười tám mái chèo, Ngôi sao cuối cầu tàu. Thêm chương, sửa lời thoại ở đây. */
+/** CỐT TRUYỆN mười một phần, 65 chương đi qua khắp các vùng: Trống đồng mất tích, Bốn linh vật, Ba người một phi vụ, Mảnh sao rơi, Bóng đen trên mái điện, Tấm vé Vịt Vàng, Người khách từ sao Hôm, Tiếng rao trở về, Mười tám mái chèo, Ngôi sao cuối cầu tàu, Quả trứng thứ năm. Thêm chương, sửa lời thoại ở đây. */
 export type Diem = [x: number, z: number];
 export interface Chung {
   /** Dòng nhắc việc hiện trên màn hình. */
@@ -51,17 +51,20 @@ export type Buoc = Chung & (
   /** Chọn một trong hai cách, cách nào cũng đi tiếp nhưng lời kể khác nhau. */
   | { k: 'chon'; who: string; at: Diem; hoi: string[]; chon: [string, string[]][] }
   /** Đuổi bắt những con vật chạy trốn. */
-  | { k: 'bat'; con: 'trau' | 'meo' | 'vit' | 'voi-con'; at: Diem[] }
+  | { k: 'bat'; con: 'trau' | 'meo' | 'vit' | 'voi-con' | 'kl-con'; at: Diem[] }
 );
 export interface Chuong { ten: string; mo: string; xu: number; xe?: XeId; buoc: Buoc[] }
 
 /** Các phần của cốt truyện: tên và chương mở đầu, tính từ 0. */
 export const PHAN: { ten: string; tu: number }[] = [
   { ten: 'Phần một: Trống đồng mất tích', tu: 0 }, { ten: 'Phần hai: Bốn linh vật', tu: 10 }, { ten: 'Phần ba: Ba người một phi vụ', tu: 17 }, { ten: 'Phần bốn: Mảnh sao rơi', tu: 24 },
-  { ten: 'Phần năm: Bóng đen trên mái điện', tu: 30 }, { ten: 'Phần sáu: Tấm vé Vịt Vàng', tu: 35 }, { ten: 'Phần bảy: Người khách từ sao Hôm', tu: 40 }, { ten: 'Phần tám: Tiếng rao trở về', tu: 45 }, { ten: 'Phần chín: Mười tám mái chèo', tu: 50 }, { ten: 'Phần mười: Ngôi sao cuối cầu tàu', tu: 55 },
+  { ten: 'Phần năm: Bóng đen trên mái điện', tu: 30 }, { ten: 'Phần sáu: Tấm vé Vịt Vàng', tu: 35 }, { ten: 'Phần bảy: Người khách từ sao Hôm', tu: 40 }, { ten: 'Phần tám: Tiếng rao trở về', tu: 45 }, { ten: 'Phần chín: Mười tám mái chèo', tu: 50 }, { ten: 'Phần mười: Ngôi sao cuối cầu tàu', tu: 55 }, { ten: 'Phần mười một: Quả trứng thứ năm', tu: 60 },
 ];
 export const phanOf = (ch: number) => PHAN.filter((p) => ch >= p.tu).at(-1)!;
 export const VAI: Record<string, Look> = {
+  'Tiến sĩ Xương': { top: '#c9a866', bottom: '#6b5334', accent: '#d9483b', hat: 'luoi-trai', hatColor: '#a8854a', glasses: 'tron', hair: 'bui', face: 'nu' },
+  'Bác Sáu Rào': { top: '#4f7a4a', bottom: '#3a4660', hat: 'non', beard: true, scarf: 'ran' },
+  'Ông Sưu Đủ Thứ': { outfit: 'vest', top: '#5a2a4a', bottom: '#2b2b34', accent: '#d9a441', hat: 'phot', hatColor: '#5a2a4a', beard: true, hairColor: '#3a2a22' },
   'Cô Lam Sao Biển': { outfit: 'ao-dai', top: '#ff7fae', bottom: '#fbf7ee', accent: '#38d6e8', hair: 'dai', glasses: 'ram', face: 'nu' },
   'Giám đốc Rực': { outfit: 'vest', top: '#f4f0ff', bottom: '#f4f0ff', accent: '#8f6bff', hair: 'dung', hairColor: '#ffe45c', glasses: 'sao' },
   'Bé Mây': { outfit: 'hoodie', top: '#ffd23f', bottom: '#33405c', accent: '#ff5fa8', hair: 'duoi-ngua', face: 'nu' },
@@ -483,5 +486,37 @@ export const TRUYEN: Chuong[] = [
     { k: 'lam', dem: true, at: [[-927, 49]], label: 'Bật ngôi sao', task: 'Ra cuối cầu tàu bật ngôi sao', thay: ['Tách. Năm cánh sao, năm màu, sáng ấm như bếp nhà ai. Ngoài khơi có tiếng còi thuyền đáp lại.'] },
     { k: 'gap', dem: true, who: 'Chú Khơi', at: [-922, 49], task: 'Đón chú Khơi về bến', lines: ['Tôi thấy rồi! Giữa biển tối thui, có đúng một ngôi sao. Tôi nói với cái máy: chạy đi mày, nhà mình đó.', '(Bé Mây ôm chầm lấy ba, không nói câu nào.)', '(Lát sau) Ba ơi, con còn thiếu người ta bốn cái ống đèn với mười hai cục kẹo dừa.'] },
     { k: 'gap', dem: true, who: 'Cô Lam Sao Biển', at: [-850.5, -3], task: 'Gặp Cô Lam ở khách sạn', lines: ['Chị ký rồi! Mà không phải ký với ông Rực. Chị ký để Cụ Ánh mở lớp dạy uốn đèn, học trò đầu tiên chín tuổi.', 'Còn ông Rực thì lo tắt đèn. Thiệt đó! Mỗi tối đúng tám giờ, cả phố tắt một phút cho ngôi sao sáng một mình.', 'Chiếc mui trần này cả phố hùn tặng em. Bấm G là nó tới. Nhớ chạy chậm chậm, để còn ngó lên trời.'] },
+  ] },
+  // ----- PHẦN MƯỜI MỘT: QUẢ TRỨNG THỨ NĂM -----
+  { ten: 'Bạo Chúa mất ngủ', mo: 'Bốn đêm liền, cả thung lũng nghe tiếng gầm. Không ai hỏi nó gầm vì chuyện gì.', xu: 58, buoc: [
+    { k: 'gap', who: 'Tiến sĩ Xương', at: [-733, -679], task: 'Tới Thung Lũng Khủng Long gặp Tiến sĩ Xương', lines: ['Bạn là người biết hỏi chuyện mấy con vật với mấy cái máy hả? May quá! Tôi chỉ giỏi hỏi chuyện cục xương.', 'Bạo Chúa của thung lũng bốn đêm nay không ngủ. Nó cứ đi vòng vòng rồi gầm. Khách sợ quá, người ta đòi đóng cửa công viên.', 'Tôi đo tiếng gầm thì lạ lắm. Không phải tiếng giận. Bạn coi quanh chuồng giùm tôi nghen.'] },
+    { k: 'lam', at: [[-812, -700], [-776, -700], [-764, -732]], label: 'Xem dấu vết', task: 'Tìm dấu vết quanh chuồng Bạo Chúa', thay: ['Cỏ bị giẫm nát đúng một chỗ. Đêm nào nó cũng đứng đây, ngó về phía ổ trứng.', 'Một sợi dây ràng hàng, loại xịn, có thêu chữ S bằng chỉ vàng.', 'Vết bánh xe đẩy chạy ra hố khai quật. Giữa hai vết bánh có mấy mảnh vỏ trứng xanh.'] },
+    { k: 'tro', id: 'khai-quat', diem: 40, at: [-752, -718.4], task: 'Quét hố khai quật được 40 điểm trở lên để tìm manh mối', sau: { who: 'Tiến sĩ Xương', lines: ['Coi nè! Lẫn trong đất có tờ phiếu gửi hàng: "Một quả cầu trang trí, dễ vỡ. Nơi nhận: Cảng Rồng".', 'Quả cầu trang trí... Trời đất ơi! Trong ổ có bốn trứng. Tôi đếm bốn trứng từ tuần rồi mà không thấy có gì sai.'] } },
+    { k: 'do', who: 'Bác Sáu Rào', at: [-790, -700.5], task: 'Hỏi Bác Sáu Rào, người coi chuồng', hoi: ['Tui coi nó mười hai năm rồi. Nó ăn gì tui biết, nó nhức răng tui biết. Lần này tui cũng biết.', 'Đố cậu nghen. Con vật to nhất thung lũng, đứng ngó cái ổ bốn trứng mà gầm hoài. Vì sao?'], chon: ['Nó đói bụng', 'Nó đếm hoài mà vẫn thiếu một', 'Nó ghét khách du lịch'], dung: 1, sai: 'Hổng phải. Cậu thử làm mẹ đi rồi trả lời lại.', sau: { who: 'Bác Sáu Rào', lines: ['Ừ. Hồi đó trong ổ có năm. Người ta gọi nó là Bạo Chúa, mà nó là má.'] } },
+  ] },
+  { ten: 'Người có đủ mọi thứ', mo: 'Có những người sưu tầm cả thế giới, chỉ thiếu mỗi chỗ để ngồi.', xu: 60, buoc: [
+    { k: 'gap', who: 'Chị Hai Cẩu', at: [598, 46], task: 'Tới Cảng Rồng hỏi Chị Hai Cẩu', lines: ['Quả cầu trang trí hả? Có! Cái thùng đó kêu lạch cạch, tui tưởng đồng hồ.', 'Hàng của ông Sưu Đủ Thứ. Ổng có một ngàn cái đồng hồ, bảy trăm con ốc, ba cái cầu thang không dẫn đi đâu hết.', 'Tối nay ổng cho người gác bãi. Tui không mở cổng được, nhưng tui có thể... ngó chỗ khác.'] },
+    { k: 'len', dem: true, vao: [570, 18, 3.14], gac: [[[600, -36], [600, 16]], [[574, -15], [622, -15]], [[626, -34], [626, 16]]], lay: [[600, -33], [625, 2], [612, -8]], model: 'thung-hang', den: [570, -33], task: 'Lục ba thùng hàng trong bãi, né đèn pin người gác', sau: { who: 'Chị Hai Cẩu', lines: ['Thùng một là ốc. Thùng hai là đồng hồ. Thùng ba... Ủa, nó ấm!', 'Trứng thiệt nè! Mà nó nguội dần rồi đó. Tui đẻ hai đứa rồi, tui biết, cái này phải ủ liền.'] } },
+    { k: 'gap', dem: true, who: 'Ông Sưu Đủ Thứ', at: [648, 48], task: 'Ông Sưu đứng chờ ngoài cổng bãi', lines: ['Bỏ xuống! Món đó là số một ngàn không trăm lẻ một của tôi. Tôi mua đàng hoàng, có hoá đơn!', 'Trứng thiệt? Người ta bán cho tôi nói là đá. Tôi định đặt nó lên bàn ăn. Cái bàn hai mươi bốn ghế, có mình tôi ngồi.'] },
+    { k: 'chon', dem: true, who: 'Ông Sưu Đủ Thứ', at: [648, 48], task: 'Thuyết phục Ông Sưu', hoi: ['Tôi có đủ mọi thứ trên đời. Sao tôi phải đưa món này cho cậu?'], chon: [['Món này không phải đồ, nó đang chờ được nở', ['...Nó nhúc nhích thiệt. Cả nhà tôi, chưa có món nào nhúc nhích.', 'Lấy đi! Lấy trực thăng của tôi mà đi cho lẹ. Mà... cho tôi biết nó nở ra con gì nghen?']], ['Ông thử áp tai vào coi', ['(Ông Sưu áp tai vào vỏ trứng, đứng im thật lâu.) Nó... nó gõ. Nó gõ trả lời tôi.', 'Lấy trực thăng của tôi mà đi! Mau lên! Đừng để nó gõ một mình.']]] },
+  ] },
+  { ten: 'Cái lò ấp to nhất thế giới', mo: 'Quả trứng nguội dần. Chỉ có một nơi đủ ấm cho nó.', xu: 62, buoc: [
+    { k: 'gap', who: 'Tiến sĩ Xương', at: [716, 48], task: 'Tiến sĩ Xương vừa tới cảng', lines: ['Để tôi đo... Ba mươi mốt độ. Thấp quá! Máy ấp ở viện thì nhỏ xíu, chỉ vừa trứng gà.', 'Hồi xưa khủng long ấp trứng bằng đất ấm cạnh núi lửa. Bạn hiểu ý tôi không? Hoả Sơn đó!', 'Trực thăng của ông Sưu đậu kia kìa. Bay cho êm nghen, coi như đang chở một chén canh đầy.'] },
+    { k: 'bay', muon: { xe: 'truc-thang', at: [706, 52, 3.14] }, qua: [[680, -120, 45], [640, -280, 60], [600, -430, 75], [580, -540, 85]], task: 'Lái trực thăng qua các vòng, đem trứng lên Hoả Sơn' },
+    { k: 'lam', at: [[590, -560], [604, -572], [582, -556]], label: 'Sờ thử mặt đất', task: 'Tìm chỗ đất ấm vừa đủ ở chân Hoả Sơn', thay: ['Nóng quá! Chỗ này luộc trứng thì được, ấp thì không.', 'Lạnh ngắt. Có con cua ngó bạn, vẻ thông cảm.', 'Ấm như bụng mẹ. Chỗ này nè! Bạn đào một cái hố nhỏ, đặt trứng vào.'] },
+    { k: 'nhat', at: [[596, -550, 0.4], [610, -556, 0.4], [578, -548, 0.4], [600, -566, 0.4]], model: 'qua-con', task: 'Gom bốn bó cỏ khô phủ lên trứng', sau: { who: 'Tiến sĩ Xương', lines: ['Ba mươi bốn... ba mươi sáu... ba mươi tám độ! Nghe chưa? Cộc. Cộc cộc. Nó đang gõ cửa đó!'] } },
+  ] },
+  { ten: 'Chào nhóc', mo: 'Thứ đầu tiên nó thấy trên đời là khuôn mặt của bạn.', xu: 64, buoc: [
+    { k: 'gap', who: 'Tiến sĩ Xương', at: [594, -556], task: 'Coi trứng nở', lines: ['Rắc... Rắc rắc... Ra rồi! Trời ơi, nó có hai con mắt!', '(Nhóc khủng long ngó bạn, nghiêng đầu, rồi hắt hơi một cái văng cả vỏ trứng.)', 'Nó tưởng bạn là má nó đó. Đừng... Ấy! Nó chạy kìa! Mới nở mà chạy dữ vậy!'] },
+    { k: 'bat', con: 'kl-con', at: [[604, -550]], task: 'Đuổi theo nhóc khủng long mới nở', sau: { who: 'Tiến sĩ Xương', lines: ['Bắt được rồi! Nó cắn tay bạn hả? À không, nó ngậm thôi. Nó buồn ngủ.', 'Nghe gì không? Xa tuốt bên kia... Tiếng gầm. Nhóc này cũng nghe, tai nó dựng lên hết trơn.'] } },
+    { k: 'gap', dem: true, troi: 'suong', who: 'Bác Sáu Rào', at: [-700, -716], task: 'Đem nhóc về thung lũng, gặp Bác Sáu Rào ở cổng', lines: ['Khoan vô! Nó phá rào rồi! Hồi chiều gió đưa tiếng con nít khóc tới, nó húc một cái, rào sắt cong như cọng bún.', 'Giờ nó đang chạy vòng vòng trong sương, tìm khắp thung lũng. Người ta đòi kêu súng gây mê.', 'Xe jeep của tui đó. Chạy trước mặt nó, dẫn nó về lại chuồng giùm tui. Nó không muốn hại ai đâu, mà nó to quá, nó quên.'] },
+    { k: 'tro', id: 'safari', diem: 50, at: [-716, -667], task: 'Lái safari trước mặt Bạo Chúa, được 50 điểm trở lên', sau: { who: 'Bác Sáu Rào', lines: ['Nó dừng lại rồi! Nó đứng ngay cổng chuồng, thở như cái ống bễ. Nó đang hít hít... nó nghe mùi!'] } },
+  ] },
+  { ten: 'Tiếng gầm gọi con', mo: 'Đếm lại lần nữa. Lần này cho đủ.', xu: 230, xe: 'ba-sung', buoc: [
+    { k: 'gap', dem: true, troi: 'suong', who: 'Ông Sưu Đủ Thứ', at: [-733, -702], task: 'Ông Sưu tới thung lũng', lines: ['Tôi đi tàu suốt đêm tới đây. Tôi... tôi muốn coi nó nở ra con gì.', 'Nhỏ vậy sao? Nó ngó tôi kìa! Cả đời tôi, chưa món nào trong nhà ngó tôi.', 'Đưa nó về cho má nó đi. Tôi cầm đèn soi đường cho.'] },
+    { k: 'toi', dem: true, troi: 'suong', at: [-806, -646], r: 6, giay: 60, task: 'Ôm nhóc chạy xuyên sương về ổ trứng' },
+    { k: 'lam', dem: true, troi: 'suong', at: [[-810.6, -638.6]], label: 'Đặt nhóc vào ổ', task: 'Đặt nhóc khủng long vào ổ', thay: ['Bạn đặt nhóc xuống giữa bốn quả trứng. Trong sương, một cái bóng to bằng căn nhà cúi xuống. Nó không gầm. Nó thở nhẹ một cái, ấm như gió tháng Tư.'] },
+    { k: 'gap', who: 'Bác Sáu Rào', at: [-806, -646], task: 'Sáng ra, gặp Bác Sáu Rào bên ổ trứng', lines: ['Đêm qua, lần đầu tiên sau năm đêm, nó ngủ. Ngáy rung cả nhà tui, mà tui mừng.', 'Tui sơn lại cái bảng rồi. Không ghi "Bạo Chúa" nữa. Ghi "Má Năm".', 'Ông Sưu xin ở lại quét chuồng. Ổng nói bàn hai mươi bốn ghế đó, ổng chở xuống cho công nhân ngồi ăn cơm chung.'] },
+    { k: 'gap', who: 'Tiến sĩ Xương', at: [-733, -679], task: 'Từ biệt Tiến sĩ Xương', lines: ['Tôi học xương cả đời, mà bữa nay mới học được chuyện này: bộ xương nào cũng từng có ai đó đợi nó về.', 'Con ba sừng đầu đàn thích bạn đó. Nó tên Bánh Bò. Bấm G là nó chạy tới, chậm chậm thôi, nó còn ghé ăn cỏ.', 'Còn mấy nhóc trong ổ, có đứa mê bạn lắm. Rảnh thì ghé, coi bộ nó muốn theo bạn đi chơi.'] },
   ] },
 ];

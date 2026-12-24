@@ -182,7 +182,7 @@ export class CotTruyen {
     if (b.k === 'nhat') for (const [x0, z0, up] of b.at) { const [x, z] = this.stand([x0, z0]); this.put(x, z, up, b.model, b.day); }
     if (b.k === 'thu-tu') for (const at of b.at) { const [x, z] = this.stand(at), q = this.put(x, z, -0.1, b.model); q.ring = column('#ffd23f', 1.4, 3); q.ring.position.copy(q.mesh.position).setY(q.mesh.position.y + 0.1); this.group.add(q.ring); }
     if (b.k === 'bat') for (const at of b.at) {
-      const [x, z] = this.stand(at), y = world.floor(x, z), mesh = b.con === 'voi-con' ? soloMesh('voi-con') : new Animal(b.con, { trau: '#6b5f58', meo: '#e59a4a', vit: '#f5f1e6' }[b.con], { x, z, r: 0 }, world);
+      const [x, z] = this.stand(at), y = world.floor(x, z), mesh = b.con === 'voi-con' || b.con === 'kl-con' ? soloMesh(b.con, '#7fc6a0') : new Animal(b.con, { trau: '#6b5f58', meo: '#e59a4a', vit: '#f5f1e6' }[b.con], { x, z, r: 0 }, world);
       mesh.position.set(x, y, z); this.group.add(mesh);
       this.props.push({ mesh, x, z, done: false, run: { v: 0, left: 9, ry: Math.random() * 6 } });
     }
@@ -377,7 +377,7 @@ export class CotTruyen {
   }
   /** Con vật thấy người lại gần thì chạy, chạy một hồi thì mệt. */
   private herd(b: Buoc & { k: 'bat' }, dt: number, time: number) {
-    const { player, world, sound, ui } = this.w.d, p = player.pos, big = b.con === 'trau' || b.con === 'voi-con', top = { trau: 6.8, meo: 6.2, vit: 5, 'voi-con': 6.4 }[b.con];
+    const { player, world, sound, ui } = this.w.d, p = player.pos, big = b.con === 'trau' || b.con === 'voi-con', top = { trau: 6.8, meo: 6.2, vit: 5, 'voi-con': 6.4, 'kl-con': 5.6 }[b.con];
     this.props.forEach((q, i) => {
       if (q.done) return;
       const r = q.run!, d = Math.hypot(q.x - p.x, q.z - p.z), home = b.at[i], out = Math.hypot(q.x - home[0], q.z - home[1]);
