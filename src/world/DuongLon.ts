@@ -89,7 +89,7 @@ export function buildRoads(collision: Collision): T.Group {
   // Tấm vá tròn ở ngã rẽ để che chỗ các dải đường chồng lên nhau.
   const patch = new Quads();
   for (const [id, list] of ends) {
-    const [x, z] = CROSS[id], big = list.reduce((a, b) => (b.w > a.w ? b : a)), y = (big.a === id ? big.line[0] : big.line[big.line.length - 1]).y + L + 0.006, rad = big.w / 2, tone = TONE[big.kind];
+    const [x, z] = CROSS[id], big = list.reduce((a, b) => (b.w > a.w ? b : a)), y = (big.a === id ? big.line[0] : big.line[big.line.length - 1]).y + L + 0.006, rad = big.w / 2, tone = TONE[list.some((q) => q.kind === 'gach') ? 'gach' : big.kind];
     for (let k = 0; k < 16; k += 2) { const p = (q: number): [number, number, number] => [x + Math.sin((q / 16) * 6.2832) * rad, y, z + Math.cos((q / 16) * 6.2832) * rad]; patch.add(tone, [x, y, z], p(k), p(k + 1), p(k + 2)); }
   }
   group.add(patch.mesh(flat(2)));

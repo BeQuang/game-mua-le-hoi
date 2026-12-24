@@ -45,6 +45,8 @@ export class Collision {
   /** Vật cản biết đi: đổi x, z của kết quả trả về là vật cản dời theo. */
   addMover(x: number, z: number, r: number): Circle { const c = { x, z, r }; this.movers.push(c); return c; }
 
+  removeMover(c: Circle) { const i = this.movers.indexOf(c); if (i >= 0) this.movers.splice(i, 1); }
+
   /** Khối chắn tầm nhìn máy quay. */
   insideBox(p: { x: number; y: number; z: number }) {
     return !!this.grid.get(key(p.x, p.z))?.boxes.some((b) => {

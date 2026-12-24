@@ -7,6 +7,7 @@ import { buildCollision, placeAt } from '../shared/layout';
 import { floorHeight, groundHeight } from '../shared/terrain';
 import { DaiLuc } from './DaiLuc';
 import { groundMaterial, pavingTexture, plazaTexture, waterMaterial } from './MatDat';
+import { SEA } from '../data/the-gioi';
 import { house } from './props';
 import { ThienNhien } from './ThienNhien';
 
@@ -32,13 +33,13 @@ export class World {
   }
 
   height(x: number, z: number) { return groundHeight(this.map, x, z); }
-  floor(x: number, z: number) { return floorHeight(this.map, x, z); }
+  floor(x: number, z: number, from?: number) { return floorHeight(this.map, x, z, from); }
 
   /** Căn nhà người chơi đang ở trong. */
   room(p: { x: number; z: number }) { return placeAt(this.map, p.x, p.z); }
   /** Máy quay không được chui vào đây. */
   blocksView(p: T.Vector3, inside: string | undefined) {
-    if (p.y < this.height(p.x, p.z) + 0.4 || this.collision.insideBox(p) || this.underRoof(p, inside)) return true;
+    if (p.y < Math.max(this.height(p.x, p.z), SEA) + 0.4 || this.collision.insideBox(p) || this.underRoof(p, inside)) return true;
     const r = p.y < this.map.groundY + 4.6 ? this.room(p) : undefined;
     return !!r && r.id !== inside;
   }

@@ -28,7 +28,7 @@
       <p><span>Bánh chín</span><b class="bar" id="cooked"><i></i></b></p>
       <p id="boilnote"></p>
     </section>
-    <p id="keys">WASD đi · Shift chạy · Space nhảy · E tương tác · F xe đạp · B sổ tay · N bản đồ · kéo chuột xoay · lăn chuột zoom · M tắt tiếng · R về điểm xuất phát</p>
+    <p id="keys"></p>
     <p id="toast" role="status" hidden></p>
     <button id="hint" hidden></button>
     <section id="talk" class="panel" hidden><h2 id="who"></h2><p id="say"></p><div id="choices" class="row"></div></section>
@@ -44,7 +44,16 @@
       <ul id="goods"></ul>
       <button id="closeshop">Đóng</button>
     </section>
-    <canvas id="minimap" aria-label="Bản đồ làng, bấm để phóng to"></canvas>
+    <canvas id="minimap" aria-label="Bản đồ nhỏ, bấm để mở bản đồ lớn"></canvas>
+    <section id="worldmap" hidden>
+      <canvas id="worldcanvas" aria-label="Bản đồ thế giới"></canvas>
+      <h2>Bản đồ</h2>
+      <p>Bấm để ghim điểm đến · lăn chuột để phóng · kéo để di chuyển</p>
+      <div class="row"><button id="unpin" class="small" hidden>Bỏ ghim</button><button id="closemap" class="small">Đóng (N)</button></div>
+    </section>
+    <p id="speed" hidden><b></b> <span></span></p>
+    <div id="region" hidden><b></b><span></span></div>
+    <section id="picker" class="panel" hidden><h2></h2><p></p><ul class="goods"></ul><button>Đóng (Esc)</button></section>
     <p id="status" hidden></p>
     <p id="bubble0" class="bubble" hidden></p>
     <p id="bubble1" class="bubble" hidden></p>

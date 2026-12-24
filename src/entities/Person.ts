@@ -221,6 +221,26 @@ export class Person extends T.Group {
     this.turn('ta_sau2', 0.35 + Math.sin(Person.time * 9 - 1) * 0.12);
     this.alive(0.3, -0.38);
   }
+  /** Bơi: đứng nước thì quạt tay, bơi tới thì sải. */
+  swim(phase: number, moving: boolean) {
+    const t = moving ? phase * 1.3 : Person.time * 3;
+    this.pose(0, 0, false);
+    for (const i of [0, 1] as const) {
+      const p = t + i * Math.PI;
+      this.turn(`dui_${i}`, Math.sin(p * 2) * (moving ? 0.3 : 0.45), 0, 0, 24);
+      this.turn(`goi_${i}`, 0.3 + Math.sin(p * 2 + 1) * 0.25, 0, 0, 24);
+      if (moving) { this.turn(`vai_${i}`, -1.6 + Math.sin(p) * 1.4, 0, (i ? 1 : -1) * (0.25 + Math.max(0, Math.cos(p)) * 0.5), 20); this.turn(`khuyu_${i}`, -0.35 - Math.max(0, Math.cos(p)) * 0.8); } else { this.turn(`vai_${i}`, -0.7, 0, (i ? 1 : -1) * (0.9 + Math.sin(t) * 0.35), 16); this.turn(`khuyu_${i}`, -0.5); }
+    }
+    if (moving) this.turn('dau', -0.85);
+  }
+  /** Đứng chèo ghe. */
+  row(phase: number, power: number) {
+    this.pose(0, 0);
+    const s = Math.sin(phase * 1.2) * power;
+    this.turn('lung', 0.18 + s * 0.16, 0.3);
+    for (const i of [0, 1] as const) { this.turn(`vai_${i}`, -1.0 + s * 0.45, 0, (i ? 1 : -1) * 0.1); this.turn(`khuyu_${i}`, -0.6 - s * 0.3); }
+    this.turn('dui_0', -0.25); this.turn('goi_0', 0.3); this.turn('dui_1', 0.2);
+  }
   /** Đánh trống: left, right là 1 lúc vừa gõ, giảm dần về 0. */
   drum(left: number, right: number) {
     this.pose(0, 0);

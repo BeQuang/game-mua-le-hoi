@@ -72,7 +72,7 @@ export type RoadKind = 'dai-lo' | 'pho' | 'cao-toc' | 'dat' | 'gach';
 /** Mặt đường: rộng bao nhiêu, xe chạy bao nhanh, có vỉa hè không. */
 export const ROAD: Record<RoadKind, { w: number; speed: number; walk: number; slope: number }> = {
   'dai-lo': { w: 12, speed: 13, walk: 3, slope: 0.08 }, pho: { w: 9, speed: 10, walk: 3, slope: 0.08 }, 'cao-toc': { w: 9, speed: 16, walk: 0, slope: 0.11 },
-  dat: { w: 5, speed: 8, walk: 0, slope: 0.16 }, gach: { w: 6.5, speed: 6, walk: 1.5, slope: 0.08 },
+  dat: { w: 5, speed: 8, walk: 0, slope: 0.2 }, gach: { w: 6.5, speed: 6, walk: 1.5, slope: 0.08 },
 };
 
 const X = [255, 305, 355, 405, 455], Z = [-150, -100, -50, 0, 50], OX = [235, 270, 305], OZ = [255, 290, 325];
@@ -130,7 +130,7 @@ export const POIS: Poi[] = [
   { id: 'cay-xang', name: 'Cây xăng', x: 280, z: -66, icon: 'xang' },
   { id: 'gara', name: 'Gara Tám Tốc Độ', x: 380, z: 20, icon: 'gara' },
   { id: 'san-bay', name: 'Sân Bay Cánh Cò', x: 426, z: -238, icon: 'may-bay', bus: [426, -227.5] },
-  { id: 'pho-co', name: 'Phố Cổ Đèn Lồng', x: 270, z: 290, icon: 'dinh', bus: [270, 249.5] },
+  { id: 'pho-co', name: 'Phố Cổ Đèn Lồng', x: 270, z: 290, icon: 'dinh', bus: [289, 249.5] },
   { id: 'chua-cau', name: 'Chùa Cầu', x: 211, z: 290, icon: 'chua' },
   { id: 'nha-rong', name: 'Nhà rông Bản Mây', x: -2, z: -300, icon: 'nui', bus: [-32, -275.5] },
   { id: 'dinh-co', name: 'Đỉnh Cờ', x: -60, z: -500, icon: 'nui' },

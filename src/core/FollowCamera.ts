@@ -9,18 +9,31 @@ export class FollowCamera {
   pitch = 0.36;
   distance = 11;
   private actual = 11;
+  /** Đang lái thì máy quay tự vòng ra sau xe; kéo chuột thì nhường người chơi một lúc. */
+  drive: { heading: number; speed: number; back: number; up: number; tilt: number } | null = null;
+  private free = 0;
   /** 0 là ngoài trời, 1 là trong nhà: máy quay nâng lên nhìn từ trên xuống. */
   private indoor = 0;
 
   update(dt: number, target: T.Vector3, input: Input, world: World) {
+    const car = this.drive;
+    if (input.dragX || input.dragY) this.free = 2.2; else this.free -= dt;
+    if (car && this.free <= 0) {
+      const turn = car.heading + (car.speed < -2 ? 0 : Math.PI) - this.yaw, k = 1 - Math.exp(-(1.2 + Math.min(2.6, Math.abs(car.speed) * 0.14)) * dt);
+      this.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * k;
+      this.pitch += (Math.max(0.1, 0.24 + car.tilt * 0.5) - this.pitch) * k * 0.8;
+    }
+    const wide = 55 + (car ? Math.min(17, Math.abs(car.speed) * 0.42) : 0);
+    if (Math.abs(this.camera.fov - wide) > 0.05) { this.camera.fov += (wide - this.camera.fov) * (1 - Math.exp(-3 * dt)); this.camera.updateProjectionMatrix(); }
     this.yaw -= input.dragX * 0.006;
     this.pitch = T.MathUtils.clamp(this.pitch + input.dragY * 0.004, 0.08, 1.25);
     this.distance = T.MathUtils.clamp(this.distance + input.wheel * 0.01, 4, 24);
+    const wish = car ? car.back + this.distance - 11 + Math.min(5, Math.abs(car.speed) * 0.08) : this.distance;
     const room = world.room(target)?.id;
     this.indoor += (+!!room - this.indoor) * (1 - Math.exp(-6 * dt));
-    const pitch = T.MathUtils.lerp(this.pitch, Math.max(this.pitch, 0.82), this.indoor), far = T.MathUtils.lerp(this.distance, Math.min(this.distance, 8.5), this.indoor);
+    const pitch = T.MathUtils.lerp(this.pitch, Math.max(this.pitch, 0.82), this.indoor), far = T.MathUtils.lerp(Math.max(4, wish), Math.min(this.distance, 8.5), this.indoor);
     const dir = new T.Vector3(Math.sin(this.yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(this.yaw) * Math.cos(pitch));
-    const eye = target.clone().add(new T.Vector3(0, 1.7, 0));
+    const eye = target.clone().add(new T.Vector3(0, car ? car.up : 1.7, 0));
     let d = far;
     for (let i = 1; i <= 14; i++) {
       const k = (far * i) / 14, p = eye.clone().addScaledVector(dir, k);

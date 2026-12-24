@@ -61,6 +61,26 @@ export class Sound {
     }
   }
 
+  private motor?: { o: OscillatorNode; o2: OscillatorNode; g: GainNode; f: BiquadFilterNode };
+  /** Tiếng máy xe: hum là cao độ, 0 thì tắt; k là tốc độ từ 0 tới 1. */
+  engine(hum: number, k: number) {
+    const ac = this.ac;
+    if (!ac || ac.state !== 'running') return;
+    if (!this.motor) {
+      if (!hum) return;
+      const o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+      o.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; g.gain.value = 0;
+      o.connect(f); o2.connect(f); f.connect(g).connect(this.out!); o.start(); o2.start();
+      this.motor = { o, o2, g, f };
+    }
+    const m = this.motor, t = ac.currentTime, gear = hum ? hum * (0.55 + ((k * 3.2) % 1) * 0.35 + k * 0.75) : 40;
+    m.o.frequency.setTargetAtTime(gear, t, 0.06); m.o2.frequency.setTargetAtTime(gear * 0.5, t, 0.06);
+    m.f.frequency.setTargetAtTime(260 + k * 900, t, 0.1);
+    m.g.gain.setTargetAtTime(hum ? 0.028 + k * 0.03 : 0, t, 0.12);
+  }
+  crash(force: number) { if (this.ac) { const v = Math.min(0.5, 0.08 + force * 0.018); this.drum(this.ac.currentTime, v, 120); this.hiss(0.3, 3200, v * 0.6); } }
+  door() { if (this.ac) { this.drum(this.ac.currentTime, 0.18, 170); this.hiss(0.08, 1800, 0.08); } }
+
   coin() { this.seq([81, 88], 0.07, 0.1); }
   talk() { this.seq([69], 0, 0.05); }
   good() { this.seq([74, 78, 81], 0.09, 0.12); }

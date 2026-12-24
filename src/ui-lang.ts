@@ -1,10 +1,8 @@
 import { BUFFS, DELIVERIES, FISH, GOODS, NET, SHOP_NAMES, STAMP_PRIZE, STAMPS, KEEPERS, RESIDENTS, type BuffId, type ShopId } from './data/lang';
-import type { MapData, Spot } from './data/map-thu-nghiem';
 import { spendable, type PlayerState } from './shared/game';
 import { VIEC } from './data/viec';
 import { friend, reputation, viecOf } from './shared/viec';
 import { fishValue, netPrize, priceOf } from './shared/lang';
-import { HOUSE_SIZE, ROOM } from './shared/layout';
 
 const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
 const button = (text: string, act: () => void) => { const b = document.createElement('button'); b.textContent = text; b.onclick = act; return b; };
@@ -12,20 +10,15 @@ const COLS = 20, ROWS = 13, CELL = 24;
 
 /** Khung chữ của phố làng: bảng bán hàng, sổ tay, máy game, bản đồ nhỏ, bóng nói. */
 export class VillageUI {
-  private map = $<HTMLCanvasElement>('minimap');
-  private base = document.createElement('canvas');
-  private big = false;
   private passTimer = 0;
   private snake: Snake | null = null;
   private onLeave: (score: number) => void = () => {};
 
-  constructor(private data: MapData, on: { book: () => void }) {
+  constructor(on: { book: () => void }) {
     $('book').onclick = () => { on.book(); $('c').focus(); };
     $('closemenu').onclick = () => this.close('menu');
     $('leavearcade').onclick = () => this.leaveArcade();
     $('closebook').onclick = () => this.close('stampbook');
-    this.map.onclick = () => { this.zoomMap(); $('c').focus(); };
-    this.drawBase();
     // Khi đang ngồi máy thì phím đi lại thuộc về con rắn.
     addEventListener('keydown', (e) => {
       if (!this.snake) return;
@@ -128,73 +121,6 @@ export class VillageUI {
     if (over && $('arcadeend').hidden) { $('arcadeend').hidden = false; $('arcadeend').textContent = `Hết lượt! Bạn được ${s.score} điểm, thưởng ${netPrize(s.score)} xu (cứ ${NET.pointsPerCoin} điểm một xu).`; }
   }
 
-  // ----- Bản đồ nhỏ -----
-  zoomMap() { this.big = !this.big; this.map.classList.toggle('big', this.big); }
-  private readonly px = 1000;
-  private at(x: number, z: number): [number, number] { const m = this.data, s = this.px / (m.radius * 2 + 12); return [this.px / 2 + (x - m.center.x) * s, this.px / 2 + (z - m.center.z) * s]; }
-  private drawBase() {
-    const m = this.data, g = this.base.getContext('2d')!, k = this.px / (m.radius * 2 + 12);
-    this.base.width = this.base.height = this.map.width = this.map.height = this.px;
-    const disc = (x: number, z: number, r: number, c: string) => { g.fillStyle = c; g.beginPath(); g.arc(...this.at(x, z), r * k, 0, 7); g.fill(); };
-    const rect = (x0: number, z0: number, w: number, d: number, c: string) => { g.fillStyle = c; g.fillRect(...this.at(x0, z0), w * k, d * k); };
-    g.fillStyle = '#2a8ba5';
-    g.fillRect(0, 0, this.px, this.px);
-    disc(m.center.x, m.center.z, m.radius - 5, '#ecd9a0');
-    disc(m.center.x, m.center.z, m.radius - 9, '#79b04a');
-    for (const h of m.hills) disc(h.x, h.z, h.w, '#5f963c');
-    disc(m.pond.x, m.pond.z, m.pond.r, '#3f9c9a');
-    rect(m.field.x0, m.field.z0, m.field.x1 - m.field.x0, m.field.z1 - m.field.z0, '#c9c04a');
-    rect(m.pitch.x0, m.pitch.z0, m.pitch.x1 - m.pitch.x0, m.pitch.z1 - m.pitch.z0, '#a8d468');
-    for (const d of m.decks) rect(d.x0, d.z0, d.x1 - d.x0, d.z1 - d.z0, '#94703f');
-    g.lineCap = g.lineJoin = 'round';
-    for (const r of m.roads) { g.strokeStyle = r.paved ? '#d6cbb6' : '#d9bd8a'; g.lineWidth = r.width * k; g.beginPath(); r.points.forEach(([x, z], i) => g[i ? 'lineTo' : 'moveTo'](...this.at(x, z))); g.stroke(); }
-    disc(0, 0, m.plazaRadius, '#d9c5a0');
-    const block = (x: number, z: number, w: number, d: number, ry: number, c: string) => { if (Math.abs(Math.sin(ry)) > 0.5) [w, d] = [d, w]; rect(x - w / 2, z - d / 2, w, d, c); };
-    for (const h of m.houses) block(h.x, h.z, ...HOUSE_SIZE[h.kind ?? 'ba-gian'], h.ry, '#8a5a44');
-    block(m.dinh.x, m.dinh.z, 16, 9.4, 0, '#9a2f22');
-    for (const p of m.places) block(p.x, p.z, ROOM.w, ROOM.d, p.ry, p.signColor);
-    for (const s of m.market) block(s.x, s.z, 2.8, 2, 0, s.color);
-  }
-  /** Tên các nơi, chỉ hiện khi phóng to. */
-  private drawLabels(g: CanvasRenderingContext2D) {
-    g.lineJoin = 'round';
-    g.textAlign = 'center';
-    g.font = '700 28px "Be Vietnam Pro", "Segoe UI", sans-serif';
-    g.lineWidth = 7;
-    g.strokeStyle = '#2b1a10';
-    g.fillStyle = '#fff';
-    const label = (t: string, x: number, z: number) => { const [a, b] = this.at(x, z); g.strokeText(t, a, b); g.fillText(t, a, b); };
-    label('Đình', 0, -21); label('Sân đình', 0, -4); label('Ao', 20, 21); label('Ruộng', 36, -5); label('Sân bóng', 38, 22); label('Bến câu', 0, 74); label('Chợ', -40, 41); label('Nhà mình', -36, 11);
-    label('Phở', -25, 33); label('Tạp hoá', -13, 33); label('Net', 12, 33); label('Cà phê', 25, 33); label('Xe', -9.2, 48.5); label('Bánh mì', 5, 50.5);
-  }
-  private drawMap(p: Spot & { heading: number }, goals: Spot[], calls: Spot[], time: number) {
-    const g = this.map.getContext('2d')!;
-    g.drawImage(this.base, 0, 0);
-    if (this.big) this.drawLabels(g);
-    const r = this.big ? 11 : 24;
-    for (const q of goals) { const [x, y] = this.at(q.x, q.z); g.fillStyle = '#ff4d3d'; g.strokeStyle = '#fff'; g.lineWidth = r / 4; g.beginPath(); g.arc(x, y, r * (0.8 + Math.sin(time * 5) * 0.15), 0, 7); g.fill(); g.stroke(); }
-    const c = this.big ? 17 : 32;
-    for (const q of calls) {
-      const at = this.at(q.x, q.z), x = at[0], y = at[1] - (this.big ? 34 : 0);
-      g.fillStyle = '#ffd23f';
-      g.strokeStyle = '#4a0c0e';
-      g.lineWidth = c / 5;
-      g.beginPath(); g.arc(x, y, c, 0, 7); g.fill(); g.stroke();
-      g.fillStyle = '#4a0c0e';
-      g.fillRect(x - c * 0.16, y - c * 0.6, c * 0.32, c * 0.7);
-      g.fillRect(x - c * 0.16, y + c * 0.28, c * 0.32, c * 0.3);
-    }
-    const [x, y] = this.at(p.x, p.z);
-    g.save();
-    g.translate(x, y);
-    g.rotate(Math.PI - p.heading);
-    g.fillStyle = '#e8302a';
-    g.strokeStyle = '#fff';
-    g.lineWidth = r / 3;
-    g.beginPath(); g.moveTo(0, -r * 1.4); g.lineTo(r, r); g.lineTo(0, r * 0.5); g.lineTo(-r, r); g.closePath(); g.stroke(); g.fill();
-    g.restore();
-  }
-
   // ----- Bóng nói, trạng thái -----
   bubble(i: number, text: string | null, x = 0, y = 0) {
     const e = $(`bubble${i}`);
@@ -214,7 +140,7 @@ export class VillageUI {
     setTimeout(() => { e.hidden = true; }, 2200);
   }
 
-  frame(dt: number, time: number, s: PlayerState, p: Spot & { heading: number }, goals: Spot[], calls: Spot[], job: string | null) {
+  frame(dt: number, s: PlayerState, job: string | null) {
     const v = s.village, h = Math.floor(v.clock), clock = `Ngày ${v.days} · ${String(h).padStart(2, '0')}:${String(Math.floor((v.clock - h) * 6) * 10).padStart(2, '0')}`;
     if ($('clock').textContent !== clock) $('clock').textContent = clock;
     const chips = Object.keys(v.buffs).map((id) => `${BUFFS[id as BuffId].name} ${Math.ceil(v.buffs[id as BuffId]!)}s`);
@@ -225,7 +151,6 @@ export class VillageUI {
     $('status').hidden = !text;
     if ($('status').textContent !== text) $('status').textContent = text;
     this.updateArcade(dt, v.netBest);
-    this.drawMap(p, goals, calls, time);
   }
 }
 

@@ -43,7 +43,7 @@ function build(): Layout {
   big('chung-cu', 330, -115.5, 0, 26, 11, 33, { tint: '#bfd9d4' });
   rowN(430, -125);
   big('benh-vien', 430, -114.5, 0, 26, 12, 14);
-  big('thap-sen', 380, -75, 0, 26, 26, 95);
+  big('thap-sen', 380, -75, 0, 26, 26, 68);
   addPlatform({ x: 380, z: -63.5, w: 16.6, d: 16.6, ry: 0, y: bigHeight(380, -75) + 3.2 + 92 * 0.72 + 0.32, round: true });
   big('cong-an', 430, -86, Math.PI, 16, 10, 8);
   big('buu-dien', 430, -66.5, 0, 24, 11, 9);
@@ -93,7 +93,7 @@ function build(): Layout {
 
   // ===== RỪNG THÁP CỔ =====
   big('thap-cham-1', -245, -274, 0, 8.4, 8.4, 19); big('thap-cham-2', -227, -266, 0, 5.6, 5.6, 12); big('thap-cham-2', -263, -264, 0, 5.6, 5.6, 12); big('thap-cham-2', -236, -289, 0, 5.6, 5.6, 12);
-  for (const [x, z, ry] of [[-215, -280, 0.3], [-272, -282, 1.4], [-256, -292, 0], [-262, -248, 2], [-222, -248, 0.8]]) big('tuong-do', x, z, ry, 8, 1, 2.4);
+  for (const [x, z, ry] of [[-215, -280, 0.3], [-272, -282, 1.4], [-256, -292, 0], [-262, -248, 2], [-216, -252, 0.8]]) big('tuong-do', x, z, ry, 8, 1, 2.4);
   for (const z of [-256, -262.5]) for (const s of [-1, 1]) put('tuong-da', -245 + s * 4.2, z, s * -HALF_PI, { round: 1.3 });
   put('cua-hang', -307, -300, 0.7, { s: 1.3 }); taken.add(-307, -300, 6);
 
@@ -228,6 +228,7 @@ export function addWorldCollision(c: Collision) {
     if (i.box) c.addBox(i.x, i.z, i.box[0], i.box[1], i.ry, i.y + i.box[2]);
     if (i.round) c.addCircle(i.x, i.z, i.round * (i.m.startsWith('nui') ? 1 : i.s), i.y + (i.plant ? 6 : i.m === 'hai-dang' ? 24 : i.m.startsWith('nui') ? 36 * i.s : 8));
   }
+  c.addCircle(380, -75, 5.5, 97);
   // Vách gara ba mặt.
   const g = layout().items.find((i) => i.m === 'gara')!;
   c.addBox(g.x, g.z - 2.5, 12, 0.4, 0, g.y + 5);

@@ -1,7 +1,7 @@
 # Làng Mùa Hội
 
 Game 3D thế giới mở về một ngôi làng Việt Nam, sự kiện thay đổi theo lịch lễ hội thật.
-Hiện tại: **bản 0.6.0, làng vẽ lại bằng Blender**: toàn bộ nhà cửa, cây cối, đồ vật, con vật và nhân vật được dựng lại, có cỏ lay theo gió, mặt nước, núi đá vôi và mây trôi. Trong làng có thể thả cá chép tiễn ông Táo ở ao, đánh trống cho lân múa ở sân đình, làm nhiệm vụ cho dân làng để có xu, chọn cách trả lời và chịu hậu quả, rồi tiêu xu ở phố làng. Nhiệm vụ Tết (xin nguyên liệu, gói bánh chưng, canh lửa, đón giao thừa) vẫn còn nguyên.
+Hiện tại: **bản 0.7.0, thế giới mở**. Đảo làng cũ giờ nằm giữa một thế giới rộng 1,28 km với 10 vùng: Phố Thị, Phố Cổ Đèn Lồng, Bản Mây, Đồi Chè, Sân Bay, Rừng Tháp Cổ, Miền Tây, Bãi Biển, Vịnh Đảo Đá. Lái được 18 loại xe, thuyền, máy bay; có giao thông, người đi đường, bản đồ lớn, chỉ đường và xe buýt đi nhanh. Toàn bộ nhiệm vụ trong làng và nhiệm vụ Tết vẫn còn nguyên.
 
 ## Chạy game
 
@@ -20,9 +20,10 @@ Dùng VS Code thì mở folder này rồi gõ `npm ci`, sau đó `npm run dev`. 
 | Space | Nhảy |
 | E | Nói chuyện, tương tác |
 | Kéo chuột, lăn chuột | Xoay, phóng to thu nhỏ |
-| F | Lên, xuống xe đạp hoặc xe máy (mua ở tiệm chú Ba) |
+| F | Lên, xuống xe, thuyền, máy bay gần nhất; không có xe nào gần thì lấy xe đã mua ở tiệm chú Ba |
+| Khi lái | W ga, S lùi, A D lái, Space phanh tay, H còi. Máy bay: Space ngóc mũi, Shift chúi. Trực thăng: Space lên, Shift xuống |
 | B | Sổ tay làng: việc đang làm, 14 dấu, người quen |
-| N | Phóng to, thu nhỏ bản đồ |
+| N | Bản đồ thế giới: bấm để ghim điểm đến, lăn chuột để phóng |
 | Esc | Đóng bảng đang mở |
 | F3 | Bảng kiểm tra và khung va chạm |
 | M | Tắt, bật tiếng |
@@ -36,6 +37,11 @@ Dùng VS Code thì mở folder này rồi gõ `npm ci`, sau đó `npm run dev`. 
 |---|---|
 | `ke-hoach/` | Kế hoạch: ý tưởng, lộ trình, map thử, lịch lễ hội, kỹ thuật |
 | `src/data/map-thu-nghiem.ts` | **Bố cục map**: sửa vị trí nhà, cây, ao, đồi ở đây |
+| `src/data/the-gioi.ts` | **Thế giới mở**: đất liền, núi, sông, đường sá, các vùng, nơi đáng ghé |
+| `src/data/xe.ts` | **Xe cộ**: tốc độ, độ bốc, chỗ đậu, loại xe chạy ngoài đường |
+| `src/data/nguoi-di.ts` | Trang phục và câu nói của người đi đường theo vùng |
+| `src/shared/xay-dung.ts` | Xếp nhà cửa, cây cối ngoài đảo làng |
+| `src/the-gioi/` | Lái xe, chỉ đường, đi xe buýt, đời sống ngoài đảo |
 | `src/data/lang.ts` | **Phố làng**: món bán, giá, việc làm, dân cư, giờ giấc, câu nói, mạng đường đi |
 | `src/data/viec.ts` | **Nhiệm vụ và trò chuyện**: lời thoại, lựa chọn, tiền công, tình cảm. Thêm việc mới ở đây |
 | `src/data/hoi.ts` | **Hội làng**: bài trống múa lân, trò bắt cá chép, tiền thưởng. Thêm bài trống mới ở đây |
@@ -58,5 +64,7 @@ Mô hình dựng bằng script Blender ở repo [BlenderAI](https://github.com/B
 
 1. Kéo script vừa sửa (ví dụ `nha_cua.py`) thả vào `chay-script.bat` của BlenderAI.
 2. Trong folder BlenderAI chạy `python script-blender/lang-mua-hoi/dong_goi.py ../game-mua-le-hoi/src/assets/lang-mua-hoi.bin` (cần Python và `pip install numpy`).
+
+`node dong-goi-web.mjs <file.html>` gom cả game vào một file HTML chạy được không cần cài gì (chạy `npm run build` trước).
 
 Máy yếu thì game tự giảm cỏ, độ nét rồi tắt bóng đổ. Bấm F3 để xem FPS.

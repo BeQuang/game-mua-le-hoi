@@ -10,6 +10,7 @@ import { buildRoads } from './DuongLon';
 import { detailTexture, waterMaterial } from './MatDat';
 import { GRASS, TREE } from './ThienNhien';
 
+const M2 = new T.Matrix4();
 const CHUNK = 80, SPAN = CHUNK / CELL;
 const hex = (h: string) => new T.Color(h);
 const C = {
@@ -136,6 +137,10 @@ export class DaiLuc {
   private flag!: T.Mesh;
   private beam!: T.Mesh;
   private tufts: Tufts[];
+  /** Vệt sáng dưới chân đèn đường và trước đầu xe lúc trời tối. */
+  private pools!: T.InstancedMesh;
+  private lamps: T.Matrix4[] = [];
+  lights: { x: number; y: number; z: number; ry: number }[] = [];
   private frustum = new T.Frustum();
   private matrix = new T.Matrix4();
   private ball = new T.Sphere();
@@ -168,6 +173,7 @@ export class DaiLuc {
     this.sea = waterMaterial('#6fded0', '#1f86b0', 1);
     this.group.add(this.water());
     this.moving();
+    this.lampLight();
     this.tufts = [new Tufts('co-1', 1.5, 34, 'co'), new Tufts('co-3', 2.1, 40, 'co'), new Tufts('hoa-2', 4.7, 34, 'co'), new Tufts('lua-khom', 0.95, 27, 'lua')];
     for (const t of this.tufts) this.group.add(t.mesh);
   }
@@ -255,6 +261,32 @@ export class DaiLuc {
     this.group.add(this.beam);
   }
 
+  private lampLight() {
+    const c = document.createElement('canvas'), g = c.getContext('2d')!;
+    c.width = c.height = 128;
+    const q = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    q.addColorStop(0, 'rgba(255,190,105,.95)'); q.addColorStop(0.35, 'rgba(255,160,70,.5)'); q.addColorStop(1, 'rgba(255,170,80,0)');
+    g.fillStyle = q; g.fillRect(0, 0, 128, 128);
+    const glow = new T.CanvasTexture(c);
+    glow.colorSpace = T.SRGBColorSpace;
+    const m = new T.MeshBasicMaterial({ map: glow, transparent: true, blending: T.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 });
+    this.pools = new T.InstancedMesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), m, 360);
+    this.pools.frustumCulled = false;
+    for (const i of layout().items) if (i.m === 'den-pho' || i.m === 'den-duong') { const o = i.m === 'den-pho' ? 2.4 : 0, r = o ? 17 : 11; this.lamps.push(new T.Matrix4().makeScale(r, 1, r).setPosition(i.x + Math.sin(i.ry) * o, i.y + 0.16, i.z + Math.cos(i.ry) * o)); }
+    this.group.add(this.pools);
+  }
+  private shine(eye: T.Vector3) {
+    const dark = night.value, p = this.pools;
+    p.visible = dark > 0.02;
+    if (!p.visible) return;
+    (p.material as T.MeshBasicMaterial).opacity = dark * 0.85;
+    let n = 0;
+    for (const m of this.lamps) { const e = m.elements; if (n < 300 && Math.hypot(e[12] - eye.x, e[14] - eye.z) < 260) p.setMatrixAt(n++, m); }
+    for (const l of this.lights) { if (n >= 360) break; p.setMatrixAt(n++, this.matrix.makeRotationY(l.ry).multiply(M2.makeScale(6, 1, 13)).setPosition(l.x + Math.sin(l.ry) * 7.5, l.y + 0.14, l.z + Math.cos(l.ry) * 7.5)); }
+    p.count = n;
+    p.instanceMatrix.needsUpdate = true;
+  }
+
   /** Một bản riêng lẻ của mô hình, dùng chung vật liệu với nhà cửa. */
   solo(name: string, tint = '#ffffff') { return soloMesh(name, tint); }
   /** Chỗ cabin cáp treo thứ k, để người chơi bước lên. */
@@ -288,6 +320,7 @@ export class DaiLuc {
     this.beam.visible = dark > 0.5;
     this.beam.rotation.y = time * 0.7;
     for (const t of this.tufts) t.update(at, this.reach);
+    this.shine(camera.position);
   }
 }
 

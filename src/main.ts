@@ -16,6 +16,7 @@ import { darkness } from './shared/lang';
 import { daysBetween } from './systems/calendar';
 import { load, save } from './systems/save';
 import { UI } from './ui';
+import { TheGioi } from './the-gioi/TheGioi';
 import { Village, type Thing } from './village/Village';
 import { Effects } from './world/Effects';
 import { Sky } from './world/Sky';
@@ -67,12 +68,15 @@ for (const m of Object.values(carried)) { m.position.set(0, 1, 0.48); player.roo
 
 const village = new Village({ world, state, player, ui, sound, camera: view.camera, send: (c) => send(c), refresh: () => changed() });
 const festival = new Festival({ world, state, player, ui, panel: village.ui, sound, view, effects, send: (c) => send(c) });
+const wide = new TheGioi({ world, player, ui, sound, view, input });
+village.outside = () => wide.bubble();
+wide.fade = (text, half) => village.ui.fade(text, half);
 /** Có bảng nào đang mở, của mùa Tết, của phố làng hoặc của hội làng. */
-const busy = () => ui.busy || village.busy || festival.busy;
+const busy = () => ui.busy || village.busy || festival.busy || wide.busy;
 
 const debugLines = world.debugLines();
 debugLines.visible = false;
-scene.add(sky.group, world.group, decor.group, effects.group, village.group, festival.group, player.root, chicken, arrow, debugLines, ...villagers.map((v) => v.person), ...kids, ...markers);
+scene.add(sky.group, world.group, decor.group, effects.group, village.group, festival.group, wide.group, player.root, chicken, arrow, debugLines, ...villagers.map((v) => v.person), ...kids, ...markers);
 
 // ----- Trạng thái chơi -----
 /** Số giây đã trôi của cảnh đếm ngược và pháo hoa; null là không có cảnh nào. */
@@ -197,7 +201,7 @@ function playMidnight(dt: number) {
 // ----- Tương tác -----
 const near = (s: Spot) => Math.hypot(player.pos.x - s.x, player.pos.z - s.z);
 function things(): Thing[] {
-  const list: Thing[] = [...village.things(), ...festival.things()];
+  const list: Thing[] = [...village.things(), ...festival.things(), ...wide.things()];
   list.push(...villagers.map((v) => ({ x: v.x, z: v.z, reach: 2.6, label: v.id === 'ban' ? 'Xem sạp vải của chị Ban' : `Nói chuyện với ${v.name}`, act: () => talkTo(v) })));
   const t = MAP.tet;
   if (state.step === 'goi-banh') list.push({ ...t.table, reach: 2.8, label: 'Gói bánh', act: openWrap });
@@ -257,16 +261,17 @@ function update(dt: number) {
   Person.eye.copy(view.camera.position);
   if (input.hit('KeyE')) interact();
   if (input.hit('KeyM')) toggleSound();
-  if (input.hit('KeyF') && !busy() && midnight === null) village.toggleBike();
+  if (input.hit('KeyF') && !busy() && midnight === null && !wide.toggle()) village.toggleBike();
   if (input.hit('KeyB') && !ui.busy && !festival.busy && midnight === null) village.toggleBook();
-  if (input.hit('KeyN')) village.ui.zoomMap();
-  if (input.hit('Escape')) { ui.escape(); village.ui.escape(); festival.escape(); }
-  if (input.hit('KeyR') && !busy() && midnight === null) player.reset();
+  if (input.hit('KeyN') && !ui.busy && !village.busy && !festival.busy) wide.ban.toggle();
+  if (input.hit('Escape')) { ui.escape(); village.ui.escape(); festival.escape(); wide.escape(); }
+  if (input.hit('KeyR') && !busy() && midnight === null) { if (wide.driving) wide.leave(); player.reset(); }
   if (input.hit('F3')) { showDebug = !showDebug; debugLines.visible = showDebug; ui.debug(showDebug ? '' : null); }
   for (let n = 1; n <= 7; n++) if (input.hit(`Digit${n}`)) ui.digit(n);
   playMidnight(dt);
 
   const locked = busy() || midnight !== null;
+  wide.update(dt, time, locked, view.camera);
   player.update(dt, input, view.yaw, locked);
   if (!busy() && tick(state, dt)) { changed(); sound.win(); ui.toast('Bánh chín rồi! Báo trưởng làng đón giao thừa.'); }
   world.update(dt, time, sky.night, player.pos, view.camera, sky.light, sky.horizon);
@@ -322,9 +327,12 @@ function update(dt: number) {
   carried.nuoc.visible = carry === 'nuoc';
 
   const thing = locked ? undefined : nearest();
-  ui.hint(village.hint() ?? (thing ? `E · ${thing.label}` : null));
+  const lift = locked ? null : wide.hint();
+  ui.hint(village.hint() ?? (thing && !(thing.chat && lift) ? `E · ${thing.label}` : lift));
   ui.frame(dt, state);
-  village.ui.frame(dt, time, state, { x: player.pos.x, z: player.pos.z, heading: player.body.heading }, goals, [...village.callers(), ...festival.callers()], festival.hud() ?? village.quests.hud());
+  village.ui.frame(dt, state, festival.hud() ?? village.quests.hud());
+  const calls = [...village.callers(), ...festival.callers()];
+  wide.ban.update({ x: player.pos.x, z: player.pos.z, heading: player.body.heading, yaw: view.yaw, speed: wide.driving ? Math.abs(wide.driving.body.v) : 0, route: wide.route?.line ?? null, pin: wide.pin, time, marks: [...wide.marks(), ...calls.map((c) => ({ x: c.x, z: c.z, kind: 'viec' as const })), ...goals.map((g) => ({ x: g.x, z: g.z, kind: 'dich' as const }))] });
   if (showDebug) {
     const p = player.pos, i = renderer.info.render;
     ui.debug(`FPS        ${fps.toFixed(0)}\nVị trí     ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}\nTốc độ     ${player.body.speed.toFixed(1)} m/s\nLần vẽ     ${i.calls}\nTam giác   ${i.triangles.toLocaleString('vi-VN')}`);
@@ -368,4 +376,4 @@ renderer.setAnimationLoop((now) => {
 });
 
 // Chỉ có khi phát triển: gõ `game` trong Console để thử nhanh.
-if (import.meta.env.DEV) Object.assign(window, { game: { village, festival, sky, ui, player, view, world, state, send, chicken, update, things, targets, stop: () => renderer.setAnimationLoop(null), draw: () => renderer.render(scene, view.camera), info: renderer.info } });
+if (import.meta.env.DEV) Object.assign(window, { game: { wide, input, village, festival, sky, ui, player, view, world, state, send, chicken, update, things, targets, stop: () => renderer.setAnimationLoop(null), draw: () => renderer.render(scene, view.camera), info: renderer.info } });

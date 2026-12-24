@@ -51,10 +51,12 @@ export class Village {
   private nextTalk = 2;
   private honkWait = 0;
   private chirp = 4;
+  /** Câu nói của người đi đường ngoài đảo, nếu có. */
+  outside: () => { text: string; at: T.Vector3 } | null = () => null;
 
   constructor(private d: Deps) {
     const { world, state, player } = d, map = world.map, y = map.groundY;
-    this.ui = new VillageUI(map, { book: () => { if (!d.ui.busy) this.openBook(); } });
+    this.ui = new VillageUI({ book: () => { if (!d.ui.busy) this.openBook(); } });
     this.town = new PhoLang(map);
     this.residents = RESIDENTS.map((r) => new Resident(r, world, state.village.clock));
     this.keepers = KEEPERS.map((k) => {
@@ -335,7 +337,8 @@ export class Village {
     }
     this.talks = this.talks.filter((t) => (t.left -= dt) > 0 && t.who.visible);
     for (let i = 0; i < 2; i++) {
-      const t = this.talks[i];
+      const t = this.talks[i], far = i === 0 && !t ? this.outside() : null;
+      if (far && !locked) { const q = far.at.clone().project(this.d.camera); if (q.z < 1 && Math.abs(q.x) < 0.95 && Math.abs(q.y) < 0.9) { this.ui.bubble(0, far.text, T.MathUtils.clamp(((q.x + 1) / 2) * innerWidth, 130, innerWidth - 130), ((1 - q.y) / 2) * innerHeight); continue; } }
       if (!t || locked) { this.ui.bubble(i, null); continue; }
       const q = t.who.position.clone();
       q.y += 2.2 * t.who.scale.y;

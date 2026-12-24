@@ -3,7 +3,7 @@ import { Builder } from '../core/Builder';
 
 const DAY = { sky: '#c8e8f2', zenith: '#4aa3dc', cloud: '#ffffff', water: '#ffffff', sun: '#ffefd0', power: 3.1, top: '#cfe8ff', ground: '#a79f78', fill: 1.4 };
 const DUSK = { sky: '#ffb98a', zenith: '#6f7fc4', cloud: '#ffc4a4', water: '#f2b9a0', sun: '#ffb070', power: 1.9, top: '#ffd9c0', ground: '#7d6a55', fill: 1.15 };
-const NIGHT = { sky: '#1b2550', zenith: '#080d26', cloud: '#2c3a6e', water: '#2d3f78', sun: '#93a9ff', power: 0.65, top: '#5c6fc0', ground: '#2a2c48', fill: 1.05 };
+const NIGHT = { sky: '#1b2550', zenith: '#080d26', cloud: '#2c3a6e', water: '#2d3f78', sun: '#93a9ff', power: 0.8, top: '#7488d8', ground: '#3a3c5c', fill: 2.1 };
 
 /** Bầu trời đổi dần từ ngày (0) qua chiều (0,5) sang đêm (1), theo tiến độ mùa hội. */
 export class Sky {
