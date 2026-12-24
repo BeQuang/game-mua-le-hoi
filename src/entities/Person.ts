@@ -85,6 +85,9 @@ export class Person extends T.Group {
   /** Đồng hồ chung cho hơi thở, chớp mắt và chuyển động mềm; vòng lặp chính gọi `Person.tick`. */
   private static time = 0;
   static tick(dt: number) { Person.time += dt; }
+  /** Chỗ máy quay: người ở xa thì thôi vẽ, hơi xa thì thôi đổ bóng, vì mỗi người có hơn mười nghìn tam giác. */
+  static readonly eye = new T.Vector3();
+  static reach = 75;
 
   private mesh: T.SkinnedMesh;
   private bone = {} as Record<Joint, T.Bone>;
@@ -132,7 +135,10 @@ export class Person extends T.Group {
     this.bone.goc.position.lerp(this.drop, 1 - Math.exp(-16 * dt));
   }
   override updateMatrixWorld(force?: boolean) {
-    if (this.visible) this.ease();
+    const e = this.matrixWorld.elements, d = Math.hypot(e[12] - Person.eye.x, e[13] - Person.eye.y, e[14] - Person.eye.z);
+    this.mesh.visible = d < Person.reach;
+    this.mesh.castShadow = d < 26;
+    if (this.visible && this.mesh.visible) this.ease();
     super.updateMatrixWorld(force);
   }
 

@@ -31,7 +31,7 @@ function plantMaterial(bend: number) {
   m.customProgramCacheKey = () => `cay${bend}`;
   return m;
 }
-const TREE = plantMaterial(0.011), GRASS = plantMaterial(0.16);
+export const TREE = plantMaterial(0.011), GRASS = plantMaterial(0.16);
 
 export interface Planted { x: number; y: number; z: number; ry: number; s: number }
 
@@ -57,7 +57,7 @@ const toSegment = (x: number, z: number, [ax, az]: number[], [bx, bz]: number[])
   return Math.hypot(x - ax - dx * t, z - az - dz * t);
 };
 
-/** Cây, hoa, cỏ, sen, đàn bướm và dãy núi đá vôi ngoài khơi. */
+/** Cây, hoa, cỏ, sen và đàn bướm. */
 export class ThienNhien {
   readonly group = new T.Group();
   /** Cỏ và hoa nhỏ, bớt đi khi máy yếu. */
@@ -116,19 +116,7 @@ export class ThienNhien {
     const p = map.pond, ring = (n: number, r0: number, r1: number, k: number): Planted[] => Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.283 + k + rnd() * 0.5, r = p.r * (r0 + rnd() * (r1 - r0)); return { x: p.x + Math.cos(a) * r, y: 0.215, z: p.z + Math.sin(a) * r, ry: rnd() * 6, s: 0.75 + rnd() * 0.5 }; });
     g.add(plant('la-sen', ring(9, 0.78, 0.92, 0), { grass: true, vary: 0.08 }), plant('hoa-sen', ring(11, 0.74, 0.92, 0.3), { vary: 0.03 }));
 
-    this.mountains(rnd);
     this.flutter(rnd, free);
-  }
-
-  private mountains(rnd: () => number) {
-    const c = this.map.center, spots: Record<string, Planted[]> = { 'nui-1': [], 'nui-2': [], 'nui-3': [] };
-    // Dồn về phía bắc, sau lưng đình, và thưa dần ra hai bên; phía nam để trống biển.
-    [-0.12, 0.2, 0.5, 0.85, 1.25, 1.75, -0.45, -0.8, -1.2, -1.7, 2.5, -2.4].forEach((a, i) => {
-      const r = 118 + (i % 3) * 20 + rnd() * 10;
-      spots[`nui-${(i % 3) + 1}`].push({ x: c.x + Math.sin(a) * r, y: this.map.seaY - 1, z: c.z - Math.cos(a) * r, ry: rnd() * 6, s: 0.72 + rnd() * 0.5 });
-    });
-    const far = new T.MeshLambertMaterial({ vertexColors: true });
-    for (const [name, list] of Object.entries(spots)) { const m = plant(name, list, { vary: 0.03 }); m.material = far; m.receiveShadow = false; this.group.add(m); }
   }
 
   private flutter(rnd: () => number, free: (x: number, z: number, r: number) => boolean) {

@@ -5,6 +5,7 @@ import type { MapData } from '../data/map-thu-nghiem';
 import type { Collision } from '../shared/Collision';
 import { buildCollision, placeAt } from '../shared/layout';
 import { floorHeight, groundHeight } from '../shared/terrain';
+import { DaiLuc } from './DaiLuc';
 import { groundMaterial, pavingTexture, plazaTexture, waterMaterial } from './MatDat';
 import { house } from './props';
 import { ThienNhien } from './ThienNhien';
@@ -14,19 +15,20 @@ export class World {
   readonly group = new T.Group();
   readonly collision: Collision;
   readonly nature: ThienNhien;
+  readonly land: DaiLuc;
   private waters: T.ShaderMaterial[] = [];
 
   constructor(readonly map: MapData) {
     this.collision = buildCollision(map);
     this.group.add(this.terrain());
-    const R = map.radius, rings = [-13, -10, -8, -6.5, -5, -4, -3, -2, -1, 0, 1.5, 3, 5, 8, 14, 24, 45, 90, 230].map((d) => R + d);
     this.group.add(
-      this.water(rings, 120, map.center.x, map.seaY, map.center.z, waterMaterial('#6fded0', '#1f86b0', 1)),
       this.water([0.01, 2, 3.5, 4.5, 5.5, 6.5, 7.2, 8, 8.8, 9.5], 48, map.pond.x, 0.18, map.pond.z, waterMaterial('#7ac0a4', '#2f8f8c', 0.25)),
     );
     this.buildings();
     this.nature = new ThienNhien(map, this.collision);
     this.group.add(this.nature.group);
+    this.land = new DaiLuc(map, this.collision);
+    this.group.add(this.land.group);
   }
 
   height(x: number, z: number) { return groundHeight(this.map, x, z); }
@@ -67,9 +69,10 @@ export class World {
   }
 
   /** light: màu ánh sáng chung lên mặt nước; sky: màu trời phản chiếu. */
-  update(time: number, night: number, at: T.Vector3, eye: T.Vector3, light: T.Color, sky: T.Color) {
+  update(dt: number, time: number, night: number, at: T.Vector3, camera: T.PerspectiveCamera, light: T.Color, sky: T.Color) {
     for (const m of this.waters) { m.uniforms.uTime.value = time; m.uniforms.uLight.value.copy(light); m.uniforms.uSky.value.copy(sky); }
-    this.nature.update(time, night, at, eye.distanceTo(at));
+    this.nature.update(time, night, at, camera.position.distanceTo(at));
+    this.land.update(dt, time, night, at, camera, light, sky);
   }
 
   /** Mặt nước nhiều vòng: gần bờ chia dày để bọt sóng ôm đúng mép nước. */

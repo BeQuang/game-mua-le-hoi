@@ -1,0 +1,335 @@
+import * as T from 'three';
+import { model } from '../core/models';
+import { CELL, FLATS, HALF, LAKES, RUNWAY, SEA, regionAt } from '../data/the-gioi';
+import type { MapData } from '../data/map-thu-nghiem';
+import type { Collision } from '../shared/Collision';
+import { bigHeight, field, inVillage, N, noise, roadGap, smooth } from '../shared/dia-hinh';
+import { groundHeight } from '../shared/terrain';
+import { addWorldCollision, layout, paddy, type Item } from '../shared/xay-dung';
+import { buildRoads } from './DuongLon';
+import { detailTexture, waterMaterial } from './MatDat';
+import { GRASS, TREE } from './ThienNhien';
+
+const CHUNK = 80, SPAN = CHUNK / CELL;
+const hex = (h: string) => new T.Color(h);
+const C = {
+  lush: hex('#5d9c38'), light: hex('#8fc24c'), dry: hex('#b3b657'), sand: hex('#f0dca6'), wet: hex('#b99d6a'), rock: hex('#8d8a7c'), high: hex('#a7b77c'), jungle: hex('#3f7d33'),
+  town: hex('#c4bba9'), old: hex('#cdb88f'), mud: hex('#86754a'), rice: [hex('#6f8f4a'), hex('#7fbf3f'), hex('#b7c24a'), hex('#e0b23f')], tea: hex('#4f8f3a'), field: hex('#93b765'),
+};
+const paved = (x: number, z: number) => {
+  const a = FLATS[0], b = FLATS[2];
+  if (x > a.x0 + 14 && x < a.x1 - 12 && z > a.z0 + 12 && z < a.z1 - 14 && !(Math.abs(x - 330) < 18 && Math.abs(z + 75) < 18)) return 1;
+  return x > b.x0 + 12 && x < b.x1 - 10 && z > b.z0 + 10 && z < b.z1 - 8 ? 2 : 0;
+};
+
+/** Màu mặt đất theo vùng, độ cao, độ dốc và ruộng lúa. */
+function groundTone(x: number, z: number, y: number, slope: number, out: T.Color) {
+  const a = noise(x * 0.05, z * 0.05), b = noise(x * 0.17 + 9, z * 0.17), town = paved(x, z);
+  if (town && y > 0.6) return out.copy(town === 1 ? C.town : C.old).multiplyScalar(0.94 + b * 0.1);
+  const crop = paddy(x, z), region = regionAt(x, z)?.id;
+  if (crop >= 0) return out.copy(C.rice[crop]).lerp(C.mud, 0.22 + b * 0.12);
+  out.copy(C.lush).lerp(C.light, Math.min(1, a * 0.75 + b * 0.45));
+  if (region === 'rung-thap') out.lerp(C.jungle, 0.55); else if (region === 'doi-che') out.lerp(C.tea, 0.35); else if (region === 'san-bay') out.lerp(C.field, 0.5);
+  out.lerp(C.dry, Math.max(0, b - 0.6) * 1.3);
+  out.lerp(C.high, smooth(y, 28, 70) * 0.7);
+  out.lerp(C.rock, smooth(slope, 0.75, 1.3));
+  const beach = region === 'bien' ? 1.6 : 0.62;
+  out.lerp(C.sand, 1 - smooth(y + (b - 0.5) * 0.5, beach * 0.55, beach));
+  return out.lerp(C.wet, 1 - smooth(y, -1.4, -0.35));
+}
+
+/** Vật liệu nhà cửa: `iTint` tô tường và sơn, `aGlow` là cửa sổ, bóng đèn sáng về đêm. */
+export const night = { value: 0 };
+export function townMaterial() {
+  const m = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uNight = night;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aMark; attribute vec3 iTint; varying float vGlow;')
+      .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= mix(vec3(1.0), iTint, aMark.x); vGlow = aMark.y;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight; varying float vGlow;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vGlow * uNight * mix(diffuseColor.rgb, vec3(1.0, 0.72, 0.36), 0.6) * 1.25;');
+  };
+  m.customProgramCacheKey = () => 'pho';
+  return m;
+}
+const TOWN = townMaterial();
+/** Hình của một mô hình, đánh dấu chỗ nhuộm màu (x) và chỗ phát sáng (y). */
+const shapes = new Map<string, T.BufferGeometry>();
+export function markedGeometry(name: string): T.BufferGeometry {
+  const old = shapes.get(name);
+  if (old) return old;
+  const parts = model(name), nv = parts.reduce((s, p) => s + p.position.length / 3, 0), ni = parts.reduce((s, p) => s + p.index.length, 0);
+  const p = new Float32Array(nv * 3), n = new Float32Array(nv * 3), c = new Float32Array(nv * 3), k = new Float32Array(nv * 2), idx = new Uint32Array(ni);
+  let v = 0, i = 0;
+  for (const q of parts) {
+    p.set(q.position, v * 3); n.set(q.normal, v * 3); c.set(q.color, v * 3);
+    const count = q.position.length / 3, tint = +['tuong', 'mau'].includes(q.slot), glow = +['den', 'sang'].includes(q.slot);
+    for (let j = 0; j < count; j++) { k[(v + j) * 2] = tint; k[(v + j) * 2 + 1] = glow; }
+    for (const j of q.index) idx[i++] = j + v;
+    v += count;
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(n, 3));
+  g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('aMark', new T.BufferAttribute(k, 2));
+  g.setIndex(new T.BufferAttribute(idx, 1));
+  g.computeBoundingSphere();
+  shapes.set(name, g);
+  return g;
+}
+
+/** Một loại vật được vẽ nhiều bản; mỗi khung hình chỉ gửi những bản đang thấy. */
+class Kind {
+  readonly mesh: T.InstancedMesh;
+  private all: { m: T.Matrix4; at: T.Vector3; r: number; far: number; tint: T.Color }[];
+  private shown = '';
+  constructor(name: string, items: Item[], private plant: boolean) {
+    const base = markedGeometry(name), g = new T.BufferGeometry();
+    for (const [k, a] of Object.entries(base.attributes)) g.setAttribute(k, a);
+    g.setIndex(base.index);
+    const ball = base.boundingSphere!, q = new T.Quaternion(), tilt = new T.Quaternion(), up = new T.Vector3(0, 1, 0), nor = new T.Vector3();
+    this.all = items.map((i, k) => {
+      q.setFromAxisAngle(up, i.ry);
+      if (i.lean) { const e = 1.5; nor.set(bigHeight(i.x - e, i.z) - bigHeight(i.x + e, i.z), 2 * e, bigHeight(i.x, i.z - e) - bigHeight(i.x, i.z + e)).normalize(); q.premultiply(tilt.setFromUnitVectors(up, nor)); }
+      const m = new T.Matrix4().compose(new T.Vector3(i.x, i.y, i.z), q, new T.Vector3(i.s, i.s, i.s)), r = ball.radius * i.s;
+      const tint = i.tint ? new T.Color(i.tint) : this.plant ? new T.Color(1 + Math.sin(k * 12.9) * 0.1, 1 + Math.sin(k * 7.3) * 0.07, 1 + Math.cos(k * 5.1) * 0.1) : new T.Color(1, 1, 1);
+      return { m, at: ball.center.clone().applyMatrix4(m), r, far: i.small ? 75 : Math.min(560, 70 + r * (plant ? 52 : 46)), tint };
+    });
+    this.mesh = new T.InstancedMesh(g, plant ? TREE : TOWN, items.length);
+    if (plant) this.mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(items.length * 3), 3);
+    else g.setAttribute('iTint', new T.InstancedBufferAttribute(new Float32Array(items.length * 3), 3));
+    this.mesh.frustumCulled = false;
+    this.mesh.castShadow = this.mesh.receiveShadow = true;
+    this.mesh.count = 0;
+  }
+  update(eye: T.Vector3, view: T.Frustum, scale: number, ball: T.Sphere) {
+    const keep: number[] = [];
+    for (let i = 0; i < this.all.length; i++) {
+      const a = this.all[i], d = a.at.distanceTo(eye) - a.r;
+      if (d > a.far * scale || (d > 48 && !view.intersectsSphere(ball.set(a.at, a.r)))) continue;
+      keep.push(i);
+    }
+    const key = keep.join();
+    if (key === this.shown) return;
+    this.shown = key;
+    const tint = (this.plant ? this.mesh.instanceColor! : this.mesh.geometry.getAttribute('iTint')) as T.BufferAttribute;
+    keep.forEach((i, k) => { this.mesh.setMatrixAt(k, this.all[i].m); tint.setXYZ(k, this.all[i].tint.r, this.all[i].tint.g, this.all[i].tint.b); });
+    this.mesh.count = keep.length;
+    this.mesh.visible = keep.length > 0;
+    for (const a of [this.mesh.instanceMatrix, tint] as T.BufferAttribute[]) { a.clearUpdateRanges(); a.addUpdateRange(0, keep.length * a.itemSize); a.needsUpdate = true; }
+  }
+}
+
+interface Chunk { x: number; z: number; near?: T.Mesh; far: T.Mesh }
+
+/** Thế giới quanh đảo làng: đất, nước, đường sá, nhà cửa, cây cối. Chỉ vẽ phần quanh máy quay. */
+export class DaiLuc {
+  readonly group = new T.Group();
+  /** Máy yếu thì thu ngắn tầm nhìn đồ vật. */
+  reach = 1;
+  private chunks: Chunk[] = [];
+  private kinds: Kind[] = [];
+  private soil: T.MeshLambertMaterial;
+  private sea: T.ShaderMaterial;
+  private spin: { mesh: T.Object3D; axis: 'x' | 'y' | 'z'; speed: number }[] = [];
+  private cabins: T.Object3D[] = [];
+  private cable!: T.CatmullRomCurve3;
+  private flag!: T.Mesh;
+  private beam!: T.Mesh;
+  private tufts: Tufts[];
+  private frustum = new T.Frustum();
+  private matrix = new T.Matrix4();
+  private ball = new T.Sphere();
+
+  constructor(private map: MapData, collision: Collision) {
+    field();
+    addWorldCollision(collision);
+    this.soil = new T.MeshLambertMaterial({ vertexColors: true });
+    const detail = { value: detailTexture() };
+    this.soil.onBeforeCompile = (s) => {
+      s.uniforms.uDetail = detail;
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSpot;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSpot = position.xz;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uDetail; varying vec2 vSpot;').replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 grain = texture2D(uDetail, vSpot / 2.6).rg, broad = texture2D(uDetail, vSpot / 17.0).rg;
+        float green = smoothstep(0.0, 0.09, diffuseColor.g - diffuseColor.r), away = length(vViewPosition), near = 1.0 - smoothstep(14.0, 60.0, away);
+        diffuseColor.rgb *= 1.0 + (mix(grain.g, grain.r, green) - 0.47) * mix(0.5, 1.5, green) * near + (broad.r - 0.5) * 0.5 * green * (1.0 - smoothstep(60.0, 240.0, away));`);
+    };
+    for (let z = -HALF; z < HALF; z += CHUNK) for (let x = -HALF; x < HALF; x += CHUNK) {
+      let top = -9;
+      for (let j = 0; j <= SPAN; j += 4) for (let i = 0; i <= SPAN; i += 4) top = Math.max(top, bigHeight(Math.min(x + i * CELL, HALF - 0.1), Math.min(z + j * CELL, HALF - 0.1)));
+      if (top < -5.5) continue;
+      const far = this.patch(x, z, 4);
+      this.chunks.push({ x: x + CHUNK / 2, z: z + CHUNK / 2, far });
+      this.group.add(far);
+    }
+    this.group.add(buildRoads(collision));
+    const by = new Map<string, Item[]>();
+    for (const i of layout().items) by.set(i.m, [...(by.get(i.m) ?? []), i]);
+    for (const [name, items] of by) { const k = new Kind(name, items, !!items[0].plant); this.kinds.push(k); this.group.add(k.mesh); }
+    this.sea = waterMaterial('#6fded0', '#1f86b0', 1);
+    this.group.add(this.water());
+    this.moving();
+    this.tufts = [new Tufts('co-1', 1.5, 34, 'co'), new Tufts('co-3', 2.1, 40, 'co'), new Tufts('hoa-2', 4.7, 34, 'co'), new Tufts('lua-khom', 0.95, 27, 'lua')];
+    for (const t of this.tufts) this.group.add(t.mesh);
+  }
+
+  private low(x: number, z: number) { return Math.abs(x - this.map.center.x) < 72 && Math.abs(z - this.map.center.z) < 72; }
+
+  /** Một mảnh đất; `skip` là bỏ bớt mấy ô lưới, 1 là mịn nhất. Viền gập xuống để che khe giữa hai mức mịn. */
+  private patch(x0: number, z0: number, skip: number): T.Mesh {
+    const n = SPAN / skip, w = n + 3, p = new Float32Array(w * w * 3), c = new Float32Array(w * w * 3), nor = new Float32Array(w * w * 3), idx: number[] = [], tone = new T.Color(), v = new T.Vector3(), step = CELL * skip, at = (x: number, z: number) => bigHeight(Math.max(-HALF + 0.01, Math.min(HALF - 0.01, x)), Math.max(-HALF + 0.01, Math.min(HALF - 0.01, z)));
+    for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) {
+      const x = x0 + Math.max(0, Math.min(n, i - 1)) * step, z = z0 + Math.max(0, Math.min(n, j - 1)) * step, edge = i === 0 || j === 0 || i === w - 1 || j === w - 1, y = at(x, z), q = (j * w + i) * 3;
+      v.set(at(x - 2, z) - at(x + 2, z), 4, at(x, z - 2) - at(x, z + 2));
+      const slope = Math.hypot(v.x, v.z) / 4;
+      v.normalize();
+      groundTone(x, z, y, slope, tone);
+      p[q] = x; p[q + 1] = y - (edge ? 1.2 * skip : 0) - (this.low(x, z) ? 6 : 0); p[q + 2] = z;
+      nor[q] = v.x; nor[q + 1] = v.y; nor[q + 2] = v.z;
+      c[q] = tone.r; c[q + 1] = tone.g; c[q + 2] = tone.b;
+      // Đường chéo ô vuông phải trùng với `bigHeight` để chân không lún.
+      if (i < w - 1 && j < w - 1) { const a = j * w + i, b = a + 1, d = a + w, e = d + 1; idx.push(a, d, b, b, d, e); }
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3));
+    g.setIndex(idx);
+    const m = new T.Mesh(g, this.soil);
+    m.receiveShadow = true;
+    return m;
+  }
+
+  private water() {
+    const half = new Uint16Array(N * N), { y } = field(), m = this.map;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const x = i * CELL - HALF, z = j * CELL - HALF;
+      half[j * N + i] = T.DataUtils.toHalfFloat(SEA - (Math.hypot(x - m.center.x, z - m.center.z) < m.radius + 18 ? groundHeight(m, x, z) : y[j * N + i]));
+    }
+    const t = new T.DataTexture(half, N, N, T.RedFormat, T.HalfFloatType);
+    t.minFilter = t.magFilter = T.LinearFilter;
+    t.needsUpdate = true;
+    const s = this.sea;
+    s.uniforms.uDeepMap = { value: t };
+    s.uniforms.uPond = { value: new T.Vector3(m.pond.x, m.pond.z, m.pond.r + 1.5) };
+    s.vertexShader = s.vertexShader.replace('attribute float depth;', '').replace('vDepth = depth;', 'vDepth = 3.0;').replace(/w\.y \+= [^;]+;/, '');
+    s.fragmentShader = s.fragmentShader.replaceAll('vDepth', 'deep').replace('varying float deep;', 'uniform sampler2D uDeepMap; uniform vec3 uPond;')
+      .replace('vec2 p = vAt.xz; float t = uTime;', `vec2 p = vAt.xz; float t = uTime;
+        float deep = max(abs(p.x), abs(p.y)) > ${HALF - 3}.0 ? 6.0 : texture2D(uDeepMap, (p + ${(HALF + CELL / 2).toFixed(1)}) / ${(N * CELL).toFixed(1)}).r;
+        if (deep < -0.35 || distance(p, uPond.xy) < uPond.z) discard;`);
+    const g = new T.PlaneGeometry(3400, 3400).rotateX(-Math.PI / 2), mesh = new T.Mesh(g, s);
+    mesh.position.y = SEA;
+    mesh.frustumCulled = false;
+    return mesh;
+  }
+
+  /** Cối xay gió, guồng nước, cáp treo, lá cờ, đèn biển. */
+  private moving() {
+    const add = (name: string, x: number, y: number, z: number, ry: number, axis: 'x' | 'y' | 'z', speed: number, s = 1) => {
+      const hub = new T.Group(), m = this.solo(name);
+      hub.position.set(x, y, z); hub.rotation.y = ry; hub.scale.setScalar(s); hub.add(m);
+      this.group.add(hub);
+      if (speed) this.spin.push({ mesh: m, axis, speed });
+      return m;
+    };
+    for (const i of layout().items) if (i.m === 'coi-xay') { const o = 2.75; add('coi-canh', i.x + Math.sin(i.ry) * o, i.y + 8.6, i.z + Math.cos(i.ry) * o, i.ry, 'z', 0.7); }
+    add('coi-nuoc', -193.6, SEA + 2.1, -300, 0.2, 'z', -0.5);
+    const pole = layout().items.find((i) => i.m === 'cot-co')!;
+    this.flag = add('co-to', pole.x + 0.15, pole.y + 21.6, pole.z, 0.5, 'y', 0);
+    // Cáp treo từ Bản Mây lên Đỉnh Cờ, đi vòng trên đầu các trụ.
+    const a = new T.Vector3(38, bigHeight(38, -301) + 6.4, -301), b = new T.Vector3(-38, bigHeight(-38, -490) + 6.4, -490), up: T.Vector3[] = [a];
+    for (let k = 1; k < 5; k++) {
+      const x = a.x + ((b.x - a.x) * k) / 5, z = a.z + ((b.z - a.z) * k) / 5, y = bigHeight(x, z), s = 1 + Math.max(0, (a.y + ((b.y - a.y) * k) / 5 - y - 13) / 14);
+      const t = this.solo('tru-cap');
+      t.position.set(x, y, z); t.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); t.scale.set(1, s, 1);
+      this.group.add(t);
+      up.push(new T.Vector3(x, y + 13.6 * s, z));
+    }
+    up.push(b);
+    this.cable = new T.CatmullRomCurve3(up, false, 'centripetal');
+    for (const side of [-1.9, 1.9]) {
+      const dir = new T.Vector3(b.z - a.z, 0, a.x - b.x).normalize().multiplyScalar(side), pts = this.cable.getPoints(60).map((p) => p.add(dir));
+      this.group.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 60, 0.045, 4), new T.MeshLambertMaterial({ color: '#3d4048' })));
+    }
+    for (let k = 0; k < 10; k++) { const c = this.solo('cap-treo', ['#d9483b', '#ffb02e', '#2f8fd6', '#3f9f5a'][k % 4]); this.cabins.push(c); this.group.add(c); }
+    const lamp = layout().items.find((i) => i.m === 'hai-dang')!;
+    this.beam = new T.Mesh(new T.CylinderGeometry(0.4, 9, 120, 16, 1, true).translate(0, -60, 0).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffe9a8', transparent: true, opacity: 0.12, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false }));
+    this.beam.position.set(lamp.x, lamp.y + 21, lamp.z);
+    this.group.add(this.beam);
+  }
+
+  /** Một bản riêng lẻ của mô hình, dùng chung vật liệu với nhà cửa. */
+  solo(name: string, tint = '#ffffff') { return soloMesh(name, tint); }
+  /** Chỗ cabin cáp treo thứ k, để người chơi bước lên. */
+  cabin(k: number) { return this.cabins[k].position; }
+  get cabinCount() { return this.cabins.length; }
+
+  update(dt: number, time: number, dark: number, at: T.Vector3, camera: T.PerspectiveCamera, light: T.Color, sky: T.Color) {
+    night.value = smooth(dark, 0.35, 0.8);
+    const u = this.sea.uniforms;
+    u.uTime.value = time; u.uLight.value.copy(light); u.uSky.value.copy(sky);
+    camera.updateMatrixWorld();
+    this.frustum.setFromProjectionMatrix(this.matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    // Mảnh đất gần thì vẽ mịn; mỗi khung hình dựng nhiều nhất một mảnh để không giật.
+    let budget = this.chunks.some((c) => c.near) ? 1 : 99;
+    for (const c of this.chunks) {
+      const d = Math.max(Math.abs(c.x - camera.position.x), Math.abs(c.z - camera.position.z)), close = d < 150;
+      if (close && !c.near && budget > 0) { budget--; c.near = this.patch(c.x - CHUNK / 2, c.z - CHUNK / 2, 1); this.group.add(c.near); }
+      if (c.near && d > 330) { c.near.removeFromParent(); c.near.geometry.dispose(); c.near = undefined; }
+      if (c.near) c.near.visible = close || d < 170;
+      c.far.visible = !c.near?.visible && d < 640;
+    }
+    for (const k of this.kinds) k.update(camera.position, this.frustum, this.reach, this.ball);
+    for (const s of this.spin) s.mesh.rotation[s.axis] += s.speed * dt;
+    this.flag.rotation.y = Math.sin(time * 1.3) * 0.12;
+    this.flag.scale.z = 1 + Math.sin(time * 5) * 0.5;
+    this.cabins.forEach((c, k) => {
+      const t = (time * 0.011 + k / this.cabins.length) % 1, back = t > 0.5, s = Math.min(1, Math.max(0, back ? 2 - t * 2 : t * 2)), p = this.cable.getPointAt(s), q = this.cable.getTangentAt(s), l = Math.hypot(q.x, q.z), side = back ? 1.9 : -1.9;
+      c.position.set(p.x - (q.z / l) * side * -1, p.y, p.z - (q.x / l) * side);
+      c.rotation.set(Math.sin(time * 1.1 + k) * 0.04, Math.atan2(q.x, q.z), Math.sin(time * 0.9 + k * 2) * 0.05);
+    });
+    this.beam.visible = dark > 0.5;
+    this.beam.rotation.y = time * 0.7;
+    for (const t of this.tufts) t.update(at, this.reach);
+  }
+}
+
+export function soloMesh(name: string, tint = '#ffffff') {
+  const base = markedGeometry(name), g = new T.BufferGeometry(), n = base.getAttribute('position').count, c = new T.Color(tint), t = new Float32Array(n * 3);
+  for (const [k, a] of Object.entries(base.attributes)) g.setAttribute(k, a);
+  g.setIndex(base.index);
+  for (let i = 0; i < n; i++) { t[i * 3] = c.r; t[i * 3 + 1] = c.g; t[i * 3 + 2] = c.b; }
+  g.setAttribute('iTint', new T.BufferAttribute(t, 3));
+  const m = new T.Mesh(g, TOWN);
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+
+/** Cỏ và lúa mọc quanh người chơi, đi tới đâu trồng tới đó. */
+class Tufts {
+  readonly mesh: T.InstancedMesh;
+  private x = 1e9;
+  private z = 1e9;
+  private old = 1;
+  constructor(name: string, private gap: number, private radius: number, private what: 'co' | 'lua') {
+    const n = Math.ceil((Math.PI * radius * radius) / gap / gap) + 40, base = markedGeometry(name);
+    this.mesh = new T.InstancedMesh(base, GRASS, n);
+    this.mesh.frustumCulled = false;
+    this.mesh.receiveShadow = true;
+    this.mesh.count = 0;
+  }
+  update(at: T.Vector3, reach: number) {
+    if (Math.hypot(at.x - this.x, at.z - this.z) < 5 && reach === this.old) return;
+    this.x = at.x; this.z = at.z; this.old = reach;
+    const g = this.gap / Math.sqrt(Math.max(0.3, reach)), r = this.radius, e = this.mesh.instanceMatrix.array as Float32Array, max = this.mesh.instanceMatrix.count;
+    let n = 0;
+    for (let j = Math.floor((at.z - r) / g); j <= (at.z + r) / g; j++) for (let i = Math.floor((at.x - r) / g); i <= (at.x + r) / g; i++) {
+      const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453, a = s - Math.floor(s), s2 = Math.sin(i * 269.5 + j * 183.3) * 43758.5453, b = s2 - Math.floor(s2), x = (i + a) * g, z = (j + b) * g;
+      if (n >= max || Math.hypot(x - at.x, z - at.z) > r || inVillage(x, z)) continue;
+      const y = bigHeight(x, z), crop = paddy(x, z);
+      if (this.what === 'lua' ? crop < 1 : crop >= 0 || y < 0.75 || roadGap(x, z) < 0.6 || paved(x, z) || (x > RUNWAY.x0 - 8 && x < RUNWAY.x1 + 8 && z > -280 && z < -230) || LAKES.some((l) => Math.hypot(x - l.x, z - l.z) < l.r) || noise(x * 0.09, z * 0.09) < 0.25) continue;
+      const k = this.what === 'lua' ? 0.8 + crop * 0.22 + a * 0.3 : 0.7 + b * 0.8, t = a * 6.283, c = Math.cos(t) * k, q = Math.sin(t) * k;
+      e.set([c, 0, -q, 0, 0, k, 0, 0, q, 0, c, 0, x, y - 0.03, z, 1], n * 16);
+      n++;
+    }
+    this.mesh.count = n;
+    this.mesh.instanceMatrix.needsUpdate = true;
+  }
+}

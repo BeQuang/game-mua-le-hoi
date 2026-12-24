@@ -28,7 +28,7 @@ export class Sky {
 
   constructor(scene: T.Scene, plazaY: number) {
     scene.background = this.background;
-    scene.fog = new T.Fog(this.background, 60, 190);
+    scene.fog = new T.Fog(this.background, 110, 560);
     const s = this.sun.shadow;
     this.sun.castShadow = true;
     s.mapSize.set(2048, 2048);
@@ -38,7 +38,7 @@ export class Sky {
     const p: number[] = [];
     for (let i = 0; i < 420; i++) {
       const a = i * 2.39996, h = 0.08 + 0.9 * Math.abs((Math.sin(i * 78.233) * 43758.5453) % 1), r = Math.sqrt(1 - h * h);
-      p.push(Math.cos(a) * r * 240, h * 240, Math.sin(a) * r * 240);
+      p.push(Math.cos(a) * r * 900, h * 900, Math.sin(a) * r * 900);
     }
     const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3));
     this.stars = new T.Points(g, new T.PointsMaterial({ color: '#fff6d8', size: 2, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false }));
@@ -57,12 +57,12 @@ export class Sky {
     }));
     this.dome.renderOrder = -2;
     this.dome.frustumCulled = false;
-    for (let i = 0; i < 15; i++) {
-      const c = new Builder().model(`may-${(i % 2) + 1}`).build(), a = i * 2.39996, r = 95 + (i % 4) * 34;
+    for (let i = 0; i < 22; i++) {
+      const c = new Builder().model(`may-${(i % 2) + 1}`).build(), a = i * 2.39996, r = 130 + (i % 4) * 110;
       c.material = this.vapor;
       c.castShadow = c.receiveShadow = false;
-      c.position.set(Math.cos(a) * r, 46 + (i % 5) * 8, Math.sin(a) * r);
-      c.scale.setScalar(3.2 + (i % 3) * 1.5);
+      c.position.set(Math.cos(a) * r, 150 + (i % 5) * 22, Math.sin(a) * r);
+      c.scale.setScalar(9 + (i % 3) * 5);
       c.rotation.y = a;
       this.clouds.push(c);
     }
@@ -81,7 +81,7 @@ export class Sky {
     this.glow.copy(this.sun.color).multiplyScalar(1 - n * n);
     this.vapor.emissive.copy(this.vapor.color).multiplyScalar(0.38);
     // Mây trôi theo gió, ra xa thì vòng lại từ phía đầu gió.
-    for (const c of this.clouds) { c.position.x += dt * (0.9 + c.scale.x * 0.12); if (c.position.x > 215) c.position.x = -215; }
+    for (const c of this.clouds) { c.position.x += dt * (0.9 + c.scale.x * 0.12); for (const k of ['x', 'z'] as const) { if (c.position[k] > center[k] + 480) c.position[k] -= 960; if (c.position[k] < center[k] - 480) c.position[k] += 960; } }
     this.dome.position.copy(center);
     mix(this.sun.color, from.sun, to.sun);
     mix(this.hemi.color, from.top, to.top);

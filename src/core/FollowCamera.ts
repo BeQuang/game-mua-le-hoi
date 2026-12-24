@@ -4,7 +4,7 @@ import type { World } from '../world/World';
 
 /** Máy quay góc nhìn thứ ba: xoay quanh nhân vật, tự lại gần khi bị nhà hoặc đồi chắn. */
 export class FollowCamera {
-  readonly camera = new T.PerspectiveCamera(55, 1, 0.1, 400);
+  readonly camera = new T.PerspectiveCamera(55, 1, 0.2, 1100);
   yaw = 0;
   pitch = 0.36;
   distance = 11;

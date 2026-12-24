@@ -212,7 +212,7 @@ export class Village {
     for (const x of [-0.1, 1.45]) list.push({ ...inside('net', x, -1.9), reach: 1.5, label: `Ngồi máy, ${NET.price} xu`, act: () => this.playNet() });
     list.push({ ...inside('nha-minh', -2.6, -1.5), reach: 2.6, label: wakeHour(v.clock) === 6 ? 'Ngủ tới sáng' : 'Ngủ trưa tới chiều tối', act: () => this.sleep() });
     list.push({ ...inside('nha-minh', 2.4, 0.6), reach: 1.7, label: 'Sắm đồ cho nhà', act: () => this.openShop('noi-that') });
-    if (this.d.player.pos.z > 77 && this.d.player.pos.y > 0) list.push({ x: this.d.player.pos.x, z: this.d.player.pos.z, reach: 9, label: v.items.includes('can-cau') ? 'Thả câu' : 'Câu cá', act: () => this.cast() });
+    if (this.d.player.pos.z > 77 && this.d.player.pos.z < 92 && Math.abs(this.d.player.pos.x) < 9 && this.d.player.pos.y > 0) list.push({ x: this.d.player.pos.x, z: this.d.player.pos.z, reach: 9, label: v.items.includes('can-cau') ? 'Thả câu' : 'Câu cá', act: () => this.cast() });
     const to = this.goal();
     if (to) list.push({ ...to, reach: 2.4, label: 'Giao phở', act: () => this.deliver() });
     return list;

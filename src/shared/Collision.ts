@@ -1,5 +1,5 @@
 /** Hộp chắn; `turn` có khi nhà xoay góc lẻ, lúc đó x0..z1 chỉ là khung bao. */
-export interface Box { x0: number; x1: number; z0: number; z1: number; top: number; /** Vách mỏng: chặn người, không chặn máy quay. */ thin?: boolean; turn?: { x: number; z: number; w: number; d: number; c: number; s: number } }
+export interface Box { x0: number; x1: number; z0: number; z1: number; top: number; /** Đáy vật cản, ví dụ lan can cầu: thuyền đi bên dưới không vướng. */ base?: number; /** Vách mỏng: chặn người, không chặn máy quay. */ thin?: boolean; turn?: { x: number; z: number; w: number; d: number; c: number; s: number } }
 export interface Circle { x: number; z: number; r: number; /** Đỉnh vật cản, bỏ trống là cao vô hạn. */ top?: number }
 
 const CELL = 16, PAD = 2.6;
@@ -23,15 +23,15 @@ export class Collision {
   }
 
   /** w, d là kích thước khi mặt tiền hướng nam. */
-  addBox(x: number, z: number, w: number, d: number, ry: number, top: number, thin = false) {
+  addBox(x: number, z: number, w: number, d: number, ry: number, top: number, thin = false, base?: number) {
     const s = Math.sin(ry), c = Math.cos(ry);
     let b: Box;
     if (Math.abs(s) < 0.001 || Math.abs(c) < 0.001) {
       if (Math.abs(s) > 0.5) [w, d] = [d, w];
-      b = { x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, top, thin };
+      b = { x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, top, thin, base };
     } else {
       const hx = (Math.abs(c) * w + Math.abs(s) * d) / 2, hz = (Math.abs(s) * w + Math.abs(c) * d) / 2;
-      b = { x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz, top, thin, turn: { x, z, w: w / 2, d: d / 2, c, s } };
+      b = { x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz, top, thin, base, turn: { x, z, w: w / 2, d: d / 2, c, s } };
     }
     this.boxes.push(b);
     this.file(b.x0, b.x1, b.z0, b.z1, (q) => q.boxes.push(b));
@@ -65,7 +65,7 @@ export class Collision {
       if (l < min && l > 0) { x = c.x + (dx / l) * min; z = c.z + (dz / l) * min; }
     }
     if (cell) for (const b of cell.boxes) {
-      if (y > b.top) continue;
+      if (y > b.top || (b.base !== undefined && y < b.base)) continue;
       const t = b.turn;
       if (t) {
         const dx = x - t.x, dz = z - t.z, lx = dx * t.c - dz * t.s, lz = dx * t.s + dz * t.c, px = t.w + r - Math.abs(lx), pz = t.d + r - Math.abs(lz);

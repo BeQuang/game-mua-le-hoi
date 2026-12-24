@@ -46,7 +46,7 @@ export function stepBody(b: Body, input: MoveInput, dt: number, m: MapData, coll
 const STEP = 0.7;
 
 function tryMove(b: Body, dx: number, dz: number, m: MapData, collision: Collision): boolean {
-  const [x, z] = collision.resolve(b.x + dx, b.z + dz, TUNING.radius);
+  const [x, z] = collision.resolve(b.x + dx, b.z + dz, TUNING.radius, b.y);
   const dist = Math.hypot(x - b.x, z - b.z);
   if (dist < 1e-5 || Math.abs(x) > HALF - 24 || Math.abs(z) > HALF - 24) return false;
   const deck = deckAt(m, x, z);

@@ -186,5 +186,7 @@ export function deckHeight(x: number, z: number): { y: number; side: number; dec
   }
   return best;
 }
+/** Mặt đường vẽ cao hơn đất một chút; chân người và bánh xe cũng tính theo mức này. */
+export const ROAD_LIFT = 0.08;
 /** Có thuyền bè hoặc bơi được ở đây không. */
 export const isWater = (x: number, z: number) => bigHeight(x, z) < SEA - 0.35;

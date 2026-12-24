@@ -1,5 +1,5 @@
 import type { MapData } from '../data/map-thu-nghiem.ts';
-import { bigHeight, deckHeight } from './dia-hinh.ts';
+import { bigHeight, deckHeight, inVillage, roadGap, ROAD_LIFT } from './dia-hinh.ts';
 import { placeAt } from './layout.ts';
 import { platformAt } from './san.ts';
 
@@ -28,8 +28,9 @@ export const deckAt = (m: MapData, x: number, z: number) => m.decks.find((d) => 
 export function floorHeight(m: MapData, x: number, z: number, from = Infinity): number {
   let y = groundHeight(m, x, z);
   const deck = deckAt(m, x, z), bridge = deckHeight(x, z), stage = platformAt(x, z, from);
+  if (!inVillage(x, z) && roadGap(x, z) < -1.2) y += ROAD_LIFT;
   if (deck && deck.y <= from) y = Math.max(y, deck.y);
-  if (bridge && bridge.y <= from) y = Math.max(y, bridge.y);
+  if (bridge && bridge.y <= from) y = Math.max(y, bridge.y + ROAD_LIFT);
   if (stage !== null) y = Math.max(y, stage);
   return Math.hypot(x, z) < m.plazaRadius || placeAt(m, x, z) ? Math.max(y, m.groundY + 0.1) : y;
 }

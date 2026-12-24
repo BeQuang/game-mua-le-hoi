@@ -112,7 +112,7 @@ export const MAP_THU_NGHIEM: MapData = {
     { kind: 'tre', x: 21, z: -24, s: 1 }, { kind: 'tre', x: 26, z: -20, s: 1.1 },
     { kind: 'tre', x: 17, z: -29, s: 0.9 },
     { kind: 'dua', x: 5, z: 58, s: 1.1 }, { kind: 'dua', x: 20, z: 54.5, s: 1 }, { kind: 'dua', x: -31, z: 50, s: 1.1 },
-    { kind: 'dua', x: 37, z: 43, s: 1.2 }, { kind: 'dua', x: -47, z: 17, s: 1 }, { kind: 'cay', x: -43, z: 40, s: 1 },
+    { kind: 'dua', x: 39, z: 47, s: 1.2 }, { kind: 'dua', x: -47, z: 17, s: 1 }, { kind: 'cay', x: -45, z: 47, s: 1 },
     { kind: 'cay', x: 30, z: 47, s: 1.1 }, { kind: 'cay', x: -5.5, z: 24, s: 0.9 }, { kind: 'cay', x: -44, z: -9, s: 1.2 },
     { kind: 'tre', x: -43.5, z: 6.5, s: 0.9 }, { kind: 'cay', x: 46.5, z: 24, s: 1.1 }, { kind: 'cay', x: 25, z: 9.5, s: 0.8 },
     { kind: 'chuoi', x: -26.5, z: 1.5, s: 1.1 }, { kind: 'chuoi', x: 25, z: -6.6, s: 1 }, { kind: 'chuoi', x: -42.5, z: 20.5, s: 1.1 }, { kind: 'chuoi', x: -16.5, z: 29, s: 1 }, { kind: 'chuoi', x: 37.5, z: 36, s: 1.1 },

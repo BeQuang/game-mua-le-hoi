@@ -76,7 +76,7 @@ export function groundTexture(map: MapData, size: number): T.Texture {
 }
 
 /** Hạt đất và nét cỏ nhỏ phủ lên nền ở gần, để đứng sát mặt đất không bị nhoè. Kênh đỏ cho cỏ, kênh lục cho đất. */
-function detailTexture() {
+export function detailTexture() {
   const [c, g] = canvas(512);
   g.fillStyle = 'rgb(128,128,128)';
   g.fillRect(0, 0, 512, 512);

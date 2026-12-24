@@ -254,6 +254,7 @@ let saveWait = 10, time = 0, fps = 60, showDebug = false;
 function update(dt: number) {
   time += dt;
   Person.tick(dt);
+  Person.eye.copy(view.camera.position);
   if (input.hit('KeyE')) interact();
   if (input.hit('KeyM')) toggleSound();
   if (input.hit('KeyF') && !busy() && midnight === null) village.toggleBike();
@@ -268,7 +269,7 @@ function update(dt: number) {
   const locked = busy() || midnight !== null;
   player.update(dt, input, view.yaw, locked);
   if (!busy() && tick(state, dt)) { changed(); sound.win(); ui.toast('Bánh chín rồi! Báo trưởng làng đón giao thừa.'); }
-  world.update(time, sky.night, player.pos, view.camera.position, sky.light, sky.horizon);
+  world.update(dt, time, sky.night, player.pos, view.camera, sky.light, sky.horizon);
   view.update(dt, festival.focus ?? player.pos, input, world);
   sky.target = Math.max(darkness(state.village.clock), festival.dim);
   sky.update(dt, player.pos);
@@ -348,6 +349,7 @@ function adapt(dt: number) {
   slow = 0;
   quality--;
   world.nature.density(quality ? 0.55 : 0.2);
+  world.land.reach = quality ? 0.7 : 0.45;
   sky.sun.shadow.mapSize.setScalar(1536);
   sky.sun.castShadow = quality > 0;
   sky.sun.shadow.map?.dispose();
