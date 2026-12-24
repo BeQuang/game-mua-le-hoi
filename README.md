@@ -31,6 +31,7 @@ Dùng VS Code thì mở folder này rồi gõ `npm ci`, sau đó `npm run dev`. 
 | `src/data/map-thu-nghiem.ts` | **Bố cục map**: sửa vị trí nhà, cây, ao, đồi, xu ở đây |
 | `src/data/festivals.ts` | Danh sách lễ hội |
 | `src/entities/Player.ts` | Nhân vật; tốc độ, lực nhảy nằm trong `TUNING` |
+| `src/data/trang-phuc-mau.ts` | Bộ nhân vật mẫu mặc trang phục Việt Nam; xem tại `/xem-mau.html` khi đang chạy `npm run dev` |
 | `src/world/` | Dựng địa hình, nhà, cây |
 | `src/core/` | Phím chuột, máy quay, bộ gộp khối |
 | `src/systems/` | Va chạm, lịch âm dương |

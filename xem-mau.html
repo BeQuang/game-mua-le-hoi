@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Bộ nhân vật mẫu</title>
+    <link rel="stylesheet" href="/src/xem-mau.css" />
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <header>
+      <h1>Bộ nhân vật mẫu</h1>
+      <p>Kéo để xoay, lăn chuột để phóng to. Chọn một người để xem gần.</p>
+      <p id="note" aria-live="polite"></p>
+    </header>
+    <footer>
+      <nav id="pick" aria-label="Chọn nhân vật"></nav>
+      <button id="walk" aria-pressed="false">Cho đi bộ</button>
+    </footer>
+    <script type="module" src="/src/xem-mau.ts"></script>
+  </body>
+</html>
