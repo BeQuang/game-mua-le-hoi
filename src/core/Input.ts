@@ -7,6 +7,8 @@ export class Input {
   wheel = 0;
   /** Vừa bấm chuột trong khung hình này. */
   clicked = false;
+  /** Đang giữ nút chuột. */
+  mouse = false;
   /** Đang ngắm: rê chuột là xoay, không cần giữ nút. */
   free = false;
 
@@ -18,7 +20,8 @@ export class Input {
     });
     addEventListener('keyup', (e) => this.held.delete(e.code));
     addEventListener('blur', () => this.held.clear());
-    canvas.addEventListener('pointerdown', (e) => { this.clicked = true; canvas.setPointerCapture(e.pointerId); canvas.focus(); });
+    canvas.addEventListener('pointerdown', (e) => { this.clicked = this.mouse = true; canvas.setPointerCapture(e.pointerId); canvas.focus(); });
+    addEventListener('pointerup', () => { this.mouse = false; });
     canvas.addEventListener('pointermove', (e) => { if (e.buttons || this.free) { this.dragX += e.movementX; this.dragY += e.movementY; } });
     canvas.addEventListener('wheel', (e) => { this.wheel += e.deltaY; }, { passive: true });
   }

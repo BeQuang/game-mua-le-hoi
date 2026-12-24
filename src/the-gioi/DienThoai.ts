@@ -1,6 +1,6 @@
 import { STATIONS } from '../core/Sound';
 import { TRUYEN } from '../data/cot-truyen';
-import { ANH, BIRDS, RACES, TRO_CHOI } from '../data/rong';
+import { ANH, BIRDS, DOC, RACES, TRO_CHOI } from '../data/rong';
 import { THOI_TIET } from '../data/thoi-tiet';
 import { medalOf } from '../shared/rong';
 import { clockText } from './chung';
@@ -98,6 +98,6 @@ export class DienThoai {
   private keys() {
     this.close();
     const rows: [string, string][] = [['WASD', 'Đi, lái xe'], ['Shift · Space', 'Chạy · Nhảy, phanh tay'], ['E', 'Nói chuyện, tương tác'], ['F', 'Lên xuống xe; đang bay thì nhảy dù'], ['J', 'Nhận việc theo xe, bỏ việc, bỏ cuộc đua'], ['G', 'Gọi xe riêng'], ['P', 'Đổi nhân vật'], ['T', 'Điện thoại'], ['N', 'Bản đồ lớn'], ['B', 'Sổ tay làng'], ['C', 'Máy ảnh'], ['Q', 'Đổi đài khi lái xe'], ['H', 'Bấm còi'], ['M', 'Tắt, bật tiếng']];
-    this.w.picker('Phím tắt', `Chim Lạc vàng đã tìm: ${this.w.state.rong.birds.length}/${BIRDS.length}.`, rows.map(([tag, text]) => ({ text, tag, off: true, act: () => {} })));
+    this.w.picker('Phím tắt', `Chim Lạc vàng: ${this.w.state.rong.birds.length}/${BIRDS.length}. Dốc bay xe: ${this.w.state.rong.jumps.length}/${DOC.length}.`, rows.map(([tag, text]) => ({ text, tag, off: true, act: () => {} })));
   }
 }

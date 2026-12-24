@@ -5,16 +5,19 @@ import { Person } from '../entities/Person';
 import { field, inVillage, type Road } from '../shared/dia-hinh';
 import { layout } from '../shared/xay-dung';
 import type { World } from './World';
+import { soloMesh } from './DaiLuc';
 import { lane, type Xe } from './XeCo';
 
 const pick = <X>(a: readonly X[]) => a[Math.floor(Math.random() * a.length)], V = new T.Vector3();
-export interface Walker { person: Person; x: number; z: number; y: number; ry: number; phase: number; walk: { road: Road; dir: 1 | -1; at: number; side: number } | null; /** Đang nhảy tránh xe. */ jump: number; jx: number; jz: number; speed: number; say: number; seed: number }
+export interface Walker { person: Person; x: number; z: number; y: number; ry: number; phase: number; walk: { road: Road; dir: 1 | -1; at: number; side: number } | null; /** Đang nhảy tránh xe. */ jump: number; jx: number; jz: number; speed: number; say: number; seed: number; umb?: T.Mesh }
 
 /** Người đi bộ và người đứng chơi quanh người chơi, đi xa thì đổi sang chỗ mới. */
 export class NguoiDi {
   readonly group = new T.Group();
   readonly list: Walker[] = [];
   crowd = 14;
+  /** Mưa to cỡ nào: đủ to thì nhiều người mở ô. */
+  rain = 0;
   onScare = (_: Walker, _hit: boolean) => {};
   private roads: Road[];
   private wait = 0;
@@ -50,6 +53,8 @@ export class NguoiDi {
       const w = this.list[i], d = Math.hypot(w.x - at.x, w.z - at.z), p = w.person;
       if (d > 105 || this.list.length > this.crowd) { p.removeFromParent(); p.dispose(); this.list.splice(i, 1); continue; }
       w.say = Math.max(0, w.say - dt);
+      const wet = this.rain > 0.3 && w.seed < 6.5;
+      if (wet && !w.umb) { w.umb = soloMesh('o-che', pick(['#d9483b', '#2f7fd6', '#ffd23f', '#8a6fd0', '#3f9f6a', '#f2f0ea'])); w.umb.position.set(0.27, 0.86, 0.16); w.umb.rotation.z = -0.1; p.add(w.umb); } else if (!wet && w.umb) { w.umb.removeFromParent(); w.umb = undefined; }
       // Tránh xe đang lao tới.
       if (w.jump <= 0) for (const x of car ? [car, ...others] : others) {
         const b = x.body, f = Math.abs(b.v);

@@ -62,11 +62,11 @@ export class Player {
   }
 
   /** Giữ người chơi ở đúng một chỗ, đứng hoặc ngồi. */
-  hold(x: number, y: number, z: number, heading: number, sit = false) {
+  hold(x: number, y: number, z: number, heading: number, sit = false, act?: (p: Person) => void) {
     Object.assign(this.body, { x, y, z, heading, vy: 0, speed: 0, grounded: true });
     this.pos.copy(this.body); this.root.position.copy(this.pos); this.root.rotation.set(0, heading, 0);
     this.person.position.set(0, 0, 0); this.person.rotation.set(0, 0, 0);
-    if (sit) this.person.sit(0, 0.4); else this.person.pose(0, 0);
+    if (act) act(this.person); else if (sit) this.person.sit(0, 0.4); else this.person.pose(0, 0);
   }
 
   reset() { this.body = spawnBody(this.world.map); }

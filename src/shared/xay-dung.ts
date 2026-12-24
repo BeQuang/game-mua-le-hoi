@@ -1,3 +1,4 @@
+import { DOC } from '../data/rong.ts';
 import { LAKES, PEAKS, POIS, REGIONS, RIVERS, ROAD, SEA, regionAt, type RegionId } from '../data/the-gioi.ts';
 import type { Collision } from './Collision.ts';
 import { bigHeight, field, inVillage, noise, roadGap, toSegment, type Road } from './dia-hinh.ts';
@@ -133,6 +134,13 @@ function build(): Layout {
   for (const s of [-1, 1]) put('cong-vui', -294, 305, HALF_PI, { m: 'den-pho', z: 305 + s * 7.6, s: 1, round: 0.3 });
   for (const [x, z, ry] of [[-300, 302, 0.4], [-311, 319, 2.2], [-298, 309, 1.2]] as const) { put('xe-banh-mi', x, z, ry, { box: [1.8, 2, 1.1], small: true }); taken.add(x, z, 2); }
   spots.push({ x: -302, z: 305, region: 'bien' }, { x: -309, z: 309, region: 'bien' }, { x: -307, z: 302, region: 'bien' });
+  // Sân khấu nhạc trẻ trên bãi cỏ phía sau khu vui chơi, sân bóng phía nam Phố Thị.
+  big('san-khau', -323, 281, 0, 10, 6, 0.6, { box: undefined }); taken.add(-323, 284, 11); addPlatform({ x: -323, z: 281, w: 10, d: 6, ry: 0, y: bigHeight(-323, 281) + 0.62 });
+  for (let k = 0; k < 5; k++) spots.push({ x: -328 + k * 2.5, z: 290, region: 'bien' });
+  for (let x = 262; x <= 314; x += 8) for (let z = 92; z <= 132; z += 8) taken.add(x, z, 5);
+  for (const s of [-1, 1]) { put('cau-mon', 288 + s * 22, 112, -s * HALF_PI); big('khan-dai', 288 + s * 8.5, 93.6, 0, 14, 4.6, 5.6); for (const z of [95, 129]) put('den-san', 288 + s * 23, z, z < 112 ? 0 : Math.PI, { round: 0.25 }); }
+  // Dốc nhảy xe.
+  for (const [x, z, ry] of DOC) { put('doc-nhay', x, z, ry); taken.add(x, z, 6); for (const k of [12, 19, 26, 33, 40]) for (const e of [k, -k]) taken.add(x + Math.sin(ry) * e, z + Math.cos(ry) * e, 3.5); addPlatform({ x, z, w: 4.4, d: 9, ry, y: bigHeight(x, z), rise: 2.3 }); }
   big('rap-xiec', 30, 491, Math.PI * 0.75, 12, 12, 9, { box: undefined, round: 9.1 }); taken.add(30, 491, 12);
 
   // ===== ĐỒI CHÈ, SÂN BAY =====

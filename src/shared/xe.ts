@@ -116,7 +116,7 @@ const level = (b: XeBody, m: MapData) => Math.max(floorHeight(m, b.x, b.z, b.y +
 /** Trực thăng: Space lên, Shift xuống, W S tiến lùi, A D xoay. */
 function hover(b: XeBody, s: XeSpec, i: XeInput, dt: number, m: MapData, c: Collision): XeEvent {
   const air = !b.grounded, k = 1 - Math.exp(-1.7 * dt);
-  b.vy = near(b.vy, i.up ? 9 : i.down ? -8 : 0, 1 - Math.exp(-2.6 * dt));
+  b.vy = near(b.vy, i.up ? s.pull * 0.9 : i.down ? s.pull * -0.8 : 0, 1 - Math.exp(-2.6 * dt));
   if (air) { b.v = near(b.v, i.gas > 0 ? s.top * (i.boost ?? 1) : i.gas < 0 ? -s.top * 0.4 : 0, i.gas ? k * 0.7 : k * 0.8); b.heading -= b.steer * s.turn * dt; } else b.v = 0;
   b.slip = near(b.slip, 0, k);
   const force = shift(b, s, Math.sin(b.heading) * b.v * dt, Math.cos(b.heading) * b.v * dt, c, (x, z) => floorHeight(m, x, z, b.y + 1.2) < b.y + 1);
@@ -125,8 +125,8 @@ function hover(b: XeBody, s: XeSpec, i: XeInput, dt: number, m: MapData, c: Coll
   const floor = level(b, m), fall = b.vy;
   b.grounded = false;
   if (b.y <= floor + 0.02) { b.y = floor; b.vy = Math.max(0, b.vy); b.grounded = !i.up; }
-  b.pitch = near(b.pitch, air ? (b.v / s.top) * 0.32 : 0, 1 - Math.exp(-3 * dt));
-  b.roll = near(b.roll, air ? b.steer * 0.26 * Math.min(1, 0.4 + Math.abs(b.v) / 20) : 0, 1 - Math.exp(-3 * dt));
+  b.pitch = near(b.pitch, air ? (b.v / s.top) * 0.0094 * s.top : 0, 1 - Math.exp(-3 * dt));
+  b.roll = near(b.roll, air ? b.steer * 0.026 * s.pull * Math.min(1, 0.4 + Math.abs(b.v) / 20) : 0, 1 - Math.exp(-3 * dt));
   return force > 4 ? { kind: 'va', force } : b.grounded && fall < -7.5 ? { kind: 'roi', force: -fall } : null;
 }
 

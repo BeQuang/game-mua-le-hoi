@@ -1,7 +1,7 @@
 # Làng Mùa Hội
 
 Game 3D thế giới mở về một ngôi làng Việt Nam, sự kiện thay đổi theo lịch lễ hội thật.
-Hiện tại: **bản 0.9.0, thế giới mở**. Đảo làng cũ giờ nằm giữa một thế giới rộng 1,28 km với 10 vùng: Phố Thị, Phố Cổ Đèn Lồng, Bản Mây, Đồi Chè, Sân Bay, Rừng Tháp Cổ, Miền Tây, Bãi Biển, Vịnh Đảo Đá. Lái được 18 loại xe, thuyền, máy bay; có giao thông, người đi đường, bản đồ lớn, chỉ đường và xe buýt đi nhanh. Mỗi loại xe có một nghề kiếm tiền, có 7 cuộc đua trên đường, trên nước và trên trời, công an phường đuổi theo 5 mức sao, gara mua xe và độ xe, 8 nhân vật mỗi người một tài, 36 chim Lạc vàng giấu khắp nơi. Cốt truyện "Trống đồng mất tích" 10 chương đi qua mọi vùng; có thời tiết, đài trên xe, máy ảnh và album, khu vui chơi Sóng Xanh. Toàn bộ nhiệm vụ trong làng và nhiệm vụ Tết vẫn còn nguyên.
+Hiện tại: **bản 0.10.0, thế giới mở**. Đảo làng cũ giờ nằm giữa một thế giới rộng 1,28 km với 10 vùng: Phố Thị, Phố Cổ Đèn Lồng, Bản Mây, Đồi Chè, Sân Bay, Rừng Tháp Cổ, Miền Tây, Bãi Biển, Vịnh Đảo Đá. Lái được 18 loại xe, thuyền, máy bay; có giao thông, người đi đường, bản đồ lớn, chỉ đường và xe buýt đi nhanh. Mỗi loại xe có một nghề kiếm tiền, có 7 cuộc đua trên đường, trên nước và trên trời, công an phường đuổi theo 5 mức sao, gara mua xe và độ xe, 8 nhân vật mỗi người một tài, 36 chim Lạc vàng giấu khắp nơi. Cốt truyện "Trống đồng mất tích" 10 chương đi qua mọi vùng; có thời tiết, đài trên xe, máy ảnh và album, khu vui chơi Sóng Xanh. Toàn bộ nhiệm vụ trong làng và nhiệm vụ Tết vẫn còn nguyên.
 
 ## Chạy game
 

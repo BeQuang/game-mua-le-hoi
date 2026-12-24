@@ -167,6 +167,8 @@ export class Sound {
     const n = MELODY[((half % MELODY.length) + MELODY.length) % MELODY.length];
     if (n >= 0) this.pluck(SCALE[n], t, 0.045, 0.7);
   }
+  /** Tiếng trầm điện tử cho sân khấu nhảy. */
+  bass(bar: number) { if (this.ac) { const t = this.ac.currentTime, r = [45, 41, 48, 43][bar % 4]; for (let i = 0; i < 4; i++) this.synth(r, t + i * 0.2586 + 0.129, 0.12, 0.09, 520); for (const n of [0, 7, 12]) this.synth(r + 12 + n, t, 0.9, 0.02, 1500); } }
   tickTock() { if (this.ac) this.drum(this.ac.currentTime, 0.45, 130); }
 
   private seq(notes: number[], gap: number, volume: number) {

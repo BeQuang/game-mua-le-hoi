@@ -18,6 +18,7 @@ const C = {
   town: hex('#c4bba9'), old: hex('#cdb88f'), mud: hex('#86754a'), rice: [hex('#6f8f4a'), hex('#7fbf3f'), hex('#b7c24a'), hex('#e0b23f')], tea: hex('#4f8f3a'), field: hex('#93b765'),
 };
 const paved = (x: number, z: number) => {
+  if (x > 264 && x < 312 && z > 96 && z < 128) return 1;
   const a = FLATS[0], b = FLATS[2];
   if (x > a.x0 + 14 && x < a.x1 - 12 && z > a.z0 + 12 && z < a.z1 - 14 && !(Math.abs(x - 330) < 18 && Math.abs(z + 75) < 18)) return 1;
   return x > b.x0 + 12 && x < b.x1 - 10 && z > b.z0 + 10 && z < b.z1 - 8 ? 2 : 0;
@@ -291,6 +292,11 @@ export class DaiLuc {
   solo(name: string, tint = '#ffffff') { return soloMesh(name, tint); }
   /** Chỗ cabin cáp treo thứ k, để người chơi bước lên. */
   cabin(k: number) { return this.cabins[k].position; }
+  /** Từ dây cáp xuống tới sàn cabin. */
+  readonly cabinDrop = (() => { const g = markedGeometry('cap-treo'); g.computeBoundingBox(); return -g.boundingBox!.min.y - 0.62; })();
+  /** Cabin thứ k vừa rời ga `from` (0 là ga dưới, 1 là ga trên). */
+  leaving(k: number, from: number) { const t = (this.spun * 0.011 + k / this.cabins.length) % 1, d = t - from * 0.5; return d >= 0 && d < 0.05; }
+  private spun = 0;
   get cabinCount() { return this.cabins.length; }
 
   update(dt: number, time: number, dark: number, at: T.Vector3, camera: T.PerspectiveCamera, light: T.Color, sky: T.Color) {
@@ -317,6 +323,7 @@ export class DaiLuc {
       c.position.set(p.x - (q.z / l) * side * -1, p.y, p.z - (q.x / l) * side);
       c.rotation.set(Math.sin(time * 1.1 + k) * 0.04, Math.atan2(q.x, q.z), Math.sin(time * 0.9 + k * 2) * 0.05);
     });
+    this.spun = time;
     this.beam.visible = dark > 0.5;
     this.beam.rotation.y = time * 0.7;
     for (const t of this.tufts) t.update(at, this.reach);

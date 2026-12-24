@@ -2,14 +2,21 @@ import * as T from 'three';
 import { Person } from '../entities/Person';
 import type { Thing } from '../village/Village';
 import { soloMesh } from '../world/DaiLuc';
+import { CapTreo } from './CapTreo';
+import { NhayDam } from './NhayDam';
+import { SanBong } from './SanBong';
 import type { TheGioi } from './TheGioi';
 
+/** Khung chung cho mọi trò chơi nhỏ ngoài đảo làng. */
+export interface TroNho { places: Place[]; busy: boolean; things(): Thing[]; /** Phím E khi đang chơi. */ hook(): boolean; hud(): string | null; update(dt: number, time: number, night: number): void; group?: T.Group }
 export interface Place { name: string; note: string; x: number; z: number; game?: string }
 const WHEEL = { x: -319, z: 310, up: 15, r: 13 }, CAROUSEL = { x: -303, z: 315 }, STALL = { x: -306, z: 298 }, V = new T.Vector3();
 
 /** Khu vui chơi và trò chơi nhỏ ngoài đảo: vòng quay, đu quay, bắn ná. */
 export class KhuVui {
   readonly group = new T.Group();
+  /** Các trò ở nơi khác, tự ẩn hiện theo khoảng cách. */
+  readonly outer = new T.Group();
   readonly places: Place[] = [
     { name: 'Vòng quay Sóng Xanh', note: 'Ngắm cả thế giới từ độ cao 28 mét', x: WHEEL.x + 6, z: WHEEL.z },
     { name: 'Đu quay ngựa phượng', note: 'Quay vòng vòng, nhạc rộn ràng', x: CAROUSEL.x + 6.5, z: CAROUSEL.z },
@@ -28,7 +35,10 @@ export class KhuVui {
   private stall = new T.Group();
   private keeper = new Person({ outfit: 'ba-ba', top: '#d92b3a', bottom: '#1e1b22', hat: 'non', hair: 'bui' });
 
+  private more: TroNho[];
   constructor(private w: TheGioi) {
+    this.more = [new SanBong(w), new NhayDam(w), new CapTreo(w)];
+    for (const m of this.more) { this.places.push(...m.places); if (m.group) this.outer.add(m.group); }
     const y = w.d.world.height(WHEEL.x, WHEEL.z), rim = soloMesh('vong-quay-banh');
     this.wheel.add(rim);
     this.wheel.position.set(WHEEL.x, y + WHEEL.up, WHEEL.z);
@@ -51,7 +61,7 @@ export class KhuVui {
   }
 
   things(): Thing[] {
-    const p = this.w.d.player.pos, out: Thing[] = [];
+    const p = this.w.d.player.pos, out: Thing[] = this.more.flatMap((m) => m.things());
     if (this.ride || this.play || this.w.driving || Math.hypot(p.x + 310, p.z - 306) > 40) return out;
     out.push({ x: WHEEL.x + 5, z: WHEEL.z, reach: 6.5, label: 'Lên vòng quay Sóng Xanh', act: () => this.board('vong') });
     out.push({ x: CAROUSEL.x, z: CAROUSEL.z, reach: 7.6, label: 'Cưỡi đu quay', act: () => this.board('du') });
@@ -70,7 +80,7 @@ export class KhuVui {
   /** Phím E khi đang chơi. Trả về true nếu đã xử lý. */
   hook(): boolean {
     if (this.play) { this.fire(); return true; }
-    if (!this.ride) return false;
+    if (!this.ride) return this.more.some((m) => m.hook());
     const { player, world } = this.w.d, at = this.ride.kind === 'vong' ? [WHEEL.x + 9, WHEEL.z] : [CAROUSEL.x + 7, CAROUSEL.z], [x, z] = world.collision.resolve(at[0], at[1], 0.45, world.floor(at[0], at[1]));
     this.ride = null; player.busy = false;
     Object.assign(player.body, { x, z, y: world.floor(x, z), vy: 0, speed: 0 });
@@ -108,11 +118,12 @@ export class KhuVui {
     this.w.send({ type: 'tro-choi', id: 'ban-na', score: g.score });
     this.w.reward(`Bắn ná được ${g.score} điểm`, this.w.state.coins - before, g.score > old ? 'Kỷ lục mới!' : `Kỷ lục: ${old}`);
   }
-  get busy() { return !!this.ride || !!this.play; }
-  hud(): string | null { const g = this.play; return g ? `Bắn ná · ${g.score} điểm${g.streak > 1 ? ` · chuỗi ${g.streak}` : ''} · còn ${Math.ceil(g.left)}s` : null; }
+  get busy() { return !!this.ride || !!this.play || this.more.some((m) => m.busy); }
+  hud(): string | null { const g = this.play; for (const m of this.more) { const s = m.hud(); if (s) return s; } return g ? `Bắn ná · ${g.score} điểm${g.streak > 1 ? ` · chuỗi ${g.streak}` : ''} · còn ${Math.ceil(g.left)}s` : null; }
 
   update(dt: number, time: number, night: number) {
     const { player, input, world, sound } = this.w.d, p = player.pos, far = Math.hypot(p.x - WHEEL.x, p.z - WHEEL.z);
+    for (const m of this.more) m.update(dt, time, night);
     this.spin += dt * 0.085;
     this.group.visible = far < 620;
     if (!this.group.visible) return;
@@ -120,7 +131,6 @@ export class KhuVui {
     this.cabins.forEach((c, i) => { const a = this.spin + (i / 12) * Math.PI * 2; c.position.set(WHEEL.x, this.wheel.position.y + Math.sin(a) * WHEEL.r, WHEEL.z - Math.cos(a) * WHEEL.r); c.rotation.x = Math.sin(time * 1.1 + i) * 0.03; });
     this.horses.rotation.y = time * 0.5;
     if (far < 60) { this.keeper.pose(0, 0); this.keeper.wave(time); }
-    void night;
     if (this.ride) {
       const r = this.ride;
       r.time += dt;

@@ -58,9 +58,11 @@ export class Xe {
   repaint(color: string) { const c = new T.Color(color), a = this.hull.geometry.getAttribute('iTint') as T.BufferAttribute; for (let i = 0; i < a.count; i++) a.setXYZ(i, c.r, c.g, c.b); a.needsUpdate = true; }
   /** Đèn chớp xanh đỏ trên nóc xe tuần tra. */
   blink(time: number) {
-    if (!this.lamps.length) for (const [s, c] of [[1, '#2f6fff'], [-1, '#ff3b30']] as const) { const m = new T.Mesh(new T.BoxGeometry(0.5, 0.2, 0.28), new T.MeshBasicMaterial({ color: c, fog: false })); m.position.set(s * 0.3, 1.74, -0.2); this.lamps.push(m); this.root.add(m); }
+    const at = this.id === 'xe-cuu-thuong' ? [2.42, 0.9] : this.id === 'xe-cuu-hoa' ? [2.6, 2.2] : [1.74, -0.2];
+    if (!this.lamps.length) for (const [s, c] of [[1, '#2f6fff'], [-1, '#ff3b30']] as const) { const m = new T.Mesh(new T.BoxGeometry(0.5, 0.2, 0.28), new T.MeshBasicMaterial({ color: c, fog: false })); m.position.set(s * (at[0] > 2 ? 0.45 : 0.3), at[0], at[1]); this.lamps.push(m); this.root.add(m); }
     this.lamps.forEach((m, k) => { m.scale.setScalar(Math.sin(time * 14) * (k ? 1 : -1) > 0 ? 1.25 : 0.4); });
   }
+  calm() { for (const m of this.lamps) m.removeFromParent(); this.lamps = []; }
   sight(d: number) { this.root.visible = d < 260; const near = d < 70; for (const w of this.wheels) w.visible = near; this.hull.castShadow = d < 90; }
   seat(p: Person) { const [x, y, z] = this.spec.seat ?? [0, 0.35, 0]; p.position.set(x, y, z); p.rotation.set(0, 0, 0); }
   dispose() { this.root.removeFromParent(); this.world.collision.removeMover(this.circle); this.driver?.dispose(); }
@@ -84,6 +86,8 @@ export class XeCo {
   readonly parked: Xe[] = [];
   readonly traffic: Drive[] = [];
   driving: Xe | null = null;
+  /** Xe đang lái hú còi ưu tiên: xe khác dạt vào lề nhường đường. */
+  siren = false;
   /** Bao nhiêu xe chạy ngoài đường; máy yếu thì bớt. */
   crowd = 20;
   onHonk = (_: T.Vector3) => {};
@@ -152,6 +156,7 @@ export class XeCo {
     if (d.flee) want = Math.max(want, 9);
     if (foot) look(at.x, at.z, at.y, 0.5, true);
     if (d.stun > 0) { d.stun -= dt; want = 0; }
+    if (this.siren && this.driving && !d.flee) { const m = this.driving.body, dx = m.x - b.x, dz = m.z - b.z; if (Math.abs(dx) + Math.abs(dz) < 34) { want = Math.min(want, 2.5); d.push.x -= cos * 2.6 * dt; d.push.z += sin * 2.6 * dt; } }
     d.v += Math.max(-14 * dt, Math.min(4 * dt, want - d.v));
     d.rude -= dt;
     d.stuck = d.v < 0.6 ? d.stuck + dt : 0;

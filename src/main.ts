@@ -296,7 +296,7 @@ function update(dt: number) {
   village.update(dt, time, sky.night, locked);
   festival.update(dt, time, input, locked);
   if ((saveWait -= dt) <= 0) { saveWait = 10; save(state); }
-  sound.update(fire, midnight !== null, festival.drumming);
+  sound.update(fire, midnight !== null, festival.drumming || !document.getElementById('dance')!.hidden);
 
   // Dân làng: vẫy tay nếu đang cần gặp, quay mặt về người chơi khi lại gần, xem pháo hoa lúc giao thừa.
   const goals = targets();

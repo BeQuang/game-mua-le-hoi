@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { DOC, DOC_THUONG, DOC_XU } from '../data/rong.ts';
+import { addPlatform, platformAt } from './san.ts';
 import { BEN, BIRDS, HEROES, RACES } from '../data/rong.ts';
 import { MAP_THU_NGHIEM as MAP } from '../data/map-thu-nghiem.ts';
 import { XE } from '../data/xe.ts';
@@ -61,4 +63,19 @@ test('cổng đua, bến thuyền, chim Lạc đặt đúng chỗ tới được
   for (const b of BEN) if (!isWater(b.x, b.z) && Math.hypot(b.x, b.z - 14) > 74) bad.push(`bến ${b.name} trên cạn`);
   BIRDS.forEach(([x, z], i) => { const y = floorHeight(MAP, x, z), [px, pz] = col.resolve(x, z, 0.4, y + BIRDS[i][2] - 1); if (Math.hypot(px - x, pz - z) > 1.3) bad.push(`chim ${i} ${x},${z} vướng`); });
   assert.deepEqual(bad, []);
+});
+
+test('dốc bay: mỗi dốc trả một lần, đủ bộ được thưởng, nhớ cú xa nhất', () => {
+  const r = newRong(), m = { coins: 0, spendable: 0 };
+  assert.equal(applyRong(r, { type: 'bay-doc', i: 0, metres: 20 }, m), DOC_XU);
+  assert.equal(applyRong(r, { type: 'bay-doc', i: 0, metres: 31.4 }, m), 0);
+  assert.equal(applyRong(r, { type: 'bay-doc', i: -1, metres: NaN }, m), null);
+  for (let i = 1; i < DOC.length; i++) assert.equal(applyRong(r, { type: 'bay-doc', i, metres: 20 }, m), DOC_XU + (i === DOC.length - 1 ? DOC_THUONG : 0));
+  assert.equal(r.leap, 31);
+  assert.deepEqual(restoreRong(JSON.parse(JSON.stringify(r))).jumps, r.jumps);
+});
+test('mặt dốc cao dần theo hướng phóng', () => {
+  addPlatform({ x: 9000, z: 9000, w: 4, d: 8, ry: Math.PI / 2, y: 1, rise: 2 });
+  assert.ok(platformAt(8997, 9000)! < platformAt(9000, 9000)! && platformAt(9000, 9000)! < platformAt(9003, 9000)!);
+  assert.equal(platformAt(9003, 9000, 1.2), null);
 });

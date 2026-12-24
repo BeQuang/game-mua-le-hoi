@@ -1,6 +1,6 @@
 import { REGIONS } from '../data/the-gioi.ts';
 import { TRUYEN } from '../data/cot-truyen.ts';
-import { TRO_CHOI, ANH, ANH_THUONG, ANH_XU, BIRDS, BIRD_BONUS, BIRD_PAY, BIRD_SET, FINE, GARA, HEROES, RACES, REGION_PAY, VIEC_XE, heroOf, raceOf, type ViecXe } from '../data/rong.ts';
+import { DOC, DOC_THUONG, DOC_XU, TRO_CHOI, ANH, ANH_THUONG, ANH_XU, BIRDS, BIRD_BONUS, BIRD_PAY, BIRD_SET, FINE, GARA, HEROES, RACES, REGION_PAY, VIEC_XE, heroOf, raceOf, type ViecXe } from '../data/rong.ts';
 import { XE, type XeId } from '../data/xe.ts';
 
 /** Luật thế giới mở: việc theo xe, đua, chim Lạc, gara, nhân vật, tiền phạt. Không dùng Three.js. */
@@ -23,6 +23,8 @@ export interface RongState {
   photos: string[];
   /** Điểm cao nhất của các trò chơi nhỏ. */
   games: Record<string, number>;
+  /** Dốc nhảy xe đã chinh phục, và cú bay xa nhất (mét). */
+  jumps: number[]; leap: number;
 }
 export type RongCommand =
   | { type: 'xong-chuyen'; viec: ViecXe; metres: number; care: number }
@@ -36,10 +38,11 @@ export type RongCommand =
   | { type: 'nho-cho'; x: number; z: number }
   | { type: 'truyen'; ch: number; step: number }
   | { type: 'chup-anh'; id: string }
-  | { type: 'tro-choi'; id: string; score: number };
-export const RONG_TYPES = new Set(['xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi']);
+  | { type: 'tro-choi'; id: string; score: number }
+  | { type: 'bay-doc'; i: number; metres: number };
+export const RONG_TYPES = new Set(['xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi', 'bay-doc']);
 
-export const newRong = (): RongState => ({ trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null, story: [0, 0], photos: [], games: {} });
+export const newRong = (): RongState => ({ trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null, story: [0, 0], photos: [], games: {}, jumps: [], leap: 0 });
 
 export const medalOf = (id: string, seconds: number | undefined) => { const r = raceOf(id); if (!r || !seconds) return 0; return seconds <= r.medal[0] ? 3 : seconds <= r.medal[1] ? 2 : seconds <= r.medal[2] ? 1 : 0; };
 const wins = (r: RongState) => RACES.filter((q) => r.place[q.id] === 1).length;
@@ -114,6 +117,13 @@ export function applyRong(r: RongState, c: RongCommand, money: { coins: number; 
       // Điểm càng cao thưởng càng nhiều, phá kỷ lục được thêm.
       return Math.min(g.max, Math.floor(c.score / g.per)) + (c.score > old && c.score >= g.per ? 2 : 0);
     }
+    case 'bay-doc': {
+      if (!(c.metres > 0 && c.metres < 400) || !Number.isInteger(c.i)) return null;
+      r.leap = Math.max(r.leap, Math.round(c.metres));
+      if (c.i < 0 || c.i >= DOC.length || r.jumps.includes(c.i)) return 0;
+      r.jumps.push(c.i);
+      return DOC_XU + (r.jumps.length === DOC.length ? DOC_THUONG : 0);
+    }
     case 'nho-cho': if (!Number.isFinite(c.x) || !Number.isFinite(c.z)) return null; r.at = [Math.round(c.x), Math.round(c.z)]; return 0;
   }
 }
@@ -136,6 +146,8 @@ export function restoreRong(raw: unknown): RongState {
   if (Array.isArray(r.story) && Number.isInteger(r.story[0]) && r.story[0] >= 0 && r.story[0] <= TRUYEN.length) { const [ch, s] = r.story; base.story = [ch, Number.isInteger(s) && s >= 0 && s < (TRUYEN[ch]?.buoc.length ?? 1) ? s : 0]; }
   base.photos = list<string>(r.photos, (id) => ANH.some((a) => a.id === id));
   base.games = nums(r.games, (k) => Object.hasOwn(TRO_CHOI, k));
+  base.jumps = list<number>(r.jumps, (i) => Number.isInteger(i) && i >= 0 && i < DOC.length);
+  if (typeof r.leap === 'number' && r.leap > 0 && r.leap < 400) base.leap = Math.round(r.leap);
   if (Array.isArray(r.at) && r.at.length === 2 && r.at.every((v) => Number.isFinite(v) && Math.abs(v) < 620)) base.at = [r.at[0], r.at[1]];
   return base;
 }

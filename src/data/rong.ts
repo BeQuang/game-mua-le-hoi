@@ -2,14 +2,16 @@ import type { Look } from '../entities/Person';
 import type { XeId } from './xe.ts';
 
 /** NỘI DUNG THẾ GIỚI MỞ: việc theo xe, cuộc đua, chim Lạc, gara, nhân vật. Sửa số, thêm mục ở đây. */
-export type ViecXe = 'cho-khach' | 'cho-hang' | 'xe-buyt' | 'thuyen' | 'bay' | 'tuan-tra';
+export type ViecXe = 'cho-khach' | 'cho-hang' | 'xe-buyt' | 'thuyen' | 'bay' | 'tuan-tra' | 'cuu-thuong' | 'cuu-hoa';
 export const VIEC_XE: Record<ViecXe, { name: string; xe: XeId[]; start: string; /** Tiền mỗi 100 m và tiền mở cửa. */ rate: number; base: number }> = {
   'cho-khach': { name: 'Chở khách', xe: ['xe-tay-ga', 'taxi', 'xe-con', 'xich-lo', 'xe-lam', 'xe-the-thao', 'xe-jeep'], start: 'Có khách gọi xe! Tới chỗ khách đang vẫy.', rate: 1.1, base: 3 },
   'cho-hang': { name: 'Giao hàng', xe: ['xe-tai'], start: 'Nhận hàng rồi! Giao đủ ba nơi, đừng làm vỡ.', rate: 1.3, base: 6 },
   'xe-buyt': { name: 'Chạy tuyến xe buýt', xe: ['xe-buyt'], start: 'Tới lượt chạy tuyến! Dừng đúng từng trạm.', rate: 1.2, base: 5 },
   thuyen: { name: 'Giao hàng đường thuỷ', xe: ['ca-no', 'moto-nuoc', 'ghe-ba-la', 'ghe-hang', 'thuyen-rong'], start: 'Bà con nhờ chở ít hàng qua sông, qua vịnh.', rate: 1.5, base: 4 },
-  bay: { name: 'Thả quà từ trên trời', xe: ['may-bay', 'truc-thang', 'dieu-luon'], start: 'Thùng quà đã chất lên máy bay! Bay thấp qua vòng sáng để thả.', rate: 0.9, base: 6 },
+  bay: { name: 'Thả quà từ trên trời', xe: ['may-bay', 'truc-thang', 'dieu-luon', 'khinh-khi-cau'], start: 'Thùng quà đã chất lên máy bay! Bay thấp qua vòng sáng để thả.', rate: 0.9, base: 6 },
   'tuan-tra': { name: 'Tuần tra', xe: ['xe-cong-an'], start: 'Có xe phóng nhanh vượt ẩu! Bám sát để buộc nó dừng lại.', rate: 0, base: 12 },
+  'cuu-thuong': { name: 'Cứu thương', xe: ['xe-cuu-thuong'], start: 'Có người cần giúp! Đón hai người rồi chạy về Bệnh viện, nhớ chạy êm.', rate: 1.2, base: 8 },
+  'cuu-hoa': { name: 'Chữa cháy', xe: ['xe-cuu-hoa'], start: 'Có đám cháy! Tới gần, dừng xe rồi giữ Space để phun nước.', rate: 1.2, base: 9 },
 };
 export const viecOfXe = (x: XeId): ViecXe | undefined => (Object.keys(VIEC_XE) as ViecXe[]).find((k) => VIEC_XE[k].xe.includes(x));
 /** Câu khách nói lúc lên và xuống xe. */
@@ -59,8 +61,14 @@ export const heroOf = (id: string) => HEROES.find((h) => h.id === id) ?? HEROES[
 
 /** Trò chơi nhỏ ở các vùng: cứ `per` điểm được 1 xu, tối đa `max` xu một lượt. */
 export const TRO_CHOI: Record<string, { name: string; per: number; max: number }> = {
-  'ban-na': { name: 'Bắn ná', per: 30, max: 14 }, 'sut-phat': { name: 'Sút phạt đền', per: 1, max: 10 }, 'nhay-dam': { name: 'Nhảy ở quảng trường', per: 60, max: 14 }, 'di-canh': { name: 'Trượt xe địa hình', per: 40, max: 14 }, 'cuu-thuong': { name: 'Cứu thương', per: 1, max: 20 },
+  'ban-na': { name: 'Bắn ná', per: 30, max: 14 }, 'sut-phat': { name: 'Sút phạt đền', per: 1, max: 10 }, 'nhay-dam': { name: 'Nhảy ở quảng trường', per: 60, max: 14 },
 };
+/** Dốc nhảy xe: [x, z, hướng phóng]. Bay xa từ `DOC_XA` mét trở lên và đáp xuống an toàn thì được tính. */
+export const DOC: [number, number, number][] = [
+  [474, -109, 4.92], [210, 40, 3.64], [447, -348, 3.37], [314, -268, 0.15], [329, 222, 5.71], [17, -335, 5.32],
+  [-237, -221, 4.12], [-443, 129, 0.73], [-416, 47, 3.8], [-241, -16, 6.18], [-252, 302, 4.48], [-396, 219, 4.57],
+];
+export const DOC_XA = 14, DOC_XU = 6, DOC_THUONG = 40;
 /** Album ảnh: đứng trong khoảng [gần, xa] mét và ngắm trúng thì được tính. `y` là độ cao điểm ngắm so với mặt đất. */
 export interface Anh { id: string; name: string; x: number; z: number; y: number; far: number }
 export const ANH: Anh[] = [

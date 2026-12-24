@@ -133,3 +133,5 @@ h3 { margin: 16px 0 4px; font-size: 17px; color: #ffd23f; }
 @keyframes title { 0% { opacity: 0; transform: translateY(14px); } 9%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; visibility: hidden; } }
 #cross { display: none; position: fixed; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 4px #000; background: radial-gradient(#ff4d3d 2px, #0000 3px); pointer-events: none; }
 .aim #cross { display: block; }
+.charge #cross::after { content: ''; position: absolute; inset: -14px; border-radius: 50%; background: conic-gradient(#ffd23f calc(var(--p) * 300deg), #ff4d3d calc(var(--p) * 360deg), #0000 0); mask: radial-gradient(closest-side, #0000 72%, #000 76%); }
+#dance { position: fixed; left: 5vw; top: 50%; transform: translateY(-50%); height: min(440px, 62vh); pointer-events: none; }
