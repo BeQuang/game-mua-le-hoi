@@ -6,6 +6,7 @@ import { Person } from '../entities/Person';
 import { field, inVillage, isWater } from '../shared/dia-hinh';
 import type { Thing } from '../village/Village';
 import type { Xe } from '../world/XeCo';
+import { moChuyen, type Chuyen, type ChuyenId } from './ChuyenDuong';
 import { clockText, column, follow, pick, trail, type Trail } from './chung';
 import type { Place, TroNho } from './KhuVui';
 import type { TheGioi } from './TheGioi';
@@ -15,9 +16,10 @@ interface Event {
   id: SuKienId; x: number; z: number; age: number;
   /** 0 là chưa để ý tới, 1 là đang làm. */
   step: number; left: number;
-  a?: Actor; b?: Actor; goal?: { x: number; z: number }; road?: Trail; at: number; v: number; xe?: Xe; prop?: T.Object3D; n: number;
+  a?: Actor; b?: Actor; goal?: { x: number; z: number }; road?: Trail; at: number; v: number; xe?: Xe; prop?: T.Object3D; n: number; /** Chuyện có luật riêng. */ moi?: Chuyen;
 }
 const V = new T.Vector3();
+const RIENG = new Set<SuKienId>(['vit', 'cuoi', 'chay', 'bong', 'den', 'ufo']);
 
 /** Cứ một lúc lại có chuyện xảy ra gần người chơi: giật túi, bé lạc, xe hỏng, ví rơi, thách đua, hát rong. */
 export class SuKien implements TroNho {
@@ -31,9 +33,10 @@ export class SuKien implements TroNho {
   private flag = column('#7fe07a', 3.4, 7);
   constructor(private w: TheGioi) { this.group.add(this.mark, this.flag); }
   hook() { return false; }
-  get aim() { const e = this.now; if (!e?.step) return null; return e.id === 'cuop' ? e.a! : e.goal ?? null; }
+  get aim() { const e = this.now; if (e?.moi) return e.moi.nhan ? e.moi.dich : null; if (!e?.step) return null; return e.id === 'cuop' ? e.a! : e.goal ?? null; }
   hud(): string | null {
     const e = this.now;
+    if (e?.moi) return e.moi.nhan ? `${SU_KIEN[e.id].name} · ${e.moi.hud()}` : null;
     if (!e?.step) return null;
     const s = SU_KIEN[e.id];
     if (e.id === 'cuop') return `${s.name} · đuổi theo mau, còn ${clockText(e.left)}`;
@@ -43,7 +46,7 @@ export class SuKien implements TroNho {
     if (e.id === 'thach') return `${s.name} · ${e.at > this.gone(e) ? 'đang bị dẫn trước' : 'đang dẫn đầu'} · còn ${Math.round(Math.hypot(e.goal!.x - this.pos.x, e.goal!.z - this.pos.z))} m`;
     return s.name;
   }
-  marks() { const e = this.now; return e ? [{ x: e.a?.x ?? e.x, z: e.a?.z ?? e.z, kind: 'viec' as const, name: SU_KIEN[e.id].name }] : []; }
+  marks() { const e = this.now; const o = e?.moi?.noi ?? e?.a ?? e; return e && o ? [{ x: o.x, z: o.z, kind: 'viec' as const, name: SU_KIEN[e.id].name }] : []; }
   private get pos() { return this.w.d.player.pos; }
   /** Người chơi đã đi được bao nhiêu mét của đoạn đua. */
   private gone(e: Event) { return e.road!.far.at(-1)! - Math.hypot(e.goal!.x - this.pos.x, e.goal!.z - this.pos.z) * (e.road!.far.at(-1)! / Math.max(1, Math.hypot(e.goal!.x - e.x, e.goal!.z - e.z))); }
@@ -66,6 +69,7 @@ export class SuKien implements TroNho {
     const car = this.w.driving, fast = car && Math.abs(car.body.v) > 6, s = this.curb(fast ? 60 : 22, fast ? 120 : 55), { sound, ui } = this.w.d;
     if (!s) return false;
     const e: Event = { id, x: s.x, z: s.z, age: 0, step: 0, left: 45, at: 0, v: 0, n: 0 };
+    if (RIENG.has(id)) { const m = moChuyen(id as ChuyenId, this.w, s, (a, b, x, z) => this.curb(a, b, new T.Vector3(x, 0, z))); if (!m) return false; e.moi = m; this.group.add(m.group); }
     if (id === 'cuop' || id === 'thach') {
       const to = this.curb(id === 'cuop' ? 170 : 380, id === 'cuop' ? 330 : 700, new T.Vector3(s.x, 0, s.z));
       // Kẻ trộm phải chạy ra xa chứ không chạy ngược về phía người chơi.
@@ -87,7 +91,7 @@ export class SuKien implements TroNho {
     const e = this.now;
     if (!e) return;
     for (const a of [e.a, e.b]) if (a) { a.p.removeFromParent(); a.p.dispose(); }
-    if (e.xe) this.w.xe.remove(e.xe);
+    e.moi?.bo(); if (e.xe) this.w.xe.remove(e.xe);
     e.prop?.removeFromParent();
     this.now = null; this.mark.visible = this.flag.visible = false; this.wait = 70 + Math.random() * 80;
   }
@@ -102,6 +106,7 @@ export class SuKien implements TroNho {
 
   things(): Thing[] {
     const e = this.now, { ui, sound } = this.w.d, out: Thing[] = [];
+    if (e?.moi) return e.moi.viec();
     if (!e || e.step === 1 && e.id !== 'hong') return out;
     const s = SU_KIEN[e.id], add = (x: number, z: number, reach: number, label: string, act: () => void) => out.push({ x, z, reach, weight: 3, label, act });
     if (e.id === 'thach') { if (this.w.driving?.spec.way === 'bo') add(e.xe!.body.x, e.xe!.body.z, 9, 'Nhận lời đua', () => { e.step = 1; e.x = this.pos.x; e.z = this.pos.z; e.at = 0; ui.toast('Tới chỗ cột sáng xanh trước nó!', 3); sound.horn(); }); return out; }
@@ -114,20 +119,26 @@ export class SuKien implements TroNho {
     return out;
   }
 
-  update(dt: number, time: number) {
+  update(dt: number, time: number, night: number) {
     const { player, world, sound, ui } = this.w.d, p = this.pos, w = this.w, e = this.now;
     if (!e) {
       const quiet = w.dua.active || !!w.viec.job || w.duoi.stars > 0 || w.vui.play || w.vui.lut.on || w.vui.tron.on || w.truyen.hot || !player.body.grounded && !w.driving || inVillage(p.x, p.z) || p.y > 40 && !!w.driving && w.driving.spec.way !== 'bo';
       if (quiet || (this.wait -= dt) > 0) return;
       this.wait = 12;
-      const all: SuKienId[] = ['cuop', 'lac', 'hong', 'vi', 'hat', ...(w.driving?.spec.way === 'bo' ? ['thach', 'thach'] as const : [])];
+      const all: SuKienId[] = ['cuop', 'lac', 'hong', 'vi', 'hat', 'vit', 'chay', 'bong', ...(w.driving?.spec.way === 'bo' ? ['thach', 'thach', 'cuoi', 'cuoi'] as const : []), ...(night > 0.6 ? ['den', 'den', 'ufo'] as const : [])];
       this.begin(pick(all.filter((x) => x !== this.last)));
       return;
     }
     e.age += dt;
-    const s = SU_KIEN[e.id], far = Math.hypot((e.a?.x ?? e.x) - p.x, (e.a?.z ?? e.z) - p.z);
+    const s = SU_KIEN[e.id], far = e.moi ? Math.hypot(e.moi.noi.x - p.x, e.moi.noi.z - p.z) : Math.hypot((e.a?.x ?? e.x) - p.x, (e.a?.z ?? e.z) - p.z);
     if (!e.step && (far > 190 || e.age > 110)) return this.clear();
     if (w.dua.active || w.viec.job) return this.clear();
+    if (e.moi) {
+      const m = e.moi, o = m.noi; if (m.nhan) e.step = 1;
+      this.mark.visible = !m.nhan; this.mark.position.set(o.x, world.floor(o.x, o.z) + (e.id === 'bong' ? 5 : 2.6), o.z);
+      this.flag.visible = m.nhan && !!m.dich && e.id !== 'cuoi'; if (m.dich) this.flag.position.set(m.dich.x, world.floor(m.dich.x, m.dich.z), m.dich.z);
+      const kq = m.chay(dt, time); if (kq === true) { sound.win(); this.win(); } else if (kq) this.lose(kq); return;
+    }
     const at = e.id === 'cuop' ? e.a! : e.step ? e.goal : e.xe?.body ?? e.a ?? e;
     this.mark.visible = !e.step || e.id === 'cuop'; if (at) this.mark.position.set(at.x, world.floor(at.x, at.z) + (this.mark.visible ? 2.1 : 0), at.z);
     this.flag.visible = !!e.step && !!e.goal && e.id !== 'cuop'; if (e.goal) this.flag.position.set(e.goal.x, world.floor(e.goal.x, e.goal.z), e.goal.z);
