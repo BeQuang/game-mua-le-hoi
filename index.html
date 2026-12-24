@@ -72,6 +72,17 @@
     <p id="nitro" hidden>Ni-tơ</p>
     <div id="region" hidden><b></b><span></span></div>
     <section id="picker" class="panel" hidden><h2></h2><p></p><ul class="goods"></ul><button>Đóng (Esc)</button></section>
+    <section id="join" class="panel" hidden>
+      <h2>Chơi chung với bạn bè</h2>
+      <p id="joinnote"></p>
+      <form id="joinform">
+        <label>Tên của bạn <input id="joinname" maxlength="16" autocomplete="off" /></label>
+        <label>Tên phòng <input id="joinroom" maxlength="24" autocomplete="off" /></label>
+        <div class="row"><button>Vào phòng</button><button type="button" id="joinclose">Để sau</button></div>
+      </form>
+    </section>
+    <ul id="chatlog" aria-live="polite"></ul>
+    <input id="chatbox" maxlength="90" placeholder="Nhắn cho cả phòng, Enter để gửi" aria-label="Tin nhắn" autocomplete="off" hidden />
     <p id="status" hidden></p>
     <p id="bubble0" class="bubble" hidden></p>
     <p id="bubble1" class="bubble" hidden></p>

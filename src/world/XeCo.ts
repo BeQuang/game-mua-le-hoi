@@ -29,7 +29,7 @@ export class Xe {
   private roll = 0;
   private hull: T.Mesh;
   readonly home: { x: number; z: number; ry: number };
-  constructor(readonly id: XeId, x: number, z: number, ry: number, private world: World, tint = pick(XE[id].paint ?? ['#ffffff'])) {
+  constructor(readonly id: XeId, x: number, z: number, ry: number, private world: World, readonly tint: string = pick(XE[id].paint ?? ['#ffffff'])) {
     const s = XE[id];
     this.home = { x, z, ry };
     this.body = newXe(id, x, z, ry, world.map);

@@ -6,7 +6,7 @@ import { layout, paddy } from './shared/xay-dung';
 import type { Line } from './shared/chi-duong';
 
 const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
-export interface Mark { x: number; z: number; kind: 'viec' | 'dich' | 'xe' | 'dua' | 'sao' | 'chim' | 'cong-an' | 'doc' | 'nha' | 'ban'; name?: string }
+export interface Mark { x: number; z: number; kind: 'viec' | 'dich' | 'xe' | 'dua' | 'sao' | 'chim' | 'cong-an' | 'doc' | 'nha' | 'ban' | 'ban-be'; color?: string; name?: string }
 export interface MapView { x: number; z: number; heading: number; yaw: number; speed: number; route: Line | null; pin: Spot | null; marks: Mark[]; time: number }
 
 const ICON: Record<PlaceIcon, [string, string]> = {
@@ -144,12 +144,13 @@ export class BanDo {
     g.fillStyle = '#fff'; g.fill(p); g.restore();
   }
   private mark(g: CanvasRenderingContext2D, m: Mark, x: number, y: number, s: number, time: number) {
-    const color = { viec: '#ffd23f', dich: '#ff4d3d', xe: '#54c7f2', dua: '#ff9f2e', sao: '#ff5a5a', chim: '#ffe28a', doc: '#e0763a', nha: '#1f9f6a', ban: '#7c8fa6', 'cong-an': Math.sin(time * 9) > 0 ? '#ff3b30' : '#2f6fff' }[m.kind];
+    const color = { viec: '#ffd23f', dich: '#ff4d3d', xe: '#54c7f2', dua: '#ff9f2e', sao: '#ff5a5a', chim: '#ffe28a', doc: '#e0763a', nha: '#1f9f6a', ban: '#7c8fa6', 'ban-be': m.color ?? '#ff8a3d', 'cong-an': Math.sin(time * 9) > 0 ? '#ff3b30' : '#2f6fff' }[m.kind];
     g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = color; g.strokeStyle = m.kind === 'viec' ? '#4a0c0e' : '#fff'; g.lineWidth = 2;
     g.beginPath();
     if (m.kind === 'xe' || m.kind === 'chim' || m.kind === 'doc' || m.kind === 'cong-an') g.arc(0, 0, m.kind === 'cong-an' ? 6 : 4.5, 0, 7); else g.arc(0, 0, m.kind === 'dich' ? 8 + Math.sin(time * 5) * 1.5 : 9, 0, 7);
     g.fill(); g.stroke();
     if (m.kind === 'viec') { g.fillStyle = '#4a0c0e'; g.fillRect(-1.5, -5.500, 3, 6.500); g.fillRect(-1.5, 2.8, 3, 2.8); }
+    if (m.kind === 'ban-be') { g.fillStyle = '#fff'; g.beginPath(); g.arc(0, -2, 2.6, 0, 7); g.arc(0, 5, 4.4, Math.PI, 0); g.fill(); }
     if (m.kind === 'nha' || m.kind === 'ban') { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-5.5, 0); g.lineTo(0, -5.5); g.lineTo(5.5, 0); g.lineTo(3.8, 0); g.lineTo(3.8, 4.5); g.lineTo(-3.8, 4.5); g.lineTo(-3.8, 0); g.fill(); }
     if (m.kind === 'dua') { g.fillStyle = '#3a1800'; g.fillRect(-4, -4, 4, 4); g.fillRect(0, 0, 4, 4); }
     g.restore();
@@ -177,7 +178,7 @@ export class BanDo {
       return l < R ? [X + W / 2, Y + W / 2] : stick ? [W / 2 + (X / l) * R, W / 2 + (Y / l) * R] : null;
     };
     for (const p of POIS) { const q = to(p.x, p.z, false); if (q) this.icon(g, p.icon, q[0], q[1], 1.5); }
-    for (const m of v.marks) { const q = to(m.x, m.z, m.kind === 'dich' || m.kind === 'dua' || (m.kind === 'viec' && inVillage(v.x, v.z))); if (q) this.mark(g, m, q[0], q[1], 1.7, v.time); }
+    for (const m of v.marks) { const q = to(m.x, m.z, m.kind === 'dich' || m.kind === 'dua' || m.kind === 'ban-be' || (m.kind === 'viec' && inVillage(v.x, v.z))); if (q) this.mark(g, m, q[0], q[1], 1.7, v.time); }
     if (v.pin) { const q = to(v.pin.x, v.pin.z, true)!; this.mark(g, { ...v.pin, kind: 'dich' }, q[0], q[1], 1.8, v.time); }
     this.arrow(g, mid, low, a + Math.PI - v.heading, 1.9);
     const n = to(v.x, v.z - 1e4, true)!;

@@ -12,6 +12,7 @@ const ICON: Record<string, string> = {
   sao: 'M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z', map: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14', xe: 'M3 14l2-6h14l2 6v4h-3M3 14v4h3M3 14h18M6 18h12M7 18a1.5 1.5 0 1 0 .1 0M17 18a1.5 1.5 0 1 0 .1 0',
   nguoi: 'M12 12a4 4 0 1 0-.1 0M4 21c0-4 4-6 8-6s8 2 8 6', dua: 'M5 21V4M5 4h14l-3 4 3 4H5', choi: 'M7 8h10a5 5 0 0 1 0 10c-2 0-3-2-5-2s-3 2-5 2A5 5 0 0 1 7 8M8 11v4M6 13h4M16 12h.1M18 14h.1',
   dai: 'M4 9h16v11H4zM4 9l12-5M8 14.5a2 2 0 1 0 .1 0M14 13h4M14 16h4', anh: 'M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0-.1 0', album: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.1', mua: 'M7 14a4 4 0 0 1 0-8 5 5 0 0 1 9.600 0A4 4 0 0 1 17 14zM8 17l-1 3M12 17l-1 3M16 17l-1 3',
+  ban: 'M8 11a3 3 0 1 0-.1 0M16 11a3 3 0 1 0-.1 0M2 20c0-3 3-5 6-5s6 2 6 5M15 15c4 0 7 2 7 5',
   nha: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6',
   cai: 'M12 15a3 3 0 1 0-.1 0M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2 2M16.400 16.400l2 2M5.600 18.400l2-2M16.400 7.600l2-2', giup: 'M9 9a3 3 0 1 1 4 3c-1 .6-1 1.200-1 2M12 18h.1M12 21a9 9 0 1 0-.1 0',
 };
@@ -37,6 +38,7 @@ export class DienThoai {
     app('choi', 'Trò chơi', '#d64f8c', () => this.games());
     app('anh', 'Máy ảnh', '#3a3f55', () => { this.close(); w.anh.toggle(true); });
     app('album', 'Album', '#c9922a', () => this.album());
+    app('ban', 'Chơi chung', '#e2574c', () => { this.close(); w.vui.chung.open(); });
     app('nha', 'Nhà đất', '#1f7f5a', () => { this.close(); w.vui.nha.list(); });
     app('dai', 'Đài', '#2a9d95', () => this.radio());
     app('mua', 'Thời tiết', '#4b86c2', () => this.weather());
@@ -76,11 +78,17 @@ export class DienThoai {
     this.w.picker('Trò chơi', 'Mỗi trò một chỗ. Tới nơi bấm E để chơi.', this.w.vui.places.map((p) => ({ text: p.name, note: `${p.note}${p.game && g[p.game] ? `. Kỷ lục: ${g[p.game]}` : ''}`, tag: 'Dẫn đường', act: () => this.pin(p.x, p.z, p.name) })));
     void TRO_CHOI;
   }
+  /** Trang Claude không cho tải bằng thẻ <a>, phải nhờ trang lưu giúp. */
+  private async save(url: string, filename: string) {
+    const page = (await window.claude?.use('downloads').catch(() => null)) as { save(f: { filename: string; data: Blob }): Promise<unknown> } | null | undefined;
+    if (page) { try { await page.save({ filename, data: await (await fetch(url)).blob() }); } catch { this.w.d.ui.toast('Chưa lưu được ảnh.'); } return; }
+    const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+  }
   private album() {
     this.close();
     const got = this.w.state.rong.photos, w = this.w;
     w.picker('Album ảnh', `Đã chụp ${got.length}/${ANH.length} nơi nổi tiếng. Đủ album được thưởng lớn. Bấm C để mở máy ảnh.`, [
-      ...w.anh.shots.slice(0, 6).map((s, i) => ({ text: `Ảnh vừa chụp: ${s.name}`, note: 'Lưu về máy của bạn', tag: 'Lưu', act: () => { const a = document.createElement('a'); a.href = s.url; a.download = `lang-mua-hoi-${i + 1}.jpg`; a.click(); } })),
+      ...w.anh.shots.slice(0, 6).map((s, i) => ({ text: `Ảnh vừa chụp: ${s.name}`, note: 'Lưu về máy của bạn', tag: 'Lưu', act: () => { void this.save(s.url, `lang-mua-hoi-${i + 1}.jpg`); } })),
       ...ANH.map((a) => ({ text: a.name, note: got.includes(a.id) ? 'Đã có trong album' : 'Chưa chụp', tag: got.includes(a.id) ? 'Có rồi' : 'Dẫn đường', off: got.includes(a.id), act: () => this.pin(a.x, a.z, a.name) })),
     ]);
   }
@@ -99,7 +107,7 @@ export class DienThoai {
   }
   private keys() {
     this.close();
-    const rows: [string, string][] = [['WASD', 'Đi, lái xe'], ['Shift · Space', 'Chạy · Nhảy, phanh tay'], ['E', 'Nói chuyện, tương tác'], ['F', 'Lên xuống xe; đang bay thì nhảy dù'], ['J', 'Nhận việc theo xe, bỏ việc, bỏ cuộc đua'], ['G', 'Gọi xe riêng'], ['P', 'Đổi nhân vật'], ['T', 'Điện thoại'], ['N', 'Bản đồ lớn'], ['B', 'Sổ tay làng'], ['C', 'Máy ảnh'], ['Q', 'Đổi đài khi lái xe'], ['H', 'Bấm còi'], ['M', 'Tắt, bật tiếng']];
+    const rows: [string, string][] = [['WASD', 'Đi, lái xe'], ['Shift · Space', 'Chạy · Nhảy, phanh tay'], ['E', 'Nói chuyện, tương tác'], ['F', 'Lên xuống xe; đang bay thì nhảy dù'], ['J', 'Nhận việc theo xe, bỏ việc, bỏ cuộc đua'], ['G', 'Gọi xe riêng'], ['P', 'Đổi nhân vật'], ['T', 'Điện thoại'], ['N', 'Bản đồ lớn'], ['B', 'Sổ tay làng'], ['C', 'Máy ảnh'], ['Q', 'Đổi đài khi lái xe'], ['H', 'Bấm còi'], ['M', 'Tắt, bật tiếng'], ['1 2 3 4', 'Vẫy tay, nhảy, múa'], ['Enter', 'Nhắn tin khi chơi chung']];
     this.w.picker('Phím tắt', `Chim Lạc vàng: ${this.w.state.rong.birds.length}/${BIRDS.length}. Dốc bay xe: ${this.w.state.rong.jumps.length}/${DOC.length}.`, rows.map(([tag, text]) => ({ text, tag, off: true, act: () => {} })));
   }
 }

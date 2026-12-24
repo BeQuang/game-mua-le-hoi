@@ -135,3 +135,15 @@ h3 { margin: 16px 0 4px; font-size: 17px; color: #ffd23f; }
 .aim #cross { display: block; }
 .charge #cross::after { content: ''; position: absolute; inset: -14px; border-radius: 50%; background: conic-gradient(#ffd23f calc(var(--p) * 300deg), #ff4d3d calc(var(--p) * 360deg), #0000 0); mask: radial-gradient(closest-side, #0000 72%, #000 76%); }
 #dance { position: fixed; left: 5vw; top: 50%; transform: translateY(-50%); height: min(440px, 62vh); pointer-events: none; }
+
+/* Chơi chung */
+#join form { display: grid; gap: 12px; }
+#join label { display: grid; gap: 4px; font-weight: 600; }
+#join input, #chatbox { font: inherit; padding: 9px 12px; border: 2px solid #ffd98a; border-radius: 10px; background: #fffdf4; color: #33211a; }
+#join input:focus-visible, #chatbox:focus-visible { outline: 3px solid #ffd23f; outline-offset: 1px; }
+#chatbox { position: fixed; left: 20px; bottom: 74px; width: min(420px, 44vw); z-index: 4; }
+#chatlog { position: fixed; left: 20px; bottom: 128px; margin: 0; padding: 0; list-style: none; max-width: min(420px, 44vw); display: grid; gap: 4px; pointer-events: none; }
+#chatlog li { justify-self: start; padding: 4px 11px; border-radius: 10px; background: #1c1430cc; color: #fff; font-size: 14px; overflow-wrap: anywhere; }
+.nametag { position: fixed; left: 0; top: 0; margin: 0; padding: 2px 9px; max-width: 260px; border-radius: 9px; background: #14101fcc; font-size: 13px; font-weight: 700; pointer-events: none; overflow-wrap: anywhere; text-align: center; }
+.photo :is(#chatlog, .nametag) { visibility: hidden; }
+.panel { z-index: 5; }

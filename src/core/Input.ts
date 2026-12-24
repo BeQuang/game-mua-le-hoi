@@ -14,6 +14,8 @@ export class Input {
 
   constructor(canvas: HTMLCanvasElement) {
     addEventListener('keydown', (e) => {
+      // Đang gõ chữ thì để yên cho ô nhập.
+      if (e.target instanceof HTMLInputElement) return;
       if (!e.repeat) this.pressed.add(e.code);
       this.held.add(e.code);
       if (['Space', 'F3', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();

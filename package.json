@@ -1,6 +1,6 @@
 {
   "name": "lang-mua-hoi",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,7 +11,8 @@
     "check": "tsc",
     "test": "node --test \"src/**/*.test.ts\"",
     "build": "tsc && vite build",
-    "preview": "vite preview --open"
+    "preview": "vite preview --open",
+    "chung": "npm run build && node may-chu.mjs"
   },
   "dependencies": {
     "three": "0.188.0"

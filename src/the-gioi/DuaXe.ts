@@ -64,6 +64,8 @@ export class DuaXe {
     for (const q of rivals) this.move(q, 0, 0);
     w.d.ui.toast('Chuẩn bị... Đi qua lần lượt từng cổng sáng. Bấm J để bỏ cuộc.', 3);
   }
+  /** Đua với bạn thật: cất đối thủ máy, chờ đủ người rồi xuất phát. */
+  alone(wait: number) { const r = this.run; if (!r) return; for (const q of r.rivals) this.w.xe.remove(q.xe); r.rivals = []; r.ready = wait; }
   quit(text?: string) {
     const r = this.run;
     if (!r) return;
@@ -126,6 +128,7 @@ export class DuaXe {
     const medal = medalOf(r.race.id, r.time), place = r.rivals.length ? 1 + r.rivals.filter((q) => q.done).length : 4 - medal, before = this.w.state.coins, old = this.w.state.rong.best[r.race.id];
     this.w.send({ type: 'xong-dua', race: r.race.id, seconds: r.time, place });
     this.quit();
+    this.w.vui.chung.finished(r.race.id, r.time);
     this.w.truyen.onRace(r.race.id, place);
     this.w.reward(r.rivals.length ? (place === 1 ? 'Về nhất!' : `Về thứ ${place}`) : medal ? 'Hoàn thành!' : 'Tới đích!', this.w.state.coins - before, `${clockText(r.time)}${medal ? ` · ${MEDAL[medal]}` : ''}${old && r.time < old ? ' · kỷ lục mới' : ''}`);
   }

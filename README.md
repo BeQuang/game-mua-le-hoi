@@ -1,13 +1,19 @@
 # Làng Mùa Hội
 
 Game 3D thế giới mở về một ngôi làng Việt Nam, sự kiện thay đổi theo lịch lễ hội thật.
-Hiện tại: **bản 0.13.0, thế giới mở**. Đảo làng cũ giờ nằm giữa một thế giới rộng 1,92 km với 16 vùng: Phố Thị, Phố Cổ Đèn Lồng, Bản Mây, Đồi Chè, Sân Bay, Rừng Tháp Cổ, Miền Tây, Bãi Biển, Vịnh Đảo Đá, Đỉnh Tuyết, Cao Nguyên Cồng Chiêng, Đồi Cát Bay, Cảng Biển, Đảo Ngọc, Đảo Hoả Sơn. Lái được hơn 20 loại xe, thuyền, máy bay (kể cả voi và khinh khí cầu); có giao thông, người đi đường, bản đồ lớn, chỉ đường và xe buýt đi nhanh. Mỗi loại xe có một nghề kiếm tiền, có đua trên đường, trên nước và trên trời, bay dốc, sút phạt đền, nhảy theo nhạc, cáp treo, khu vui chơi Sóng Xanh, công an phường đuổi theo 5 mức sao, gara mua xe và độ xe, nhà riêng và tiệm sinh lời, cồng chiêng, cẩu hàng, 48 chim Lạc vàng giấu khắp nơi. Cốt truyện hai phần, 17 chương đi qua mọi vùng; dọc đường có chuyện bất ngờ để ra tay giúp người; có thời tiết, đài trên xe, máy ảnh và album. Toàn bộ nhiệm vụ trong làng và nhiệm vụ Tết vẫn còn nguyên.
+Hiện tại: **bản 0.14.0, thế giới mở**. Đảo làng cũ giờ nằm giữa một thế giới rộng 1,92 km với 16 vùng: Phố Thị, Phố Cổ Đèn Lồng, Bản Mây, Đồi Chè, Sân Bay, Rừng Tháp Cổ, Miền Tây, Bãi Biển, Vịnh Đảo Đá, Đỉnh Tuyết, Cao Nguyên Cồng Chiêng, Đồi Cát Bay, Cảng Biển, Đảo Ngọc, Đảo Hoả Sơn. Lái được hơn 20 loại xe, thuyền, máy bay (kể cả voi và khinh khí cầu); có giao thông, người đi đường, bản đồ lớn, chỉ đường và xe buýt đi nhanh. Mỗi loại xe có một nghề kiếm tiền, có đua trên đường, trên nước và trên trời, bay dốc, sút phạt đền, nhảy theo nhạc, cáp treo, khu vui chơi Sóng Xanh, công an phường đuổi theo 5 mức sao, gara mua xe và độ xe, nhà riêng và tiệm sinh lời, cồng chiêng, cẩu hàng, 48 chim Lạc vàng giấu khắp nơi. Cốt truyện hai phần, 17 chương đi qua mọi vùng; dọc đường có chuyện bất ngờ để ra tay giúp người; có thời tiết, đài trên xe, máy ảnh và album. Toàn bộ nhiệm vụ trong làng và nhiệm vụ Tết vẫn còn nguyên.
 
 ## Chạy game
 
 1. Cài [Node.js](https://nodejs.org) bản LTS (cần 20.19 trở lên, hoặc 22.12 trở lên). Kiểm tra bằng `node -v`.
 2. Mở `1-cai-dat.bat` một lần để tải các gói cần thiết.
 3. Mở `2-chay-game.bat` mỗi khi muốn chơi. Trình duyệt sẽ tự mở.
+
+### Chơi chung với bạn bè
+
+- **Cùng mạng nhà (cùng Wi-Fi):** một người mở `3-choi-chung.bat`, cửa sổ hiện địa chỉ dạng `http://192.168.x.x:8080`. Bạn bè mở địa chỉ đó trên máy của họ.
+- **Qua trang Claude:** bạn bè phải đăng nhập Claude và được bạn mời vào trang.
+- Vào game, bấm T, chọn "Chơi chung", ai đặt cùng tên phòng thì gặp nhau. Tối đa 16 người mỗi phòng khi chơi mạng nhà. Có nhắn tin (Enter), động tác (phím 1 tới 4), đi nhờ xe (E), rủ đua, đuổi bắt. Tiền, nhiệm vụ và nhà cửa là của riêng từng người; giờ và thời tiết mỗi máy tự chạy.
 
 Dùng VS Code thì mở folder này rồi gõ `npm ci`, sau đó `npm run dev`. Sửa mã là game tự cập nhật.
 
@@ -32,6 +38,8 @@ Dùng VS Code thì mở folder này rồi gõ `npm ci`, sau đó `npm run dev`. 
 | P | Đổi nhân vật |
 | B | Sổ tay làng: việc đang làm, 14 dấu, người quen |
 | N | Bản đồ thế giới: bấm để ghim điểm đến, lăn chuột để phóng |
+| 1 tới 4 | Vẫy tay, nhảy vui, nhảy hội, múa quạt |
+| Enter | Nhắn tin khi đang chơi chung |
 | Esc | Đóng bảng đang mở |
 | F3 | Bảng kiểm tra và khung va chạm |
 | M | Tắt, bật tiếng |
