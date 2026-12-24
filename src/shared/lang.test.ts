@@ -27,7 +27,7 @@ const placeOf = (id?: string) => MAP.places.find((p) => p.id === id);
 const at = (s: { x: number; z: number; place?: string }) => { const p = placeOf(s.place); return p ? toWorld(p, s.x, s.z) : s; };
 const blockedAt = (x: number, z: number, r: number) => { const [a, b] = collision.resolve(x, z, r); return Math.hypot(a - x, b - z) > 1e-6; };
 
-/** Loang từ điểm xuất phát bằng đúng luật di chuyển của người chơi. */
+/** Loang từ điểm xuất phát bằng đúng luật di chuyển của người chơi, chỉ đi bộ trong đảo làng (không bơi, không qua cầu). */
 const reached = (() => {
   const seen = new Set<string>(), key = (x: number, z: number) => `${Math.round(x * 2)},${Math.round(z * 2)}`, start = spawnBody(MAP), queue = [start];
   seen.add(key(start.x, start.z));
@@ -36,6 +36,7 @@ const reached = (() => {
     for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const n = { ...b };
       for (let i = 0; i < 10; i++) stepBody(n, { dx, dz, run: false, jump: false }, 0.5 / TUNING.walk / 6, MAP, collision);
+      if (n.swim || Math.hypot(n.x, n.z - 14) > 71) continue;
       const k = key(n.x, n.z);
       if (!seen.has(k)) { seen.add(k); queue.push(n); }
     }

@@ -1,0 +1,19 @@
+/** Các sàn cao đứng được ngoài làng: sàn nhà, cầu khỉ, mặt Chùa Cầu, bãi đáp trực thăng. */
+export interface Platform { x: number; z: number; w: number; d: number; ry: number; y: number; round?: boolean }
+const CELL = 24, cells = new Map<number, Platform[]>();
+const key = (x: number, z: number) => (Math.floor(x / CELL) + 900) * 2000 + Math.floor(z / CELL) + 900;
+
+export function addPlatform(p: Platform) {
+  const r = Math.hypot(p.w, p.d) / 2, seen = new Set<number>();
+  for (let x = p.x - r; x < p.x + r + CELL; x += CELL) for (let z = p.z - r; z < p.z + r + CELL; z += CELL) seen.add(key(Math.min(x, p.x + r), Math.min(z, p.z + r)));
+  for (const k of seen) cells.set(k, [...(cells.get(k) ?? []), p]);
+}
+export function platformAt(x: number, z: number, from = Infinity): number | null {
+  let best: number | null = null;
+  for (const p of cells.get(key(x, z)) ?? []) {
+    if (p.y > from || (best !== null && p.y <= best)) continue;
+    const dx = x - p.x, dz = z - p.z, c = Math.cos(p.ry), s = Math.sin(p.ry), lx = Math.abs(dx * c - dz * s), lz = Math.abs(dx * s + dz * c);
+    if (p.round ? Math.hypot(dx, dz) < p.w / 2 : lx < p.w / 2 && lz < p.d / 2) best = p.y;
+  }
+  return best;
+}

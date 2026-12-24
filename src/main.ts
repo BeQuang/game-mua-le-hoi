@@ -46,7 +46,7 @@ const chicken = new Chicken(MAP.tet.chicken, world);
 
 const villagers = VILLAGERS.map((v) => {
   const look = lookOf(v.outfit), person = new Person({ ...look, top: v.top ?? look.top, beard: v.beard });
-  const circle = world.collision.addCircle(v.x, v.z, 0.45);
+  const circle = world.collision.addMover(v.x, v.z, 0.45);
   const me = { ...v, person, circle, home: { x: v.x, z: v.z } };
   return me;
 });
