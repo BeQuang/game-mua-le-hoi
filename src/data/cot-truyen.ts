@@ -3,7 +3,7 @@ import type { CanhId } from './phim.ts';
 import type { ThoiTietId } from './thoi-tiet.ts';
 import type { XeId } from './xe.ts';
 
-/** CỐT TRUYỆN năm phần, 35 chương đi qua khắp các vùng: Trống đồng mất tích, Bốn linh vật, Ba người một phi vụ, Mảnh sao rơi, Bóng đen trên mái điện. Thêm chương, sửa lời thoại ở đây. */
+/** CỐT TRUYỆN sáu phần, 40 chương đi qua khắp các vùng: Trống đồng mất tích, Bốn linh vật, Ba người một phi vụ, Mảnh sao rơi, Bóng đen trên mái điện, Tấm vé Vịt Vàng. Thêm chương, sửa lời thoại ở đây. */
 export type Diem = [x: number, z: number];
 export interface Chung {
   /** Dòng nhắc việc hiện trên màn hình. */
@@ -44,6 +44,8 @@ export type Buoc = Chung & (
   | { k: 'doi'; who: string; at: [number, number, number] }
   /** Đột nhập: né đèn pin của người gác, lấy đủ đồ rồi ra cửa. `gac` là vòng đi tuần của từng người. */
   | { k: 'len'; vao: [number, number, number]; gac: Diem[][]; lay: Diem[]; model: string; den: Diem }
+  /** Đấu súng nước với băng Vịt Vàng ở một góc. */
+  | { k: 'vit'; goc: string }
   /** Đấu Lươn Máy ở Hồ Trăng. */
   | { k: 'trum' }
   /** Chọn một trong hai cách, cách nào cũng đi tiếp nhưng lời kể khác nhau. */
@@ -54,6 +56,10 @@ export type Buoc = Chung & (
 export interface Chuong { ten: string; mo: string; xu: number; xe?: XeId; buoc: Buoc[] }
 
 export const VAI: Record<string, Look> = {
+  'Cô Lan thuyết minh': { outfit: 'ao-dai', top: '#7c1f23', bottom: '#f6f1e4', hair: 'dai', glasses: 'tron' },
+  'Cồ': { outfit: 'vest', top: '#1b1b22', bottom: '#1b1b22', accent: '#ffd21f', hat: 'phot', hatColor: '#ffd21f' },
+  'Dì Tư': { outfit: 'ba-ba', top: '#7a5a9a', bottom: '#1e1b22', hat: 'non', scarf: 'ran', hair: 'bui' },
+  'Bà Lụa đại gia': { outfit: 'ao-dai', top: '#d9a441', bottom: '#fbf7ee', accent: '#d92b3a', hair: 'bui' },
   'Cụ Từ giữ đình': { outfit: 'ngu-than', top: '#2a3f6b', bottom: '#f5f1e6', accent: '#f0c14b', hat: 'khan', hatColor: '#16213d', beard: true },
   'Tèo Giao Hàng': { top: '#e8590c', bottom: '#2b2b38', hat: 'bao-hiem', hatColor: '#e8590c' },
   'Cô Lam nhà báo': { outfit: 'ao-dai', top: '#2f7fd6', bottom: '#fbf7ee', accent: '#e4f0ff', hair: 'dai' },
@@ -291,5 +297,36 @@ export const TRUYEN: Chuong[] = [
     { k: 'dua', race: 'ngua', hang: 3, task: 'Đua ngựa mừng mái mới, về hạng ba trở lên' },
     { k: 'gap', who: 'Chín Thợ Ngói', at: [812, -704], task: 'Gặp ông Chín giữa sân chầu', lines: ['Trời ơi, sao đông dữ vậy? Tôi quen đứng trên mái ngó xuống, giờ người ta đứng dưới ngó lên tôi, run quá.', 'Có mấy đứa nhỏ xin theo học nghề. Ba đứa lận! Tôi tưởng tay nghề này chết theo tôi rồi chớ.', 'Cậu gõ giùm tôi hồi trống. Mái mới thì phải có tiếng trống cho nó quen nhà.'] },
     { k: 'lam', at: [[812, -699]], label: 'Đánh trống', model: 'trong-dong', task: 'Đánh hồi trống mừng mái mới', thay: ['TÙNG! TÙNG! TÙNG! Tiếng trống dội vào mái ngói vàng rồi bay khắp thành. Không viên ngói nào rung.'], sau: { who: 'Công chúa Ngọc Lan', lines: ['Bạch mã giờ là của bạn đó, nó chịu bạn rồi. Lúc nào nhớ thì bấm G mà gọi.', 'Còn đêm đêm nếu nghe lộp cộp trên mái thì đừng sợ nha. Ông Chín dẫn học trò đi thực tập đó!'] } },
+  ] },
+  // ----- PHẦN SÁU: TẤM VÉ VỊT VÀNG -----
+  { ten: 'Cô Lan mất ngủ', mo: 'Đêm nào hiện vật cũng sổng ra. Sáng nào cũng có một cọng lông vàng.', xu: 42, buoc: [
+    { k: 'gap', who: 'Cô Lan thuyết minh', at: [386, 104], task: 'Gặp Cô Lan trước Nhà Truyền Thống', lines: ['Trời ơi, gặp con cô mừng quá! Ba đêm nay cô chưa chợp mắt được phút nào.', 'Cứ tối là hiện vật trong nhà nhảy xuống bệ, chạy rần rần ngoài sân. Sáng ra thì đứng lại y chỗ cũ, mặt tỉnh bơ.', 'Mà lạ nhất là sáng nào cô cũng nhặt được một cọng lông vịt. Vàng chói luôn.', 'Tối nay con ở lại phụ cô một bữa nha. Bắt giùm cô sáu món thôi, chạm nhẹ kẻo vỡ.'] },
+    { k: 'tro', dem: true, id: 'hien-vat', diem: 60, at: [390, 101], task: 'Vào nhà gặp Cô Lan, bắt từ sáu hiện vật trở lên', sau: { who: 'Cô Lan thuyết minh', lines: ['Con lẹ tay quá! Ủa... có đứa nào vừa chạy vụt ra cửa kìa. Cái dáng lạch bạch, lạch bạch...', 'Nó làm rớt đồ! Con ra sân coi thử.'] } },
+    { k: 'nhat', dem: true, at: [[378, 106, 0.2], [372, 104, 0.2], [382, 112, 0.2], [395, 103, 0.2]], model: 'long-vit', task: 'Nhặt lông vịt vàng quanh sân', sau: { who: 'Cô Lan thuyết minh', lines: ['Bốn cọng lông, còn kẹp theo một tấm vé cũ. Để cô đeo kính vô coi.', '"Công Viên Vịt Vàng. Vé trẻ em. Vui một ngày, nhớ cả đời." Trời đất, chỗ này đóng cửa ba chục năm rồi mà!'] } },
+    { k: 'chon', who: 'Cô Lan thuyết minh', at: [386, 104], task: 'Bàn với Cô Lan', hoi: ['Con vịt đó đâu có lấy món nào. Nó chỉ rủ hiện vật ra sân chơi. Con nghĩ nó muốn gì?'], chon: [['Chắc nó buồn, kiếm bạn chơi', ['Cô cũng nghĩ vậy. Vô viện trưng bày mà rủ trống đồng chơi rượt bắt thì phải buồn dữ lắm.', 'Công viên cũ hồi đó nằm ngoài Bãi Biển Nắng. Bác Bảy Bảo Vệ từng gác cổng ở đó, con ra hỏi bác coi.']], ['Con phải hỏi thẳng nó mới biết', ['Đúng, muốn biết thì phải hỏi. Đoán bụng người ta dễ trật lắm, bụng vịt chắc cũng vậy.', 'Công viên cũ hồi đó nằm ngoài Bãi Biển Nắng. Bác Bảy Bảo Vệ từng gác cổng ở đó, con ra hỏi bác coi.']]] },
+  ] },
+  { ten: 'Vui một ngày, nhớ cả đời', mo: 'Dưới lớp cát của khu vui chơi mới, có một công viên cũ.', xu: 44, buoc: [
+    { k: 'gap', who: 'Bác Bảy Bảo Vệ', at: [-292, 308], task: 'Ra khu vui chơi Sóng Xanh gặp Bác Bảy', lines: ['Tấm vé này... chính tay bác bấm lỗ nè! Bấm hình cái chân vịt, cháu thấy không?', 'Hồi đó công viên nhỏ xíu à. Có cái hồ, mười chiếc thuyền vịt, với một thằng nhỏ mặc bộ đồ vịt đứng chào khách.', 'Bão lớn quét qua, hồ vỡ, công viên đóng cửa. Người ta xây khu mới lên trên. Thằng nhỏ thì bác không gặp lại nữa.', 'Bảng hiệu cũ chắc còn vùi quanh đây. Cháu đào thử ba chỗ này coi.'] },
+    { k: 'lam', at: [[-298, 326], [-286, 318], [-280, 296]], label: 'Đào cát', model: 'dong-cat', task: 'Đào ba chỗ cát quanh bãi', thay: ['Một chữ V bằng gỗ, sơn vàng tróc gần hết.', 'Chữ Ị đây rồi! Dấu nặng còn dính một con ốc.', 'Chữ T, với một tấm hình: thằng nhỏ mặc đồ vịt đứng giữa cả trăm đứa trẻ, cười tít mắt.'] },
+    { k: 'bat', con: 'vit', at: [[-284, 304], [-300, 290], [-310, 284], [-306, 320]], task: 'Mấy con vịt con tha tấm hình chạy mất, bắt lại', sau: { who: 'Bác Bảy Bảo Vệ', lines: ['Coi kìa, sau lưng tấm hình có chữ: "Cồ, năm mười tuổi".', 'Cồ... Khoan, cái tên băng Vịt Vàng hay réo ngoài chợ, không phải là Đại Ca Vịt Cồ sao?', 'Tụi nó đang đóng ở mỏm cát phía đông kìa. Cháu cầm theo súng nước, chớ tụi nó chưa nói đã tạt.'] } },
+  ] },
+  { ten: 'Đại ca ướt lông', mo: 'Muốn nói chuyện với vịt, trước hết phải ướt.', xu: 48, buoc: [
+    { k: 'gap', who: 'Cồ', at: [-250, 290], task: 'Gặp người đội nón vàng trên bãi cát', lines: ['Ê, đứng lại! Ai cho cậu cầm tấm hình đó?', 'Chuyện cũ rồi. Đại Ca Vịt Cồ này không có tuổi thơ, chỉ có phao với súng nước thôi, nghe chưa!', 'Muốn hỏi gì thì qua mỏm cát, thắng anh em tôi rồi hãy hỏi. Quạc!'] },
+    { k: 'vit', goc: 'bien', task: 'Đấu súng nước với băng Vịt Vàng ở Mỏm Cát', sau: { who: 'Cồ', lines: ['Thôi thôi... ướt hết cái áo vest đi mượn rồi. Cậu thắng.', 'Ngồi xuống đây. Đứng hoài mỏi chân vịt quá.'] } },
+    { k: 'chon', who: 'Cồ', at: [-250, 290], task: 'Nghe Cồ kể', hoi: ['Tấm hình đó chụp ngày cuối cùng công viên mở cửa. Hôm sau thì bão. Tôi mặc bộ đồ vịt ra đứng chờ suốt một tuần, không ai tới nữa.', 'Tôi chiếm mấy góc phố là để có chỗ cho tụi nhỏ chơi. Mà chiếm rồi thì tụi nhỏ lại sợ, chạy hết. Ngộ không?'], chon: [['Muốn người ta tới thì phải mở cửa', ['Mở cửa hả... Tôi lo giành chỗ mà quên mất chuyện mời khách.', 'Vậy mình làm lại công viên đi! Một cái nhỏ thôi. Đất ngoài bãi là của Bà Lụa đại gia, bà ấy khó tính có tiếng đó nghen.']], ['Tôi muốn mua một vé', ['Mua... mua vé hả? Ba chục năm rồi mới có người hỏi mua vé.', 'Được! Vậy mình làm lại công viên! Đất ngoài bãi là của Bà Lụa đại gia, bà ấy khó tính có tiếng đó nghen.']]] },
+  ] },
+  { ten: 'Kèo của Bà Lụa', mo: 'Bà Lụa không cho không ai cái gì, nhưng bà rất mê bóng đá.', xu: 50, buoc: [
+    { k: 'gap', who: 'Bà Lụa đại gia', at: [500, 22], task: 'Gặp Bà Lụa ở Sân Bóng Xe Tia Chớp', lines: ['Miếng đất ngoài bãi hả? Tôi để không chớ có làm gì đâu.', 'Nhưng cho không thì người ta không quý. Ra sân đi, đá cho tôi coi một trận bóng xe đàng hoàng.', 'Tôi không cần thắng. Tôi cần thấy cậu chạy hết sức. Hai chục điểm là tôi ký giấy.'] },
+    { k: 'tro', id: 'bong-xe', diem: 20, at: [507, 16], task: 'Đá một trận bóng xe, được 20 điểm trở lên', sau: { who: 'Bà Lụa đại gia', lines: ['Đá dở mà lì, tôi chịu! Đây, giấy cho mượn đất, giá thuê mỗi năm một vé trẻ em.', 'Hồi nhỏ tôi cũng từng đi thuyền vịt ở đó. Đừng có nói ai nghe.'] } },
+    { k: 'gap', who: 'Dì Tư', at: [-498, -146], task: 'Xuống Nông trại Dì Tư xin vật liệu', lines: ['Làm công viên cho con nít hả? Dì cho hết! Tre, ván, sơn, thứ gì cũng có.', 'Mà đồ dì để lung tung quanh trại, con tự gom giùm. Có mấy bó nằm sát chuồng, nhớ né con trâu.'] },
+    { k: 'nhat', at: [[-492, -140, 0.3], [-506, -150, 0.3], [-512, -140, 0.3], [-488, -152, 0.3], [-500, -158, 0.3]], model: 'boc-vai', task: 'Gom năm bó vật liệu quanh trại' },
+    { k: 'cho', who: 'Dì Tư', at: [-486, -160], den: [-290, 290], muon: { xe: 'xe-lam', at: [-482, -164, 1.57] }, task: 'Chở Dì Tư và vật liệu ra Bãi Biển Nắng', noi: ['Hồi đó dì chở rau ra bán ngay cổng công viên. Thằng nhỏ mặc đồ vịt ngày nào cũng mua một trái bắp, chia cho cả đám.', 'Bữa công viên đóng, dì để dành cho nó trái bắp mà nó không ra lấy.', 'Nay dì đem theo nguyên thúng nè. Trễ ba chục năm, chắc bắp vẫn ngọt.'] },
+  ] },
+  { ten: 'Vịt Vàng mở cửa', mo: 'Vui một ngày, nhớ cả đời. Lần này xin mời tất cả.', xu: 170, xe: 'thuyen-vit', buoc: [
+    { k: 'gap', who: 'Cồ', at: [-292, 308], task: 'Gặp Cồ ở công viên mới', lines: ['Cậu coi nè, anh em vịt thức trắng đêm đóng xong cái cổng. Hơi méo, mà méo mới giống hồi xưa.', 'Dì Tư đưa tôi trái bắp. Tôi... tôi bị cát bay vô mắt thôi, không có gì hết.', 'Còn mười cái phao vịt trôi ngoài vịnh. Cậu lấy chiếc thuyền vịt đầu tiên ra vớt về giùm tôi năm cái nha.'] },
+    { k: 'nhat', at: [[-200, 330, 0.2], [-190, 300, 0.2], [-160, 335, 0.2], [-175, 350, 0.2], [-205, 360, 0.2]], model: 'phao-vit', muon: { xe: 'thuyen-vit', at: [-208, 330, 1.57] }, task: 'Đạp thuyền vịt vớt năm cái phao' },
+    { k: 'thu-tu', dem: true, at: [[-298, 326], [-286, 318], [-280, 296]], ten: ['chữ T', 'chữ V', 'chữ Ị'], dung: [1, 2, 0], model: 'den-ong-sao', task: 'Bật đèn bảng hiệu theo đúng thứ tự: V, Ị, T' },
+    { k: 'gap', dem: true, who: 'Cô Lan thuyết minh', at: [-284, 304], task: 'Cô Lan tới dự khai trương', lines: ['Đông quá trời! Cô đem theo mấy hiện vật đi chơi luôn, có giấy phép đàng hoàng nha.', 'Từ nay tối nào chúng muốn chạy nhảy thì cô dắt ra đây. Hiện vật cũng cần một chỗ để vui chớ.'] },
+    { k: 'gap', dem: true, who: 'Cồ', at: [-292, 308], task: 'Nhận tấm vé của Cồ', lines: ['Tấm vé số một, tôi bấm lỗ hình chân vịt rồi đó. Của cậu.', 'Hồi nhỏ tôi mặc bộ đồ vịt cho người ta vui. Lớn lên tôi mặc nó cho người ta sợ. Hoá ra bộ đồ y chang, chỉ có mình khác.', 'Chiếc thuyền vịt trắng cũng là của cậu. Lúc nào buồn thì bấm G, đạp một vòng ngắm biển. Vui một ngày, nhớ cả đời!'] },
   ] },
 ];

@@ -13,7 +13,7 @@ interface Con { loai: Loai; p: Person; sung: T.Object3D; x: number; z: number; u
 interface Bong { m: T.Object3D; vong: T.Mesh; v: T.Vector3; r: number }
 interface Goc { d: GocVit; y: number; tuong: T.Object3D; co: T.Object3D; mau: string; can: Circle; con: Con[] }
 const KEU = ['Quạc quạc! Đứng lại!', 'Quạc! Ướt lông tui rồi!', 'Bao vây nó, anh em vịt!', 'Đầu hàng đi, cho mượn cái phao!', 'Quạc! Đại ca ơi cứu em!', 'Né đi, né đi! Quạc!'], THUA = ['Quạc! Về nhà tắm đây!', 'Thôi thôi, chịu thua!', 'Ướt hết phao rồi, quạc!', 'Méc mẹ! Quạc quạc!'];
-const V = new T.Vector3(), W = new T.Vector3(), XANH = '#3fae5a', VANG = '#ffd21f';
+const CONG = { x: -304, z: 332, ry: Math.PI, /** Số chương phải xong. */ chuong: 40 }, V = new T.Vector3(), W = new T.Vector3(), XANH = '#3fae5a', VANG = '#ffd21f';
 
 /** Giành lại tám góc bị băng Vịt Vàng chiếm: rút súng nước, bắn ướt ba đợt vịt rồi tới tên trùm. Tượng vịt sau đó thành đài phun nước. */
 export class VitVang implements TroNho {
@@ -24,6 +24,9 @@ export class VitVang implements TroNho {
   private g: { o: Goc; dot: number; kho: number; ne: number; hoi: number; cho: number; t: number; noi: number } | null = null;
   private bong: Bong[] = [];
   private phun = 0;
+  /** Công viên mở lại sau khi xong phần sáu của cốt truyện: cổng đèn và ban nhạc vịt. */
+  private vien = new T.Group();
+  private ban: Person[] = [];
   constructor(private w: TheGioi) {
     const { world } = w.d;
     this.goc = GOC_VIT.map((d) => {
@@ -31,6 +34,9 @@ export class VitVang implements TroNho {
       tuong.position.set(d.x, y, d.z); co.position.set(d.x + 3.4, world.height(d.x + 3.4, d.z - 1.4), d.z - 1.4); this.group.add(tuong, co); tuong.visible = co.visible = false;
       return { d, y, tuong, co, mau: VANG, can, con: [] };
     });
+    const cong = soloMesh('cong-vit'); cong.position.set(CONG.x, world.height(CONG.x, CONG.z), CONG.z); cong.rotation.y = CONG.ry; this.vien.add(cong);
+    for (let i = 0; i < 4; i++) { const c = this.nhac(i), x = CONG.x + Math.sin(CONG.ry) * 3 + (i - 1.5) * 1.7 * Math.cos(CONG.ry), z = CONG.z + Math.cos(CONG.ry) * 3 - (i - 1.5) * 1.7 * Math.sin(CONG.ry); c.position.set(x, world.floor(x, z), z); c.rotation.y = CONG.ry; this.vien.add(c); }
+    this.vien.visible = false; this.group.add(this.vien);
     this.places.push({ name: 'Băng Vịt Vàng', note: 'Tám góc phố chờ bạn giành lại bằng súng nước', x: GOC_VIT[0].x, z: GOC_VIT[0].z + 14 });
   }
   private get xong() { return this.w.state.rong.pho; }
@@ -44,9 +50,11 @@ export class VitVang implements TroNho {
   }
   things(): Thing[] {
     if (this.w.driving || this.g) return [];
-    const p = this.w.d.player.pos, o = this.goc.find((q) => Math.hypot(q.d.x - p.x, q.d.z - p.z) < 12); if (!o || this.xong.includes(o.d.id)) return [];
+    const p = this.w.d.player.pos, o = this.goc.find((q) => Math.hypot(q.d.x - p.x, q.d.z - p.z) < 12); if (!o || (this.xong.includes(o.d.id) && !this.hen(o))) return [];
     return [{ x: o.d.x, z: o.d.z, reach: 12, weight: 1.2, label: 'Thách băng Vịt Vàng đấu súng nước', act: () => this.batDau(o) }];
   }
+  /** Cốt truyện đang hẹn đấu ở góc này, dù đã giành lại rồi. */
+  private hen(o: Goc) { return this.w.truyen.henVit(o.d.id); }
   /** Danh sách trong điện thoại. */
   xem() {
     const w = this.w, n = this.xong.length;
@@ -60,6 +68,9 @@ export class VitVang implements TroNho {
     p.position.set(x, world.floor(x, z), z); this.group.add(p);
     const c: Con = { loai, p, sung, x, z, uot: 0, mau: loai === 'trum' ? VIT.trum + o.d.kho * 14 : loai === 'xo' ? VIT.mau + 4 : loai === 'nhanh' ? VIT.mau - 2 : VIT.mau, thua: 0, ben: Math.random() < 0.5 ? 1 : -1, xa: loai === 'nhanh' ? 4.5 : loai === 'xo' ? 10 : loai === 'trum' ? 8 : 6 + Math.random() * 4, ban: 1.2 + Math.random() * 1.6, buoc: Math.random() * 6, doi: 0, nup: null, chay: { x: 0, z: 0 } };
     o.con.push(c); return c;
+  }
+  private nhac(i: number) {
+    const p = new Person({ top: '#f2f0ea', bottom: ['#2f6fb0', '#c9304b', '#2f8f4f', '#7a4fb0'][i], shorts: true }), mu = soloMesh('mu-vit'), phao = soloMesh('phao-vit'); mu.scale.setScalar(1.62); p.deo(mu, 'dau', 0, 1.72, 0); phao.scale.setScalar(1.15); p.deo(phao, 'hong', 0, 0.86, 0); this.ban.push(p); return p;
   }
   private don(o: Goc) { for (const c of o.con) { c.p.removeFromParent(); c.p.dispose(); } o.con = []; for (const b of this.bong) { b.m.removeFromParent(); b.vong.removeFromParent(); } this.bong = []; }
   batDau(o: Goc) {
@@ -77,8 +88,9 @@ export class VitVang implements TroNho {
   private ketThuc(thang: boolean, loi: string) {
     const g = this.g!, w = this.w, o = g.o; this.g = null; for (const b of this.bong) { b.m.removeFromParent(); b.vong.removeFromParent(); } this.bong = [];
     if (!thang) { w.d.sound.bad(); w.d.ui.toast(loi, 4); this.don(o); if (w.vui.sung.on) w.vui.sung.toggle(false); return; }
-    const truoc = w.state.coins; w.send({ type: 'giai-phong', id: o.d.id }); if (w.vui.sung.on) w.vui.sung.toggle(false);
+    const hen = this.hen(o), truoc = w.state.coins; w.send({ type: 'giai-phong', id: o.d.id }); if (w.vui.sung.on) w.vui.sung.toggle(false);
     const n = this.xong.length; w.d.sound.win(); w.celebrate?.(); w.reward(`Giành lại ${o.d.name}!`, w.state.coins - truoc, n === GOC_VIT.length ? 'Cả tám góc đã yên bình. Xe Vịt là của bạn, bấm G để gọi!' : `Còn ${GOC_VIT.length - n} góc nữa.`);
+    if (hen) this.w.truyen.onVit(o.d.id);
   }
   /** Giọt nước của người chơi có trúng con vịt nào không. */
   hit(p: T.Vector3): boolean {
@@ -143,6 +155,7 @@ export class VitVang implements TroNho {
   update(dt: number, time: number) {
     const p = this.w.d.player.pos;
     if (!this.el.parentNode) { this.el.className = 'nametag'; this.el.hidden = true; this.el.style.color = VANG; document.body.append(this.el); }
+    const vien = this.w.state.rong.story[0] >= CONG.chuong && Math.hypot(CONG.x - p.x, CONG.z - p.z) < 160; this.vien.visible = vien; if (vien) this.ban.forEach((q, i) => q.dance(time * 1.1 + (i % 2) * 0.5, Math.floor(time / 4 + i / 4) % 3));
     for (const o of this.goc) {
       const d = Math.hypot(o.d.x - p.x, o.d.z - p.z), xong = this.xong.includes(o.d.id), dau = this.g?.o === o;
       o.tuong.visible = o.co.visible = d < 280; if (d > 280) { if (o.con.length && !dau) this.don(o); continue; }

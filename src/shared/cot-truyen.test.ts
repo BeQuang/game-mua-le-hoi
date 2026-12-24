@@ -8,6 +8,7 @@ import { Collision } from './Collision.ts';
 import { bigHeight, inVillage, isWater } from './dia-hinh.ts';
 import { CAO_VU_TRU, TRANG, caoTrang } from './mat-trang.ts';
 import { SEA } from '../data/the-gioi.ts';
+import { gocVitOf } from '../data/vit-vang.ts';
 import { canhOf } from '../data/phim.ts';
 import { clearWater } from './duong-nuoc.ts';
 import { applyRong, newRong } from './rong.ts';
@@ -30,9 +31,10 @@ test('mọi bước cốt truyện đặt ở chỗ đi tới được', () => {
       if (b.k === 'cho') free(...b.den, at, 1.2);
       if (b.k === 'toi') free(...b.at, at);
       if (b.k === 'lam' || b.k === 'thu-tu') for (const p of b.at) free(p[0], p[1], at, 0.6, b.trang);
-      if (b.k === 'nhat') for (const p of b.at) if (b.day) assert.ok(bigHeight(p[0], p[1]) < SEA - 6, at); else free(p[0], p[1], at, 0.6, b.trang);
+      if (b.k === 'nhat') for (const p of b.at) if (b.day) assert.ok(bigHeight(p[0], p[1]) < SEA - 6, at); else if (b.muon && XE[b.muon.xe].way === 'nuoc') assert.ok(clearWater(p[0], p[1], 2), at); else free(p[0], p[1], at, 0.6, b.trang);
       if (b.k === 'phim') assert.ok(canhOf(b.canh));
       if (b.k === 'tro') { assert.ok(TRO_CHOI[b.id], at); free(...b.at, at, 0.6, b.trang); }
+      if (b.k === 'vit') assert.ok(gocVitOf(b.goc), at);
       if (b.k === 'dua') assert.ok(raceOf(b.race));
       if (b.k === 'chup') assert.ok(ANH.some((a) => a.id === b.anh));
       if (b.k === 'duoi') for (const p of [b.tu, ...b.qua]) if (XE[b.xe].way === 'nuoc') assert.ok(clearWater(...p, 2.6), `${at}: ${p} vướng đá hoặc bờ`); else free(...p, at, 1.2);

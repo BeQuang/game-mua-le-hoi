@@ -5,6 +5,7 @@ import { BAI_DAP, CAO_VU_TRU, TRANG } from '../shared/mat-trang';
 import { DAO_DIEN } from '../data/phim';
 import type { Command } from '../shared/game';
 import { duongMe, oCua, trongMe } from '../shared/me-cung';
+import { gocVitOf } from '../data/vit-vang';
 import { CHUYEN_PHU, VAI_PHU, type ChuyenPhu } from '../data/chuyen-phu';
 import { SEA } from '../data/the-gioi';
 import { XE } from '../data/xe';
@@ -110,6 +111,7 @@ export class CotTruyen {
     if (b.k === 'nhat' || b.k === 'lam' || b.k === 'bat') return this.props.length > 1 ? `${b.task} (${this.props.filter((p) => p.done).length}/${this.props.length})` : b.task;
     if (b.k === 'doi') return `${b.task}: bấm Y`;
     if (b.k === 'trum') return this.w.vui.luon.hud() ?? b.task;
+    if (b.k === 'vit') return this.w.vui.vit.hud() ?? b.task;
     if (b.k === 'len') { const see = Math.max(0, ...this.gac.map((g) => g.see)); return `${this.props.length && this.props.every((p) => p.done) ? 'Ra cửa thôi!' : `${b.task} (${this.props.filter((p) => p.done).length}/${this.props.length})`}${see > 0.08 ? ` · BỊ ĐỂ Ý ${'!'.repeat(Math.ceil(see * 4))}` : ''}`; }
     if (b.k === 'bay') return `${b.task} (${this.order}/${b.qua.length})`;
     return b.task;
@@ -123,6 +125,7 @@ export class CotTruyen {
     if (this.up && !b.trang) return { x: BAI_DAP.x, z: BAI_DAP.z };
     if (b.k === 'phim') return DAO_DIEN;
     if (b.k === 'tro') return { x: b.at[0], z: b.at[1] };
+    if (b.k === 'vit') { const g = gocVitOf(b.goc)!; return { x: g.x, z: g.z + 6 }; }
     if (b.k === 'cho') { if (this.going) return this.w.driving === this.cab ? { x: b.den[0], z: b.den[1] } : this.cab && { x: this.cab.body.x, z: this.cab.body.z }; return !this.w.driving && this.loan ? { x: this.loan.body.x, z: this.loan.body.z } : this.npc; }
     if (this.npc) return this.npc;
     if (b.k === 'toi') return { x: b.at[0], z: b.at[1] };
@@ -331,6 +334,9 @@ export class CotTruyen {
   /** Người chơi vừa làm xong một việc ngoài cốt truyện, coi có đúng bước đang chờ không. */
   onCommand(c: Command) { const b = this.now; if (!b || !this.follow) return; if (b.k === 'phim' && c.type === 'xong-canh' && c.id === b.canh && c.sao >= b.sao) this.next(); if (b.k === 'tro' && c.type === 'tro-choi' && c.id === b.id) { if (c.score >= b.diem) this.next(); else this.w.d.ui.toast(`Cần ${b.diem} điểm trở lên. Thử lại nhé!`, 4); } }
   onPhoto(id: string) { const b = this.now; if (b?.k === 'chup' && b.anh === id) { this.follow = true; this.next(); } }
+  /** Đang hẹn đấu súng nước ở góc này. */
+  henVit(goc: string) { const b = this.now; return b?.k === 'vit' && b.goc === goc; }
+  onVit(goc: string) { if (this.henVit(goc)) this.next(); }
   onRace(id: string, place: number) { const b = this.now; if (b?.k !== 'dua' || b.race !== id) return; if (place <= b.hang) this.next(); else this.w.d.ui.toast(`Cần về hạng ${b.hang} trở lên. Đua lại nhé!`, 4); }
 
   /** Người mở chuyện chỉ hiện ra khi ở gần và chưa nghe chuyện của họ. */
@@ -415,6 +421,7 @@ export class CotTruyen {
     const x = this.w.driving;
     if (b.k === 'doi') { if (this.w.d.input.hit('KeyY') && !this.w.busy && !this.w.vui.playing && !player.chute) this.swap(b); return; }
     if (b.k === 'len') return this.sneak(b, dt, time);
+    if (b.k === 'vit') return;
     if (b.k === 'trum') { const l = this.w.vui.luon; if (!l.on && !x) l.start(() => this.next(), () => this.retry('Ướt như chuột lột! Thử lại nào.')); return; }
     if (b.k === 'lam' || b.k === 'nhat') for (const q of this.props) {
       if (q.done) continue;
