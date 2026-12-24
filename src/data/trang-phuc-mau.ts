@@ -31,8 +31,4 @@ export const OUTFIT_SAMPLES: OutfitSample[] = [
   },
 ];
 
-const lookOf = (id: string) => OUTFIT_SAMPLES.find((s) => s.id === id)!.look;
-
-/** Trang phục đang dùng trong game. Đổi id để người chơi mặc bộ khác. */
-export const PLAYER_LOOK: Look = lookOf('ba-ba');
-export const ELDER_LOOK: Look = { ...lookOf('ngu-than'), top: '#14532d', beard: true };
+export const lookOf = (id: string): Look => OUTFIT_SAMPLES.find((s) => s.id === id)!.look;

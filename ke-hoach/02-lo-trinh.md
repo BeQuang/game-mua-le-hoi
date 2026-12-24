@@ -17,23 +17,22 @@ Nếu trễ thì cắt bớt nội dung, không dời Tết.
 
 ## Giai đoạn 2: Hệ thống nền (4/1 đến 17/1)
 
-- [ ] Tách luật chơi khỏi phần vẽ, vào `src/shared/` (làm trước tiên)
-- [ ] Lưu và tải game
-- [ ] Túi đồ và xu
+- [x] Tách luật chơi khỏi phần vẽ, vào `src/shared/` (làm trước tiên)
+- [x] Lưu và tải game
+- [x] Túi đồ và xu, sạp đổi trang phục
 - [ ] Hệ thống nhiệm vụ đọc từ dữ liệu
 - [ ] Hệ thống mùa hội: đổi trang trí, nhiệm vụ, ánh sáng theo lịch
-- [ ] Ngày đêm, âm thanh
+- [x] Ngày đêm, âm thanh
 
-- [ ] Thử mạng: 2 người thấy nhau đi lại và nhặt xu trên map thử nghiệm
-
-**Xong khi:** thêm một nhiệm vụ mới chỉ cần thêm dữ liệu, và 2 người vào chung map được.
+**Xong khi:** thêm một nhiệm vụ mới chỉ cần thêm dữ liệu.
 
 ## Giai đoạn 3: Nội dung Tết (18/1 đến 30/1)
 
 - [ ] Ông Công Ông Táo (30/1): bắt và thả cá chép
-- [ ] Gói bánh chưng, canh nồi bánh
-- [ ] Chợ hoa, trang trí nhà
-- [ ] Lì xì, múa lân, pháo hoa giao thừa
+- [x] Gói bánh chưng, canh nồi bánh
+- [x] Trang trí sân đình, dân làng mặc trang phục truyền thống
+- [x] Lì xì, pháo hoa giao thừa
+- [ ] Múa lân, chợ hoa
 
 **Phần có thể cắt nếu trễ:** chợ hoa, múa lân.
 
@@ -45,6 +44,7 @@ Nếu trễ thì cắt bớt nội dung, không dời Tết.
 
 ## Sau Tết: nhiều người chơi
 
+- [ ] Thử mạng: 2 người thấy nhau đi lại và nhặt xu
 - [ ] Phòng làng riêng, mời bằng mã
 - [ ] Tài khoản và lưu dữ liệu trên máy chủ
 - [ ] Nhiệm vụ lễ hội làm chung

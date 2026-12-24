@@ -3,20 +3,52 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Làng Mùa Hội - Map thử nghiệm</title>
+    <title>Làng Mùa Hội</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <canvas id="c" tabindex="0"></canvas>
     <section id="quest">
-      <h1>Map thử nghiệm</h1>
+      <h1>Làng Mùa Hội</h1>
       <p id="season"></p>
-      <p id="task"></p>
+      <p id="task" aria-live="polite"></p>
+      <ul id="needs" hidden></ul>
     </section>
+    <div id="top">
+      <p id="coins"></p>
+      <button id="mute" class="small"></button>
+    </div>
     <pre id="debug" hidden></pre>
-    <p id="keys">WASD đi · Shift chạy · Space nhảy · E tương tác · kéo chuột xoay · lăn chuột zoom · F3 bảng kiểm tra · R về điểm xuất phát</p>
+    <section id="boil" hidden>
+      <p><span>Lửa</span><b class="bar" id="fire"><i></i></b></p>
+      <p><span>Nước</span><b class="bar" id="water"><i></i></b></p>
+      <p><span>Bánh chín</span><b class="bar" id="cooked"><i></i></b></p>
+      <p id="boilnote"></p>
+    </section>
+    <p id="keys">WASD đi · Shift chạy · Space nhảy · E tương tác · kéo chuột xoay · lăn chuột zoom · M tắt tiếng · R về điểm xuất phát</p>
+    <p id="toast" role="status" hidden></p>
     <button id="hint" hidden></button>
-    <section id="talk" hidden><h2 id="who"></h2><p id="say"></p><button id="next">Tiếp</button></section>
+    <section id="talk" class="panel" hidden><h2 id="who"></h2><p id="say"></p><div id="choices" class="row"></div></section>
+    <section id="wrap" class="panel" hidden>
+      <h2>Gói bánh chưng</h2>
+      <p id="wrapnote"></p>
+      <div id="stack" aria-hidden="true"></div>
+      <div id="layers" class="row"></div>
+    </section>
+    <section id="shop" class="panel" hidden>
+      <h2>Sạp vải của chị Ban</h2>
+      <p id="shopnote"></p>
+      <ul id="goods"></ul>
+      <button id="closeshop">Đóng</button>
+    </section>
+    <p id="big" hidden></p>
+    <section id="result" class="panel" hidden>
+      <h2>Chúc mừng năm mới!</h2>
+      <p id="stars"></p>
+      <ul id="score"></ul>
+      <p id="lixi"></p>
+      <button id="closeresult">Chơi tiếp</button>
+    </section>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

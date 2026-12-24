@@ -86,5 +86,7 @@ export class Person extends T.Group {
     this.flaps.forEach((f, i) => { f.rotation.x = (i ? 1 : -1) * (this.skirt ? 0.04 + Math.abs(step) * 0.5 : Math.abs(step) * 0.75 + (airborne ? 0.25 : 0)); });
   }
 
+  dispose() { this.traverse((o) => { if (o instanceof T.Mesh) o.geometry.dispose(); }); }
+
   wave(time: number) { this.arms[1].rotation.x = -2.6 + Math.sin(time * 5) * 0.3; }
 }
