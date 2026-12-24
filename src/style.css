@@ -180,3 +180,5 @@ body:has(#tu:not([hidden])) :is(#minimap, #speed) { visibility: hidden; }
 #canphim b { position: absolute; left: 22px; top: 14px; font-size: 20px; text-shadow: 0 1px 4px #000; } #canphim b::before { content: ''; display: inline-block; width: 13px; height: 13px; margin-right: 9px; border-radius: 50%; background: #ff3a2a; }
 #canphim i { position: absolute; right: 22px; bottom: -8vh; font-style: normal; font-size: 14px; color: #fffc; }
 body:has(#canphim:not([hidden])) :is(#quest, #minimap, #speed, #trip, #region, #hint, #keys, #top, #toast, #nitro, #status, #bubble0, #bubble1) { visibility: hidden; }
+.khung { position: fixed; z-index: 6; left: 50%; top: 53%; translate: -50% -50%; width: min(var(--w), 94vw, calc(80vh * var(--r))); height: auto; border-radius: 18px; box-shadow: 0 18px 60px #000a; touch-action: none; cursor: pointer; }
+.khung[hidden] { display: none; }
