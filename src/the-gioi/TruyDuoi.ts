@@ -25,7 +25,7 @@ export class TruyDuoi {
   add(k: number, why?: string) { if (this.w.vui?.phim.busy) return;
     if ((this.w.xe.siren && k < 0.6) || this.w.dua.active || this.w.truyen.chasing || inVillage(this.w.d.player.pos.x, this.w.d.player.pos.z)) return;
     const was = this.stars;
-    this.heat = Math.min(5, this.heat + k);
+    this.heat = Math.min(5, this.heat + k * (1 - (this.w.driving ? this.w.luyen.bac('lai') * 0.03 : 0)));
     this.calm = 0;
     if (this.stars > was) { this.w.d.sound.whistle(); this.w.d.ui.toast(was ? 'Công an phường gọi thêm người!' : `${why ?? 'Bị ghi biển số rồi!'} Chạy khuất tầm nhìn, hoặc dừng lại nộp phạt.`, 4); }
   }

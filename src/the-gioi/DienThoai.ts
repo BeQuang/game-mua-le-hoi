@@ -1,3 +1,4 @@
+import { BAC, bacCua, canDiem, KY_NANG } from '../data/ky-nang';
 import { STATIONS } from '../core/Sound';
 import { CA, LAO_NGU, NUOC } from '../data/ca';
 import { NGAY_DU, NGAY_XU, VIEC_NGAY, viecNgay } from '../data/viec-ngay';
@@ -21,6 +22,7 @@ const ICON: Record<string, string> = {
   nguoi: 'M12 12a4 4 0 1 0-.1 0M4 21c0-4 4-6 8-6s8 2 8 6', dua: 'M5 21V4M5 4h14l-3 4 3 4H5', choi: 'M7 8h10a5 5 0 0 1 0 10c-2 0-3-2-5-2s-3 2-5 2A5 5 0 0 1 7 8M8 11v4M6 13h4M16 12h.1M18 14h.1',
   dai: 'M4 9h16v11H4zM4 9l12-5M8 14.5a2 2 0 1 0 .1 0M14 13h4M14 16h4', anh: 'M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0-.1 0', album: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.1', mua: 'M7 14a4 4 0 0 1 0-8 5 5 0 0 1 9.600 0A4 4 0 0 1 17 14zM8 17l-1 3M12 17l-1 3M16 17l-1 3',
   mang: 'M12 20c-9-6-9-14-4-14 2 0 3 1 4 3 1-2 2-3 4-3 5 0 5 8-4 14z', thu: 'M12 13c-3 0-5 3-5 5s2 2 5 2 5 0 5-2-2-5-5-5zM5 9.500a1.500 2 0 1 0 .1 0M9.500 5a1.500 2 0 1 0 .1 0M14.500 5a1.500 2 0 1 0 .1 0M19 9.500a1.500 2 0 1 0 .1 0',
+  nang: 'M4 20V14M9 20V10M14 20V6M19 20V3M2 21h20',
   ngay: 'M5 5h14v15H5zM5 9h14M9 3v4M15 3v4M8.5 14l2.5 2.5 4.500-4.500',
   dich: 'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.500 5M17 6h3c0 3-1 5-3.500 5M12 14v3M8 20h8M9 17h6',
   ca: 'M2 12c4-6 11-6 15 0-4 6-11 6-15 0zM17 12l5-4v8zM7 11v.2',
@@ -57,6 +59,7 @@ export class DienThoai {
     app('chuyen', 'Chuyện lạ', '#5a3fd0', () => this.tales());
     app('ngay', 'Việc hôm nay', '#e0902f', () => this.daily());
     app('dich', 'Thành tích', '#c9a227', () => this.progress());
+    app('nang', 'Kỹ năng', '#2f8f4f', () => this.skills());
     app('ca', 'Sổ cá', '#1f8fa8', () => this.fish());
     app('ban', 'Chơi chung', '#e2574c', () => { this.close(); w.vui.chung.open(); });
     app('nha', 'Nhà đất', '#1f7f5a', () => { this.close(); w.vui.nha.list(); });
@@ -82,7 +85,7 @@ export class DienThoai {
   private story() {
     this.close();
     const w = this.w, [ch] = w.state.rong.story;
-    w.picker(ch < 10 ? 'Phần một: Trống đồng mất tích' : ch < 17 ? 'Phần hai: Bốn linh vật' : ch < 24 ? 'Phần ba: Ba người một phi vụ' : 'Phần bốn: Mảnh sao rơi', w.truyen.done ? 'Bạn đã mang tiếng trống về làng, đưa bốn linh vật về núi rủ được Bà Nguyệt đi hội và thắp lại ngọn đèn trên Mặt Trăng. Cảm ơn bạn đã chơi hết câu chuyện!' : w.truyen.task + '.', [
+    w.picker(ch < 10 ? 'Phần một: Trống đồng mất tích' : ch < 17 ? 'Phần hai: Bốn linh vật' : ch < 24 ? 'Phần ba: Ba người một phi vụ' : ch < 30 ? 'Phần bốn: Mảnh sao rơi' : 'Phần năm: Bóng đen trên mái điện', w.truyen.done ? 'Bạn đã mang tiếng trống về làng, đưa bốn linh vật về núi, rủ được Bà Nguyệt đi hội, thắp lại ngọn đèn trên Mặt Trăng và giữ vững mái điện Kinh Thành. Cảm ơn bạn đã chơi hết câu chuyện!' : w.truyen.task + '.', [
       ...(w.truyen.done ? [] : [{ text: w.truyen.title, note: w.truyen.follow ? 'Đang theo: ngôi sao đỏ trên bản đồ là nơi cần tới' : 'Đang tạm gác lại', tag: w.truyen.follow ? 'Tạm gác' : 'Theo tiếp', act: () => { w.truyen.follow = !w.truyen.follow; if (w.truyen.follow) w.pinTo(null); w.closePicker(); } }]),
       ...TRUYEN.map((c, i) => ({ text: `Chương ${i + 1}: ${i <= ch ? c.ten : '???'}`, note: i <= ch ? c.mo : 'Chơi hết chương trước để mở', tag: i < ch ? 'Xong' : i === ch ? 'Đang chơi' : 'Khoá', off: true, act: () => {} })),
     ]);
@@ -109,6 +112,14 @@ export class DienThoai {
     this.close();
     const r = this.w.state.rong, p = phanTram(r);
     this.w.picker(`Đã khám phá ${p}%`, p >= 100 ? 'Trọn vẹn cả thế giới! Bạn là huyền thoại của Làng Mùa Hội.' : 'Mỗi mục góp một phần bằng nhau. Mục nào thấp thì tới đó chơi tiếp.', tienDo(r).map((q) => ({ text: q.name, note: `${'▰'.repeat(Math.round((q.have / q.all) * 12))}${'▱'.repeat(12 - Math.round((q.have / q.all) * 12))}`, tag: `${q.have}/${q.all}`, off: true, act: () => {} })));
+  }
+  private skills() {
+    this.close();
+    const n = this.w.state.rong.nang;
+    this.w.picker('Kỹ năng', 'Dùng nhiều thì giỏi lên, không cần mua. Bậc kỹ năng cộng thêm vào tài riêng của nhân vật đang chọn.', KY_NANG.map((k) => {
+      const b = bacCua(n, k.id), tu = canDiem(k.id, b), toi = canDiem(k.id, b + 1), p = b >= BAC ? 1 : ((n[k.id] ?? 0) - tu) / (toi - tu);
+      return { text: `${k.name} · bậc ${b}/${BAC}`, note: `${'▰'.repeat(Math.round(p * 12))}${'▱'.repeat(12 - Math.round(p * 12))} ${k.cach}. ${b ? `Đang được: ${k.duoc(b)}` : `Lên bậc một: ${k.duoc(1)}`}`, tag: b >= BAC ? 'Tột bậc' : `${Math.floor(p * 100)}%`, off: true, act: () => {} };
+    }));
   }
   /** Ảnh đã tự đăng trong lần chơi này, theo giây đăng. */
   private posted = new Map<number, string>();

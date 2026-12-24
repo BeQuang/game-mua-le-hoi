@@ -18,6 +18,10 @@ export const NHA_DAT: NhaDat[] = [
   { id: 'thue-xe', name: 'Trại xe Đồi Cát', note: 'Cho thuê xe địa hình ngắm bình minh', x: -466, z: 312, price: 130, loi: 19 },
   { id: 'che', name: 'Trà Đồi Chè', note: 'Trà hái buổi sớm, bán khắp thế giới', x: 262.5, z: -252.5, price: 85, loi: 12 },
   { id: 'lan-bien', name: 'Tiệm lặn Đảo Ngọc', note: 'Dẫn khách ngắm san hô', x: 593.4, z: 427.2, price: 160, loi: 23 },
+  { id: 'lau-bat-giac', name: 'Lầu Bát Giác', note: 'Ở trong Kinh Thành, sáng nghe trống điểm canh', x: 843, z: -731.5, price: 320 },
+  { id: 'trai-ngua', name: 'Trại ngựa Ngọ Môn', note: 'Cho thuê ngựa dạo quanh hoàng thành', x: 796, z: -622, price: 180, loi: 26 },
+  { id: 'cang-tin', name: 'Căng tin phim trường', note: 'Cơm hộp cho đoàn phim, diễn viên ăn hai suất', x: -458, z: -690, price: 145, loi: 21 },
+  { id: 'banh-nuong', name: 'Lò bánh Trăng Rằm', note: 'Bánh nướng bánh dẻo bán quanh năm', x: 214, z: 634, price: 170, loi: 25 },
 ];
 export const nhaOf = (id: string) => NHA_DAT.find((n) => n.id === id);
 /** Két của tiệm đầy sau bấy nhiêu giây chơi, sau đó không cộng thêm nữa. */

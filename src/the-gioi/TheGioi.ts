@@ -1,3 +1,5 @@
+import { HE_SO } from '../data/ky-nang';
+import { LuyenTap } from './LuyenTap';
 import * as T from 'three';
 import { BanDo, type Mark } from '../ban-do';
 import type { FollowCamera } from '../core/FollowCamera';
@@ -197,11 +199,14 @@ export class TheGioi {
   /** Bộ đồ của chính người chơi: đồ tự phối, không có thì bộ mua ở sạp chị Ban. */
   readonly lookFrom = boThanhLook;
   get look() { const b = this.state.rong.tu.mac; return b ? boThanhLook(b) : lookOf(this.state.outfit); }
-  dress() { const h = heroOf(this.state.rong.hero), { player } = this.d; player.wear(this.truyen?.role ? VAI[this.truyen.role] : h.look ?? this.look); const pet = thuOf(this.state.rong.theo); player.gift = { run: (h.run ?? 1) * (pet?.run ?? 1), jump: h.jump ?? 1, swim: (h.swim ?? 1) * (pet?.swim ?? 1) }; }
+  dress() { const h = heroOf(this.state.rong.hero); this.d.player.wear(this.truyen?.role ? VAI[this.truyen.role] : h.look ?? this.look); this.nangLen(); }
+  /** Tính lại sức chạy, nhảy, bơi từ nhân vật, thú cưng và bậc kỹ năng. */
+  nangLen() { const h = heroOf(this.state.rong.hero), { player } = this.d; const pet = thuOf(this.state.rong.theo); player.gift = { run: (h.run ?? 1) * (pet?.run ?? 1) * this.luyen.he('chay', HE_SO.chay), jump: (h.jump ?? 1) * this.luyen.he('chay', HE_SO.chay), swim: (h.swim ?? 1) * (pet?.swim ?? 1) * this.luyen.he('nuoc', HE_SO.boi) }; }
   send = (c: Command) => {
     const was = this.state.rong.ngay.xong.length, ok = this.d.send(c), q = this.state.rong.ngay;
     if (q.xong.length > was) this.good = { left: 4.5, text: q.xong.length === 3 ? `Xong cả ba việc hôm nay! +${NGAY_XU + NGAY_DU} xu` : `Xong việc hôm nay: ${VIEC_NGAY[q.xong.at(-1)!].name(viecNgay(q.d).find((v) => v.k === q.xong.at(-1))?.n ?? 1).toLowerCase()}. +${NGAY_XU} xu (${q.xong.length}/3)` };
     if (ok) this.truyen.onCommand(c);
+    if (ok) this.luyen.lam(c);
     return ok;
   };
   /** Lời báo xong việc trong ngày, hiện sau bảng thưởng một chút. */
@@ -262,7 +267,7 @@ export class TheGioi {
     const { sound, ui, player } = this.d;
     if (!e) return;
     this.viec.onEvent(e);
-    if (e.kind === 'va') { sound.crash(e.force); return; }
+    if (e.kind === 'va') { sound.crash(e.force); this.luyen.tong(); return; }
     if (e.kind === 'roi' && x.spec.way !== 'bay' && x.spec.way !== 'luon') { sound.crash(e.force * 0.7); return; }
     if (e.kind === 'chim' && x.spec.way === 'bo') {
       this.bayDoc.cancel();
@@ -322,6 +327,7 @@ export class TheGioi {
     if (this.good && (this.good.left -= dt) <= 0) { this.d.ui.toast(this.good.text, 4); this.d.sound.win(); this.good = null; }
     this.vui.update(dt, time, this.night);
     this.bayDoc.update(dt);
+    this.luyen.update(dt);
     this.vo.update(dt);
     this.anh.update(dt);
     this.collect(dt, time);
@@ -364,9 +370,10 @@ export class TheGioi {
     const h = heroOf(this.state.rong.hero), way = x.spec.way, r = this.state.rong, can = way === 'bo' && (r.nitro.includes(x.id) || this.dua.active), go = can && down && this.nitro > 0.02;
     this.nitro = Math.max(0, Math.min(1, this.nitro + (go ? -0.4 : 0.09) / 60));
     this.fast = go;
-    return ((way === 'bo' ? h.bo : way === 'nuoc' ? h.nuoc : h.troi) ?? 1) * tuneOf(r, x.id) * (go ? 1.4 : 1);
+    return ((way === 'bo' ? h.bo : way === 'nuoc' ? h.nuoc : h.troi) ?? 1) * tuneOf(r, x.id) * (go ? 1.4 : 1) * this.luyen.xe(x);
   }
   private fast = false;
+  readonly luyen = new LuyenTap(this);
   /** Số xe ngoài đường lúc bình thường. */
   busyRoad = 20;
 

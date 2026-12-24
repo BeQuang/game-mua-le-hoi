@@ -1,3 +1,4 @@
+import { BAC, bacCua, canDiem, HE_SO, KY_NANG, type NangId } from '../data/ky-nang.ts';
 import { REGIONS } from '../data/the-gioi.ts';
 import { TRUYEN } from '../data/cot-truyen.ts';
 import { DOC, DOC_XA, DOC_THUONG, DOC_XU, TRO_CHOI, ANH, ANH_THUONG, ANH_XU, BIRDS, BIRD_BONUS, BIRD_PAY, BIRD_SET, FINE, GARA, HEROES, RACES, REGION_PAY, VIEC_XE, heroOf, raceOf, type ViecXe } from '../data/rong.ts';
@@ -61,8 +62,11 @@ export interface RongState {
   mang: MangState;
   /** Số lần giúp người dọc đường. */
   helped: number;
+  /** Điểm luyện của từng kỹ năng. */
+  nang: Partial<Record<NangId, number>>;
 }
 export type RongCommand =
+  | { type: 'luyen'; id: NangId; n: number }
   | { type: 'xong-chuyen'; viec: ViecXe; metres: number; care: number }
   | { type: 'hong-chuyen' }
   | { type: 'xong-dua'; race: string; seconds: number; place: number }
@@ -78,14 +82,16 @@ export type RongCommand =
   | { type: 'bay-doc'; i: number; metres: number }
   | { type: 'mua-nha'; id: string } | { type: 'lay-loi'; id: string } | { type: 'giup-nguoi'; id: SuKienId } | { type: 'chuyen-phu'; id: string } | { type: 'phi-vu'; id: string; cach: string; sao: number; ban: BanId } | { type: 'cau-ca'; id: string; kg: number } | { type: 'sang-ngay'; d: number } | { type: 'mo-ngoc'; i: number }
   | { type: 'nhan-nuoi'; id: ThuId } | { type: 'dan-thu'; id: ThuId | '' } | { type: 'thu-tha' } | { type: 'dang-anh'; id: string } | { type: 'tai-tro' } | { type: 'mua-ve' } | { type: 'xong-canh'; id: CanhId; sao: number } | { type: 'mua-do'; ngan: Ngan; id: string } | { type: 'mac-do'; bo: BoDo | null } | { type: 'nhat-pha-le'; i: number };
-export const RONG_TYPES = new Set(['phi-vu', 'xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi', 'bay-doc', 'mua-nha', 'lay-loi', 'giup-nguoi', 'chuyen-phu', 'cau-ca', 'sang-ngay', 'mo-ngoc', 'nhan-nuoi', 'dan-thu', 'thu-tha', 'dang-anh', 'tai-tro', 'mua-do', 'mac-do', 'xong-canh', 'mua-ve', 'nhat-pha-le']);
+export const RONG_TYPES = new Set(['luyen', 'phi-vu', 'xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi', 'bay-doc', 'mua-nha', 'lay-loi', 'giup-nguoi', 'chuyen-phu', 'cau-ca', 'sang-ngay', 'mo-ngoc', 'nhan-nuoi', 'dan-thu', 'thu-tha', 'dang-anh', 'tai-tro', 'mua-do', 'mac-do', 'xong-canh', 'mua-ve', 'nhat-pha-le']);
 
-export const newRong = (): RongState => ({ vu: {}, trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null, story: [0, 0], photos: [], games: {}, jumps: [], leap: 0, time: 0, nha: [], loi: {}, helped: 0, phu: [], ngoc: [], phaLe: [], phim: {}, tu: { co: [], mac: null }, thu: [], theo: '', tha: 0, mang: newMang(), ca: {}, ngay: { d: 0, n: {}, xong: [] } });
+export const newRong = (): RongState => ({ nang: {}, vu: {}, trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null, story: [0, 0], photos: [], games: {}, jumps: [], leap: 0, time: 0, nha: [], loi: {}, helped: 0, phu: [], ngoc: [], phaLe: [], phim: {}, tu: { co: [], mac: null }, thu: [], theo: '', tha: 0, mang: newMang(), ca: {}, ngay: { d: 0, n: {}, xong: [] } });
 
 export const medalOf = (id: string, seconds: number | undefined) => { const r = raceOf(id); if (!r || !seconds) return 0; return seconds <= r.medal[0] ? 3 : seconds <= r.medal[1] ? 2 : seconds <= r.medal[2] ? 1 : 0; };
 /** Tiền lời đang nằm trong két của một tiệm. */
 export const loiOf = (r: RongState, id: string) => (r.nha.includes(id) ? Math.floor(((nhaOf(id)?.loi ?? 0) * Math.min(KET_DAY, Math.max(0, r.time - (r.loi[id] ?? 0)))) / 600) : 0);
 const wins = (r: RongState) => RACES.filter((q) => r.place[q.id] === 1).length;
+/** Hệ số tiền công: tài của nhân vật cộng thêm bậc Mát tay. */
+const congTra = (r: RongState) => (heroOf(r.hero).pay ?? 1) + bacCua(r.nang, 'kheo') * HE_SO.kheo;
 /** Đã mở nhân vật này chưa. */
 export function heroOpen(r: RongState, id: string): boolean {
   switch (id) {
@@ -122,7 +128,7 @@ export function heroOpen(r: RongState, id: string): boolean {
 }
 export const tripPay = (r: RongState, viec: ViecXe, metres: number, care: number) => {
   const v = VIEC_XE[viec], full = v.base + (v.rate * Math.min(3000, Math.max(0, metres))) / 100;
-  return Math.max(1, Math.round(full * (0.6 + 0.4 * Math.min(1, Math.max(0, care))) * (1 + Math.min(5, r.streak) * 0.08) * (heroOf(r.hero).pay ?? 1)));
+  return Math.max(1, Math.round(full * (0.6 + 0.4 * Math.min(1, Math.max(0, care))) * (1 + Math.min(5, r.streak) * 0.08) * congTra(r)));
 };
 /** Tiền thưởng đua: về nhất lần đầu được đủ, thắng lại hoặc về sau thì ít hơn. */
 export const racePay = (r: RongState, id: string, place: number) => { const q = raceOf(id)!, first = r.place[id] !== 1; return place === 1 ? (first ? q.pay : Math.ceil(q.pay * 0.35)) : place === 2 ? Math.ceil(q.pay * 0.25) : place === 3 ? Math.ceil(q.pay * 0.12) : 0; };
@@ -189,7 +195,7 @@ function run(r: RongState, c: RongCommand, money: { coins: number; spendable: nu
     case 'hong-chuyen': r.streak = 0; return 0;
     case 'xong-dua': {
       if (!raceOf(c.race) || !(c.seconds > 5) || !Number.isInteger(c.place) || c.place < 1) return null;
-      const pay = Math.round(racePay(r, c.race, c.place) * (heroOf(r.hero).pay ?? 1));
+      const pay = Math.round(racePay(r, c.race, c.place) * congTra(r));
       r.best[c.race] = Math.min(r.best[c.race] ?? Infinity, Math.round(c.seconds * 10) / 10);
       r.place[c.race] = Math.min(r.place[c.race] ?? 99, c.place);
       return pay;
@@ -213,7 +219,7 @@ function run(r: RongState, c: RongCommand, money: { coins: number; spendable: nu
       if (step + 1 < q.buoc.length) { r.story = [ch, step + 1]; return 0; }
       r.story = [ch + 1, 0];
       if (q.xe && !r.cars.includes(q.xe)) r.cars.push(q.xe);
-      return Math.round(q.xu * (heroOf(r.hero).pay ?? 1));
+      return Math.round(q.xu * congTra(r));
     }
     case 'chup-anh': if (!ANH.some((a) => a.id === c.id) || r.photos.includes(c.id)) return null; r.photos.push(c.id); return ANH_XU + (r.photos.length === ANH.length ? ANH_THUONG : 0);
     case 'tro-choi': {
@@ -233,20 +239,21 @@ function run(r: RongState, c: RongCommand, money: { coins: number; spendable: nu
     }
     case 'mua-nha': return r.nha.includes(c.id) ? null : buy(nhaOf(c.id)?.price, () => { r.nha.push(c.id); r.loi[c.id] = r.time; });
     case 'lay-loi': { const n = loiOf(r, c.id); if (!n) return null; r.loi[c.id] = r.time; return n; }
-    case 'giup-nguoi': { const e = Object.hasOwn(SU_KIEN, c.id) ? SU_KIEN[c.id] : undefined; if (!e) return null; if (e.pay) r.helped++; return Math.round(e.pay * (heroOf(r.hero).pay ?? 1)); }
-    case 'chuyen-phu': { const q = CHUYEN_PHU.find((x) => x.id === c.id); if (!q || r.phu.includes(q.id)) return null; r.phu.push(q.id); return Math.round(q.xu * (heroOf(r.hero).pay ?? 1)); }
+    case 'luyen': if (!KY_NANG.some((k) => k.id === c.id) || !(c.n > 0) || c.n > 2000) return null; r.nang[c.id] = Math.min(canDiem(c.id, BAC), (r.nang[c.id] ?? 0) + c.n); return 0;
+    case 'giup-nguoi': { const e = Object.hasOwn(SU_KIEN, c.id) ? SU_KIEN[c.id] : undefined; if (!e) return null; if (e.pay) r.helped++; return Math.round(e.pay * congTra(r)); }
+    case 'chuyen-phu': { const q = CHUYEN_PHU.find((x) => x.id === c.id); if (!q || r.phu.includes(q.id)) return null; r.phu.push(q.id); return Math.round(q.xu * congTra(r)); }
     case 'phi-vu': {
       const v = vuOf(c.id), k = `${c.id}.${c.cach}`;
       if (!v || !v.cach.some((q) => q.id === c.cach) || ![1, 2, 3].includes(c.sao) || !BAN_VU.some((b) => b.id === c.ban)) return null;
       const first = !r.vu[k]; r.vu[k] = Math.max(r.vu[k] ?? 0, c.sao);
-      return Math.round(tienVu(v, c.sao, first, c.ban) * (heroOf(r.hero).pay ?? 1));
+      return Math.round(tienVu(v, c.sao, first, c.ban) * congTra(r));
     }
     case 'cau-ca': {
       const q = caOf(c.id);
       if (!q || !(c.kg >= q.kg[0] - 0.06 && c.kg <= q.kg[1] + 0.06)) return null;
       const fresh = !(q.id in r.ca);
       r.ca[q.id] = Math.max(r.ca[q.id] ?? 0, c.kg);
-      return Math.round((giaCa(q, c.kg) + (fresh ? CA_MOI : 0)) * (heroOf(r.hero).pay ?? 1));
+      return Math.round((giaCa(q, c.kg) + (fresh ? CA_MOI : 0)) * congTra(r));
     }
     case 'mo-ngoc':
       if (!Number.isInteger(c.i) || c.i < 0 || c.i >= NGOC.length || r.ngoc.includes(c.i)) return null;
@@ -288,12 +295,13 @@ export function restoreRong(raw: unknown): RongState {
   base.trips = nums(r.trips, (k) => Object.hasOwn(VIEC_XE, k));
   base.best = nums(r.best, isRace); base.place = nums(r.place, isRace);
   base.birds = list<number>(r.birds, (i) => Number.isInteger(i) && i >= 0 && i < BIRDS.length);
-  base.cars = list<XeId>(r.cars, (x) => x in GARA.price); base.nitro = list<XeId>(r.nitro, (x) => base.cars.includes(x));
+  base.cars = list<XeId>(r.cars, isXe); base.nitro = list<XeId>(r.nitro, (x) => base.cars.includes(x));
   base.tune = nums(r.tune, isXe); for (const k of Object.keys(base.tune) as XeId[]) base.tune[k] = Math.min(GARA.tune.length, Math.floor(base.tune[k]!));
   if (r.paint && typeof r.paint === 'object') for (const [k, v] of Object.entries(r.paint)) if (isXe(k) && /^#[0-9a-f]{6}$/i.test(String(v))) base.paint[k as XeId] = v;
   base.seen = [...new Set(['lang', ...list<string>(r.seen, (id) => REGIONS.some((q) => q.id === id))])];
   for (const k of ['streak', 'fines', 'escapes', 'helped'] as const) if (Number.isInteger(r[k]) && r[k]! >= 0) base[k] = r[k]!;
   if (r.ngay && Number.isInteger(r.ngay.d) && r.ngay.d >= 0) base.ngay = { d: r.ngay.d, n: nums(r.ngay.n, (k) => Object.hasOwn(VIEC_NGAY, k)), xong: list<ViecNgay>(r.ngay.xong, (k) => Object.hasOwn(VIEC_NGAY, k)) };
+  base.nang = nums(r.nang, (k) => KY_NANG.some((q) => q.id === k)); for (const k of KY_NANG) if (base.nang[k.id]) base.nang[k.id] = Math.min(canDiem(k.id, BAC), base.nang[k.id]!);
   base.ca = nums(r.ca, (id) => !!caOf(id)); for (const id of Object.keys(base.ca)) base.ca[id] = Math.min(caOf(id)!.kg[1], base.ca[id]);
   base.phu = list<string>(r.phu, (id) => CHUYEN_PHU.some((q) => q.id === id));
   base.vu = nums(r.vu, (k) => { const [id, c] = k.split('.'); return !!vuOf(id)?.cach.some((q) => q.id === c); }); for (const k of Object.keys(base.vu)) base.vu[k] = Math.max(1, Math.min(3, Math.round(base.vu[k])));

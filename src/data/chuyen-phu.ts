@@ -19,6 +19,13 @@ export const VAI_PHU: Record<string, Look> = {
   'Bà Lụa đại gia': { outfit: 'ao-dai', top: '#d9a441', bottom: '#fbf7ee', accent: '#d92b3a', hair: 'bui' },
   'Bác Năm Cá Kèo': { outfit: 'ba-ba', top: '#4a5f6b', bottom: '#1e1b22', beard: true, hat: 'non' },
   'Tú Rồ': { top: '#1e1b22', bottom: '#d92b3a', hat: 'bao-hiem', hatColor: '#d92b3a' },
+  'Anh Đồ Kiên': { outfit: 'ngu-than', top: '#5a6b7a', bottom: '#f5f1e6', accent: '#d9e4ea', hat: 'khan', hatColor: '#2a3440', glasses: 'tron' },
+  'Cô Dung địa chất': { outfit: 'hoodie', top: '#ff8a3d', bottom: '#4a4a3a', accent: '#ffe08a', hat: 'bao-hiem', hatColor: '#ffd23f', hair: 'duoi-ngua', glasses: 'tron' },
+  'Lính gác Ngọ Môn': { outfit: 'ngu-than', top: '#b3261e', bottom: '#2b2b38', accent: '#ffd23f', hat: 'non', face: 'rau' },
+  'Anh Tí quần chúng': { outfit: 'hoodie', top: '#7d8494', bottom: '#33405c', accent: '#f5f1e6', hair: 'ngan' },
+  'Bé Nguyệt Nhi': { outfit: 'ao-dai', top: '#ff9fc0', bottom: '#fbf7ee', accent: '#ffe0ec', hair: 'bui' },
+  'Bà Bảy kem que': { outfit: 'ba-ba', top: '#6fc8e8', bottom: '#1e1b22', hat: 'len', hatColor: '#ff7fa8', scarf: 'ran', hair: 'bui', hairColor: '#e8e4da' },
+  'Chú Tư lạc đà': { outfit: 'ba-ba', top: '#d9a86a', bottom: '#5a4028', hat: 'khan', hatColor: '#f5f1e6', beard: true },
   'Chú Chín bảo vệ': { top: '#4f7fb0', bottom: '#1f2a44', hat: 'canh-chuon', hatColor: '#1f2a44' },
 };
 
@@ -88,5 +95,37 @@ export const CHUYEN_PHU: ChuyenPhu[] = [
     noi: ['Lạ lắm nghen! Cả đêm qua cảng cứ nghe tiếng cạp cạp phát ra từ đống thùng.', 'Tôi trực một mình, không dám bỏ chốt. Cháu đi coi giùm với!'], buoc: [
       { k: 'lam', at: [[616, 24], [604, 10]], label: 'Gõ vào thùng', model: 'thung-hang', task: 'Tìm thùng phát ra tiếng lạ', thay: ['Cộc cộc. Im ru.', 'Cộc cộc. "Cạp?" Cửa bật mở, năm con vịt lạch bạch chạy ra!'] },
       { k: 'bat', con: 'vit', at: [[608, 14], [614, 4], [596, 20], [588, 6], [620, 16]], task: 'Lùa năm con vịt', sau: { who: 'Chú Chín bảo vệ', lines: ['Vịt! Ha ha, tôi tưởng thuỷ quái!', 'Chắc ai đi chợ nổi bỏ quên. Từ nay tôi nuôi, khỏi buồn ca đêm. Cảm ơn cháu nghen!'] } },
+    ] },
+  { id: 'thi-rot', ten: 'Rớt mười chín lần', who: 'Anh Đồ Kiên', at: [798, -628], xu: 22,
+    noi: ['Bạn ơi, đừng vô thi! À không, bạn thi thì cứ thi, chỉ có tôi là không nên thi nữa thôi.', 'Tôi rớt mười chín khoa rồi. Hồi nãy giận quá, tôi quăng hết sách xuống bờ hào. Giờ thì... tiếc quá trời.'], buoc: [
+      { k: 'nhat', at: [[776, -628, 0.3], [790, -616, 0.3], [832, -632, 0.3]], model: 'boc-vai', task: 'Nhặt ba bọc sách quanh bờ hào', sau: { who: 'Anh Đồ Kiên', lines: ['Đủ rồi! Cuốn này má tôi chép tay cho nè, vậy mà tôi nỡ quăng.', 'Bạn thi thử một khoa cho tôi coi được không? Tôi muốn biết người đậu người ta run tới cỡ nào.'] } },
+      { k: 'tro', id: 'thi-trang', diem: 40, at: [838, -690], task: 'Thi mẫu cho anh Kiên coi, được 40 điểm trở lên' },
+      { k: 'do', who: 'Anh Đồ Kiên', at: [830, -684], task: 'Khích lệ anh Kiên', hoi: ['Bạn cũng run mà vẫn làm bài! Vậy theo bạn, rớt mười chín lần thì nên làm gì?'], chon: ['Đốt hết sách cho ấm', 'Học tiếp, thi lần thứ hai mươi', 'Đổi tên rồi thi lại từ đầu'], dung: 1, sai: 'Cách đó tôi thử rồi, không ăn thua!', sau: { who: 'Anh Đồ Kiên', lines: ['Lần thứ hai mươi! Nghe tròn trịa ghê, hai chục mà.', 'Mà nói thiệt, mười chín lần rồi tôi thuộc hết đề. Có khi tôi mở lớp dạy cho người ta còn đậu hơn tôi!'] } },
+    ] },
+  { id: 'trung-luoc', ten: 'Nồi trứng núi lửa', who: 'Cô Dung địa chất', at: [640, -632], xu: 24,
+    noi: ['Suỵt, nhỏ tiếng thôi! Núi đang ngủ. Mình là Dung, nhà địa chất, người duy nhất ở đây đi làm mà mang theo trứng sống.', 'Mình cần đo nhiệt ở ba khe đá. Chỗ nào đủ nóng thì mình... à, thì khoa học tiến thêm một bước!'], buoc: [
+      { k: 'lam', at: [[646, -624], [650, -642], [634, -646]], label: 'Đo nhiệt độ', task: 'Đo nhiệt ba khe đá quanh trạm', thay: ['Ba mươi hai độ. Tay mình còn nóng hơn.', 'Sáu mươi độ! Trứng lòng đào.', 'Chín mươi tám độ! Chỗ này hoàn hảo... cho khoa học.'], sau: { who: 'Cô Dung địa chất', lines: ['Núi vẫn khoẻ, chưa phun đâu. Còn đây là kết quả nghiên cứu: mười hai cái trứng luộc vừa chín tới.', 'Bên Kinh Thành mấy chú lính gác thèm trứng núi lửa lắm. Bạn chở qua giùm nha, ăn nóng mới ngon!'] } },
+      { k: 'toi', at: [816, -622], r: 18, giay: 60, muon: { xe: 'truc-thang', at: [640, -640, 0] }, task: 'Bay qua Kinh Thành trước khi trứng nguội' },
+      { k: 'gap', who: 'Lính gác Ngọ Môn', at: [804, -628], task: 'Đưa trứng cho lính gác', lines: ['Trứng núi lửa! Đứng gác từ canh hai tới giờ, bụng tôi kêu còn to hơn trống.', 'Mà khoan... luật là không cho mang đồ lạ vô thành. Thôi để tôi ăn hết ở ngoài này cho đúng luật.'] },
+    ] },
+  { id: 'quan-chung', ten: 'Vai diễn một giây', who: 'Anh Tí quần chúng', at: [-462, -690], xu: 20,
+    noi: ['Tôi đóng phim được bảy năm, tổng cộng lên hình... bốn giây. Trong đó có hai giây là cái lưng.', 'Hôm nay có cảnh nổ, tôi được đóng vai người chạy! Mà tôi sợ tiếng nổ. Bạn đóng giùm, tôi đứng sau học hỏi.'], buoc: [
+      { k: 'phim', canh: 'no', sao: 1, task: 'Gặp đạo diễn Khuya, đóng thay cảnh Chạy qua bãi nổ' },
+      { k: 'chup', anh: 'phim', task: 'Bấm C, chụp cổng phim trường làm kỷ niệm cho anh Tí' },
+      { k: 'chon', who: 'Anh Tí quần chúng', at: [-462, -690], task: 'Nói chuyện với anh Tí', hoi: ['Coi bạn chạy mà tôi nghĩ hoài. Hay tôi xin đóng vai khác? Vai nào mà không có nổ ấy.'], chon: [['Anh đóng vai cái cây đi', ['Cái cây! Đứng yên, không thoại, lên hình suốt cảnh! Sao bảy năm nay tôi không nghĩ ra!', 'Tôi về tập đứng im đây. Hẹn bạn ở lễ trao giải, hạng mục cây cối xuất sắc nhất.']], ['Anh cứ thử, em đứng cạnh', ['Có người đứng cạnh thì... ờ, hình như bớt run thiệt.', 'Cảnh sau tôi sẽ chạy. Có té thì cũng té cho đẹp, cho đủ năm giây cuộc đời!']]] },
+    ] },
+  { id: 'thu-len-trang', ten: 'Lá thư gửi lên trăng', who: 'Bé Nguyệt Nhi', at: [190, 616], xu: 30,
+    noi: ['Anh chị ơi, bưu điện nói không có mã vùng của Mặt Trăng.', 'Con viết thư cho thỏ ngọc nè. Con hỏi thỏ giã thuốc hoài có mỏi tay không. Anh chị đi tên lửa được thì đưa giùm con nha!'], buoc: [
+      { k: 'nhat', at: [[214, 628, 0.4], [172, 640, 0.4], [226, 658, 0.4]], model: 'den-ong-sao', task: 'Gom ba cái đèn ông sao để gói kèm thư' },
+      { k: 'trang', len: true, task: 'Gặp giáo sư Cốc ở bãi phóng, bay lên Mặt Trăng' },
+      { k: 'lam', trang: true, at: [[-744, 790]], label: 'Đặt thư và đèn', model: 'den-ong-sao', task: 'Để thư gần cây đa cho thỏ ngọc', thay: ['Sáng mai quay lại coi, chỗ này chỉ còn một nhúm lông trắng và một tờ giấy: "Mỏi lắm, nhưng mà vui. Cảm ơn con. Thỏ."'] },
+      { k: 'trang', len: false, task: 'Lên tên lửa về Trái Đất' },
+      { k: 'gap', who: 'Bé Nguyệt Nhi', at: [190, 616], task: 'Mang thư trả lời về cho bé', lines: ['Thỏ trả lời thiệt hả?! "Mỏi lắm, nhưng mà vui"... Trời ơi con biết ngay mà!', 'Con đem thư này lên lớp cho mấy bạn coi. Thằng Bin nói trên trăng không có ai, cho nó hết hồn luôn!'] },
+    ] },
+  { id: 'kem-tan', ten: 'Kem tan chảy', who: 'Bà Bảy kem que', at: [118, -606], xu: 26,
+    noi: ['Con ơi, bà mới ký hợp đồng bự nhất đời: năm trăm cây kem giao xuống Đồi Cát Bay!', 'Ký xong bà mới nhớ ra... ở dưới đó là sa mạc. Con chạy lẹ lẹ giùm bà, kem nó không có biết chờ!'], buoc: [
+      { k: 'toi', at: [-474, 322], r: 18, giay: 140, muon: { xe: 'xe-the-thao', at: [128, -606, -1.5] }, task: 'Chở kem xuống Đồi Cát trước khi tan' },
+      { k: 'gap', who: 'Chú Tư lạc đà', at: [-468, 332], task: 'Giao kem cho chú Tư', lines: ['Còn nguyên cây! Trời đất, tui cá với vợ là tới đây chỉ còn que không.', 'Nóng vầy mà cắn một miếng kem, ngó cát ra tuyết luôn. Nhắn bà Bảy tháng sau thêm năm trăm cây nữa!'] },
+      { k: 'gap', who: 'Bà Bảy kem que', at: [118, -606], task: 'Báo tin cho bà Bảy', lines: ['Thêm năm trăm cây nữa hả? Mèn ơi, bà phải mua thêm cái tủ!', 'Đây, phần của con. Còn đây là vị mới bà chế: kem nước mắm. Khoan chạy, thử một miếng đi con!'] },
     ] },
 ];
