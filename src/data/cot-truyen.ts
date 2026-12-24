@@ -3,7 +3,7 @@ import type { CanhId } from './phim.ts';
 import type { ThoiTietId } from './thoi-tiet.ts';
 import type { XeId } from './xe.ts';
 
-/** CỐT TRUYỆN mười một phần, 65 chương đi qua khắp các vùng: Trống đồng mất tích, Bốn linh vật, Ba người một phi vụ, Mảnh sao rơi, Bóng đen trên mái điện, Tấm vé Vịt Vàng, Người khách từ sao Hôm, Tiếng rao trở về, Mười tám mái chèo, Ngôi sao cuối cầu tàu, Quả trứng thứ năm. Thêm chương, sửa lời thoại ở đây. */
+/** CỐT TRUYỆN mười hai phần, 70 chương đi qua khắp các vùng: Trống đồng mất tích, Bốn linh vật, Ba người một phi vụ, Mảnh sao rơi, Bóng đen trên mái điện, Tấm vé Vịt Vàng, Người khách từ sao Hôm, Tiếng rao trở về, Mười tám mái chèo, Ngôi sao cuối cầu tàu, Quả trứng thứ năm, Ngọn đuốc không tắt. Thêm chương, sửa lời thoại ở đây. */
 export type Diem = [x: number, z: number];
 export interface Chung {
   /** Dòng nhắc việc hiện trên màn hình. */
@@ -58,10 +58,14 @@ export interface Chuong { ten: string; mo: string; xu: number; xe?: XeId; buoc: 
 /** Các phần của cốt truyện: tên và chương mở đầu, tính từ 0. */
 export const PHAN: { ten: string; tu: number }[] = [
   { ten: 'Phần một: Trống đồng mất tích', tu: 0 }, { ten: 'Phần hai: Bốn linh vật', tu: 10 }, { ten: 'Phần ba: Ba người một phi vụ', tu: 17 }, { ten: 'Phần bốn: Mảnh sao rơi', tu: 24 },
-  { ten: 'Phần năm: Bóng đen trên mái điện', tu: 30 }, { ten: 'Phần sáu: Tấm vé Vịt Vàng', tu: 35 }, { ten: 'Phần bảy: Người khách từ sao Hôm', tu: 40 }, { ten: 'Phần tám: Tiếng rao trở về', tu: 45 }, { ten: 'Phần chín: Mười tám mái chèo', tu: 50 }, { ten: 'Phần mười: Ngôi sao cuối cầu tàu', tu: 55 }, { ten: 'Phần mười một: Quả trứng thứ năm', tu: 60 },
+  { ten: 'Phần năm: Bóng đen trên mái điện', tu: 30 }, { ten: 'Phần sáu: Tấm vé Vịt Vàng', tu: 35 }, { ten: 'Phần bảy: Người khách từ sao Hôm', tu: 40 }, { ten: 'Phần tám: Tiếng rao trở về', tu: 45 }, { ten: 'Phần chín: Mười tám mái chèo', tu: 50 }, { ten: 'Phần mười: Ngôi sao cuối cầu tàu', tu: 55 }, { ten: 'Phần mười một: Quả trứng thứ năm', tu: 60 }, { ten: 'Phần mười hai: Ngọn đuốc không tắt', tu: 65 },
 ];
 export const phanOf = (ch: number) => PHAN.filter((p) => ch >= p.tu).at(-1)!;
 export const VAI: Record<string, Look> = {
+  'Cô Ba Vợt': { top: '#e88aa8', bottom: '#fbf7ee', accent: '#38c6d8', hat: 'luoi-trai', hatColor: '#fbf7ee', hair: 'duoi-ngua', face: 'nu' },
+  'Chú Tư Bỏ Nhỏ': { top: '#2f8fd6', bottom: '#33405c', hat: 'luoi-trai', hatColor: '#fbf7ee', beard: true, glasses: 'tron' },
+  'Vua Góc Sân': { top: '#d8322c', bottom: '#fbf7ee', accent: '#ffd23f', hat: 'khan', hatColor: '#fbf7ee', glasses: 'ram' },
+  'Bé Chậm': { outfit: 'hoodie', top: '#7dc95e', bottom: '#33405c', accent: '#ffd23f', hair: 'xoan', glasses: 'tron' },
   'Tiến sĩ Xương': { top: '#c9a866', bottom: '#6b5334', accent: '#d9483b', hat: 'luoi-trai', hatColor: '#a8854a', glasses: 'tron', hair: 'bui', face: 'nu' },
   'Bác Sáu Rào': { top: '#4f7a4a', bottom: '#3a4660', hat: 'non', beard: true, scarf: 'ran' },
   'Ông Sưu Đủ Thứ': { outfit: 'vest', top: '#5a2a4a', bottom: '#2b2b34', accent: '#d9a441', hat: 'phot', hatColor: '#5a2a4a', beard: true, hairColor: '#3a2a22' },
@@ -518,5 +522,39 @@ export const TRUYEN: Chuong[] = [
     { k: 'lam', dem: true, troi: 'suong', at: [[-810.6, -638.6]], label: 'Đặt nhóc vào ổ', task: 'Đặt nhóc khủng long vào ổ', thay: ['Bạn đặt nhóc xuống giữa bốn quả trứng. Trong sương, một cái bóng to bằng căn nhà cúi xuống. Nó không gầm. Nó thở nhẹ một cái, ấm như gió tháng Tư.'] },
     { k: 'gap', who: 'Bác Sáu Rào', at: [-806, -646], task: 'Sáng ra, gặp Bác Sáu Rào bên ổ trứng', lines: ['Đêm qua, lần đầu tiên sau năm đêm, nó ngủ. Ngáy rung cả nhà tui, mà tui mừng.', 'Tui sơn lại cái bảng rồi. Không ghi "Bạo Chúa" nữa. Ghi "Má Năm".', 'Ông Sưu xin ở lại quét chuồng. Ổng nói bàn hai mươi bốn ghế đó, ổng chở xuống cho công nhân ngồi ăn cơm chung.'] },
     { k: 'gap', who: 'Tiến sĩ Xương', at: [-733, -679], task: 'Từ biệt Tiến sĩ Xương', lines: ['Tôi học xương cả đời, mà bữa nay mới học được chuyện này: bộ xương nào cũng từng có ai đó đợi nó về.', 'Con ba sừng đầu đàn thích bạn đó. Nó tên Bánh Bò. Bấm G là nó chạy tới, chậm chậm thôi, nó còn ghé ăn cỏ.', 'Còn mấy nhóc trong ổ, có đứa mê bạn lắm. Rảnh thì ghé, coi bộ nó muốn theo bạn đi chơi.'] },
+  ] },
+  // ----- PHẦN MƯỜI HAI: NGỌN ĐUỐC KHÔNG TẮT -----
+  { ten: 'Ngọn đuốc biết trốn', mo: 'Đêm nào ngọn đuốc cũng tắt. Mà đêm nào trời cũng lặng gió.', xu: 60, buoc: [
+    { k: 'gap', who: 'Cô Ba Vợt', at: [-341, 756], task: 'Qua cầu ra Đảo Thể Thao gặp Cô Ba Vợt', lines: ['Tới đúng lúc quá! Ba ngày nữa là Đại Hội Các Vùng. Vùng nào cũng cử người ra, mà ngọn đuốc của tụi tui thì... đi trốn.', 'Tối thắp, khuya tắt. Ba đêm liền. Trời thì lặng gió, dầu thì đầy bình.', 'Lệ của đảo là đuốc tắt thì không ai được thi. Bạn ra chân đài coi giùm có gì lạ không?'] },
+    { k: 'lam', dem: true, at: [[-341, 789], [-349, 790], [-345, 794]], label: 'Soi đèn xem', task: 'Tìm dấu vết quanh đài đuốc', thay: ['Một vũng nước nhỏ, còn nguyên hình cái miệng xô.', 'Dấu giày đánh vợt, mới tinh, đế không mòn chút nào.', 'Một cái băng đô trắng. Khô queo. Người đeo nó chưa từng đổ một giọt mồ hôi.'] },
+    { k: 'tro', id: 'pickleball', diem: 30, at: [-371, 817], task: 'Đánh một trận pickleball được 30 điểm trở lên để dò chuyện', sau: { who: 'Chú Tư Bỏ Nhỏ', lines: ['Khá đó! Trên đảo này muốn nghe chuyện thì phải ra sân. Đứng ngoài hỏi, không ai nói đâu.', 'Băng đô khô hả? Hừm. Để tôi bỏ nhỏ cho cậu một câu đố.'] } },
+    { k: 'do', who: 'Chú Tư Bỏ Nhỏ', at: [-364, 817], task: 'Trả lời câu đố của Chú Tư', hoi: ['Đảo này có một người vô địch ba phường. Sáng nào ảnh cũng ra sân, vợt đẹp nhất, giày đẹp nhất.', 'Vậy mà năm năm rồi không ai thấy ảnh đổ mồ hôi. Cậu nghĩ vì sao?'], chon: ['Vì ảnh giỏi quá, khỏi cần chạy', 'Vì năm năm rồi ảnh không dám đánh trận nào', 'Vì ảnh là người máy'], dung: 1, sai: 'Nghe hợp lý đó, mà sai. Coi lại cái đế giày đi.', sau: { who: 'Chú Tư Bỏ Nhỏ', lines: ['Ừ. Ai rủ ảnh cũng nói "bữa khác". Mà Đại Hội thì không có bữa khác.'] } },
+  ] },
+  { ten: 'Xin lửa', mo: 'Lửa của ngày hội không mua được. Phải đi xin.', xu: 62, buoc: [
+    { k: 'gap', who: 'Cô Ba Vợt', at: [-341, 756], task: 'Quay lại gặp Cô Ba Vợt', lines: ['Chuyện Vua Góc Sân để tính sau. Trước mắt phải có lửa mới đã!', 'Lửa Đại Hội không quẹt bằng bật lửa được. Phải xin từ bếp nhà người ta. Bếp nào đông người ngồi thì lửa bếp đó mới bền.', 'Lên Cao Nguyên xin lửa nhà sàn, rồi ghé Phố Cổ xin lửa lồng đèn nghen.'] },
+    { k: 'gap', who: 'Y Điêu', at: [-606, -158], task: 'Lên Cao Nguyên Cồng Chiêng xin lửa nhà sàn', lines: ['Lửa này ông nội tôi nhóm, ba tôi giữ, giờ tới tôi. Có bữa mưa dột, cả nhà ngồi che cho nó, người ướt mà lửa khô.', 'Cho cậu một nửa. Lửa lạ lắm, chia đôi rồi mà nửa nào cũng còn nguyên.'] },
+    { k: 'lam', dem: true, at: [[286, 249.5], [292, 262], [280, 262]], label: 'Xin lửa', task: 'Xin lửa ba nhà lồng đèn ở Phố Cổ', thay: ['"Lấy đi con! Thắp giùm bà một ngọn, chân bà yếu, thi không nổi mà cổ vũ thì nổi."', '"Có giải cho người nấu ăn không? Không hả? Kệ, lấy lửa đi."', '"Con nhớ che tay nghen. Lửa mà, đi đường xa cũng nhớ nhà."'] },
+    { k: 'toi', muon: { xe: 'xe-lam', at: [292, 250, 1.57] }, at: [-345, 752], r: 12, giay: 240, di: 'bo', task: 'Chở lửa về Đảo Thể Thao trước khi nến cháy hết' },
+    { k: 'lam', dem: true, at: [[-345, 790]], label: 'Thắp đuốc', task: 'Thắp ngọn đuốc', thay: ['Ba ngọn lửa nhập lại, bùng lên cao bằng cây dừa. Cả đảo vỗ tay. Chỉ có một người đứng xa xa, không vỗ.'] },
+  ] },
+  { ten: 'Người không đổ mồ hôi', mo: 'Có người sợ thua tới mức không dám thắng.', xu: 64, buoc: [
+    { k: 'gap', dem: true, who: 'Bé Chậm', at: [-339, 789], task: 'Có ai đó gọi bạn ở đài đuốc', lines: ['Anh chị ơi! Em ngủ quên trên khán đài, thức dậy thì thấy... thấy ổng xách xô nước!', 'Em la lên mà em nói chậm quá, la chưa hết câu ổng đã leo lên xe tay ga rồi.', 'Ổng chạy vòng quanh đảo kìa! Đuốc còn cháy, ổng chưa kịp tạt!'] },
+    { k: 'duoi', dem: true, xe: 'xe-tay-ga', tu: [-345, 734], qua: [[-292, 754], [-272, 808], [-292, 861], [-345, 880], [-398, 861], [-418, 808], [-398, 754], [-345, 734], [-292, 754], [-272, 808], [-292, 861], [-345, 880]], giu: 5, muon: { xe: 'xe-tay-ga', at: [-352, 737, 1.57] }, task: 'Bám sát chiếc tay ga chạy quanh đảo', sau: { who: 'Vua Góc Sân', lines: ['Thôi... thôi... tôi hết xăng rồi. Đừng rọi đèn vô mặt tôi.', 'Ừ, tôi đó. Cả ba đêm đều là tôi.'] } },
+    { k: 'chon', dem: true, who: 'Vua Góc Sân', at: [-345, 868], task: 'Nói chuyện với Vua Góc Sân', hoi: ['Năm năm trước tôi thắng ba trận liền. Người ta gọi tôi là Vua. Từ bữa đó, trận nào tôi cũng thấy mình... có thể thua.', 'Đuốc tắt thì khỏi thi. Khỏi thi thì tôi vẫn là Vua. Cậu hiểu không?'], chon: [['Vua mà không ra sân thì chỉ là cái ghế', ['...Cái ghế. Ừ, cái ghế còn có người ngồi. Tôi thì ngồi một mình năm năm nay.', 'Để tôi đi đổ xô nước. Đổ vô gốc dừa, không phải vô đuốc.']], ['Hồi đó anh thích thắng, hay thích đánh?', ['(Im lặng lâu.) Hồi đó tôi đánh với cái vợt gỗ, bóng nhựa, trong hẻm. Thua hoài. Tối về ngủ ngon lắm.', 'Lâu rồi tôi ngủ không ngon.']]] },
+    { k: 'gap', dem: true, who: 'Bé Chậm', at: [-350, 868], task: 'Bé Chậm chạy tới nơi rồi', lines: ['(Thở) Em... em tới rồi! Em chạy từ đài đuốc tới đây đó! Mọi người xong hết chưa?', 'Chú Vua ơi, chú dạy em được không? Em thi chạy năm nào cũng về chót. Em không sợ về chót. Em chỉ sợ tới nơi thì người ta dẹp đồ về hết rồi.'] },
+  ] },
+  { ten: 'Đội về chót', mo: 'Đội có ba người: một người sợ thua, một người luôn thua, và bạn.', xu: 66, buoc: [
+    { k: 'gap', who: 'Vua Góc Sân', at: [-353, 834], task: 'Gặp đội mới ở máng trượt ván', lines: ['Tôi ghi tên rồi. Đội Về Chót. Thằng nhỏ đặt đó, tôi cãi không lại nó.', 'Bài một: té. Tôi dạy nó cả buổi mà tôi chưa té cái nào nên nó không tin. Cậu trượt trước cho nó coi đi.'] },
+    { k: 'tro', id: 'truot-van', diem: 25, at: [-353, 838], task: 'Trượt ván ở máng chữ U được 25 điểm trở lên', sau: { who: 'Bé Chậm', lines: ['Em té mười một lần! Chú Vua té mười hai lần! Chú thắng em rồi!', '(Vua Góc Sân nằm ngửa giữa máng, cười không ngậm miệng được.)'] } },
+    { k: 'tro', id: 'bong-ro', diem: 30, at: [-318, 811], task: 'Tập ném bóng rổ được 30 điểm trở lên', sau: { who: 'Vua Góc Sân', lines: ['Khoan. Cái gì ướt ướt trên trán tôi vậy nè?', 'Mồ hôi! Trời đất ơi, mồ hôi! Đừng ai lau! Để yên đó cho tôi!'] } },
+    { k: 'nhat', at: [[-300, 822, 0.5], [-322, 828, 0.5], [-362, 827, 0.5], [-392, 822, 0.5], [-380, 846, 0.5]], model: 'br-bong', task: 'Gom năm trái bóng Bé Chậm ném lạc khắp đảo', sau: { who: 'Bé Chậm', lines: ['Em ném mạnh hơn hôm qua đúng không? Hôm qua nó còn nằm trong sân.'] } },
+  ] },
+  { ten: 'Người về sau cùng', mo: 'Trận hay nhất là trận mà không ai bỏ về trước.', xu: 240, xe: 'van-truot', buoc: [
+    { k: 'gap', who: 'Cô Ba Vợt', at: [-341, 756], task: 'Sáng Đại Hội, gặp Cô Ba Vợt', lines: ['Đông quá trời! Bản Mây xuống, Miền Tây lên, có ông kia chèo thúng ra từ Vịnh Đảo Đá!', 'Môn cuối là rước đuốc: từ Đồi Cát Bay về tới đài. Đội Về Chót bốc trúng... số chót. Hợp ghê.', 'Bé Chậm đang đợi bạn bên đồi cát đó. Đi lẹ nghen!'] },
+    { k: 'cho', who: 'Bé Chậm', at: [-500, 516], den: [-345, 752], giay: 150, muon: { xe: 'xe-lam', at: [-494, 520, 0.6] }, task: 'Chở Bé Chậm và ngọn đuốc qua cầu', noi: ['Em cầm chắc lắm. Hai tay luôn. Anh chị chạy đi, đừng ngó em.', 'Mấy đội kia tới nơi hết rồi hả? Không sao. Miễn lửa còn.', 'Kìa! Trên cầu... Sao người ta đứng hai bên đông vậy? Người ta đợi mình hả?'] },
+    { k: 'toi', at: [-345, 779], r: 5, giay: 60, task: 'Chạy bộ đoạn cuối cùng Bé Chậm tới đài đuốc' },
+    { k: 'lam', dem: true, at: [[-345, 790]], label: 'Cùng Bé Chậm châm lửa', task: 'Châm ngọn đuốc Đại Hội', thay: ['Bé Chậm nhón chân. Vua Góc Sân cõng nó lên vai. Lửa bắt một cái, sáng cả mặt biển. Không ai dẹp đồ. Không ai về trước.'] },
+    { k: 'gap', dem: true, who: 'Vua Góc Sân', at: [-349, 790], task: 'Nói chuyện với Vua Góc Sân', lines: ['Tôi đánh chung kết rồi. Thua bảy sáu. Thua Cô Ba Vợt! Mới tập có một tháng!', 'Mà cậu coi nè, áo tôi vắt ra nước. Lâu lắm rồi tôi mới thấy đói bụng như vầy.', 'Trả lại cái tên Vua cho đảo. Từ mai kêu tôi là Tám Góc Sân. Ai rủ đánh tôi cũng đánh.'] },
+    { k: 'gap', dem: true, who: 'Bé Chậm', at: [-341, 790], task: 'Từ biệt Bé Chậm', lines: ['Đội mình về chót thiệt! Mà cô phát thanh nói đội mình được vỗ tay lâu nhất. Bốn phút lận, em đếm.', 'Em với chú Tám làm cái ván trượt này tặng anh chị. Bấm G là nó lăn tới. Có em ký tên ở dưới.', 'Mai mốt Đại Hội nữa nghen. Anh chị cứ đi từ từ thôi, tụi em đợi mà.'] },
   ] },
 ];
