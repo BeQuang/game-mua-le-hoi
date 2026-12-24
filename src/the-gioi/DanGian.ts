@@ -76,6 +76,7 @@ export class NemCon extends Hoi {
     ui.toast('Giữ Space lấy lực rồi thả ra để ném. A D để nhắm, nhớ coi chừng gió.', 5);
   }
   private get far() { return 9 + Math.min(4, Math.floor(this.g!.n / 2)); }
+  nghi() { const g = this.g; if (!g) return; this.g = null; this.over(g.score, `Ném còn được ${g.score} điểm`, 'Nghỉ tay chút, quả còn vẫn đợi.'); }
   hook() { return !!this.g; }
   hud() { const g = this.g; return g ? `Ném còn · ${g.score} điểm · quả ${Math.min(8, g.n + 1)}/8 · gió ${Math.abs(g.wind) < 0.15 ? 'lặng' : `${g.wind > 0 ? 'sang phải' : 'sang trái'} ${['nhẹ', 'vừa', 'mạnh'][Math.min(2, Math.floor(Math.abs(g.wind) * 3))]}`}` : null; }
   protected play(dt: number, time: number) {
@@ -136,6 +137,7 @@ export class DapNieu extends Hoi {
     view.pitch = 0.16; view.distance = 6; sound.hitDrum(0, true);
     ui.toast('Nhìn kỹ hàng niêu đi, sắp bịt mắt rồi! W S để bước, A D để xoay, Space để đập.', 3.4);
   }
+  nghi() { const g = this.g; if (!g) return; this.g = null; this.stick.visible = false; document.body.classList.remove('blind'); this.over(g.score, `Đập bể ${g.hits} niêu, ${g.score} điểm`, 'Tháo khăn ra cho dễ thở.'); }
   hook() { if (this.g) this.hit(); return !!this.g; }
   hud() { const g = this.g; return g ? g.peek > 0 ? `Bịt mắt sau ${Math.ceil(g.peek)}...` : `Đập niêu · còn ${g.left} lượt · ${Math.ceil(g.t)} giây · ${g.score} điểm` : null; }
   private hit() { const g = this.g!; if (g.peek > 0 || g.swing > 0 || g.left <= 0) return; g.swing = 0.6; this.w.d.sound.pour(); }
@@ -205,6 +207,7 @@ export class KeoCo extends Hoi {
     view.yaw = 0.25; view.pitch = 0.22; view.distance = 11; sound.whistle();
     ui.toast('Bấm Space khi kim ở giữa vạch xanh. Hò dô ta nào!', 4);
   }
+  nghi() { const g = this.g; if (!g) return; this.g = null; this.over(g.won * 4, `Thắng ${g.won}/3 hiệp kéo co`, 'Buông dây rồi, bên kia té ngửa!'); this.line(0, 0, 0); }
   hook() { if (this.g) this.pull(); return !!this.g; }
   hud() { const g = this.g; return g ? `Kéo co · hiệp ${g.round}/3 · thắng ${g.won} hiệp${g.clean > 2 ? ` · ${g.clean} nhịp liền` : ''}` : null; }
   private get pin() { return 50 + 50 * Math.sin(this.g!.t * (2.7 + this.g!.round * 0.55)); }

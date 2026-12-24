@@ -38,6 +38,7 @@ export class CongChieng implements TroNho {
     this.w.send({ type: 'tro-choi', id: 'cong-chieng', score });
     this.w.reward(`Đánh đúng ${score} bài chiêng`, this.w.state.coins - before, score > old ? 'Kỷ lục mới! Cả buôn vỗ tay.' : `Kỷ lục: ${old}`);
   }
+  nghi() { if (this.game) this.end(); }
   hook() { if (!this.game) return false; this.end(); return true; }
   hud() { const g = this.game; return g ? `Cồng chiêng · ${g.show ? 'nghe cho kỹ' : `tới lượt bạn ${g.i}/${g.song.length}`} · ${this.score} bài` : null; }
   private hit(i: number) { this.glow[i] = 1; this.w.d.sound.gong(i); }

@@ -31,6 +31,8 @@ export class Input {
   down(...codes: string[]) { return codes.some((c) => this.held.has(c)); }
   /** Đúng một lần cho mỗi lần nhấn. */
   hit(code: string) { return this.pressed.has(code); }
+  /** Phím này đã có việc rồi, chỗ khác trong cùng khung hình đừng dùng nữa. */
+  nuot(code: string) { this.pressed.delete(code); }
   get moveX() { return +this.down('KeyD', 'ArrowRight') - +this.down('KeyA', 'ArrowLeft'); }
   get moveZ() { return +this.down('KeyS', 'ArrowDown') - +this.down('KeyW', 'ArrowUp'); }
   /** Gọi ở cuối mỗi khung hình. */

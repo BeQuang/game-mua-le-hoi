@@ -46,6 +46,7 @@ export class NhayDam implements TroNho {
     this.w.reward(`Nhảy được ${g.score} điểm`, this.w.state.coins - before, `Đúng ${hit}/${all} nhịp, chuỗi dài nhất ${g.best}${g.score > old ? '. Kỷ lục mới!' : ''}`);
   }
   get busy() { return !!this.game; }
+  nghi() { if (this.game) this.end(); }
   hook() { return !!this.game; }
   hud() { const g = this.game; return g ? `Sóng Nhạc · ${g.score} điểm${g.streak > 3 ? ` · chuỗi ${g.streak}` : ''} · còn ${clockText(Math.max(0, BEATS * BEAT + 1.5 - g.t))}` : null; }
   private say(text: string) { const g = this.game!; g.text = text; g.textAt = 0.45; }

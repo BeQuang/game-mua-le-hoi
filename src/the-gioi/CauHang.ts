@@ -38,6 +38,7 @@ export class CauHang implements TroNho {
     this.w.send({ type: 'tro-choi', id: 'cau-hang', score: g.score });
     this.w.reward(`Xếp được ${g.n} thùng, ${g.score} điểm`, this.w.state.coins - before, g.score > old ? 'Kỷ lục mới của cảng!' : `Kỷ lục: ${old}`);
   }
+  nghi() { if (this.game) this.end(); }
   hook() { if (!this.game) return false; this.drop(); return true; }
   hud() { const g = this.game; return g ? `Cẩu hàng · ${g.score} điểm · cao ${g.n} thùng · còn ${g.lives} lần lỡ` : null; }
   private drop() { const b = this.boxes.at(-1); if (b?.state === 'treo') { b.state = 'roi'; b.vy = 0; this.w.d.sound.door(); } }

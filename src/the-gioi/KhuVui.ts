@@ -56,7 +56,7 @@ import { TrangRam } from './TrangRam';
 import type { TheGioi } from './TheGioi';
 
 /** Khung chung cho mọi trò chơi nhỏ ngoài đảo làng. */
-export interface TroNho { places: Place[]; busy: boolean; things(): Thing[]; /** Phím E khi đang chơi. */ hook(): boolean; hud(): string | null; update(dt: number, time: number, night: number): void; group?: T.Group }
+export interface TroNho { places: Place[]; busy: boolean; things(): Thing[]; /** Phím E khi đang chơi. */ hook(): boolean; /** Nghỉ giữa chừng bằng phím X, điểm đang có vẫn tính. Trò nào tự lo phím X thì khỏi khai. */ nghi?(): void; hud(): string | null; update(dt: number, time: number, night: number): void; group?: T.Group }
 export interface Place { name: string; note: string; x: number; z: number; game?: string }
 const WHEEL = { x: -319, z: 310, up: 15, r: 13 }, CAROUSEL = { x: -303, z: 315 }, STALL = { x: -306, z: 298 }, V = new T.Vector3();
 
@@ -207,11 +207,13 @@ export class KhuVui {
     this.w.send({ type: 'tro-choi', id: 'ban-na', score: g.score });
     this.w.reward(`Bắn ná được ${g.score} điểm`, this.w.state.coins - before, g.score > old ? 'Kỷ lục mới!' : `Kỷ lục: ${old}`);
   }
+  private get nghi() { if (this.play) return () => this.endShoot(); const m = this.more.find((q) => q.busy && q.nghi); return m ? () => m.nghi!() : null; }
   get busy() { return !!this.ride || !!this.play || this.more.some((m) => m.busy); }
-  hud(): string | null { const g = this.play; for (const m of this.more) { const s = m.hud(); if (s) return s; } return g ? `Bắn ná · ${g.score} điểm${g.streak > 1 ? ` · chuỗi ${g.streak}` : ''} · còn ${Math.ceil(g.left)}s` : null; }
+  hud(): string | null { const g = this.play; for (const m of this.more) { const s = m.hud(); if (s) return m.busy && m.nghi ? `${s} · X nghỉ` : s; } return g ? `Bắn ná · ${g.score} điểm${g.streak > 1 ? ` · chuỗi ${g.streak}` : ''} · còn ${Math.ceil(g.left)}s · X nghỉ` : null; }
 
   update(dt: number, time: number, night: number) {
     const { player, input, world, sound } = this.w.d, p = player.pos, far = Math.hypot(p.x - WHEEL.x, p.z - WHEEL.z);
+    const dang = this.nghi; if (dang && input.hit('KeyX')) { input.nuot('KeyX'); dang(); }
     for (const m of this.more) m.update(dt, time, night);
     this.spin += dt * 0.085;
     this.group.visible = far < 620;

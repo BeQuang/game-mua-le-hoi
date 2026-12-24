@@ -62,6 +62,7 @@ export class SanBong implements TroNho {
     this.w.reward(`Ghi ${g.goals}/10 bàn`, this.w.state.coins - before, g.goals === 10 ? 'Hoàn hảo! Cả sân đứng dậy vỗ tay.' : g.goals > old ? 'Kỷ lục mới!' : `Kỷ lục: ${old}`);
   }
   get busy() { return !!this.game; }
+  nghi() { if (this.game) this.end(); }
   hook() { if (this.game && this.game.n >= 0) { return true; } return false; }
   hud() { const g = this.game; return g ? `Phạt đền · ${g.goals} bàn · quả ${Math.min(10, g.n + +!g.shot)}/10` : null; }
   update(dt: number, time: number) {

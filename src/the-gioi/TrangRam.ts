@@ -50,6 +50,7 @@ export class TrangRam implements TroNho {
       ...this.folk.map((f) => ({ x: f.x, z: f.z, reach: 3, weight: 2, label: `Nói chuyện với ${f.name}`, act: () => ui.say(f.name, f.talk[f.n++ % f.talk.length]) })),
     ];
   }
+  nghi() { this.hook(); }
   hook() { if (this.snake) this.endSnake('Dừng cuộc rước đèn'); else if (this.maze) this.endMaze('Rời mê cung'); else return false; return true; }
   hud(): string | null {
     const s = this.snake, m = this.maze;

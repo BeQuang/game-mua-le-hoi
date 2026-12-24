@@ -33,6 +33,7 @@ export class TranhQua implements TroNho {
     this.bang.className = 'bangqua'; this.bang.hidden = true; document.body.append(this.bang);
   }
   get busy() { return !!this.luot; }
+  nghi() { if (this.luot) this.xong(); }
   hook() { return false; }
   hud() { const l = this.luot; return l && (l.t < 0 ? `Chuẩn bị... ${Math.ceil(-l.t)}` : `Tranh Quà Noel · còn ${Math.max(0, Math.ceil(TQ.giay - l.t))} giây · ${l.diem} điểm · hộp vàng 3 điểm, né cục than`); }
   things(): Thing[] {

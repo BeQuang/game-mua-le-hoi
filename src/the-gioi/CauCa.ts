@@ -59,6 +59,7 @@ export class CauCa implements TroNho {
     this.game = null; this.rod.visible = this.float.visible = this.line.visible = false; gauge('');
     this.catch?.removeFromParent(); this.catch = null;
   }
+  nghi() { this.stop(); }
   hook() {
     const g = this.game, { sound, ui } = this.w.d;
     if (!g) return false;

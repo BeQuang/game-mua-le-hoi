@@ -145,10 +145,10 @@ export class HangSonRong implements TroNho {
   private dich() {
     const v = this.van!, w = this.w, score = diemGoong(v), cu = w.state.rong.games['xe-goong'] ?? 0, truoc = w.state.coins; v.het = true;
     w.fade('Về ga', () => {
-      this.nghi(); w.send({ type: 'tro-choi', id: 'xe-goong', score }); w.d.sound.win(); if (!v.va) w.celebrate(); w.reward(v.va ? `${v.ngoc} viên ngọc, va ${v.va} lần` : `Sạch bong! ${v.ngoc} viên ngọc, không va lần nào`, w.state.coins - truoc, score > cu ? `Kỷ lục mới: ${score} điểm` : `${score} điểm · kỷ lục ${cu}`);
+      this.hoiSuc(); w.send({ type: 'tro-choi', id: 'xe-goong', score }); w.d.sound.win(); if (!v.va) w.celebrate(); w.reward(v.va ? `${v.ngoc} viên ngọc, va ${v.va} lần` : `Sạch bong! ${v.ngoc} viên ngọc, không va lần nào`, w.state.coins - truoc, score > cu ? `Kỷ lục mới: ${score} điểm` : `${score} điểm · kỷ lục ${cu}`);
     });
   }
-  private nghi() { const w = this.w; this.van = null; w.d.view.film = null; w.d.player.busy = false; this.xe.visible = false; w.d.player.body3d.rotation.set(0, 0, 0); this.ngoc.count = this.chan.count = this.khung.count = 0; w.warp(GA.x + Math.cos(GA.h) * 2.7, GA.z - Math.sin(GA.h) * 2.7, GA.h, HANG.y + 100); }
+  private hoiSuc() { const w = this.w; this.van = null; w.d.view.film = null; w.d.player.busy = false; this.xe.visible = false; w.d.player.body3d.rotation.set(0, 0, 0); this.ngoc.count = this.chan.count = this.khung.count = 0; w.warp(GA.x + Math.cos(GA.h) * 2.7, GA.z - Math.sin(GA.h) * 2.7, GA.h, HANG.y + 100); }
 
   // ----- Đàn đá -----
   private go() { this.dan = { day: dayNot(), lan: DAN.dau, o: 0, pha: 'nghe', t: -0.8, dung: 0 }; const w = this.w; w.d.player.busy = true; w.warp(DAN.x, DAN.z + 1.9, Math.PI, HANG.y + 100); w.d.view.pitch = 0.62; w.d.ui.toast('Nghe tiếng vọng, nhớ thanh nào sáng, rồi bấm 1 tới 5 gõ lại đúng thứ tự.', 5); }
@@ -164,7 +164,7 @@ export class HangSonRong implements TroNho {
     }
   }
 
-  hook() { if (this.van && !this.van.het) { this.w.fade('Về ga', () => this.nghi()); this.van.het = true; return true; } if (this.dan) { this.dan = null; this.w.d.player.busy = false; return true; } return false; }
+  hook() { if (this.van && !this.van.het) { this.w.fade('Về ga', () => this.hoiSuc()); this.van.het = true; return true; } if (this.dan) { this.dan = null; this.w.d.player.busy = false; return true; } return false; }
   hud() {
     const v = this.van, g = this.dan; if (v) return `Xe goòng · vòng ${Math.min(VONG, Math.floor(v.s / dai()) + 1)}/${VONG} · ${v.ngoc} ngọc · ${v.diem} điểm${v.va ? ` · va ${v.va}` : ''} · ${Math.round(v.v * 3.6)} km/h`;
     if (g) return g.pha === 'nghe' ? `Đàn đá · lắng nghe ${g.lan} tiếng` : `Đàn đá · gõ lại bằng phím 1 tới 5 · ${g.o}/${g.lan} · E thôi`;
