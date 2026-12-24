@@ -23,7 +23,7 @@ import { Effects } from './world/Effects';
 import { Sky } from './world/Sky';
 import { TetDecor } from './world/tet';
 import { World } from './world/World';
-import { gonNhe } from './world/GonNhe';
+import { chiaO, gonNhe } from './world/GonNhe';
 
 await loadModels();
 
@@ -85,6 +85,7 @@ const busy = () => ui.busy || village.busy || festival.busy || wide.busy;
 const debugLines = world.debugLines();
 debugLines.visible = false;
 scene.add(sky.group, world.group, decor.group, effects.group, village.group, festival.group, wide.group, player.root, chicken, arrow, debugLines, ...villagers.map((v) => v.person), ...kids, ...markers);
+chiaO(scene);
 gonNhe(scene);
 
 // ----- Trạng thái chơi -----
@@ -307,6 +308,7 @@ function update(dt: number) {
   const away = Math.hypot(view.camera.position.x, view.camera.position.z), inside = away < 250;
   if (inside !== villagers[0]!.person.visible) for (const o of [decor.group, village.group, festival.group, chicken, ...villagers.map((v) => v.person), ...kids]) o.visible = inside;
   world.distant(away > 430);
+  world.nature.xa(away > 170);
   moDau.update(dt);
   if ((saveWait -= dt) <= 0 && !moDau.phim) { saveWait = 10; save(state); }
   sound.update(fire, midnight !== null, festival.drumming || !document.getElementById('dance')!.hidden);

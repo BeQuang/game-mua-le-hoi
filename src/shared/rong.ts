@@ -124,6 +124,7 @@ export function heroOpen(r: RongState, id: string): boolean {
     case 'trang-nguyen': return (r.games['thi-trang'] ?? 0) >= 90;
     case 'than-tien': return (r.games['ky-xa'] ?? 0) >= 180;
     case 'su-gia': return r.moc.includes(MOC_NGUOI);
+    case 'te-thien': return (r.games['duong-may'] ?? 0) >= 100;
     case 'keo-gay': return (r.games['tranh-qua'] ?? 0) >= 40;
     case 'dai-ca-vit': return r.pho.length >= GOC_VIT.length;
     case 'lao-nong': return r.vuon.gat >= LAO_NONG;
@@ -256,6 +257,8 @@ function run(r: RongState, c: RongCommand, money: { coins: number; spendable: nu
       if (!g || !Number.isInteger(c.score) || c.score < 0) return null;
       const old = r.games[c.id] ?? 0;
       r.games[c.id] = Math.max(old, c.score);
+      // Lên tới đỉnh Đường Lên Mây thì được tặng mây cưỡi.
+      if (c.id === 'duong-may' && c.score >= 100 && !r.cars.includes('can-dau-van')) r.cars.push('can-dau-van');
       // Điểm càng cao thưởng càng nhiều, phá kỷ lục được thêm.
       return Math.min(g.max, Math.floor(c.score / g.per)) + (c.score > old && c.score >= g.per ? 2 : 0);
     }

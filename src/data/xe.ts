@@ -1,7 +1,7 @@
 import { RUNWAY } from './the-gioi.ts';
 
 /** XE CỘ: thông số lái và chỗ đậu sẵn trong thế giới. Đơn vị mét, giây. Mũi xe hướng +z. */
-export type XeId = 'xe-con' | 'xe-the-thao' | 'xe-jeep' | 'xe-cong-an' | 'taxi' | 'xe-tai' | 'xe-buyt' | 'xe-tay-ga' | 'xich-lo' | 'xe-lam' | 'ca-no' | 'ghe-ba-la' | 'ghe-hang' | 'thuyen-rong' | 'moto-nuoc' | 'xuong-cuu-ho' | 'thuyen-vit' | 'may-bay' | 'truc-thang' | 'dieu-luon' | 'xe-trang' | 'xe-cuu-thuong' | 'xe-cuu-hoa' | 'khinh-khi-cau' | 'xe-dia-hinh' | 'xe-truot-tuyet' | 'xe-dien' | 'voi' | 'ngua' | 'bach-ma' | 'xe-vit';
+export type XeId = 'xe-con' | 'xe-the-thao' | 'xe-jeep' | 'xe-cong-an' | 'taxi' | 'xe-tai' | 'xe-buyt' | 'xe-tay-ga' | 'xich-lo' | 'xe-lam' | 'ca-no' | 'ghe-ba-la' | 'ghe-hang' | 'thuyen-rong' | 'moto-nuoc' | 'xuong-cuu-ho' | 'thuyen-vit' | 'can-dau-van' | 'may-bay' | 'truc-thang' | 'dieu-luon' | 'xe-trang' | 'xe-cuu-thuong' | 'xe-cuu-hoa' | 'khinh-khi-cau' | 'xe-dia-hinh' | 'xe-truot-tuyet' | 'xe-dien' | 'voi' | 'ngua' | 'bach-ma' | 'xe-vit';
 export type Way = 'bo' | 'nuoc' | 'bay' | 'len-thang' | 'luon';
 export interface XeSpec {
   name: string; way: Way; model: string;
@@ -51,6 +51,7 @@ export const XE: Record<XeId, XeSpec> = {
   'ghe-ba-la': { name: 'Ghe tam bản', way: 'nuoc', model: 'ghe-ba-la', top: 9, pull: 4, turn: 1.3, rough: 1, long: 2.8, half: 0.9, view: 8, seat: [0, 0.12, -1.6], pose: 'dung', hum: 0 },
   'ghe-hang': { name: 'Ghe chợ nổi', way: 'nuoc', model: 'ghe-hang', top: 13, pull: 4, turn: 1, rough: 1, long: 3.8, half: 1.3, view: 11, seat: [0, 0.3, -2.9], pose: 'dung', hum: 50 },
   'thuyen-rong': { name: 'Thuyền rồng', way: 'nuoc', model: 'thuyen-rong', top: 17, pull: 5, turn: 1, rough: 1, long: 6.5, half: 0.8, view: 14, seat: [0, 0.15, -4.6], pose: 'dung', hum: 0 },
+  'can-dau-van': { name: 'Cân Đẩu Vân', way: 'len-thang', model: 'can-dau-van', top: 30, pull: 11, turn: 2, rough: 1, long: 1.1, half: 0.85, view: 9, seat: [0, 0.36, 0.1], pose: 'dung', paint: ['#ffe07a'], hum: 0 },
   'may-bay': { name: 'Máy bay Cánh Cò', way: 'bay', model: 'may-bay', top: 52, pull: 9, turn: 1, rough: 0.9, long: 2.6, half: 1.2, view: 15, spin: { model: 'canh-quat', at: [0, 1.25, 2.95], axis: 'z' }, paint: ['#d9483b', '#f2f0ea', '#2f7fd6'], hum: 58 },
   'truc-thang': { name: 'Trực thăng Chuồn Chuồn', way: 'len-thang', model: 'truc-thang', top: 34, pull: 10, turn: 1.6, rough: 1, long: 2.2, half: 1.1, view: 15, spin: { model: 'canh-quat-to', at: [0, 3.05, 0], axis: 'y' }, paint: ['#ffb02e', '#3f9f6a', '#d9483b'], hum: 36 },
   'khinh-khi-cau': { name: 'Khinh khí cầu', way: 'len-thang', model: 'khinh-khi-cau', top: 13, pull: 5, turn: 0.7, rough: 1, long: 1, half: 0.95, view: 22, seat: [0, 0.16, 0], pose: 'dung', paint: ['#e6478f', '#2f8fd6', '#ffb02e', '#3f9f5a'], hum: 0 },

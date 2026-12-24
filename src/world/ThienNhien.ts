@@ -133,6 +133,8 @@ export class ThienNhien {
   }
 
   /** Giữ lại bao nhiêu phần cỏ hoa (0 đến 1), dùng khi máy yếu. */
+  /** Ở quá xa thì cỏ hoa nhỏ hơn một điểm ảnh, khỏi vẽ. */
+  xa(away: boolean) { for (const m of this.small) m.visible = !away; }
   density(k: number) { for (const m of this.small) m.count = Math.floor(m.instanceMatrix.count * k); }
 
   /** reach: khoảng cách từ máy quay tới người chơi. */

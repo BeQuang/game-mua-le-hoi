@@ -43,7 +43,7 @@ export class Gara {
     if (player.pos.y > CAO_VU_TRU) return ui.toast('Thợ gara chưa có tên lửa để giao xe lên đây.');
     w.picker('Gọi xe', 'Thợ của gara sẽ mang xe tới lề đường gần bạn.', cars.map((id) => ({ text: XE[id].name, tag: 'Gọi', act: () => {
       w.closePicker();
-      const s = w.xe.roadside(player.pos.x, player.pos.z), near = Math.hypot(s.x - player.pos.x, s.z - player.pos.z) < 45, [x, z] = near ? [s.x, s.z] : world.collision.resolve(player.pos.x + 3, player.pos.z, 1.2, player.pos.y);
+      const s = w.xe.roadside(player.pos.x, player.pos.z), near = XE[id].way === 'bo' && Math.hypot(s.x - player.pos.x, s.z - player.pos.z) < 45, [x, z] = near ? [s.x, s.z] : world.collision.resolve(player.pos.x + 3, player.pos.z, 1.2, player.pos.y);
       const old = this.out.get(id);
       if (old) w.xe.remove(old);
       const xe = w.xe.add(id, x, z, near ? s.heading : player.body.heading, w.state.rong.paint[id]);

@@ -3,8 +3,9 @@ export interface Platform { x: number; z: number; w: number; d: number; ry: numb
 const CELL = 24, cells = new Map<number, Platform[]>();
 const key = (x: number, z: number) => (Math.floor(x / CELL) + 900) * 2000 + Math.floor(z / CELL) + 900;
 
-export function addPlatform(p: Platform) {
-  const r = Math.hypot(p.w, p.d) / 2, seen = new Set<number>();
+/** `lan`: sàn di động thì trượt ra xa chỗ ban đầu tối đa bao nhiêu mét. */
+export function addPlatform(p: Platform, lan = 0) {
+  const r = Math.hypot(p.w, p.d) / 2 + lan, seen = new Set<number>();
   for (let x = p.x - r; x < p.x + r + CELL; x += CELL) for (let z = p.z - r; z < p.z + r + CELL; z += CELL) seen.add(key(Math.min(x, p.x + r), Math.min(z, p.z + r)));
   for (const k of seen) cells.set(k, [...(cells.get(k) ?? []), p]);
 }
