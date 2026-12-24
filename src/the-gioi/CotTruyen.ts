@@ -1,8 +1,10 @@
 import * as T from 'three';
 import { ANH } from '../data/rong';
-import { TRUYEN, VAI, type Buoc, type Diem } from '../data/cot-truyen';
+import { TRUYEN, VAI, type Buoc, type Chuong, type Diem } from '../data/cot-truyen';
+import { CHUYEN_PHU, VAI_PHU, type ChuyenPhu } from '../data/chuyen-phu';
 import { SEA } from '../data/the-gioi';
 import { XE } from '../data/xe';
+import { Animal } from '../entities/dong-vat';
 import { Person } from '../entities/Person';
 import { isWater } from '../shared/dia-hinh';
 import type { Thing } from '../village/Village';
@@ -20,7 +22,12 @@ export class CotTruyen {
   follow = true;
   private key = '';
   private npc: { person: Person; x: number; z: number; ry: number } | null = null;
-  private props: { mesh: T.Object3D; x: number; z: number; done: boolean; ring?: T.Group }[] = [];
+  private props: { mesh: T.Object3D; x: number; z: number; done: boolean; ring?: T.Group; run?: { v: number; left: number; ry: number } }[] = [];
+  /** Chuyện phụ đang chơi, và người mở chuyện đứng chờ ở khắp các vùng. */
+  private side: { q: ChuyenPhu; step: number; follow: boolean } | null = null;
+  private hosts: { q: ChuyenPhu; person: Person | null; x: number; z: number }[] = [];
+  /** Xe đang chở khách của bước 'cho'. */
+  private cab: Xe | null = null;
   private car: Xe | null = null;
   private loan: Xe | null = null;
   private road: Trail | null = null;
@@ -39,15 +46,24 @@ export class CotTruyen {
   private wait = 0;
 
   constructor(private w: TheGioi) { this.group.add(this.ring, this.spot); }
-  get done() { return this.w.state.rong.story[0] >= TRUYEN.length; }
-  private get now(): Buoc | null { const [c, s] = this.w.state.rong.story; return TRUYEN[c]?.buoc[s] ?? null; }
+  private get book(): Pick<Chuong, 'ten' | 'buoc'> | undefined { return this.side?.q ?? TRUYEN[this.w.state.rong.story[0]]; }
+  get stepAt() { return this.side?.step ?? this.w.state.rong.story[1]; }
+  get aside() { return this.side?.q ?? null; }
+  /** Bỏ dở chuyện phụ, người mở chuyện quay về chỗ cũ. */
+  dropSide(text = 'Gác chuyện này lại, lúc nào rảnh thì quay lại nhé.') { if (!this.side) return; this.follow = this.side.follow; this.side = null; this.clear(); this.key = ''; if (text) this.w.d.ui.toast(text, 3); }
+  private openSide(q: ChuyenPhu) {
+    const { ui, sound } = this.w.d;
+    ui.say(q.who, q.noi, () => { this.clear(); this.side = { q, step: 0, follow: this.follow }; this.follow = true; this.key = ''; this.wait = 0.2; this.card(); sound.good(); });
+  }
+  get done() { return !this.side && this.w.state.rong.story[0] >= TRUYEN.length; }
+  private get now(): Buoc | null { return this.book?.buoc[this.stepAt] ?? null; }
   /** Bước đầu của chương chỉ là người đang chờ, chưa bắt đầu hẳn. */
-  get fresh() { return this.w.state.rong.story[1] === 0; }
+  get fresh() { return !this.side && this.w.state.rong.story[1] === 0; }
   /** Đang đuổi bắt giúp công an thì không bị tính lỗi. */
   get chasing() { return this.follow && this.going && this.now?.k === 'duoi'; }
   /** Đang giữa một đoạn đuổi bắt hoặc chạy đua với giờ. */
   get hot() { return this.follow && this.going; }
-  get title() { const c = TRUYEN[this.w.state.rong.story[0]]; return c ? `Chương ${this.w.state.rong.story[0] + 1}: ${c.ten}` : 'Cốt truyện đã hoàn thành'; }
+  get title() { if (this.side) return this.side.q.ten; const c = TRUYEN[this.w.state.rong.story[0]]; return c ? `Chương ${this.w.state.rong.story[0] + 1}: ${c.ten}` : 'Cốt truyện đã hoàn thành'; }
   get task() { return this.now?.task ?? 'Cảm ơn bạn đã đi hết câu chuyện'; }
   get weather() { return this.follow && !this.fresh ? this.now?.troi ?? null : null; }
 
@@ -57,7 +73,8 @@ export class CotTruyen {
     if (b.k === 'toi' && b.giay && this.going) return `${b.task} · còn ${Math.ceil(this.left)}s`;
     if (b.k === 'duoi' && this.going) return `${b.task} · bám sát ${Math.min(100, Math.round((this.hold / b.giu) * 100))}%`;
     if (b.k === 'theo' && this.car) { const d = this.gap(this.car); return `${b.task} · ${this.going ? `cách ${Math.round(d)} m${d < 14 ? ' · GẦN QUÁ, SẮP LỘ' : d > 80 ? ' · SẮP MẤT DẤU' : ''}` : 'lại gần xe tải'}`; }
-    if (b.k === 'nhat' || b.k === 'lam') return this.props.length > 1 ? `${b.task} (${this.props.filter((p) => p.done).length}/${this.props.length})` : b.task;
+    if (b.k === 'cho') return !this.going ? (this.w.driving ? `Dừng xe đón ${b.who}` : `${b.task} · lấy một chiếc xe rồi lại đón`) : this.w.driving !== this.cab ? `${b.who} đang chờ trên xe` : b.giay ? `${b.task} · còn ${Math.ceil(this.left)}s` : b.task;
+    if (b.k === 'nhat' || b.k === 'lam' || b.k === 'bat') return this.props.length > 1 ? `${b.task} (${this.props.filter((p) => p.done).length}/${this.props.length})` : b.task;
     if (b.k === 'bay') return `${b.task} (${this.order}/${b.qua.length})`;
     return b.task;
   }
@@ -65,6 +82,7 @@ export class CotTruyen {
   get aim(): { x: number; z: number; y?: number } | null {
     const b = this.now, p = this.w.d.player.pos;
     if (!b || !this.follow) return null;
+    if (b.k === 'cho') { if (this.going) return this.w.driving === this.cab ? { x: b.den[0], z: b.den[1] } : this.cab && { x: this.cab.body.x, z: this.cab.body.z }; return !this.w.driving && this.loan ? { x: this.loan.body.x, z: this.loan.body.z } : this.npc; }
     if (this.npc) return this.npc;
     if (b.k === 'toi') return { x: b.at[0], z: b.at[1] };
     if (b.k === 'dua') { const r = this.w.dua.spotOf(b.race); return r; }
@@ -80,7 +98,7 @@ export class CotTruyen {
   private clear() {
     if (this.npc) { this.npc.person.removeFromParent(); this.npc.person.dispose(); this.npc = null; }
     for (const p of this.props) { p.mesh.removeFromParent(); p.ring?.removeFromParent(); }
-    this.props = [];
+    this.props = []; this.cab = null;
     if (this.car) { this.w.xe.remove(this.car); this.car = null; }
     this.road = null; this.at = this.v = this.hold = this.lost = this.order = this.age = 0; this.going = false;
     this.ring.visible = this.spot.visible = false;
@@ -102,8 +120,8 @@ export class CotTruyen {
     this.clear();
     this.begin = { x: p.x, z: p.z, ry: player.body.heading, car: this.w.driving?.id ?? '' };
     this.fines = this.w.state.rong.fines;
-    if (b.k === 'gap' || b.k === 'do') {
-      const [x, z] = this.stand(b.at), person = new Person(VAI[b.who]);
+    if (b.k === 'gap' || b.k === 'do' || b.k === 'cho') {
+      const [x, z] = this.stand(b.at), person = new Person(VAI[b.who] ?? VAI_PHU[b.who]);
       person.position.set(x, world.floor(x, z), z);
       this.group.add(person);
       this.npc = { person, x, z, ry: 0 };
@@ -111,7 +129,12 @@ export class CotTruyen {
     if (b.k === 'lam') for (const [x0, z0] of b.at) { const [x, z] = this.stand([x0, z0]); this.put(x, z, 0, b.model ?? ''); }
     if (b.k === 'nhat') for (const [x0, z0, up] of b.at) { const [x, z] = this.stand([x0, z0]); this.put(x, z, up, b.model); }
     if (b.k === 'thu-tu') for (const at of b.at) { const [x, z] = this.stand(at), q = this.put(x, z, -0.1, b.model); q.ring = column('#ffd23f', 1.4, 3); q.ring.position.copy(q.mesh.position).setY(q.mesh.position.y + 0.1); this.group.add(q.ring); }
-    if (b.k === 'toi') this.left = b.giay ?? 0;
+    if (b.k === 'bat') for (const at of b.at) {
+      const [x, z] = this.stand(at), y = world.floor(x, z), mesh = b.con === 'voi-con' ? soloMesh('voi-con') : new Animal(b.con, { trau: '#6b5f58', meo: '#e59a4a', vit: '#f5f1e6' }[b.con], { x, z, r: 0 }, world);
+      mesh.position.set(x, y, z); this.group.add(mesh);
+      this.props.push({ mesh, x, z, done: false, run: { v: 0, left: 9, ry: Math.random() * 6 } });
+    }
+    if (b.k === 'toi' || b.k === 'cho') this.left = b.giay ?? 0;
     if (b.k === 'theo' || b.k === 'duoi') {
       const spec = XE[b.xe];
       this.road = trail([b.tu, ...(b.k === 'theo' ? [b.den] : [...b.qua, b.tu])], spec.way);
@@ -133,6 +156,8 @@ export class CotTruyen {
 
   /** Xong bước này, sang bước kế. */
   private next() {
+    const side = this.side;
+    if (side) return this.nextSide(side);
     const [ch, step] = this.w.state.rong.story, q = TRUYEN[ch], b = q.buoc[step], last = step === q.buoc.length - 1, before = this.w.state.coins;
     const go = () => {
       if (!this.w.send({ type: 'truyen', ch, step })) return;
@@ -144,6 +169,19 @@ export class CotTruyen {
     };
     this.wait = 0.4;
     if (b.sau) this.w.d.ui.say(b.sau.who, b.sau.lines, go); else go();
+  }
+  private nextSide(s: NonNullable<CotTruyen['side']>) {
+    const b = s.q.buoc[s.step], last = s.step === s.q.buoc.length - 1, { sound, ui } = this.w.d, before = this.w.state.coins;
+    const go = () => {
+      if (this.side !== s) return;
+      if (!last) { s.step++; this.clear(); this.key = ''; sound.good(); return; }
+      this.dropSide('');
+      this.w.send({ type: 'chuyen-phu', id: s.q.id });
+      const n = this.w.state.rong.phu.length;
+      this.w.reward(`Xong chuyện: ${s.q.ten}`, this.w.state.coins - before, n === CHUYEN_PHU.length ? 'Đã nghe hết mọi câu chuyện! Mở nhân vật Người Kể Chuyện' : `Đã nghe ${n}/${CHUYEN_PHU.length} câu chuyện`);
+    };
+    this.wait = 0.4;
+    if (b.sau) ui.say(b.sau.who, b.sau.lines, go); else go();
   }
   private retry(why: string) {
     const { ui, sound } = this.w.d, b = this.now!, from = this.begin;
@@ -158,11 +196,13 @@ export class CotTruyen {
     });
   }
   /** Thẻ tên chương hiện giữa màn hình. */
-  private card() { const [c] = this.w.state.rong.story, q = TRUYEN[c], e = $('chapter'); e.hidden = true; void e.offsetWidth; e.children[0].textContent = `Chương ${c + 1}`; e.children[1].textContent = q.ten; e.children[2].textContent = q.mo; e.hidden = false; }
+  private card() { const [c] = this.w.state.rong.story, q = TRUYEN[c], s = this.side?.q, e = $('chapter'); e.hidden = true; void e.offsetWidth; e.children[0].textContent = s ? 'Người lạ và chuyện lạ' : `Chương ${c + 1}`; e.children[1].textContent = s?.ten ?? q.ten; e.children[2].textContent = s ? s.who : q.mo; e.hidden = false; }
 
   things(): Thing[] {
     const b = this.now, out: Thing[] = [], { ui, sound } = this.w.d;
-    if (!b || this.w.driving || this.wait > 0) return out;
+    if (this.w.driving || this.wait > 0) return out;
+    if (!this.side) for (const h of this.hosts) if (h.person?.visible) out.push({ x: h.x, z: h.z, reach: 3, weight: 3, label: `Nói chuyện với ${h.q.who}`, act: () => { if (this.hot || this.w.viec.job || this.w.dua.active) { ui.toast('Làm xong việc đang dở đã nhé.'); return; } this.openSide(h.q); } });
+    if (!b) return out;
     if (this.npc && (b.k === 'gap' || b.k === 'do')) out.push({ x: this.npc.x, z: this.npc.z, reach: 3, weight: 4, label: `Nói chuyện với ${b.who}`, act: () => {
       this.follow = true;
       if (this.fresh) this.card();
@@ -187,14 +227,75 @@ export class CotTruyen {
   onPhoto(id: string) { const b = this.now; if (b?.k === 'chup' && b.anh === id) { this.follow = true; this.next(); } }
   onRace(id: string, place: number) { const b = this.now; if (b?.k !== 'dua' || b.race !== id) return; if (place <= b.hang) this.next(); else this.w.d.ui.toast(`Cần về hạng ${b.hang} trở lên. Đua lại nhé!`, 4); }
 
+  /** Người mở chuyện chỉ hiện ra khi ở gần và chưa nghe chuyện của họ. */
+  private greet(time: number) {
+    const { player, world } = this.w.d, p = player.pos, heard = this.w.state.rong.phu;
+    if (!this.hosts.length) this.hosts = CHUYEN_PHU.map((q) => ({ q, person: null, x: q.at[0], z: q.at[1] }));
+    for (const h of this.hosts) {
+      const d = Math.hypot(h.x - p.x, h.z - p.z), on = !this.side && d < 110 && !heard.includes(h.q.id);
+      if (on && !h.person) { [h.x, h.z] = this.stand(h.q.at); h.person = new Person(VAI_PHU[h.q.who]); h.person.position.set(h.x, world.floor(h.x, h.z), h.z); this.group.add(h.person); }
+      if (!h.person) continue;
+      h.person.visible = on;
+      if (on) { h.person.pose(0, 0); if (d > 3 && d < 30) h.person.wave(time); if (d < 30) h.person.rotation.y = Math.atan2(p.x - h.x, p.z - h.z); }
+    }
+  }
+  /** Đón khách, nghe khách kể chuyện, trả khách. */
+  private carry(b: Buoc & { k: 'cho' }, dt: number, time: number) {
+    const n = this.npc!, x = this.w.driving, p = this.w.d.player.pos, { ui, sound, world } = this.w.d;
+    if (!this.going) {
+      const d = Math.hypot(n.x - p.x, n.z - p.z);
+      n.person.pose(0, 0); if (d < 60) n.person.wave(time); n.person.rotation.y = Math.atan2(p.x - n.x, p.z - n.z);
+      this.spot.visible = true; this.spot.position.copy(n.person.position); this.spot.scale.setScalar(1);
+      if (x && d < 9 && Math.abs(x.body.v) < 2 && x.spec.way !== 'bay' && x.spec.way !== 'luon') {
+        this.going = true; this.cab = x; this.age = 0; this.order = 0; sound.door();
+        const s = x.spec.seat; n.person.rotation.set(0, 0, 0); n.person.visible = !!s;
+        if (s) { x.root.add(n.person); n.person.position.set(-s[0], s[1], s[2] + (s[0] ? 0 : -0.6)); n.person.sit(0, 0.4); }
+      }
+      return;
+    }
+    const at = this.cab!.body, far = Math.hypot(at.x - b.den[0], at.z - b.den[1]);
+    if (Math.hypot(at.x - p.x, at.z - p.z) > 160) return this.retry(`${b.who} chờ lâu quá...`);
+    if (this.age > 5 + this.order * 10 && this.order < b.noi.length) { ui.toast(`${b.who}: ${b.noi[this.order++]}`, 7); sound.talk(); }
+    if (b.giay && (this.left -= dt) <= 0) return this.retry('Trễ mất rồi...');
+    this.spot.visible = far < 200; this.spot.position.set(b.den[0], Math.max(SEA, world.floor(b.den[0], b.den[1])), b.den[1]); this.spot.scale.setScalar(3);
+    if (x === this.cab && far < 11 && Math.abs(at.v) < 3) { sound.door(); this.next(); }
+  }
+  /** Con vật thấy người lại gần thì chạy, chạy một hồi thì mệt. */
+  private herd(b: Buoc & { k: 'bat' }, dt: number, time: number) {
+    const { player, world, sound, ui } = this.w.d, p = player.pos, big = b.con === 'trau' || b.con === 'voi-con', top = { trau: 6.8, meo: 6.2, vit: 5, 'voi-con': 6.4 }[b.con];
+    this.props.forEach((q, i) => {
+      if (q.done) return;
+      const r = q.run!, d = Math.hypot(q.x - p.x, q.z - p.z), home = b.at[i], out = Math.hypot(q.x - home[0], q.z - home[1]);
+      const scared = d < (this.w.driving ? 16 : 8);
+      r.left = Math.min(9, r.left + (scared ? -dt : dt * 0.4));
+      const want = scared ? top * (r.left > 0 ? 1 : 0.45) : Math.sin(time * 0.5 + i * 2) > 0.3 ? 0.9 : 0;
+      r.v += (want - r.v) * Math.min(1, 5 * dt);
+      // Chạy xa quá thì vòng về phía nhà.
+      let a = scared ? Math.atan2(q.x - p.x, q.z - p.z) : r.ry + Math.sin(time * 0.7 + i) * dt * 2;
+      if (out > 24) { const back = Math.atan2(home[0] - q.x, home[1] - q.z), turn = Math.atan2(Math.sin(back - a), Math.cos(back - a)); a += scared ? Math.sign(turn) * Math.min(1.35, Math.abs(turn)) : turn; }
+      r.ry += Math.atan2(Math.sin(a - r.ry), Math.cos(a - r.ry)) * Math.min(1, 7 * dt);
+      const [x, z] = world.collision.resolve(q.x + Math.sin(r.ry) * r.v * dt, q.z + Math.cos(r.ry) * r.v * dt, big ? 0.7 : 0.3, q.mesh.position.y);
+      if (isWater(x, z)) r.ry += 2.4; else { if (Math.hypot(x - q.x, z - q.z) < r.v * dt * 0.4) r.ry += 0.9; q.x = x; q.z = z; }
+      q.mesh.position.set(q.x, world.floor(q.x, q.z) + Math.abs(Math.sin(time * 9 + i)) * r.v * 0.02, q.z); q.mesh.rotation.y = r.ry; q.mesh.rotation.z = Math.sin(time * 9 + i) * r.v * 0.012;
+      if (!this.w.driving && d < (big ? 2.1 : 1.5)) {
+        q.done = true; q.mesh.visible = false; if (b.con === 'meo') sound.good(); else sound.cluck();
+        const left = this.props.filter((o) => !o.done).length;
+        if (left) ui.toast(`Bắt được rồi! Còn ${left} con.`); else this.next();
+      }
+    });
+  }
+
   update(dt: number, time: number) {
+    this.greet(time);
     const b = this.now, { player, ui, sound, world } = this.w.d, p = player.pos;
     this.wait -= dt;
     if (!b || !this.follow) { if (this.key) { this.clear(); this.key = ''; } return; }
-    const key = this.w.state.rong.story.join('.');
+    const key = this.side ? `${this.side.q.id}.${this.side.step}` : this.w.state.rong.story.join('.');
     if (key !== this.key && this.wait <= 0) { this.key = key; this.setup(b); }
     if (key !== this.key) return;
     this.age += dt;
+    if (b.k === 'cho' && this.npc) return this.carry(b, dt, time);
+    if (b.k === 'bat' && this.wait <= 0) return this.herd(b, dt, time);
     if (this.npc) {
       const n = this.npc, d = Math.hypot(n.x - p.x, n.z - p.z);
       n.person.visible = d < 120;
@@ -227,7 +328,7 @@ export class CotTruyen {
       this.ring.visible = true; this.ring.scale.setScalar(2.8); this.ring.position.set(q[0], y, q[1]);
       this.ring.rotation.y = n === q ? Math.atan2(q[0] - p.x, q[1] - p.z) : Math.atan2(n[0] - q[0], n[1] - q[1]);
       if (x && !x.body.grounded && Math.hypot(q[0] - p.x, q[1] - p.z) < 16 && Math.abs(p.y - y) < 16) { sound.coin(); if (++this.order === b.qua.length) this.next(); }
-      if (!x && !player.chute && this.age > 4) { this.age = 0; if (!this.loan || !this.w.xe.parked.includes(this.loan)) { this.loan = null; const m = TRUYEN[this.w.state.rong.story[0]].buoc[0].muon!; this.loan = this.w.xe.add(m.xe, ...m.at); } }
+      if (!x && !player.chute && this.age > 4) { this.age = 0; if (!this.loan || !this.w.xe.parked.includes(this.loan)) { this.loan = null; const m = this.book!.buoc[0].muon!; this.loan = this.w.xe.add(m.xe, ...m.at); } }
     }
     if ((b.k === 'theo' || b.k === 'duoi') && this.car && this.road) this.run(b, dt, time);
   }
@@ -265,6 +366,8 @@ export class CotTruyen {
   }
   /** Dấu trên bản đồ: ngôi sao cốt truyện. */
   marks() { const a = this.aim; return a ? [{ x: a.x, z: a.z, kind: 'sao' as const, name: this.title }] : []; }
+  /** Người có chuyện muốn kể, chưa nghe thì hiện dấu hỏi trên bản đồ. */
+  hostMarks(all: boolean) { const p = this.w.d.player.pos, heard = this.w.state.rong.phu; return this.side ? [] : CHUYEN_PHU.filter((q) => !heard.includes(q.id) && (all || Math.hypot(q.at[0] - p.x, q.at[1] - p.z) < 200)).map((q) => ({ x: q.at[0], z: q.at[1], kind: 'chuyen' as const, name: q.who })); }
   /** Trên mặt nước hay không, để chọn lối chỉ đường. */
   static wet(x: number, z: number) { return isWater(x, z); }
 }

@@ -266,7 +266,7 @@ export class TheGioi {
 
   marks(): Mark[] {
     const p = this.d.player.pos;
-    return [...RACES.map((r) => ({ x: r.at[0], z: r.at[1], kind: 'dua' as const, name: r.name })).filter((r) => this.ban.open || Math.hypot(r.x - p.x, r.z - p.z) < 170), ...(this.ban.open ? DOC.map(([x, z], i) => ({ x, z, kind: 'doc' as const, name: this.state.rong.jumps.includes(i) ? 'Dốc bay (xong)' : 'Dốc bay' })) : []), ...NHA_DAT.filter((n) => this.ban.open || Math.hypot(n.x - p.x, n.z - p.z) < 130).map((n) => ({ x: n.x, z: n.z, kind: this.state.rong.nha.includes(n.id) ? 'nha' as const : 'ban' as const, name: n.name })), ...this.duoi.marks(), ...this.vui.su.marks(), ...this.vui.chung.marks(), ...this.truyen.marks(), ...this.xe.parked.filter((x) => x !== this.xe.driving && !x.guard && !x.driver && Math.hypot(x.body.x - p.x, x.body.z - p.z) < 130).map((x) => ({ x: x.body.x, z: x.body.z, kind: 'xe' as const }))];
+    return [...RACES.map((r) => ({ x: r.at[0], z: r.at[1], kind: 'dua' as const, name: r.name })).filter((r) => this.ban.open || Math.hypot(r.x - p.x, r.z - p.z) < 170), ...(this.ban.open ? DOC.map(([x, z], i) => ({ x, z, kind: 'doc' as const, name: this.state.rong.jumps.includes(i) ? 'Dốc bay (xong)' : 'Dốc bay' })) : []), ...NHA_DAT.filter((n) => this.ban.open || Math.hypot(n.x - p.x, n.z - p.z) < 130).map((n) => ({ x: n.x, z: n.z, kind: this.state.rong.nha.includes(n.id) ? 'nha' as const : 'ban' as const, name: n.name })), ...this.duoi.marks(), ...this.vui.su.marks(), ...this.vui.chung.marks(), ...this.truyen.marks(), ...this.truyen.hostMarks(this.ban.open), ...this.xe.parked.filter((x) => x !== this.xe.driving && !x.guard && !x.driver && Math.hypot(x.body.x - p.x, x.body.z - p.z) < 130).map((x) => ({ x: x.body.x, z: x.body.z, kind: 'xe' as const }))];
   }
 
   /** Thời tiết: gọi riêng vì cần biết trời sáng hay tối. */
@@ -286,6 +286,7 @@ export class TheGioi {
 
   private now = 0;
   private night = 0;
+  get dark() { return this.night > 0.5; }
   update(dt: number, time: number, locked: boolean, camera: T.Camera) {
     this.now = time;
     const { player, input, view, sound, world, ui } = this.d, x = this.xe.driving, pos = player.pos;

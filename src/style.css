@@ -147,3 +147,16 @@ h3 { margin: 16px 0 4px; font-size: 17px; color: #ffd23f; }
 .nametag { position: fixed; left: 0; top: 0; margin: 0; padding: 2px 9px; max-width: 260px; border-radius: 9px; background: #14101fcc; font-size: 13px; font-weight: 700; pointer-events: none; overflow-wrap: anywhere; text-align: center; }
 .photo :is(#chatlog, .nametag) { visibility: hidden; }
 .panel { z-index: 5; }
+
+/* Câu cá */
+#reel { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); width: min(360px, 70vw); padding: 10px 14px 12px; border-radius: 14px; background: #1c1430d9; color: #fff; font-size: 13px; font-weight: 700; display: grid; gap: 5px; pointer-events: none; }
+#reel i { font-style: normal; }
+#reel b, #reel s { position: relative; height: 14px; border-radius: 7px; overflow: hidden; background: linear-gradient(90deg, #4fa3ff 0 14%, #5fcf6a 18% 74%, #ffb52e 82%, #ff3b30 94%); }
+#reel b::after { content: ''; position: absolute; top: -2px; bottom: -2px; left: clamp(2px, var(--t), calc(100% - 7px)); width: 5px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 2px #1c1430; }
+#reel s { background: linear-gradient(90deg, #ffd23f var(--d), #ffffff2e 0); }
+#reel.plain b { background: linear-gradient(90deg, #ffe9a8, #ffb52e 55%, #ff5a3a); }
+#reel.mid b { background: linear-gradient(90deg, #ff5a4a 0 29%, #ffb52e 31% 40%, #4fcf6a 42% 58%, #ffb52e 60% 69%, #ff5a4a 71%); }
+/* Bịt mắt đập niêu */
+#blindfold { display: none; position: fixed; inset: 0; background: radial-gradient(120% 90% at 50% 42%, #7a1420f5 0 55%, #3f0810 100%); pointer-events: none; }
+.blind #blindfold { display: grid; place-items: center; }
+#blindtell { margin: 0; font-size: clamp(24px, 4vw, 44px); font-weight: 800; color: #ffe08a; text-align: center; text-shadow: 0 3px 14px #000; }

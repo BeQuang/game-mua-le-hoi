@@ -26,6 +26,10 @@ export type Buoc = Chung & (
   | { k: 'thu-tu'; at: Diem[]; ten: string[]; dung: number[]; model: string }
   | { k: 'bay'; qua: [number, number, number][] }
   | { k: 'chup'; anh: string }
+  /** Chở người này tới nơi, dọc đường họ kể chuyện. */
+  | { k: 'cho'; who: string; at: Diem; den: Diem; noi: string[]; giay?: number }
+  /** Đuổi bắt những con vật chạy trốn. */
+  | { k: 'bat'; con: 'trau' | 'meo' | 'vit' | 'voi-con'; at: Diem[] }
 );
 export interface Chuong { ten: string; mo: string; xu: number; xe?: XeId; buoc: Buoc[] }
 

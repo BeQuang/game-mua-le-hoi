@@ -63,6 +63,8 @@ export const HEROES: Hero[] = [
   { id: 'ba-don', name: 'Cậu Ba Đờn', note: 'Nghệ sĩ Phố Cổ, đi đâu cũng có người mến', gift: 'Được trả công nhiều hơn 25%', need: 'Ghé đủ 10 vùng', pay: 1.25, look: { outfit: 'ngu-than', top: '#1f6f5a', bottom: '#f5f1e6', accent: '#f0c14b', hat: 'khan', hatColor: '#16213d' } },
   { id: 'co', name: 'Cơ trưởng Cánh Cò', note: 'Bay từ thuở sân bay còn là ruộng', gift: 'Máy bay, trực thăng, diều nhanh hơn', need: 'Có huy chương ở Vòng trời Cánh Cò', troi: 1.2, look: { top: '#f2f0ea', bottom: '#1f2a44', hat: 'canh-chuon', hatColor: '#1f2a44', beard: true } },
   { id: 'bay', name: 'Bảy Lì', note: 'Tay đua về hưu, giờ mở gara', gift: 'Công an nguôi giận nhanh gấp đôi', need: 'Thắng 4 cuộc đua', bo: 1.08, calm: 2, look: { top: '#2b2b38', bottom: '#2b2b38', hat: 'bao-hiem', hatColor: '#d92b3a' } },
+  { id: 'lao-ngu', name: 'Lão Ngư', note: 'Biển kể chuyện, lão gật đầu', gift: 'Bơi như cá, lái thuyền nhanh nhất vùng', need: 'Câu được 14 loài cá', swim: 2.4, nuoc: 1.18, look: { outfit: 'ba-ba', top: '#3f5f7a', bottom: '#1e1b22', hat: 'non', beard: true, scarf: 'ran' } },
+  { id: 'ke-chuyen', name: 'Người kể chuyện', note: 'Đi tới đâu, chuyện hay theo tới đó', gift: 'Làm gì cũng được thêm 30% xu, nhảy cao', need: 'Nghe hết các câu chuyện của người lạ', pay: 1.3, jump: 1.2, run: 1.15, look: { outfit: 'ngu-than', top: '#5a3fd0', bottom: '#f5f1e6', accent: '#ffd23f', hat: 'khan', hatColor: '#2a1a6b', beard: true } },
   { id: 'hiep-si', name: 'Hiệp sĩ đường phố', note: 'Đi đâu thấy chuyện bất bình là ra tay', gift: 'Chạy nhanh, lái xe bốc, công an nể mặt', need: 'Giúp người dọc đường 10 lần', run: 1.35, jump: 1.15, bo: 1.08, calm: 1.6, look: { top: '#1f2f6b', bottom: '#23242c', hat: 'bao-hiem', hatColor: '#1f2f6b', scarf: 'ran' } },
   { id: 'chieng', name: 'Y Điêu', note: 'Tay chiêng trẻ của Buôn Nhà Dài', gift: 'Chạy bền, nhảy cao, lái voi nhanh', need: 'Đánh đúng 6 bài cồng chiêng', run: 1.2, jump: 1.3, bo: 1.05, look: { outfit: 'thai', top: '#20203a', bottom: '#1a1a24', accent: '#c9304b', sash: '#ffd23f' } },
   { id: 'rong', name: 'Thuyền trưởng Rồng', note: 'Đi khắp các bến, tay lái cẩu cừ nhất cảng', gift: 'Thuyền chạy rất nhanh, bơi khoẻ', need: 'Đạt 25 điểm ở Cẩu hàng Cảng Rồng', swim: 1.6, nuoc: 1.3, look: { top: '#1f3f6a', bottom: '#f2f0ea', hat: 'canh-chuon', hatColor: '#f2f0ea', beard: true } },
@@ -74,7 +76,7 @@ export const heroOf = (id: string) => HEROES.find((h) => h.id === id) ?? HEROES[
 
 /** Trò chơi nhỏ ở các vùng: cứ `per` điểm được 1 xu, tối đa `max` xu một lượt. */
 export const TRO_CHOI: Record<string, { name: string; per: number; max: number }> = {
-  'ban-na': { name: 'Bắn ná', per: 30, max: 14 }, 'sut-phat': { name: 'Sút phạt đền', per: 1, max: 10 }, 'cong-chieng': { name: 'Đánh cồng chiêng', per: 1, max: 14 }, 'cau-hang': { name: 'Cẩu hàng', per: 4, max: 15 }, 'nhay-dam': { name: 'Nhảy ở quảng trường', per: 60, max: 14 },
+  'ban-na': { name: 'Bắn ná', per: 30, max: 14 }, 'sut-phat': { name: 'Sút phạt đền', per: 1, max: 10 }, 'cong-chieng': { name: 'Đánh cồng chiêng', per: 1, max: 14 }, 'cau-hang': { name: 'Cẩu hàng', per: 4, max: 15 }, 'nem-con': { name: 'Ném còn', per: 2, max: 14 }, 'dap-nieu': { name: 'Đập niêu', per: 1, max: 14 }, 'keo-co': { name: 'Kéo co', per: 1, max: 12 }, 'nhay-dam': { name: 'Nhảy ở quảng trường', per: 60, max: 14 },
 };
 /** Dốc nhảy xe: [x, z, hướng phóng]. Bay xa từ `DOC_XA` mét trở lên và đáp xuống an toàn thì được tính. */
 export const DOC: [number, number, number][] = [

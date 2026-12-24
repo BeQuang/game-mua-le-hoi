@@ -1,7 +1,7 @@
 # Làng Mùa Hội
 
 Game 3D thế giới mở về một ngôi làng Việt Nam, sự kiện thay đổi theo lịch lễ hội thật.
-Hiện tại: **bản 0.14.0, thế giới mở**. Đảo làng cũ giờ nằm giữa một thế giới rộng 1,92 km với 16 vùng: Phố Thị, Phố Cổ Đèn Lồng, Bản Mây, Đồi Chè, Sân Bay, Rừng Tháp Cổ, Miền Tây, Bãi Biển, Vịnh Đảo Đá, Đỉnh Tuyết, Cao Nguyên Cồng Chiêng, Đồi Cát Bay, Cảng Biển, Đảo Ngọc, Đảo Hoả Sơn. Lái được hơn 20 loại xe, thuyền, máy bay (kể cả voi và khinh khí cầu); có giao thông, người đi đường, bản đồ lớn, chỉ đường và xe buýt đi nhanh. Mỗi loại xe có một nghề kiếm tiền, có đua trên đường, trên nước và trên trời, bay dốc, sút phạt đền, nhảy theo nhạc, cáp treo, khu vui chơi Sóng Xanh, công an phường đuổi theo 5 mức sao, gara mua xe và độ xe, nhà riêng và tiệm sinh lời, cồng chiêng, cẩu hàng, 48 chim Lạc vàng giấu khắp nơi. Cốt truyện hai phần, 17 chương đi qua mọi vùng; dọc đường có chuyện bất ngờ để ra tay giúp người; có thời tiết, đài trên xe, máy ảnh và album. Toàn bộ nhiệm vụ trong làng và nhiệm vụ Tết vẫn còn nguyên.
+Hiện tại: **bản 0.15.0, thế giới mở**. Đảo làng cũ giờ nằm giữa một thế giới rộng 1,92 km với 16 vùng: Phố Thị, Phố Cổ Đèn Lồng, Bản Mây, Đồi Chè, Sân Bay, Rừng Tháp Cổ, Miền Tây, Bãi Biển, Vịnh Đảo Đá, Đỉnh Tuyết, Cao Nguyên Cồng Chiêng, Đồi Cát Bay, Cảng Biển, Đảo Ngọc, Đảo Hoả Sơn. Lái được hơn 20 loại xe, thuyền, máy bay (kể cả voi và khinh khí cầu); có giao thông, người đi đường, bản đồ lớn, chỉ đường và xe buýt đi nhanh. Mỗi loại xe có một nghề kiếm tiền, có đua trên đường, trên nước và trên trời, bay dốc, sút phạt đền, nhảy theo nhạc, cáp treo, khu vui chơi Sóng Xanh, công an phường đuổi theo 5 mức sao, gara mua xe và độ xe, nhà riêng và tiệm sinh lời, cồng chiêng, cẩu hàng, câu cá với sổ cá 18 loài, ném còn, đập niêu, kéo co, 48 chim Lạc vàng giấu khắp nơi. Cốt truyện hai phần, 17 chương đi qua mọi vùng; dọc đường có chuyện bất ngờ để ra tay giúp người và 12 câu chuyện của người lạ; có thời tiết, đài trên xe, máy ảnh và album. Toàn bộ nhiệm vụ trong làng và nhiệm vụ Tết vẫn còn nguyên.
 
 ## Chạy game
 
@@ -57,6 +57,8 @@ Dùng VS Code thì mở folder này rồi gõ `npm ci`, sau đó `npm run dev`. 
 | `src/data/xe.ts` | **Xe cộ**: tốc độ, độ bốc, chỗ đậu, loại xe chạy ngoài đường |
 | `src/data/cot-truyen.ts` | **Cốt truyện**: từng chương, từng bước, lời thoại |
 | `src/data/thoi-tiet.ts` | Các kiểu thời tiết và tỉ lệ theo vùng |
+| `src/data/chuyen-phu.ts` | **Người lạ và chuyện lạ**: chuyện phụ ở các vùng |
+| `src/data/ca.ts` | Sổ cá: loài, nơi sống, giá |
 | `src/data/rong.ts` | **Nghề theo xe, cuộc đua, chim Lạc, gara, nhân vật**: thêm bớt ở đây |
 | `src/data/nguoi-di.ts` | Trang phục và câu nói của người đi đường theo vùng |
 | `src/shared/xay-dung.ts` | Xếp nhà cửa, cây cối ngoài đảo làng |

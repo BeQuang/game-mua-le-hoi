@@ -8,6 +8,9 @@ import { XE } from '../data/xe.ts';
 import { apply, newPlayer, restore } from './game.ts';
 import { isWater } from './dia-hinh.ts';
 import { buildCollision } from './layout.ts';
+import { CA_MOI, NUOC, caCan, type Nuoc } from '../data/ca.ts';
+import { CHUYEN_PHU, VAI_PHU } from '../data/chuyen-phu.ts';
+import { VAI } from '../data/cot-truyen.ts';
 import { KET_DAY, NHA_DAT } from '../data/nha.ts';
 import { applyRong, loiOf, heroOpen, medalOf, newRong, restoreRong } from './rong.ts';
 import { floorHeight } from './terrain.ts';
@@ -92,4 +95,28 @@ test('nhà đất: mua một lần, tiệm sinh lời theo giờ chơi, két đ�
   r.time += 99999; assert.equal(applyRong(r, { type: 'lay-loi', id: shop.id }, rich2), (shop.loi! * KET_DAY) / 600);
   assert.equal(loiOf(r, shop.id), 0);
   assert.deepEqual(restoreRong(JSON.parse(JSON.stringify(r))).nha, r.nha);
+});
+
+test('chuyện phụ: mỗi chuyện chỉ trả công một lần, nghe hết thì mở nhân vật', () => {
+  const r = newRong(), money = { coins: 0, spendable: 0 };
+  for (const q of CHUYEN_PHU) {
+    assert.equal(applyRong(r, { type: 'chuyen-phu', id: q.id }, money), q.xu);
+    assert.equal(applyRong(r, { type: 'chuyen-phu', id: q.id }, money), null);
+    assert.ok(VAI_PHU[q.who], `thiếu dáng của ${q.who}`);
+    for (const b of q.buoc) if ('who' in b) assert.ok(VAI_PHU[b.who] ?? VAI[b.who], `thiếu dáng của ${b.who}`);
+  }
+  assert.ok(heroOpen(r, 'ke-chuyen'));
+  assert.deepEqual(restoreRong(JSON.parse(JSON.stringify(r))).phu, r.phu);
+  assert.deepEqual(restoreRong({ phu: ['bịa', 'trau-xong', 'trau-xong'] }).phu, ['trau-xong']);
+});
+test('sổ cá: cân nặng phải hợp lý, loài mới được thưởng, nơi nào cũng có cá', () => {
+  const r = newRong(), money = { coins: 0, spendable: 0 };
+  assert.equal(applyRong(r, { type: 'cau-ca', id: 'ca-loc', kg: 900 }, money), null);
+  assert.equal(applyRong(r, { type: 'cau-ca', id: 'toString', kg: 1 }, money), null);
+  const first = applyRong(r, { type: 'cau-ca', id: 'ca-loc', kg: 2 }, money)!, again = applyRong(r, { type: 'cau-ca', id: 'ca-loc', kg: 2 }, money)!;
+  assert.equal(first - again, CA_MOI);
+  applyRong(r, { type: 'cau-ca', id: 'ca-loc', kg: 1 }, money);
+  assert.equal(r.ca['ca-loc'], 2);
+  for (const o of Object.keys(NUOC) as Nuoc[]) for (const night of [true, false]) for (const k of [0, 0.5, 0.999]) assert.ok(caCan(o, night, false, () => k).o.includes(o));
+  assert.equal(restoreRong({ ca: { 'ca-loc': 99999, x: 1 } }).ca['ca-loc'], 3);
 });

@@ -3,9 +3,11 @@ import { Person } from '../entities/Person';
 import type { Thing } from '../village/Village';
 import { soloMesh } from '../world/DaiLuc';
 import { CapTreo } from './CapTreo';
+import { CauCa } from './CauCa';
 import { CauHang } from './CauHang';
 import { ChoiChung } from './ChoiChung';
 import { CongChieng } from './CongChieng';
+import { DapNieu, KeoCo, NemCon } from './DanGian';
 import { NhaRieng } from './NhaRieng';
 import { NhayDam } from './NhayDam';
 import { SuKien } from './SuKien';
@@ -48,7 +50,7 @@ export class KhuVui {
   get playing() { return !!this.play || !!this.ride || this.more.some((m) => m.busy); }
   constructor(private w: TheGioi) {
     this.nha = new NhaRieng(w); this.su = new SuKien(w); this.chung = new ChoiChung(w);
-    this.more = [new SanBong(w), new NhayDam(w), new CapTreo(w), new CongChieng(w), new CauHang(w), this.nha, this.su, this.chung];
+    this.more = [new SanBong(w), new NhayDam(w), new CapTreo(w), new CongChieng(w), new CauHang(w), new CauCa(w), new NemCon(w), new DapNieu(w), new KeoCo(w), this.nha, this.su, this.chung];
     for (const m of this.more) { this.places.push(...m.places); if (m.group) this.outer.add(m.group); }
     const y = w.d.world.height(WHEEL.x, WHEEL.z), rim = soloMesh('vong-quay-banh');
     this.wheel.add(rim);

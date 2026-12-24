@@ -279,6 +279,14 @@ export class Person extends T.Group {
     this.pose(0, 0);
     for (const i of [0, 1] as const) { this.turn(`vai_${i}`, -0.3, 0, (i ? 1 : -1) * (0.9 + 1.9 * k), 30); this.turn(`dui_${i}`, -0.2, 0, (i ? 1 : -1) * 0.25); this.turn(`goi_${i}`, 0.35 * (1 - k)); }
   }
+  /** Câu cá: `back` là ngả cần ra sau, `show` là giơ con cá lên khoe. */
+  fish(back: number, show = false) {
+    this.pose(0, 0);
+    if (show) { for (const i of [0, 1] as const) { this.turn(`vai_${i}`, -1.25, 0, (i ? 1 : -1) * 0.28); this.turn(`khuyu_${i}`, -0.45); } return; }
+    this.turn('lung', 0.05 - back * 0.32); this.turn('dui_0', -0.2); this.turn('goi_0', 0.22); this.turn('dui_1', 0.16);
+    this.turn('vai_0', -0.62 - back * 0.5, 0, -0.02); this.turn('khuyu_0', -0.85 - back * 0.5);
+    this.turn('vai_1', -0.5 - back * 0.4, 0, -0.3); this.turn('khuyu_1', -1.15 - back * 0.4);
+  }
   wave(time: number) {
     this.turn('vai_1', -0.25, 0, 2.55 + Math.sin(time * 7) * 0.12, 18);
     this.turn('khuyu_1', 0, 0, 0.35 + Math.sin(time * 7) * 0.4, 18);
