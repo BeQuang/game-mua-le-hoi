@@ -5,6 +5,7 @@ import type { MapData } from '../data/map-thu-nghiem';
 import type { Collision } from '../shared/Collision';
 import { buildCollision, placeAt } from '../shared/layout';
 import { floorHeight, groundHeight } from '../shared/terrain';
+import { CAO_HANG, cachVach, nenHang, tranHang } from '../shared/hang';
 import { CAO_VU_TRU, caoTrang } from '../shared/mat-trang';
 import { DaiLuc } from './DaiLuc';
 import { groundMaterial, pavingTexture, plazaTexture, waterMaterial } from './MatDat';
@@ -48,6 +49,7 @@ export class World {
   diving = false;
   /** Máy quay không được chui vào đây. */
   blocksView(p: T.Vector3, inside: string | undefined) {
+    if (p.y > CAO_HANG) return cachVach(p.x, p.z) < 0.7 || p.y < (nenHang(p.x, p.z) ?? 0) + 0.4 || p.y > tranHang(p.x, p.z) - 0.5;
     if (p.y > CAO_VU_TRU) return p.y < (caoTrang(p.x, p.z) ?? 0) + 0.4;
     if (p.y < (this.diving ? this.height(p.x, p.z) : Math.max(this.height(p.x, p.z), matNuoc(p.x, p.z))) + 0.4 || this.collision.insideBox(p) || this.underRoof(p, inside)) return true;
     const r = p.y < this.map.groundY + 4.6 ? this.room(p) : undefined;

@@ -20,6 +20,7 @@ import { boThanhLook } from '../data/tu-do';
 import { NHA_DAT } from '../data/nha';
 import { MOC, NOI_TIENG } from '../data/mang';
 import { thuOf } from '../data/thu-cung';
+import { CAO_HANG } from '../shared/hang';
 import { CAO_VU_TRU } from '../shared/mat-trang';
 import { heroOpen, tuneOf } from '../shared/rong';
 import { HEROES } from '../data/rong';
@@ -225,6 +226,7 @@ export class TheGioi {
   jobKey() {
     if (this.dua.active) return this.dua.quit('Bỏ cuộc đua rồi. Lần sau phục thù!');
     if (this.viec.job) return this.viec.quit('Bỏ chuyến này. Bấm J để nhận chuyến khác.');
+    if (this.d.player.pos.y > CAO_HANG) return this.d.ui.toast('Trong hang chỉ có dơi, mà dơi thì tự bay được.');
     if (this.d.player.pos.y > CAO_VU_TRU) return this.d.ui.toast('Trên Mặt Trăng chưa ai thuê chở gì đâu.');
     if (!this.xe.driving) return this.d.ui.toast('Lên một chiếc xe, thuyền hay máy bay rồi bấm J để nhận việc.');
     if (!this.viec.start(this.xe.driving) && !viecOfXe(this.xe.driving.id)) this.d.ui.toast('Chiếc này chưa có việc gì để làm.');
@@ -414,7 +416,7 @@ export class TheGioi {
   private titles(dt: number) {
     if ((this.regionWait -= dt) > 0) return;
     this.regionWait = 0.5;
-    const p = this.d.player.pos, r = p.y > CAO_VU_TRU ? REGIONS.find((q) => q.id === 'mat-trang') : regionAt(p.x, p.z), id = r?.id ?? 'khoi';
+    const p = this.d.player.pos, r = p.y > CAO_HANG ? REGIONS.find((q) => q.id === 'hang') : p.y > CAO_VU_TRU ? REGIONS.find((q) => q.id === 'mat-trang') : regionAt(p.x, p.z), id = r?.id ?? 'khoi';
     if (id === this.region) return;
     const first = this.region === '';
     this.region = id;

@@ -10,7 +10,7 @@ export const HALF = 960;
 export const CELL = 2;
 export const SEA = -0.6;
 
-export type RegionId = 'lang' | 'pho-thi' | 'pho-co' | 'ban-may' | 'doi-che' | 'san-bay' | 'rung-thap' | 'mien-tay' | 'bien' | 'vinh' | 'dinh-tuyet' | 'cao-nguyen' | 'doi-cat' | 'cang' | 'dao-ngoc' | 'dao-lua' | 'dao-trang' | 'thuy-cung' | 'vu-tru' | 'mat-trang' | 'phim' | 'kinh-thanh';
+export type RegionId = 'lang' | 'pho-thi' | 'pho-co' | 'ban-may' | 'doi-che' | 'san-bay' | 'rung-thap' | 'mien-tay' | 'bien' | 'vinh' | 'dinh-tuyet' | 'cao-nguyen' | 'doi-cat' | 'cang' | 'dao-ngoc' | 'dao-lua' | 'dao-trang' | 'thuy-cung' | 'vu-tru' | 'mat-trang' | 'hang' | 'phim' | 'kinh-thanh';
 export interface Region { id: RegionId; name: string; note: string; x: number; z: number; r: number; /** Màu trên bản đồ. */ color: string }
 export const REGIONS: Region[] = [
   { id: 'lang', name: 'Làng Mùa Hội', note: 'Nơi mọi chuyện bắt đầu', x: 0, z: 14, r: 78, color: '#79b04a' },
@@ -36,6 +36,8 @@ export const REGIONS: Region[] = [
   { id: 'kinh-thanh', name: 'Kinh Thành Mây Vàng', note: 'Ngói vàng, tường son, trống điểm canh', x: 812, z: -712, r: 128, color: '#e0b04a' },
   // Mặt Trăng không nằm trên bản đồ: bán kính gần bằng 0 để đứng dưới biển không bị tính là đã tới.
   { id: 'mat-trang', name: 'Mặt Trăng', note: 'Nhảy một cái cao bốn mét', x: -720, z: 740, r: 0.01, color: '#c9ccd6' },
+  // Hang Sơn Rồng cũng là cõi riêng, chỉ tới được qua cửa hang ở Rừng Tháp Cổ.
+  { id: 'hang', name: 'Hang Sơn Rồng', note: 'Một thế giới ngủ dưới lòng đất', x: 850, z: 190, r: 0.01, color: '#6a6459' },
 ];
 export const regionAt = (x: number, z: number): Region | undefined => {
   let best: Region | undefined, k = 1;
@@ -201,6 +203,7 @@ export const POIS: Poi[] = [
   { id: 'khu-vui', name: 'Khu vui chơi Sóng Xanh', x: -312, z: 306, icon: 'bien' },
   { id: 'bao-tang', name: 'Nhà Truyền Thống', x: 386, z: 106, icon: 'nha' },
   { id: 'gon', name: 'Sân Gôn Cánh Cò', x: 356, z: -297, icon: 'nui' },
+  { id: 'hang', name: 'Hang Sơn Rồng', x: -275, z: -245, icon: 'nui' },
   { id: 'tia-hut', name: 'Bãi đáp Tí Sao', x: -430, z: -50, icon: 'nui' },
   { id: 'bida', name: 'Quán Bida Cô Ba', x: 280, z: -66, icon: 'nui' },
   { id: 'duong-may', name: 'Đường Lên Mây', x: 195, z: 331, icon: 'nui' },

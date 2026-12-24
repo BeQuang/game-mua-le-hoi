@@ -1,5 +1,6 @@
 import type { MapData } from '../data/map-thu-nghiem.ts';
 import { bigHeight, deckHeight, inVillage, roadGap, ROAD_LIFT } from './dia-hinh.ts';
+import { CAO_HANG, nenHang } from './hang.ts';
 import { CAO_VU_TRU, caoTrang } from './mat-trang.ts';
 import { placeAt } from './layout.ts';
 import { platformAt } from './san.ts';
@@ -27,6 +28,7 @@ export const deckAt = (m: MapData, x: number, z: number) => m.decks.find((d) => 
 
 /** Mặt đứng được: thêm nền sân đình, nền cửa hàng, bến câu, mặt cầu và các sàn cao. `from` là tầm với tới: sàn cao hơn mức này thì coi như ở trên đầu. */
 export function floorHeight(m: MapData, x: number, z: number, from = Infinity): number {
+  if (from > CAO_HANG && from < 1e6) { const nen = nenHang(x, z); if (nen !== null) return nen; }
   if (from > CAO_VU_TRU && from < 1e6) { const moon = caoTrang(x, z); if (moon !== null) return moon; }
   let y = groundHeight(m, x, z);
   const deck = deckAt(m, x, z), bridge = deckHeight(x, z), stage = platformAt(x, z, from);

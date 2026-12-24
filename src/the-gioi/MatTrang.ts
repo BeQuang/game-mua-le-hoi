@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { Person } from '../entities/Person';
 import { TRUYEN, VAI } from '../data/cot-truyen';
+import { CAO_HANG } from '../shared/hang';
 import { BAI_DAP, CAO_VU_TRU, PHA_LE, TRAM, TRANG, VE_TAU, caoTrang, luoiTrang } from '../shared/mat-trang';
 import { bigHeight } from '../shared/dia-hinh';
 import type { Thing } from '../village/Village';
@@ -104,7 +105,7 @@ export class MatTrang implements TroNho {
     this.moon.visible = false;
   }
   get busy() { return !!this.fly; }
-  private get up() { return this.w.d.player.pos.y > CAO_VU_TRU; }
+  private get up() { const y = this.w.d.player.pos.y; return y > CAO_VU_TRU && y < CAO_HANG; }
 
   things(): Thing[] {
     const { player, ui } = this.w.d, p = player.pos, out: Thing[] = [];

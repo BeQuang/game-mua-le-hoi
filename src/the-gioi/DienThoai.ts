@@ -10,6 +10,7 @@ import { THOI_TIET } from '../data/thoi-tiet';
 import { medalOf, phanTram, tienDo } from '../shared/rong';
 import { ANH_CHO, MOC } from '../data/mang';
 import { baiBaCon, dem, loiBai } from '../shared/mang';
+import { CAO_HANG } from '../shared/hang';
 import { CAO_VU_TRU } from '../shared/mat-trang';
 import { clockText } from './chung';
 import type { Place } from './KhuVui';
@@ -139,7 +140,7 @@ export class DienThoai {
     this.close();
     const w = this.w, r = w.state.rong, m = r.mang, next = MOC[m.moc], shot = w.anh.shots[0], wait = Math.ceil(ANH_CHO - (r.time - m.anh));
     w.picker('Buôn Làng', `${dem(m.fan)} người theo dõi. ${next ? `Đủ ${dem(next[0])} thì ${next[2]} tài trợ ${next[1]} xu.` : 'Cả thế giới biết tên bạn rồi!'} Làm chuyện hay là tự có bài đăng.`, [
-      { text: shot ? 'Đăng ảnh vừa chụp' : 'Đăng ảnh', note: !shot ? 'Bấm C chụp một tấm trước đã' : wait > 0 ? `Đăng dồn dập là mất khách. Chờ ${wait} giây nữa` : 'Ảnh đẹp thì thêm người theo dõi', tag: 'Đăng', off: !shot || wait > 0, act: () => { const p = w.d.player.pos; if (w.send({ type: 'dang-anh', id: p.y > CAO_VU_TRU ? 'mat-trang' : regionAt(p.x, p.z)?.id ?? '' })) { this.posted.set(m.bai[0].t, shot.url); w.d.sound.good(); this.social(); } } },
+      { text: shot ? 'Đăng ảnh vừa chụp' : 'Đăng ảnh', note: !shot ? 'Bấm C chụp một tấm trước đã' : wait > 0 ? `Đăng dồn dập là mất khách. Chờ ${wait} giây nữa` : 'Ảnh đẹp thì thêm người theo dõi', tag: 'Đăng', off: !shot || wait > 0, act: () => { const p = w.d.player.pos; if (w.send({ type: 'dang-anh', id: p.y > CAO_HANG ? 'hang' : p.y > CAO_VU_TRU ? 'mat-trang' : regionAt(p.x, p.z)?.id ?? '' })) { this.posted.set(m.bai[0].t, shot.url); w.d.sound.good(); this.social(); } } },
     ]);
     const e = $('picker'), ul = e.querySelector('ul')!; e.classList.add('mang');
     const card = (name: string, color: string, text: string, foot: string, note?: string, img?: string) => {

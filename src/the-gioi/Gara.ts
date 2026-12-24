@@ -1,3 +1,4 @@
+import { CAO_HANG } from '../shared/hang';
 import { CAO_VU_TRU } from '../shared/mat-trang';
 import { GARA, HEROES, heroOf } from '../data/rong';
 import { XE, type XeId } from '../data/xe';
@@ -40,6 +41,7 @@ export class Gara {
     const w = this.w, cars = w.state.rong.cars, { ui, player, world, sound } = w.d;
     if (!cars.length) return ui.toast('Chưa có xe riêng. Gara Tám Tốc Độ ở Phố Thị có bán.');
     if (w.driving) return ui.toast('Đang ngồi trên xe rồi mà.');
+    if (player.pos.y > CAO_HANG) return ui.toast('Xe không chui lọt miệng hang đâu.');
     if (player.pos.y > CAO_VU_TRU) return ui.toast('Thợ gara chưa có tên lửa để giao xe lên đây.');
     w.picker('Gọi xe', 'Thợ của gara sẽ mang xe tới lề đường gần bạn.', cars.map((id) => ({ text: XE[id].name, tag: 'Gọi', act: () => {
       w.closePicker();

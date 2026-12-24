@@ -1,4 +1,5 @@
 import type * as T from 'three';
+import { REGIONS } from '../data/the-gioi';
 import { TRUYEN } from '../data/cot-truyen';
 import { phanTram } from '../shared/rong';
 import type { TheGioi } from './TheGioi';
@@ -47,7 +48,7 @@ export class MoDau {
   mo() {
     const r = this.w.state.rong, p = phanTram(r), moi = !r.story[0] && !r.story[1] && p < 1;
     $('vaochoi').textContent = moi ? 'Bắt đầu chơi' : 'Chơi tiếp';
-    $('modaunote').textContent = moi ? `22 vùng đất, ${TRUYEN.length} chương truyện, hơn 30 trò chơi. Đi đâu trước cũng được.` : `Đã khám phá ${p}% · ${r.story[0] < TRUYEN.length ? `đang ở chương ${r.story[0] + 1}: ${TRUYEN[r.story[0]].ten}` : 'đã đi hết cốt truyện'}`;
+    $('modaunote').textContent = moi ? `${REGIONS.length} vùng đất, ${TRUYEN.length} chương truyện, hơn 30 trò chơi. Đi đâu trước cũng được.` : `Đã khám phá ${p}% · ${r.story[0] < TRUYEN.length ? `đang ở chương ${r.story[0] + 1}: ${TRUYEN[r.story[0]].ten}` : 'đã đi hết cốt truyện'}`;
     $('modau').hidden = false; document.body.classList.add('modau'); this.w.d.view.film = (c) => this.quay(c, CANH_PHIM[0], performance.now() / 60000 % 1, true); $('vaochoi').focus({ preventScroll: true });
   }
   private dong() { $('modau').hidden = true; document.body.classList.remove('modau'); this.w.d.view.film = null; $<HTMLCanvasElement>('c').focus(); }

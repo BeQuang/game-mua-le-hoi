@@ -16,15 +16,16 @@ export const HIEN_VAT: { m: string; mau?: string; loi: string }[] = [
   { m: 'biet-thu', loi: 'Mô hình cơ ngơi của bạn, đo từng viên gạch.' },
   { m: 'den-phim', loi: 'Đèn trường quay đêm đóng cảnh khó nhất.' },
   { m: 'mu-canh-chuon', loi: 'Chiếc mũ quý nhất trong tủ đồ.' },
+  { m: 'nhu-vang', loi: 'Gõ nhẹ vào, tiếng vang như chuông chùa.' },
   { m: 'pha-le-trang', loi: 'Pha lê mang về từ Mặt Trăng, đêm vẫn tự sáng.' },
   { m: 'thu-nghe-than', loi: 'Tượng Nghê canh nhà, tặng những người bạn bốn chân.' },
   { m: 'lan-dau', loi: 'Mỗi gương mặt là một cuộc đời đã sống thử.' },
   { m: 'xe-dap', mau: '#4b86c2', loi: 'Xe của một bác bạn từng dừng lại giúp giữa đường.' },
   { m: 'vit-khong-lo', loi: 'Tượng vịt thu nhỏ, nhắc bà con luôn thủ sẵn súng nước.' },
 ];
-/** Chỗ đặt bệ, tính từ giữa nhà: chín bệ vách sau, ba bệ mỗi bên, bốn bệ hai bên cửa. */
+/** Chỗ đặt bệ, tính từ giữa nhà: mười bệ vách sau, ba bệ mỗi bên, bốn bệ hai bên cửa. */
 export const BE: [number, number, number][] = [
-  ...Array.from({ length: 9 }, (_, i): [number, number, number] => [-12.4 + i * 3.1, -8.5, 0]),
+  ...Array.from({ length: 10 }, (_, i): [number, number, number] => [-12.6 + i * 2.8, -8.5, 0]),
   ...[-4.4, 0, 4.4].map((z): [number, number, number] => [13.4, z, -Math.PI / 2]), ...[4.4, 0, -4.4].map((z): [number, number, number] => [-13.4, z, Math.PI / 2]),
   ...[12.6, 8.4, -8.4, -12.6].map((x): [number, number, number] => [x, 8.5, Math.PI]),
 ];

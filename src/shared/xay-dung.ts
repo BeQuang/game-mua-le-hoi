@@ -4,6 +4,7 @@ import { MC, RAO } from './me-cung.ts';
 import type { Collision } from './Collision.ts';
 import { bigHeight, field, inVillage, noise, roadGap, toSegment, type Road } from './dia-hinh.ts';
 import { addPlatform } from './san.ts';
+import { CUA } from './hang.ts';
 import { BAI, CHUONG, THU_LAC } from './tia-hut.ts';
 import { CAY_GON, LO, NHA_GON, QUAY } from './gon.ts';
 import { SAN_QUA } from './tranh-qua.ts';
@@ -353,6 +354,8 @@ function build(): Layout {
   // Bãi đáp đĩa bay và chuồng thú giữa đồng Miền Tây, cửa chuồng mở về phía bãi đáp.
   { const y = bigHeight(BAI.x, BAI.z); put('bai-dap', BAI.x, BAI.z, 0, { y }); addPlatform({ x: BAI.x, z: BAI.z, w: 9, d: 9, ry: 0, y: y + 0.2, round: true }); put('cot-song', BAI.x - 3, BAI.z - 8, 0.4, { round: 0.9 }); taken.add(BAI.x, BAI.z, 9); taken.add(CHUONG.x, CHUONG.z, CHUONG.r + 3);
     for (let i = 0; i < 20; i++) { const a = ((i + 0.5) / 20) * Math.PI * 2, r = CHUONG.r + 0.6; if (Math.abs(a - Math.PI * 1.5) > 0.3) put('rao-go', CHUONG.x + Math.sin(a) * r, CHUONG.z + Math.cos(a) * r, a, { box: [2.6, 0.2, 1.1] }); } for (const l of THU_LAC) taken.add(l.x, l.z, 2.5); }
+  // Miệng Hang Sơn Rồng ở Rừng Tháp Cổ.
+  big('mieng-hang', CUA.x, CUA.z, CUA.ry, 18, 8, 8, { y: bigHeight(CUA.x, CUA.z) - 0.3, box: [18, 8, 6] }); taken.add(CUA.x, CUA.z + 6, 7);
   // Sân Gôn Cánh Cò: nhà câu lạc bộ, bảng ở chỗ phát, cây trồng hai bên đường bóng.
   big('nha-gon', NHA_GON.x, NHA_GON.z, NHA_GON.ry, 13, 9.4, 5, { tint: '#1f5f3a', box: [11, 5.6, 5] }); put('tui-gay', QUAY.x + 1.4, QUAY.z, 0.4, { round: 0.25 }); addPlatform({ x: NHA_GON.x, z: NHA_GON.z, w: 13, d: 9.4, ry: 0, y: bigHeight(NHA_GON.x, NHA_GON.z) + 0.4 });
   for (const l of LO) { const a = Math.atan2(l.lo[0] - l.phat[0], l.lo[1] - l.phat[1]); put('bang-lo', l.phat[0] - Math.cos(a) * 2.6, l.phat[1] + Math.sin(a) * 2.6, a + Math.PI, { tint: '#1f5f3a', round: 0.4 }); taken.add(...l.phat, 4); taken.add(...l.lo, l.r + 1); for (const c of l.cat) taken.add(...c); }

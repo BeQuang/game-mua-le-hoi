@@ -19,6 +19,8 @@ export class Sky {
   deep = 0;
   /** Đang ở ngoài không gian: trời đen, sao sáng, không mây. */
   space = false;
+  /** Đang ở trong Hang Sơn Rồng. */
+  hang = false;
   private hemi = new T.HemisphereLight();
   /** Màu sáng chung cho mặt nước và màu chân trời để nước phản chiếu. */
   readonly light = new T.Color();
@@ -29,6 +31,7 @@ export class Sky {
   private vapor = new T.MeshLambertMaterial({ vertexColors: true, fog: false, transparent: true, opacity: 0.94 });
   private dome: T.Mesh<T.SphereGeometry, T.ShaderMaterial>;
   private stars: T.Points;
+  private san = new T.Vector3();
   private lamp = new T.PointLight('#ffb35c', 0, 26, 1.4);
   private offset = new T.Vector3(35, 60, 30);
   private background = new T.Color();
@@ -52,7 +55,7 @@ export class Sky {
     const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3));
     this.stars = new T.Points(g, new T.PointsMaterial({ color: '#fff6d8', size: 2, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false }));
     // Không vẽ trăng: giao thừa là đêm cuối tháng âm, trời tối như đêm ba mươi.
-    this.lamp.position.set(0, plazaY + 5, 0);
+    this.san.set(0, plazaY + 5, 0); this.lamp.position.copy(this.san);
     this.dome = new T.Mesh(new T.SphereGeometry(330, 32, 20), new T.ShaderMaterial({
       side: T.BackSide, depthWrite: false, fog: false,
       uniforms: { low: { value: this.background }, high: { value: this.zenith }, glow: { value: this.glow }, sun: { value: this.offset.clone().normalize() } },
@@ -123,10 +126,16 @@ export class Sky {
       this.background.set('#04050d'); this.sun.color.set('#fff8ea'); this.sun.intensity = 2.9; this.hemi.color.set('#8fa8e8'); this.hemi.groundColor.set('#6a6e80'); this.hemi.intensity = 0.55; this.lamp.intensity = 0;
       (this.stars.material as T.PointsMaterial).opacity = 1; this.stars.visible = true; this.stars.position.y = center.y - 60;
     }
+    if (this.hang) {
+      // Trong hang không có trời: ánh đèn đi theo người, xa thì tối dần.
+      for (const o of [this.dome, ...this.clouds]) o.visible = false;
+      this.stars.visible = false; this.background.set('#0d0f16'); this.sun.color.set('#cfe0ff'); this.sun.intensity = 1.15; this.hemi.color.set('#8fa0c8'); this.hemi.groundColor.set('#5a4a44'); this.hemi.intensity = 1.25;
+      this.lamp.position.set(center.x, center.y + 3.4, center.z); this.lamp.intensity = 46;
+    } else if (this.lamp.position.y > 100) this.lamp.position.copy(this.san);
     this.sun.target.position.copy(center);
     this.sun.position.copy(center).add(this.offset);
   }
 
   /** Scene copy màu sương mù từ nền, nên gọi sau `update`. */
-  syncFog(scene: T.Scene) { const f = scene.fog as T.Fog; f.color.copy(this.background); f.near = T.MathUtils.lerp(110, 6, this.haze); f.far = T.MathUtils.lerp(560, 130, this.haze ** 0.7); if (this.space) { f.near = 700; f.far = 4000; } if (this.deep > 0) { f.near = 3; f.far = 62; } }
+  syncFog(scene: T.Scene) { const f = scene.fog as T.Fog; f.color.copy(this.background); f.near = T.MathUtils.lerp(110, 6, this.haze); f.far = T.MathUtils.lerp(560, 130, this.haze ** 0.7); if (this.space) { f.near = 700; f.far = 4000; } if (this.hang) { f.near = 14; f.far = 118; } if (this.deep > 0) { f.near = 3; f.far = 62; } }
 }

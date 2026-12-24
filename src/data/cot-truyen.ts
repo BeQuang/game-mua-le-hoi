@@ -58,7 +58,7 @@ export interface Chuong { ten: string; mo: string; xu: number; xe?: XeId; buoc: 
 export const VAI: Record<string, Look> = {
   'Cô Lan thuyết minh': { outfit: 'ao-dai', top: '#7c1f23', bottom: '#f6f1e4', hair: 'dai', glasses: 'tron' },
   'Tí Sao': { outfit: 'hoodie', top: '#7a5fd0', bottom: '#3a4160', accent: '#ffd23f', skin: '#9fdcb0', hat: 'an-ten', hair: 'dung', hairColor: '#4fae7a' },
-  'Cô Ba': { outfit: 'ao-dai', top: '#17784f', bottom: '#1b1b22', accent: '#ffd23f', hair: 'bui' },
+  'Cô Ba': { outfit: 'ba-ba', top: '#c8487a', bottom: '#1e1b22', hair: 'dai' },
   'Tư Lém': { outfit: 'hoodie', top: '#4a5a7a', bottom: '#2b2b38', hat: 'luoi-trai', hatColor: '#c9304b' },
   'Cồ': { outfit: 'vest', top: '#1b1b22', bottom: '#1b1b22', accent: '#ffd21f', hat: 'phot', hatColor: '#ffd21f' },
   'Dì Tư': { outfit: 'ba-ba', top: '#7a5a9a', bottom: '#1e1b22', hat: 'non', scarf: 'ran', hair: 'bui' },

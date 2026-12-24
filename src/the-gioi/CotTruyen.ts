@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { ANH } from '../data/rong';
 import { TRUYEN, VAI, type Buoc, type Chuong, type Diem } from '../data/cot-truyen';
+import { CAO_HANG } from '../shared/hang';
 import { BAI_DAP, CAO_VU_TRU, TRANG } from '../shared/mat-trang';
 import { DAO_DIEN } from '../data/phim';
 import type { Command } from '../shared/game';
@@ -87,7 +88,7 @@ export class CotTruyen {
   get done() { return !this.side && this.w.state.rong.story[0] >= TRUYEN.length; }
   /** Độ cao mặt đất của bước đang chơi, kể cả khi bước đó ở trên Mặt Trăng. */
   private ground(x: number, z: number) { return this.w.d.world.floor(x, z, this.now?.trang ? TRANG.y + 60 : undefined); }
-  private get up() { return this.w.d.player.pos.y > CAO_VU_TRU; }
+  private get up() { const y = this.w.d.player.pos.y; return y > CAO_VU_TRU && y < CAO_HANG; }
   /** Bước hiện tại cần lên Mặt Trăng: giáo sư Cốc cho đi nhờ. */
   get needsMoon() { const b = this.now; return this.follow && !this.up && !!b && (!!b.trang || (b.k === 'trang' && b.len)); }
   private get now(): Buoc | null { return this.book?.buoc[this.stepAt] ?? null; }

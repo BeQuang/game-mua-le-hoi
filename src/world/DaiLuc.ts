@@ -7,6 +7,7 @@ import { LO, matCo } from '../shared/gon';
 import { BAI, CHUONG } from '../shared/tia-hut';
 import { SAN_XE } from '../shared/bong-xe';
 import { bigHeight, field, inVillage, N, noise, roadGap, smooth } from '../shared/dia-hinh';
+import { CAO_HANG } from '../shared/hang';
 import { CAO_VU_TRU } from '../shared/mat-trang';
 import { groundHeight } from '../shared/terrain';
 import { addWorldCollision, layout, paddy, type Item } from '../shared/xay-dung';
@@ -335,7 +336,7 @@ export class DaiLuc {
   get cabinCount() { return this.cabins.length; }
 
   update(dt: number, time: number, dark: number, at: T.Vector3, camera: T.PerspectiveCamera, light: T.Color, sky: T.Color) {
-    night.value = at.y > CAO_VU_TRU ? 0.6 : smooth(dark, 0.35, 0.8); // trên Mặt Trăng trời đen nên đèn lúc nào cũng sáng
+    night.value = at.y > CAO_HANG ? 0.2 : at.y > CAO_VU_TRU ? 0.6 : smooth(dark, 0.35, 0.8); // trên Mặt Trăng trời đen nên đèn lúc nào cũng sáng
     const u = this.sea.uniforms;
     u.uTime.value = time; u.uLight.value.copy(light); u.uSky.value.copy(sky);
     camera.updateMatrixWorld();
