@@ -79,7 +79,7 @@ export const heroOf = (id: string) => HEROES.find((h) => h.id === id) ?? HEROES[
 
 /** Trò chơi nhỏ ở các vùng: cứ `per` điểm được 1 xu, tối đa `max` xu một lượt. */
 export const TRO_CHOI: Record<string, { name: string; per: number; max: number }> = {
-  'ruoc-den': { name: 'Rước đèn rồng rắn', per: 2, max: 14 }, 'an-banh': { name: 'Ăn bánh né lân', per: 7, max: 18 },
+  'luon-may': { name: 'Đấu Lươn Máy', per: 4, max: 15 }, 'ruoc-den': { name: 'Rước đèn rồng rắn', per: 2, max: 14 }, 'an-banh': { name: 'Ăn bánh né lân', per: 7, max: 18 },
   'ban-na': { name: 'Bắn ná', per: 30, max: 14 }, 'sut-phat': { name: 'Sút phạt đền', per: 1, max: 10 }, 'cong-chieng': { name: 'Đánh cồng chiêng', per: 1, max: 14 }, 'cau-hang': { name: 'Cẩu hàng', per: 4, max: 15 }, 'nem-con': { name: 'Ném còn', per: 2, max: 14 }, 'dap-nieu': { name: 'Đập niêu', per: 1, max: 14 }, 'keo-co': { name: 'Kéo co', per: 1, max: 12 }, 'sung-nuoc': { name: 'Trận súng nước', per: 4, max: 16 }, 'nhay-dam': { name: 'Nhảy ở quảng trường', per: 60, max: 14 },
 };
 /** Dốc nhảy xe: [x, z, hướng phóng]. Bay xa từ `DOC_XA` mét trở lên và đáp xuống an toàn thì được tính. */

@@ -20,8 +20,11 @@ test('mọi bước cốt truyện đặt ở chỗ đi tới được', () => {
     assert.equal(q.buoc[0].k, 'gap', `chương ${i + 1} phải mở đầu bằng gặp người`);
     q.buoc.forEach((b, j) => {
       const at = `chương ${i + 1} bước ${j + 1}`;
-      if (b.k === 'gap' || b.k === 'do') { assert.ok(VAI[b.who], `${at}: chưa có vai ${b.who}`); free(...b.at, at); }
+      if (b.k === 'gap' || b.k === 'do' || b.k === 'chon' || b.k === 'cho') { assert.ok(VAI[b.who], `${at}: chưa có vai ${b.who}`); free(...b.at, at); }
       if (b.k === 'do') assert.ok(b.chon[b.dung]);
+      if (b.k === 'len') { for (const p of [...b.gac.flat(), ...b.lay, b.den]) free(...p, at); free(b.vao[0], b.vao[1], at); }
+      if (b.k === 'doi') { assert.ok(VAI[b.who]); free(b.at[0], b.at[1], at); }
+      if (b.k === 'cho') free(...b.den, at, 1.2);
       if (b.k === 'toi') free(...b.at, at);
       if (b.k === 'lam' || b.k === 'thu-tu') for (const p of b.at) free(p[0], p[1], at);
       if (b.k === 'nhat') for (const p of b.at) free(p[0], p[1], at);

@@ -74,7 +74,7 @@ export class DienThoai {
   private story() {
     this.close();
     const w = this.w, [ch] = w.state.rong.story;
-    w.picker(ch < 10 ? 'Phần một: Trống đồng mất tích' : 'Phần hai: Bốn linh vật', w.truyen.done ? 'Bạn đã mang tiếng trống về làng và đưa bốn linh vật về núi. Cảm ơn bạn đã chơi hết câu chuyện!' : w.truyen.task + '.', [
+    w.picker(ch < 10 ? 'Phần một: Trống đồng mất tích' : ch < 17 ? 'Phần hai: Bốn linh vật' : 'Phần ba: Ba người một phi vụ', w.truyen.done ? 'Bạn đã mang tiếng trống về làng, đưa bốn linh vật về núi và rủ được Bà Nguyệt đi hội. Cảm ơn bạn đã chơi hết câu chuyện!' : w.truyen.task + '.', [
       ...(w.truyen.done ? [] : [{ text: w.truyen.title, note: w.truyen.follow ? 'Đang theo: ngôi sao đỏ trên bản đồ là nơi cần tới' : 'Đang tạm gác lại', tag: w.truyen.follow ? 'Tạm gác' : 'Theo tiếp', act: () => { w.truyen.follow = !w.truyen.follow; if (w.truyen.follow) w.pinTo(null); w.closePicker(); } }]),
       ...TRUYEN.map((c, i) => ({ text: `Chương ${i + 1}: ${i <= ch ? c.ten : '???'}`, note: i <= ch ? c.mo : 'Chơi hết chương trước để mở', tag: i < ch ? 'Xong' : i === ch ? 'Đang chơi' : 'Khoá', off: true, act: () => {} })),
     ]);
@@ -142,7 +142,7 @@ export class DienThoai {
   }
   private keys() {
     this.close();
-    const rows: [string, string][] = [['WASD', 'Đi, lái xe'], ['Shift · Space', 'Chạy · Nhảy, phanh tay'], ['E', 'Nói chuyện, tương tác'], ['F', 'Lên xuống xe; đang bay thì nhảy dù'], ['J', 'Nhận việc theo xe, bỏ việc, bỏ cuộc đua'], ['G', 'Gọi xe riêng'], ['P', 'Đổi nhân vật'], ['T', 'Điện thoại'], ['N', 'Bản đồ lớn'], ['B', 'Sổ tay làng'], ['C', 'Máy ảnh'], ['Q', 'Đổi đài khi lái xe'], ['H', 'Bấm còi'], ['M', 'Tắt, bật tiếng'], ['X', 'Rút, cất súng nước'], ['1 2 3 4', 'Vẫy tay, nhảy, múa'], ['Enter', 'Nhắn tin khi chơi chung']];
+    const rows: [string, string][] = [['WASD', 'Đi, lái xe'], ['Shift · Space', 'Chạy · Nhảy, phanh tay'], ['E', 'Nói chuyện, tương tác'], ['F', 'Lên xuống xe; đang bay thì nhảy dù'], ['J', 'Nhận việc theo xe, bỏ việc, bỏ cuộc đua'], ['G', 'Gọi xe riêng'], ['P', 'Đổi nhân vật'], ['T', 'Điện thoại'], ['N', 'Bản đồ lớn'], ['B', 'Sổ tay làng'], ['C', 'Máy ảnh'], ['Q', 'Đổi đài khi lái xe'], ['H', 'Bấm còi'], ['M', 'Tắt, bật tiếng'], ['X', 'Rút, cất súng nước'], ['Y', 'Đổi nhân vật khi cốt truyện báo'], ['1 2 3 4', 'Vẫy tay, nhảy, múa'], ['Enter', 'Nhắn tin khi chơi chung']];
     this.w.picker('Phím tắt', `Chim Lạc vàng: ${this.w.state.rong.birds.length}/${BIRDS.length}. Dốc bay xe: ${this.w.state.rong.jumps.length}/${DOC.length}.`, rows.map(([tag, text]) => ({ text, tag, off: true, act: () => {} })));
   }
 }

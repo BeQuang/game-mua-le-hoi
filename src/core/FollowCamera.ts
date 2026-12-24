@@ -22,7 +22,21 @@ export class FollowCamera {
   /** 0 là ngoài trời, 1 là trong nhà: máy quay nâng lên nhìn từ trên xuống. */
   private indoor = 0;
 
+  /** Đổi nhân vật kiểu nhìn từ trên trời: bay vút lên, lướt sang chỗ mới rồi hạ xuống. */
+  sky: { t: number; at: T.Vector3; half: (() => void) | null } | null = null;
+  switchTo(half: () => void) { this.sky = { t: 0, at: this.camera.position.clone(), half }; }
   update(dt: number, target: T.Vector3, input: Input, world: World) {
+    this.track(dt, target, input, world);
+    const s = this.sky; if (!s) return;
+    s.t += dt;
+    const c = this.camera, k = s.t / 3.6, top = 230, ease = (v: number) => { v = T.MathUtils.clamp(v, 0, 1); return v * v * (3 - 2 * v); };
+    if (k > 0.5 && s.half) { s.half(); s.half = null; return; }
+    if (k >= 1) { this.sky = null; return; }
+    const up = k < 0.5 ? ease(k / 0.32) : 1 - ease((k - 0.62) / 0.38), low = k < 0.5 ? s.at : c.position.clone(), q = c.quaternion.clone();
+    c.position.set(low.x, low.y + (top - low.y) * up, low.z);
+    c.lookAt(low.x, 0, low.z - 1); c.quaternion.slerp(q, (1 - up) ** 2);
+  }
+  private track(dt: number, target: T.Vector3, input: Input, world: World) {
     const car = this.drive;
     if (this.first) {
       this.first = T.MathUtils.clamp(this.first + input.wheel * 0.03, 14, 62);

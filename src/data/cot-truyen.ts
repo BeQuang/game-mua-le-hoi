@@ -2,7 +2,7 @@ import type { Look } from '../entities/Person';
 import type { ThoiTietId } from './thoi-tiet.ts';
 import type { XeId } from './xe.ts';
 
-/** CỐT TRUYỆN "TRỐNG ĐỒNG MẤT TÍCH": 10 chương đi qua khắp các vùng. Thêm chương, sửa lời thoại ở đây. */
+/** CỐT TRUYỆN ba phần, 24 chương đi qua khắp các vùng: Trống đồng mất tích, Bốn linh vật, Ba người một phi vụ. Thêm chương, sửa lời thoại ở đây. */
 export type Diem = [x: number, z: number];
 export interface Chung {
   /** Dòng nhắc việc hiện trên màn hình. */
@@ -12,6 +12,8 @@ export interface Chung {
   /** Lời nói sau khi xong bước. */
   sau?: { who: string; lines: string[] };
   troi?: ThoiTietId;
+  /** Dựng cảnh ban đêm cho bước này, đồng hồ trong game vẫn chạy bình thường. */
+  dem?: boolean;
 }
 export type Buoc = Chung & (
   | { k: 'gap'; who: string; at: Diem; lines: string[] }
@@ -28,6 +30,14 @@ export type Buoc = Chung & (
   | { k: 'chup'; anh: string }
   /** Chở người này tới nơi, dọc đường họ kể chuyện. */
   | { k: 'cho'; who: string; at: Diem; den: Diem; noi: string[]; giay?: number }
+  /** Đổi sang chơi nhân vật khác, máy quay bay lên trời rồi hạ xuống chỗ người đó. */
+  | { k: 'doi'; who: string; at: [number, number, number] }
+  /** Đột nhập: né đèn pin của người gác, lấy đủ đồ rồi ra cửa. `gac` là vòng đi tuần của từng người. */
+  | { k: 'len'; vao: [number, number, number]; gac: Diem[][]; lay: Diem[]; model: string; den: Diem }
+  /** Đấu Lươn Máy ở Hồ Trăng. */
+  | { k: 'trum' }
+  /** Chọn một trong hai cách, cách nào cũng đi tiếp nhưng lời kể khác nhau. */
+  | { k: 'chon'; who: string; at: Diem; hoi: string[]; chon: [string, string[]][] }
   /** Đuổi bắt những con vật chạy trốn. */
   | { k: 'bat'; con: 'trau' | 'meo' | 'vit' | 'voi-con'; at: Diem[] }
 );
@@ -47,6 +57,8 @@ export const VAI: Record<string, Look> = {
   'Y Điêu': { outfit: 'thai', top: '#20203a', bottom: '#1a1a24', accent: '#c9304b', sash: '#ffd23f' },
   'Chị Hai Cẩu': { top: '#ffb02e', bottom: '#2b3a5a', hat: 'bao-hiem', hatColor: '#ffd23f', hair: 'dai' },
   'Ông già Noel': { top: '#d92b3a', bottom: '#d92b3a', hat: 'khan', hatColor: '#d92b3a', beard: true },
+  'Bà Nguyệt': { outfit: 'ao-dai', top: '#4a2a6b', bottom: '#f5f1e6', accent: '#ffd23f', hair: 'bui' },
+  'Bác Bảy Bảo Vệ': { top: '#2f3a55', bottom: '#1f2a44', hat: 'canh-chuon', hatColor: '#1f2a44', beard: true },
   'Sáu Lươn': { top: '#6b2f8a', bottom: '#1e1b22', hat: 'canh-chuon', hatColor: '#ffd23f', beard: true },
   'Đại uý Thắng': { top: '#5f8f4a', bottom: '#3f5f34', hat: 'bao-hiem', hatColor: '#5f8f4a' },
 };
@@ -144,5 +156,49 @@ export const TRUYEN: Chuong[] = [
     { k: 'thu-tu', at: [[552, -609], [594, -635], [559, -679], [527, -632]], ten: ['Bệ Quy', 'Bệ Long', 'Bệ Phụng', 'Bệ Lân'], dung: [1, 3, 0, 2], model: 'bia-da', task: 'Đặt ngọc lên bốn bệ: Long, Lân, Quy, Phụng', sau: { who: 'Sáu Lươn', lines: ['Đất hết rung rồi! Khói cũng trắng lại, thơm như hơi bánh chưng.', 'Từ nay tôi về nấu lẩu bán ở cảng thôi. Bạn ăn miễn phí cả đời!'] } },
     { k: 'gap', who: 'Cụ Từ giữ đình', at: [6, 2], task: 'Về làng báo tin cho Cụ Từ', lines: ['Mặt đất yên rồi. Ông biết là cháu làm được mà.', 'Bốn linh vật về nhà, mười sáu vùng bình an. Để ông kể chuyện này cho con cháu nghe tới già!', 'Tối nay cả làng bắn pháo hoa mừng cháu. Đánh trống lên đi!'] },
     { k: 'lam', at: [[2, 5]], label: 'Đánh trống', model: 'trong-dong', task: 'Đánh hồi trống bình an', thay: ['TÙNG! TÙNG! TÙNG! Tiếng trống bay qua biển, tới tận Hoả Sơn.'] },
+  ] },
+  // ----- PHẦN BA: BA NGƯỜI MỘT PHI VỤ -----
+  { ten: 'Những món đồ đi mượn', mo: 'Có người mượn tiếng nhạc của khắp các vùng, rồi quên trả.', xu: 24, buoc: [
+    { k: 'gap', who: 'Cụ Từ giữ đình', at: [6, 2], task: 'Cụ Từ có chuyện nhờ', lines: ['Lại phải nhờ cháu rồi. Cây khèn của Bản Mây, bộ chiêng của Buôn Nhà Dài, mặt nạ tuồng của Phố Cổ, tháng này biến đâu mất hết.', 'Không phải trộm đâu. Có một bà tên Nguyệt tới mượn, nói trưng bày một tuần rồi trả. Mà hai tháng rồi!', 'Ông Tám Đồ Cổ cũng cho bà ấy mượn đồ. Cháu ghé hỏi thử.'] },
+    { k: 'gap', who: 'Ông Tám Đồ Cổ', at: [270, 262], task: 'Hỏi Ông Tám ở Phố Cổ', lines: ['Bà Nguyệt hả? Bà ấy xây dinh thự ngoài Đảo Trăng Rằm, có cả mê cung cây trước cửa.', 'Tôi ra đòi mặt nạ thì bị mời về. Bà ấy đang bán vé cho người ta vô coi đồ của mình đó!', 'Cô Lam nhà báo cũng đang tìm hiểu vụ này, cổ mới đi ngang đây.'] },
+    { k: 'gap', who: 'Cô Lam nhà báo', at: [288, 262], task: 'Gặp Cô Lam ở Phố Cổ', lines: ['Lại là bạn! Mình biết ngay mà. Vụ này một người không làm nổi đâu.', 'Cần ba người: một người lái xe giỏi là Tèo, một người đi êm như mèo là mình, và bạn.', 'Mình ra đảo trước. Bạn chạy xe qua cầu ở phía nam Phố Cổ, tới phố đèn Trung Thu gặp mình nha.'] },
+    { k: 'toi', at: [165, 622], r: 14, task: 'Qua cầu ra Đảo Trăng Rằm' },
+    { k: 'chup', anh: 'dinh-nguyet', task: 'Bấm C, chụp Dinh Nguyệt từ xa', sau: { who: 'Cô Lam nhà báo', lines: ['Ảnh đẹp đó. Bốn mặt đều có rào, cửa chính nằm sau mê cung.', 'Kế hoạch đây: Tèo chở một người gác về, nghe ngóng. Mình lẻn vô coi sổ sách. Rồi cả ba cùng lấy lại đồ.'] } },
+  ] },
+  { ten: 'Tèo và ông khách kín tiếng', mo: 'Muốn biết trong nhà có gì, cứ hỏi người giữ cửa.', xu: 26, buoc: [
+    { k: 'gap', who: 'Cô Lam nhà báo', at: [172, 646], task: 'Gặp Cô Lam ở phố đèn', lines: ['Tèo đang chờ ở Phố Thị với chiếc xe lam. Bác Bảy bảo vệ sắp hết giờ nghỉ, cần xe về dinh.', 'Để Tèo lo khúc này. Sẵn sàng thì đổi qua Tèo nha!'] },
+    { k: 'doi', who: 'Tèo Giao Hàng', at: [322, -5, 1.57], task: 'Đổi sang Tèo Giao Hàng' },
+    { k: 'cho', who: 'Bác Bảy Bảo Vệ', at: [342, -7], den: [214, 779], muon: { xe: 'xe-lam', at: [316, -3, 1.57] }, task: 'Tèo chở Bác Bảy về Dinh Nguyệt', noi: ['Cho về Dinh Nguyệt nghe cháu. Trễ là bà chủ rầy.', 'Làm ở đó cực lắm, mấy người gác mà cứ đi vòng vòng trong mê cung, tay cầm đèn pin.', 'Bà chủ kỹ tính, thấy bóng người lạ là bật còi liền. Đi nhè nhẹ thì tụi tôi khó nghe.', 'Mà tụi tôi sợ nhất là bị tạt nước. Ướt kính là phải đứng lau, chẳng thấy đường gì hết.', 'Bà chủ hồi nhỏ khổ lắm, chẳng có ai chơi cùng. Giờ giàu rồi mà tối nào cũng ngồi một mình.'], sau: { who: 'Bác Bảy Bảo Vệ', lines: ['Tới rồi. Cảm ơn cháu, chạy êm ghê!', 'Ủa mà tôi lỡ kể nhiều quá rồi hả? Thôi coi như chưa nghe gì nha.'] } },
+    { k: 'lam', at: [[180, 762], [221, 762], [184, 696]], label: 'Dòm thử', task: 'Tèo dòm ngó quanh dinh thự', thay: ['Cửa hông khoá số. Trên ổ khoá có dán giấy: "Mật mã là ngày rằm". Ghi lại!', 'Phía này toàn cửa sổ kính. Thấy bộ chiêng treo lủng lẳng trong phòng khách.', 'Mê cung có hai cửa: bắc và nam. Muốn vô dinh phải xuyên qua giữa.'] },
+  ] },
+  { ten: 'Bước chân của Lam', mo: 'Nhà báo giỏi là người nghe được cả những thứ không ai nói.', xu: 30, buoc: [
+    { k: 'gap', who: 'Tèo Giao Hàng', at: [186, 646], task: 'Gặp Tèo ở phố đèn', lines: ['Có ba người gác một ca, đi tuần theo vòng, cầm đèn pin. Đứng trong vệt sáng là bị thấy liền.', 'Chạy thì ồn, đi bộ thì êm. Súng nước bắn trúng ai thì người đó đứng lau kính mấy giây.', 'Giờ tới phiên cô Lam trổ tài!'] },
+    { k: 'doi', who: 'Cô Lam nhà báo', at: [197.2, 693, 0], task: 'Đổi sang Cô Lam' },
+    { k: 'len', dem: true, vao: [197.2, 696, 0], gac: [[[186, 708.4], [208.4, 708.4]], [[219.6, 714], [219.6, 736.4]], [[180.4, 730.8], [202.8, 730.8]]], lay: [[174.8, 725.2], [225.2, 702.8], [225.2, 742]], model: 'so-sach', den: [202.8, 747], task: 'Lấy ba cuốn sổ trong mê cung, né đèn pin', sau: { who: 'Cô Lam nhà báo', lines: ['Ba cuốn sổ đây rồi. Để coi... "Khèn, chiêng, mặt nạ, đàn đá, rối nước: chuyển lên tàu, rằm này đi".', 'Trời ơi, bà ấy tính chở hết ra nước ngoài! Mình chỉ còn đêm nay thôi.'] } },
+  ] },
+  { ten: 'Chuẩn bị phi vụ', mo: 'Kế hoạch hay là kế hoạch có đường chạy.', xu: 30, xe: 'xe-the-thao', buoc: [
+    { k: 'gap', who: 'Cô Lam nhà báo', at: [172, 646], task: 'Họp nhóm ở phố đèn', lines: ['Cần ba thứ: xe chạy nhanh, đồ cải trang, và một người mở cầu.', 'Dân đua trên đảo thua ai là cho mượn xe người đó. Bạn thử sức vòng đua quanh đảo đi!'] },
+    { k: 'dua', race: 'trang', hang: 2, task: 'Đua Vòng Trăng Rằm, về nhất hoặc nhì' },
+    { k: 'nhat', at: [[191, 656, 0.6], [214, 648, 0.6], [150, 664, 0.6], [126, 742, 0.6]], model: 'den-ong-sao', task: 'Gom bốn cái đèn ông sao để giả làm đoàn rước đèn' },
+    { k: 'gap', who: 'Chú Ba Khía', at: [178, 616], task: 'Nhờ Chú Ba Khía canh cầu', lines: ['Lấy lại đồ cho bà con hả? Tính chú vô luôn!', 'Chú quen ông gác cầu. Tối nay cầu mở cho tàu qua lúc giữa khuya, tụi cháu phải chạy qua trước đó, trễ là kẹt lại đảo.', 'Chú sẽ chớp đèn khi an toàn. Đi đi!'] },
+  ] },
+  { ten: 'Đêm phi vụ', mo: 'Ba người, bốn người gác, ba món đồ, một cây cầu sắp mở.', xu: 42, buoc: [
+    { k: 'gap', who: 'Cô Lam nhà báo', at: [190, 690], dem: true, task: 'Tập hợp trước mê cung', lines: ['Lam canh cửa nam, Tèo nổ máy sẵn ở đầu cầu. Bạn vô lấy khèn, chiêng và mặt nạ.', 'Đêm nay họ gác kỹ hơn, thêm một người ở giữa. Hết sức nhẹ nhàng nha.'] },
+    { k: 'len', dem: true, vao: [197.2, 696, 0], gac: [[[186, 708.4], [208.4, 708.4]], [[219.6, 714], [219.6, 736.4]], [[180.4, 730.8], [202.8, 730.8]], [[208.4, 725.2], [191.6, 719.6]]], lay: [[174.8, 736.4], [225.2, 730.8], [202.8, 719.6]], model: 'bao-vat', den: [197.2, 693], task: 'Lấy lại khèn, chiêng, mặt nạ rồi ra cửa bắc', sau: { who: 'Cô Lam nhà báo', lines: ['Đủ ba món! Khoan... tiếng còi! Bà Nguyệt thức dậy rồi!', 'Bạn dụ họ đi hướng khác, để Tèo chở đồ qua cầu!'] } },
+    { k: 'thoat', dem: true, sao: 3, task: 'Dụ người đuổi theo rồi cắt đuôi họ' },
+    { k: 'doi', dem: true, who: 'Tèo Giao Hàng', at: [168, 619, 2.6], task: 'Đổi sang Tèo, xe đã nổ máy' },
+    { k: 'toi', dem: true, at: [303, 322], r: 16, giay: 45, di: 'bo', muon: { xe: 'xe-the-thao', at: [166, 607, 1.3] }, task: 'Tèo chở đồ qua cầu trước khi cầu mở', sau: { who: 'Tèo Giao Hàng', lines: ['Qua rồi! Bánh sau vừa rời cầu là cầu nhấc lên luôn, hú hồn!', 'Khèn, chiêng, mặt nạ còn nguyên. Mà... sao ngoài đảo có tiếng gầm gì vậy ta?'] } },
+  ] },
+  { ten: 'Lươn Máy nổi giận', mo: 'Dưới Hồ Trăng có thứ gì đó vừa mở mắt.', xu: 45, buoc: [
+    { k: 'gap', who: 'Cô Lam nhà báo', at: [172, 646], dem: true, task: 'Quay lại đảo gặp Cô Lam', lines: ['Bà Nguyệt giận quá, bấm nút bật con Lươn Máy dưới Hồ Trăng để doạ tụi mình!', 'Mà nó bị hư, không ai tắt được. Đoàn rước đèn đang kẹt bên hồ kìa!', 'Người chế ra nó là... Sáu Lươn. Ổng đang ở bờ hồ, vò đầu bứt tai.'] },
+    { k: 'gap', who: 'Sáu Lươn', at: [164, 690], dem: true, task: 'Hỏi Sáu Lươn cách tắt máy', lines: ['Tôi thề là tôi chế nó để diễn hội cho con nít coi! Ai dè bà ấy vặn nút hết cỡ.', 'Muốn tắt thì phải làm nó chập mạch. Lúc nó há miệng phun nước, cổ họng hở ra đó, bắn nước vô là ăn tiền!', 'Khi nó quật đuôi sẽ có sóng lan ra, nhớ nhảy qua. Súng nước đây, trông cậy vào cháu!'] },
+    { k: 'trum', dem: true, task: 'Bắn nước vào miệng Lươn Máy', sau: { who: 'Sáu Lươn', lines: ['Nó ngủ rồi! Cháu giỏi quá trời quá đất!', 'Để tôi sửa lại, bỏ cái nút hết cỡ đi. Sau này ai muốn chơi thì tới đây đấu với nó, coi như trò vui của đảo.'] } },
+  ] },
+  { ten: 'Rằm này có hội', mo: 'Người giàu nhất đảo chỉ thiếu một thứ không mua được.', xu: 120, buoc: [
+    { k: 'gap', who: 'Bà Nguyệt', at: [197, 749.4], task: 'Tới Dinh Nguyệt nói chuyện với Bà Nguyệt', lines: ['Cậu tới cười tôi hả? Đồ cũng lấy lại rồi, con lươn cũng tắt rồi.', 'Hồi nhỏ nhà tôi ở xa làng. Mỗi mùa hội tôi chỉ đứng bên kia sông nghe tiếng trống, tiếng khèn vọng qua.', 'Tôi tưởng mua hết những thứ đó về thì sẽ có hội của riêng mình. Mà để trong tủ kính, chúng nó im re.'] },
+    { k: 'chon', who: 'Bà Nguyệt', at: [197, 749.4], task: 'Quyết định của bạn', hoi: ['Giờ cậu tính sao với tôi?'], chon: [['Mời bà về làng dự hội', ['Tôi... được mời thật sao? Sáu mươi năm rồi chưa ai mời tôi đi hội.', 'Để tôi lấy cái áo khoác. Trả đồ xong, tôi muốn nghe thử tiếng khèn không qua tủ kính.']], ['Bà phải tự mang đồ đi trả', ['Cậu nói đúng. Mượn thì phải trả, tôi sẽ tự tay mang tới từng vùng xin lỗi.', 'Bắt đầu từ làng cậu, được không? Tôi ngại đi một mình.']]] },
+    { k: 'cho', who: 'Bà Nguyệt', at: [214, 779], den: [32, 40], muon: { xe: 'xe-con', at: [206, 782, -1.9] }, task: 'Chở Bà Nguyệt về làng', noi: ['Lâu rồi tôi mới ngồi xe mà mở cửa kính như vầy.', 'Phố đèn đẹp quá. Tôi ở kế bên mà chưa bao giờ ra coi.', 'Tôi tính mở cửa mê cung cho con nít vô chơi, khỏi bán vé. Cậu thấy được không?', 'Kia là Phố Cổ hả? Lát nữa tôi ghé trả mặt nạ cho Ông Tám.', 'Nghe kìa... tiếng trống. Lần này tôi được nghe gần rồi.'] },
+    { k: 'gap', who: 'Cụ Từ giữ đình', at: [6, 2], task: 'Đưa Bà Nguyệt tới gặp Cụ Từ', lines: ['Bà Nguyệt phải không? Ngày xưa bên kia sông có con bé hay đứng nghe trống, ông nhớ chớ.', 'Vô đây, ngồi mâm trên. Hội làng mà thiếu một người là chưa đủ vui.', 'Còn ba đứa cháu, một đứa lái xe, một đứa cầm bút, một đứa gan lì. Ông tự hào lắm!'] },
+    { k: 'lam', at: [[2, 5]], label: 'Đánh trống', model: 'trong-dong', task: 'Đánh hồi trống khai hội', thay: ['TÙNG! TÙNG! TÙNG! Khèn, chiêng, trống cùng vang lên. Hội này đủ mặt mười bảy vùng.'] },
   ] },
 ];

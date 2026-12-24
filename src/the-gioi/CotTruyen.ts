@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { ANH } from '../data/rong';
 import { TRUYEN, VAI, type Buoc, type Chuong, type Diem } from '../data/cot-truyen';
+import { duongMe, oCua, trongMe } from '../shared/me-cung';
 import { CHUYEN_PHU, VAI_PHU, type ChuyenPhu } from '../data/chuyen-phu';
 import { SEA } from '../data/the-gioi';
 import { XE } from '../data/xe';
@@ -13,6 +14,8 @@ import type { Xe } from '../world/XeCo';
 import { column, follow, hoop, trail, type Trail } from './chung';
 import type { TheGioi } from './TheGioi';
 
+/** Đèn pin của người gác: soi xa bao nhiêu mét, xoè nửa góc bao nhiêu. */
+const NHIN = { xa: 7.5, goc: 0.46 };
 const $ = (id: string) => document.getElementById(id)!;
 
 /** Chạy cốt truyện: đọc từng bước trong `data/cot-truyen.ts`, dựng người, vật, xe cần thiết rồi chờ người chơi làm xong. */
@@ -45,6 +48,22 @@ export class CotTruyen {
   private fines = 0;
   private wait = 0;
 
+  /** Người gác đi tuần của bước 'len'. */
+  private gac: { p: Person; cone: T.Mesh; way: [number, number][]; i: number; x: number; z: number; wait: number; blind: number; see: number }[] = [];
+  /** Đồ đã lấy được, bị lộ thì khỏi lấy lại. */
+  private bag = { key: '', got: new Set<number>() };
+  private worn: string | null = null;
+  /** Đang chơi vai ai trong chương này. */
+  get role(): string | null {
+    if (this.side) return null;
+    const [ch, step] = this.w.state.rong.story, q = TRUYEN[ch]?.buoc.slice(0, step).filter((b) => b.k === 'doi').at(-1);
+    return q?.k === 'doi' ? q.who : null;
+  }
+  /** Đang đột nhập thì mấy trò chơi quanh đó tạm nghỉ. */
+  get sneaking() { return this.follow && this.now?.k === 'len'; }
+  get dark() { return this.follow && !this.fresh && !!this.now?.dem; }
+  /** Giọt nước trúng người gác: phải đứng lau kính. */
+  soak(p: T.Vector3) { for (const g of this.gac) if (Math.hypot(p.x - g.x, p.z - g.z) < 0.6 && p.y < g.p.position.y + 1.9) { if (g.blind <= 0) this.w.d.sound.good(); g.blind = 5; return true; } return false; }
   constructor(private w: TheGioi) { this.group.add(this.ring, this.spot); }
   private get book(): Pick<Chuong, 'ten' | 'buoc'> | undefined { return this.side?.q ?? TRUYEN[this.w.state.rong.story[0]]; }
   get stepAt() { return this.side?.step ?? this.w.state.rong.story[1]; }
@@ -75,6 +94,9 @@ export class CotTruyen {
     if (b.k === 'theo' && this.car) { const d = this.gap(this.car); return `${b.task} · ${this.going ? `cách ${Math.round(d)} m${d < 14 ? ' · GẦN QUÁ, SẮP LỘ' : d > 80 ? ' · SẮP MẤT DẤU' : ''}` : 'lại gần xe tải'}`; }
     if (b.k === 'cho') return !this.going ? (this.w.driving ? `Dừng xe đón ${b.who}` : `${b.task} · lấy một chiếc xe rồi lại đón`) : this.w.driving !== this.cab ? `${b.who} đang chờ trên xe` : b.giay ? `${b.task} · còn ${Math.ceil(this.left)}s` : b.task;
     if (b.k === 'nhat' || b.k === 'lam' || b.k === 'bat') return this.props.length > 1 ? `${b.task} (${this.props.filter((p) => p.done).length}/${this.props.length})` : b.task;
+    if (b.k === 'doi') return `${b.task}: bấm Y`;
+    if (b.k === 'trum') return this.w.vui.luon.hud() ?? b.task;
+    if (b.k === 'len') { const see = Math.max(0, ...this.gac.map((g) => g.see)); return `${this.props.length && this.props.every((p) => p.done) ? 'Ra cửa thôi!' : `${b.task} (${this.props.filter((p) => p.done).length}/${this.props.length})`}${see > 0.08 ? ` · BỊ ĐỂ Ý ${'!'.repeat(Math.ceil(see * 4))}` : ''}`; }
     if (b.k === 'bay') return `${b.task} (${this.order}/${b.qua.length})`;
     return b.task;
   }
@@ -85,6 +107,8 @@ export class CotTruyen {
     if (b.k === 'cho') { if (this.going) return this.w.driving === this.cab ? { x: b.den[0], z: b.den[1] } : this.cab && { x: this.cab.body.x, z: this.cab.body.z }; return !this.w.driving && this.loan ? { x: this.loan.body.x, z: this.loan.body.z } : this.npc; }
     if (this.npc) return this.npc;
     if (b.k === 'toi') return { x: b.at[0], z: b.at[1] };
+    if (b.k === 'doi') return null;
+    if (b.k === 'len' && this.props.every((q) => q.done)) return { x: b.den[0], z: b.den[1] };
     if (b.k === 'dua') { const r = this.w.dua.spotOf(b.race); return r; }
     if (b.k === 'chup') return ANH.find((a) => a.id === b.anh) ?? null;
     if (b.k === 'bay') { const q = b.qua[this.order]; if (!q) return null; const x = this.w.driving; return (x && (x.spec.way === 'bay' || x.spec.way === 'len-thang')) || !this.loan ? { x: q[0], z: q[1], y: this.ring.position.y } : { x: this.loan.body.x, z: this.loan.body.z }; }
@@ -102,6 +126,8 @@ export class CotTruyen {
     if (this.car) { this.w.xe.remove(this.car); this.car = null; }
     this.road = null; this.at = this.v = this.hold = this.lost = this.order = this.age = 0; this.going = false;
     this.ring.visible = this.spot.visible = false;
+    for (const g of this.gac) { g.p.removeFromParent(); g.p.dispose(); g.cone.removeFromParent(); }
+    this.gac = [];
   }
   private stand(at: Diem): [number, number] { return this.w.d.world.collision.resolve(at[0], at[1], 0.6, this.w.d.world.floor(at[0], at[1])); }
   private put(x: number, z: number, up: number, model: string) {
@@ -120,7 +146,7 @@ export class CotTruyen {
     this.clear();
     this.begin = { x: p.x, z: p.z, ry: player.body.heading, car: this.w.driving?.id ?? '' };
     this.fines = this.w.state.rong.fines;
-    if (b.k === 'gap' || b.k === 'do' || b.k === 'cho') {
+    if (b.k === 'gap' || b.k === 'do' || b.k === 'cho' || b.k === 'chon') {
       const [x, z] = this.stand(b.at), person = new Person(VAI[b.who] ?? VAI_PHU[b.who]);
       person.position.set(x, world.floor(x, z), z);
       this.group.add(person);
@@ -134,6 +160,7 @@ export class CotTruyen {
       mesh.position.set(x, y, z); this.group.add(mesh);
       this.props.push({ mesh, x, z, done: false, run: { v: 0, left: 9, ry: Math.random() * 6 } });
     }
+    if (b.k === 'len') this.guard(b);
     if (b.k === 'toi' || b.k === 'cho') this.left = b.giay ?? 0;
     if (b.k === 'theo' || b.k === 'duoi') {
       const spec = XE[b.xe];
@@ -165,7 +192,7 @@ export class CotTruyen {
       this.key = '';
       if (!last) { this.w.d.sound.good(); return; }
       this.w.reward(`Xong chương ${ch + 1}: ${q.ten}`, this.w.state.coins - before, q.xe ? `Được tặng ${XE[q.xe].name.toLowerCase()}, bấm G để gọi` : 'Bấm T xem chương tiếp theo');
-      if (this.done || ch === 9) this.w.celebrate();
+      if (this.done || ch === 9 || ch === 16) this.w.celebrate();
     };
     this.wait = 0.4;
     if (b.sau) this.w.d.ui.say(b.sau.who, b.sau.lines, go); else go();
@@ -183,6 +210,60 @@ export class CotTruyen {
     this.wait = 0.4;
     if (b.sau) ui.say(b.sau.who, b.sau.lines, go); else go();
   }
+  /** Dựng người gác, đèn pin và đồ cần lấy trong mê cung. */
+  private guard(b: Buoc & { k: 'len' }) {
+    if (this.bag.key !== this.key) this.bag = { key: this.key, got: new Set() };
+    b.lay.forEach(([x, z], i) => { const p = this.put(x, z, 0.5, b.model === 'so-sach' ? 'thung-hang' : ['long-den', 'trong-dong', 'qua-con'][i % 3]); p.mesh.scale.setScalar(b.model === 'so-sach' ? 0.34 : [0.9, 0.42, 2.4][i % 3]); p.done = this.bag.got.has(i); p.mesh.visible = !p.done; });
+    const shape = new T.CircleGeometry(NHIN.xa, 20, Math.PI / 2 - NHIN.goc, NHIN.goc * 2).rotateX(-Math.PI / 2).rotateY(Math.PI);
+    for (const loop of b.gac) {
+      // Đi qua lại giữa các mốc bằng lối thông trong mê cung.
+      const go = loop.flatMap((q, i) => { const n = loop[(i + 1) % loop.length]; return trongMe(...q) && trongMe(...n) ? duongMe(oCua(...q), oCua(...n)).slice(0, -1) : [q]; });
+      const p = new Person(VAI['Bác Bảy Bảo Vệ']), cone = new T.Mesh(shape, new T.MeshBasicMaterial({ color: '#ffe79a', transparent: true, opacity: 0.36, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 }));
+      this.group.add(p, cone);
+      this.gac.push({ p, cone, way: go, i: 0, x: go[0][0], z: go[0][1], wait: 0, blind: 0, see: 0 });
+    }
+  }
+  private sneak(b: Buoc & { k: 'len' }, dt: number, time: number) {
+    const { player, world, sound, ui } = this.w.d, p = player.pos, col = world.collision;
+    this.props.forEach((q, i) => { if (q.done) return; q.mesh.rotation.y = time * 1.5; if (Math.hypot(q.x - p.x, q.z - p.z) < 1.8) { q.done = true; q.mesh.visible = false; this.bag.got.add(i); sound.coin(); ui.toast(this.props.every((o) => o.done) ? 'Đủ rồi! Ra cửa thôi.' : 'Lấy được một món!'); } });
+    for (const g of this.gac) {
+      const d = Math.hypot(p.x - g.x, p.z - g.z), t = g.way[g.i % g.way.length];
+      if ((g.blind -= dt) > 0) { g.p.pose(0, 0); g.p.drum(-1.4, -1.4); g.cone.visible = false; g.see = 0; continue; }
+      g.cone.visible = true;
+      const l = Math.hypot(t[0] - g.x, t[1] - g.z), alert = g.see > 0.25;
+      let want = g.p.rotation.y;
+      if (alert) want = Math.atan2(p.x - g.x, p.z - g.z);
+      else if ((g.wait -= dt) > 0) want += Math.sin(time * 2.2 + g.i) * 0.9 * dt;
+      else if (l < 0.25) { g.i++; const n = g.way[g.i % g.way.length], back = Math.atan2(n[0] - g.x, n[1] - g.z) - want; if (Math.abs(Math.atan2(Math.sin(back), Math.cos(back))) > 2) g.wait = 1.4; }
+      else { want = Math.atan2(t[0] - g.x, t[1] - g.z); const v = Math.min(1, (1.9 * dt) / l); g.x += (t[0] - g.x) * v; g.z += (t[1] - g.z) * v; }
+      const turn = Math.atan2(Math.sin(want - g.p.rotation.y), Math.cos(want - g.p.rotation.y)); g.p.rotation.y += turn * Math.min(1, 4 * dt);
+      const y = world.floor(g.x, g.z); g.p.position.set(g.x, y, g.z); g.p.pose(time * 4, g.wait > 0 || alert ? 0 : 0.6);
+      // Thấy được khi ở trong vệt đèn và không bị rào che; đứng sát hoặc chạy gần thì nghe tiếng.
+      const off = Math.atan2(p.x - g.x, p.z - g.z) - g.p.rotation.y, inCone = d < NHIN.xa && Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) < NHIN.goc;
+      let clear = d < NHIN.xa + 1;
+      for (let k = 1; clear && k < 12; k++) { const u = k / 12, x = g.x + (p.x - g.x) * u, z = g.z + (p.z - g.z) * u, [a, c] = col.resolve(x, z, 0.05, y + 0.3); if (a !== x || c !== z) clear = false; }
+      const heard = d < (player.body.speed > 5 ? 6 : 1.5);
+      g.see = Math.max(0, Math.min(1, g.see + (clear && (inCone || heard) ? dt * (d < 4 ? 2 : 1) : -dt * 0.5)));
+      if (clear && (inCone || heard) && g.see > 0.2 && Math.floor(g.see * 8) !== Math.floor((g.see - dt) * 8)) sound.tickTock();
+      g.cone.position.set(g.x, y + 0.12, g.z); g.cone.rotation.y = g.p.rotation.y;
+      (g.cone.material as T.MeshBasicMaterial).color.set(g.see > 0.25 ? '#ff6a4a' : '#ffe79a');
+      if (g.see >= 1) { this.begin = { x: b.vao[0], z: b.vao[1], ry: b.vao[2], car: '' }; if (this.w.vui.sung.on) this.w.vui.sung.toggle(false); return this.retry('Bị phát hiện rồi! Lùi ra ngoài thử lại.'); }
+    }
+    this.spot.visible = this.props.every((q) => q.done); this.spot.position.set(b.den[0], world.floor(...b.den), b.den[1]); this.spot.scale.setScalar(0.8);
+    if (this.spot.visible && Math.hypot(p.x - b.den[0], p.z - b.den[1]) < 2.6) this.next();
+  }
+  /** Đổi vai: máy quay bay lên trời, hạ xuống chỗ người mới. */
+  private swap(b: Buoc & { k: 'doi' }) {
+    const { view, sound, ui } = this.w.d;
+    sound.whistle(); this.wait = 5;
+    view.switchTo(() => {
+      if (this.w.driving) this.w.xe.leave();
+      this.w.d.player.mount = null;
+      this.w.warp(...b.at); this.wait = 0.3; this.next(); this.dressUp();
+      setTimeout(() => ui.toast(`Bạn đang là ${b.who}.`, 3), 1600);
+    });
+  }
+  private dressUp() { const r = this.role; if (r !== this.worn) { this.worn = r; this.w.dress(); } }
   private retry(why: string) {
     const { ui, sound } = this.w.d, b = this.now!, from = this.begin;
     sound.bad();
@@ -203,10 +284,11 @@ export class CotTruyen {
     if (this.w.driving || this.wait > 0) return out;
     if (!this.side) for (const h of this.hosts) if (h.person?.visible) out.push({ x: h.x, z: h.z, reach: 3, weight: 3, label: `Nói chuyện với ${h.q.who}`, act: () => { if (this.hot || this.w.viec.job || this.w.dua.active) { ui.toast('Làm xong việc đang dở đã nhé.'); return; } this.openSide(h.q); } });
     if (!b) return out;
-    if (this.npc && (b.k === 'gap' || b.k === 'do')) out.push({ x: this.npc.x, z: this.npc.z, reach: 3, weight: 4, label: `Nói chuyện với ${b.who}`, act: () => {
+    if (this.npc && (b.k === 'gap' || b.k === 'do' || b.k === 'chon')) out.push({ x: this.npc.x, z: this.npc.z, reach: 3, weight: 4, label: `Nói chuyện với ${b.who}`, act: () => {
       this.follow = true;
       if (this.fresh) this.card();
       if (b.k === 'gap') return ui.say(b.who, b.lines, () => this.next());
+      if (b.k === 'chon') return ui.say(b.who, b.hoi, undefined, b.chon.map(([text, more]) => ({ text, act: () => { sound.good(); ui.say(b.who, more, () => this.next()); } })));
       ui.say(b.who, b.hoi, undefined, b.chon.map((text, i) => ({ text, act: () => { if (i === b.dung) { sound.win(); this.next(); } else { sound.bad(); ui.say(b.who, [b.sai]); } } })));
     } });
     if (b.k === 'lam') for (const p of this.props) if (!p.done) out.push({ x: p.x, z: p.z, reach: 2.6, weight: 4, label: b.label, act: () => {
@@ -286,7 +368,7 @@ export class CotTruyen {
   }
 
   update(dt: number, time: number) {
-    this.greet(time);
+    this.greet(time); this.dressUp();
     const b = this.now, { player, ui, sound, world } = this.w.d, p = player.pos;
     this.wait -= dt;
     if (!b || !this.follow) { if (this.key) { this.clear(); this.key = ''; } return; }
@@ -305,6 +387,9 @@ export class CotTruyen {
     }
     if (this.wait > 0) return;
     const x = this.w.driving;
+    if (b.k === 'doi') { if (this.w.d.input.hit('KeyY') && !this.w.busy && !this.w.vui.playing && !player.chute) this.swap(b); return; }
+    if (b.k === 'len') return this.sneak(b, dt, time);
+    if (b.k === 'trum') { const l = this.w.vui.luon; if (!l.on && !x) l.start(() => this.next(), () => this.retry('Ướt như chuột lột! Thử lại nào.')); return; }
     if (b.k === 'lam' || b.k === 'nhat') for (const q of this.props) {
       if (q.done) continue;
       const d = Math.hypot(q.x - p.x, q.z - p.z);

@@ -285,7 +285,7 @@ function update(dt: number) {
   if (!busy() && tick(state, dt)) { changed(); sound.win(); ui.toast('Bánh chín rồi! Báo trưởng làng đón giao thừa.'); }
   world.update(dt, time, sky.night, player.pos, view.camera, sky.light, sky.horizon);
   view.update(dt, festival.focus ?? player.pos, input, world);
-  sky.target = Math.max(darkness(state.village.clock), festival.dim);
+  sky.target = Math.max(darkness(state.village.clock), festival.dim, +wide.truyen.dark);
   wide.weather(dt, sky.night);
   Object.assign(sky, { gloom: wide.troi.level.may, haze: wide.troi.level.suong, flash: wide.troi.flash });
   sky.update(dt, player.pos);

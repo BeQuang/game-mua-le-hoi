@@ -23,6 +23,7 @@ import { wetRoads } from '../world/DuongLon';
 import { BayDoc } from './BayDoc';
 import { CanhVat } from './CanhVat';
 import { ChupAnh } from './ChupAnh';
+import { VAI } from '../data/cot-truyen';
 import { CotTruyen } from './CotTruyen';
 import { DienThoai } from './DienThoai';
 import { DoVo } from './DoVo';
@@ -102,7 +103,7 @@ export class TheGioi {
     this.group.add(this.xe.group, this.nguoi.group, this.beam, this.viec.group, this.dua.group, this.duoi.group, this.truyen.group, this.vui.group, this.vui.outer, this.canh.group, this.vo.group, this.troi.group, ...this.birds);
     $('picker').querySelector('button')!.onclick = () => this.closePicker();
   }
-  get busy() { return this.ban.open || !$('picker').hidden || this.phone.open || this.anh.on || (this.vui?.chung.typing ?? false); }
+  get busy() { return this.ban.open || !$('picker').hidden || this.phone.open || this.anh.on || (this.vui?.chung.typing ?? false) || !!this.d.view.sky; }
   get driving(): Xe | null { return this.xe.driving; }
   /** Đang đua, đang làm việc hay đang chơi dở thì không được dịch chuyển. */
   get busyNow() { return this.dua.active || !!this.viec.job || this.vui.busy || this.duoi.stars > 0; }
@@ -187,7 +188,7 @@ export class TheGioi {
     this.d.ui.toast('Bung dù! WASD để lái, giữ Shift để xuống nhanh.', 4);
   }
   /** Mặc đồ và nhận tài riêng của nhân vật đang chọn. */
-  dress() { const h = heroOf(this.state.rong.hero), { player } = this.d; player.wear(h.look ?? lookOf(this.state.outfit)); player.gift = { run: h.run ?? 1, jump: h.jump ?? 1, swim: h.swim ?? 1 }; }
+  dress() { const h = heroOf(this.state.rong.hero), { player } = this.d; player.wear(this.truyen?.role ? VAI[this.truyen.role] : h.look ?? lookOf(this.state.outfit)); player.gift = { run: h.run ?? 1, jump: h.jump ?? 1, swim: h.swim ?? 1 }; }
   send = (c: Command) => {
     const was = this.state.rong.ngay.xong.length, ok = this.d.send(c), q = this.state.rong.ngay;
     if (q.xong.length > was) this.good = { left: 4.5, text: q.xong.length === 3 ? `Xong cả ba việc hôm nay! +${NGAY_XU + NGAY_DU} xu` : `Xong việc hôm nay: ${VIEC_NGAY[q.xong.at(-1)!].name(viecNgay(q.d).find((v) => v.k === q.xong.at(-1))?.n ?? 1).toLowerCase()}. +${NGAY_XU} xu (${q.xong.length}/3)` };

@@ -44,7 +44,7 @@ export class TrangRam implements TroNho {
   get busy() { return !!this.snake || !!this.maze; }
   things(): Thing[] {
     const { player: { pos: p }, ui } = this.w.d;
-    if (this.busy || this.w.driving || Math.hypot(p.x - 165, p.z - 700) > 110) return [];
+    if (this.busy || this.w.truyen.sneaking || this.w.driving || Math.hypot(p.x - 165, p.z - 700) > 110) return [];
     return [
       ...this.places.map((q, i) => ({ x: q.x, z: q.z, reach: 4.5, weight: 2, label: q.name, act: () => (i ? this.startMaze() : this.startSnake()) })),
       ...this.folk.map((f) => ({ x: f.x, z: f.z, reach: 3, weight: 2, label: `Nói chuyện với ${f.name}`, act: () => ui.say(f.name, f.talk[f.n++ % f.talk.length]) })),
