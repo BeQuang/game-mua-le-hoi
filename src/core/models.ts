@@ -40,13 +40,13 @@ export async function loadModels() {
   await Promise.all([taiChatLieu(), docGoi(packed, true), ...CANH.map((g) => docGoi(g))]);
 }
 /** Nhà cửa trong kho chung gộp mọi thứ vào ô `goc`: nhìn màu và hướng mặt mà đoán đâu là mái ngói, vách vôi, cột gỗ. */
-const NHA = /^(nha-|dinh|chua|tiem-|cho-|cong-(lang|chao|an|te))/, MAI_TRANH = /^nha-(la|rong|san|dai|trinh)/;
+const NHA = /^(nha-|dinh|chua|tiem-|cho-|cong-(lang|chao|an|te))/, MAI_TRANH = /^nha-(la|rong|san|dai|trinh)/, SAN_THUONG = /^nha-(ong|pho)/;
 function doanLop(name: string, normal: Float32Array, color: Float32Array) {
   const out = new Uint8Array(color.length / 3), [voi, xi, ngoi, go, tranh, san] = ['voi', 'be-tong', 'ngoi', 'go', 'tranh', 'gach-san'].map(soLop);
   for (let i = 0; i < out.length; i++) {
     const [r, g, b] = [0, 1, 2].map((k) => Math.sqrt(color[i * 3 + k])), ny = normal[i * 3 + 1], doc = ny > 0.25 && ny < 0.97;
     if (r > 0.24 && r > g * 1.75) out[i] = doc ? ngoi : ny >= 0.97 ? san : go;
-    else if (r >= g && g > b && r > b * 1.25 && r < 0.5) out[i] = doc && MAI_TRANH.test(name) ? tranh : go;
+    else if (r >= g && g > b && r > b * 1.25 && r < 0.5) out[i] = doc && MAI_TRANH.test(name) ? tranh : ny >= 0.97 && SAN_THUONG.test(name) ? san : go;
     else if (Math.max(r, g, b) - Math.min(r, g, b) < 0.13 && r > 0.22) out[i] = r > 0.45 ? voi : xi;
   }
   return out;

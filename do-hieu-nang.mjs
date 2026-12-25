@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { createServer } from 'vite';
 
 const [muc = 2, rong = 1920, cao = 1080] = process.argv.slice(2).map(Number);
-const NOI = { 'Làng': [0, 20], 'Sài Gòn': [305, -50], 'Tân Sơn Nhất': [520, -190], 'Hội An': [-250, 30], 'Huế': [640, -420], 'Mỹ Sơn': [-245, -270], 'Lý Sơn': [330, -600], 'Nha Trang': [-820, 120] };
+const NOI = { 'Làng': [0, 20], 'Sài Gòn': [305, -50], 'Tân Sơn Nhất': [580, -166], 'Hội An': [-250, 30], 'Huế': [812, -630], 'Mỹ Sơn': [-245, -270], 'Lý Sơn': [440, -975], 'Nha Trang': [-835, 60] };
 const chrome = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', `${process.env.LOCALAPPDATA}/Google/Chrome/Application/chrome.exe`,
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome'].find((f) => f && existsSync(f));
 if (!chrome) throw new Error('Không thấy Chrome hay Edge. Đặt biến CHROME là đường dẫn tới chrome.exe.');

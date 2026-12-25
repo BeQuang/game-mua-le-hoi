@@ -429,7 +429,7 @@ function build(): Layout {
     let m = region === 'dinh-tuyet' ? (y > 9 ? 'thong-tuyet' : 'thong') : y < 1 && region !== 'mien-tay' ? 'dua-nhe' : spec.kinds[Math.floor(q * spec.kinds.length)];
     if (y > 34 && region === 'ban-may') { if (y > 76) continue; m = 'thong'; }
     if (m === 'co-thu' && q < 0.93) m = 'cay-nhe-1';
-    if (ruongToi(x, z) || (x > 456 && x < 680 && z > -248 && z < -168) || roadGap(x, z) < 1.8 || ganRay(x, z) || !taken.free(x, z, m === 'co-thu' ? 4 : 1.2) || paddy(x, z) >= 0) continue;
+    if (ruongToi(x, z) || (x > 456 && x < 680 && z > -248 && z < -168) || (x > 376 && x < 696 && z > -404 && z < -376) || (x > 648 && x < 672 && z > -384 && z < -256) || roadGap(x, z) < 1.8 || ganRay(x, z) || !taken.free(x, z, m === 'co-thu' ? 4 : 1.2) || paddy(x, z) >= 0) continue;
     put(m, x, z, turn, { s: 0.9 + size, plant: true, round: m === 'co-thu' ? 1.5 : m === 'tre-nhe' ? 0.7 : 0.35, y: y - 0.1 });
     taken.add(x, z, 1);
   }
