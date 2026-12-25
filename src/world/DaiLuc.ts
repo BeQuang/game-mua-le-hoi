@@ -23,7 +23,7 @@ import { VUC } from '../data/lan-bien';
 import { LoDat } from './LoDat';
 import { vanChung, vanDat, vanNha } from './ChatLieu';
 import { detailTexture, waterMaterial } from './MatDat';
-import { tanLa } from './TanLa';
+import { nhoLa, tanLa } from './TanLa';
 import { GRASS, TREE } from './ThienNhien';
 
 const M2 = new T.Matrix4();
@@ -135,7 +135,7 @@ class Kind {
   private bong = [0, 0];
   private xa: number;
   constructor(name: string, items: Item[], private plant: boolean) {
-    const coLa = plant && !!tanLa(name, model(name)), base = markedGeometry(name, coLa), g = new T.BufferGeometry();
+    const coLa = !!tanLa(name, model(name)), base = markedGeometry(name, coLa), g = new T.BufferGeometry();
     for (const [k, a] of Object.entries(base.attributes)) g.setAttribute(k, a);
     g.setIndex(base.index);
     const ball = base.boundingSphere!, q = new T.Quaternion(), tilt = new T.Quaternion(), up = new T.Vector3(0, 1, 0), nor = new T.Vector3();
@@ -148,7 +148,7 @@ class Kind {
     });
     // Công trình lớn có mô hình nhìn xa riêng, tên thêm đuôi `-xa`; đồ nhỏ thì tự gom đỉnh.
     const nhinXa = coMau(`${name}-xa`) ? markedGeometry(`${name}-xa`) : coLa ? markedGeometry(name) : null, gon = nhinXa ? null : banGon(g, GON), hinh = [g];
-    this.xa = coLa ? 40 : nhinXa ? Math.max(XA_GON, 26 + ball.radius * 1.1) : XA_GON;
+    this.xa = coLa ? (nhoLa(name) ? 26 : Math.min(110, 24 + ball.radius * 6)) : nhinXa ? Math.max(XA_GON, 26 + ball.radius * 1.1) : XA_GON;
     if (nhinXa) { const h = new T.BufferGeometry(); for (const [k, a] of Object.entries(nhinXa.attributes)) h.setAttribute(k, a); h.setIndex(nhinXa.index); hinh.push(h); }
     if (gon) { const h = new T.BufferGeometry(); for (const [k, a] of Object.entries(base.attributes)) h.setAttribute(k, a); h.setIndex(g.index); h.setDrawRange(...gon.gon); hinh.push(h); }
     this.tam = hinh.map((h, xa) => {

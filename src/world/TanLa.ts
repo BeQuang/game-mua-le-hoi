@@ -1,7 +1,9 @@
 import type { Part } from '../core/models';
 
 /** Cây được rắc lá thật khi đứng gần; dừa, cỏ, thông đã có lá riêng. */
-const CO_TAN = /^(cay-(nhe-)?\d|cay-(da|ban|bang|cho)|phuong|co-thu|dao$|mai$|bui-\d)/;
+const CO_TAN = /^(cay-(nhe-)?\d|cay-(da|ban|bang|cho|gao|lon)|phuong|co-thu|dao$|mai$|bui-\d|tre|luong-che|bmt-ca-phe)/;
+/** Luống chè, bụi cà phê: có hàng trăm bụi nên chỉ rắc lá khi thật gần. */
+export const nhoLa = (name: string) => /^(luong|bmt)/.test(name);
 const nho = new Map<string, Part>();
 /** Màu lá hay hoa (không phải thân cây). */
 const laLa = (r: number, g: number, b: number) => g > r * 1.04 || r > g * 2.2 || (r > 0.35 && (g > b * 2.2 || b > g * 1.05));
@@ -23,7 +25,7 @@ export function tanLa(name: string, parts: Part[]): Part | null {
   if (!mat.length) return null;
   let hat = 7; const rnd = () => { hat = (hat * 16807) % 2147483647; return hat / 2147483647; };
   // Cây to thì lá to hơn, để số lá không phình theo.
-  const so = Math.round(Math.min(620, Math.max(120, tong * 9))), dai = Math.min(0.95, Math.max(0.2, Math.sqrt(tong / so) * 1.25)), P = new Float32Array(so * 12), N = new Float32Array(so * 12), C = new Float32Array(so * 12), I = new Uint32Array(so * 6);
+  const so = Math.round(Math.min(nhoLa(name) ? 220 : 620, Math.max(120, tong * 9))), dai = Math.min(0.95, Math.max(0.2, Math.sqrt(tong / so) * 1.25)), P = new Float32Array(so * 12), N = new Float32Array(so * 12), C = new Float32Array(so * 12), I = new Uint32Array(so * 6);
   for (let q = 0; q < so; q++) {
     const can = ((q + rnd()) / so) * tong; let lo = 0, hi = mat.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (mat[m].s < can) lo = m + 1; else hi = m; }
     const { p, n, c, i } = mat[lo]; let u = rnd(), v = rnd(); if (u + v > 1) { u = 1 - u; v = 1 - v; }
@@ -32,7 +34,7 @@ export function tanLa(name: string, parts: Part[]): Part | null {
     // Hướng lá: phần lớn nằm theo mặt tán, chĩa ra ngoài và rủ xuống một chút.
     let t = [rnd() - 0.5, rnd() - 0.62, rnd() - 0.5]; const d = t[0] * m[0] + t[1] * m[1] + t[2] * m[2]; t = t.map((e, k) => e - m[k] * d); const tl = Math.hypot(...t) || 1, ngoai = 0.25 + rnd() * 0.6;
     t = t.map((e, k) => e / tl + m[k] * ngoai); const w = [t[1] * m[2] - t[2] * m[1], t[2] * m[0] - t[0] * m[2], t[0] * m[1] - t[1] * m[0]], wl = Math.hypot(...w) || 1;
-    const L = dai * (0.7 + rnd() * 0.6), W = L * 0.27, sang = 0.72 + rnd() * 0.75, vang = 1 + (rnd() - 0.4) * 0.3;
+    const L = dai * (0.7 + rnd() * 0.6), W = L * (name.startsWith('tre') ? 0.13 : 0.27), sang = 0.72 + rnd() * 0.75, vang = 1 + (rnd() - 0.4) * 0.3;
     for (let k = 0; k < 4; k++) {
       const doc = [-0.15, 0.42, 1, 0.42][k] * L, ngang = [0, W, 0, -W][k], o = q * 12 + k * 3;
       for (let e = 0; e < 3; e++) { P[o + e] = tron(p, e) + t[e] * doc + (w[e] / wl) * ngang; N[o + e] = m[e]; C[o + e] = Math.min(1, tron(c, e) * sang * (k === 2 ? 1.25 : k ? 1 : 0.7) * (e ? 1 : vang)); }
