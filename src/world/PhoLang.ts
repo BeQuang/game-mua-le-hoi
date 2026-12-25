@@ -53,8 +53,8 @@ export class PhoLang {
     lit.castShadow = on.castShadow = on.receiveShadow = false;
     // Biển cổng làng, hai mặt.
     for (const s of [0, Math.PI]) {
-      const m = this.addSign('LÀNG MÙA HỘI', '#8b2318', 5, 0.75);
-      m.position.set(map.gate.x + Math.sin(s) * 0.32, y + 4.7, map.gate.z + Math.cos(s) * 0.32);
+      const m = this.addSign('LÀNG MÙA HỘI', '#8b2318', 3.9, 0.56);
+      m.position.set(map.gate.x + Math.sin(s) * 1.15, y + 4.2, map.gate.z + Math.cos(s) * 1.15);
       m.rotation.y = s;
       this.group.add(m);
     }

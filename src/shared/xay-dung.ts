@@ -8,7 +8,6 @@ import { DAT } from './xay.ts';
 import { GA_TL } from './tau-luon.ts';
 import { NHA_NM } from './nha-ma.ts';
 import { MAU_DOI_CO, SAN_CO, VAT_CAN, deCo } from './cuop-co.ts';
-import { CUA } from './hang.ts';
 import { COT, HC, NEM } from './hoi-cho.ts';
 import { BAI, CHUONG, THU_LAC } from './tia-hut.ts';
 import { CAY_GON, LO, NHA_GON, QUAY } from './gon.ts';
@@ -32,6 +31,7 @@ import { PARKED } from '../data/xe.ts';
 import { QUY_HOACH } from '../data/quy-hoach.ts';
 import type { Canh, DatCanh } from './canh/chung.ts';
 import { DAT_CANH } from './canh/index.ts';
+import { NHA_ONG, SON_THUNG, VOI_PHO, oDiaDanh } from './canh/sai-gon.ts';
 
 /** Một vật đặt trong thế giới. `box`/`round` là vật cản; `tint` tô màu tường, sơn. */
 export interface Item { m: string; x: number; y: number; z: number; ry: number; s: number; /** Kéo giãn riêng từng chiều, dùng thay `s`. */ keo?: [number, number, number]; tint?: string; box?: [number, number, number]; /** Đáy vật cản cách chân bao nhiêu mét, để đi lọt bên dưới. */ day?: number; round?: number; /** Nghiêng theo dốc. */ lean?: boolean; /** Cây cối, cho lá đung đưa. */ plant?: boolean; /** Đồ nhỏ, chỉ vẽ khi ở gần. */ small?: boolean }
@@ -39,6 +39,8 @@ export interface Item { m: string; x: number; y: number; z: number; ry: number; 
 const dice = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const WALLS = ['#f3dca0', '#e8b4a0', '#a9cfc9', '#f7ecd0', '#c9d9a5', '#d9b8d6', '#f2c879', '#9fc3dc', '#efe3c8', '#e9c1a0'];
 const PAINT = ['#d9483b', '#2f8fd6', '#ffb02e', '#3f9f5a', '#8e5bd0', '#e6478f'];
+/** Vôi vàng nghệ phai của nhà phố cổ Hội An. */
+const VOI_CU = ['#e6bd62', '#dcae52', '#ead08c', '#d9a656'];
 const HALF_PI = Math.PI / 2;
 
 /** Bản đồ chiếm chỗ, ô 4 m, để nhà và cây không chồng lên nhau. */
@@ -66,41 +68,29 @@ function build(): Layout {
   /** Chiếm chỗ cả hình chữ nhật, kể cả khi xoay chéo. */
   const giu = (x: number, z: number, ry: number, w: number, d: number) => { const c = Math.cos(ry), s = Math.sin(ry); for (let a = -w / 2; a <= w / 2 + 0.01; a += Math.min(4, w)) for (let b = -d / 2; b <= d / 2 + 0.01; b += Math.min(4, d)) taken.add(x + a * c + b * s, z - a * s + b * c, 1.5); };
   for (const [m, x, z] of PARKED) if (m === 'khinh-khi-cau') taken.add(x, z, 3);
+  for (let z: number = HX.kheo.z1; z <= HX.kheo.z0; z += 4) taken.add(HX.kheo.x, z, 4.6);
   // Lô đất chờ xây và địa danh từng vùng giữ chỗ trước, nhà dân với cây cối tránh ra.
   for (const l of QUY_HOACH) giu(l.x, l.z, l.ry, l.w, l.d);
   DAT_CANH.forEach((dat: DatCanh, k: number) => { const c: Canh = { put, big, giu, taken, spots, rnd: dice(9000 + k * 77), chan: (x, z, ry, w, d, h) => put('thung-rac', x, z, ry, { s: 0.001, box: [w, d, h] }) }; dat(c); });
 
   // ===== PHỐ THỊ =====
-  const HOMES: [string, number][] = [['pho-a', 9.3], ['pho-b', 12.4], ['pho-c', 15.5], ['pho-d', 6.2], ['pho-e', 9.3]];
-  const home = (x: number, z: number, ry: number) => { const [m, h] = pick(HOMES); big(m, x, z, ry, 5.6, 9, h, { tint: pick(WALLS) }); };
+  // Địa danh và cao ốc đặt ở canh/sai-gon.ts; ở đây chỉ còn nhà dân. Ô địa danh vẫn gieo xúc xắc cho chỗ khác khỏi xáo trộn.
+  const home = (x: number, z: number, ry: number) => { const [m, h] = pick(NHA_ONG), tint = pick(VOI_PHO); if (!oDiaDanh(x, z)) big(m, x, z, ry, 5.6, 9, h, { tint }); };
   const OFF = 11;
   const rowN = (cx: number, cz: number) => { for (let i = 0; i < 6; i++) home(cx - 14 + i * 5.6, cz - OFF, Math.PI); };
   const rowS = (cx: number, cz: number) => { for (let i = 0; i < 6; i++) home(cx - 14 + i * 5.6, cz + OFF, 0); };
   const sides = (cx: number, cz: number) => { for (const z of [-2.9, 2.9]) { home(cx - OFF - 0.8, cz + z, -HALF_PI); home(cx + OFF + 0.8, cz + z, HALF_PI); } };
   for (const [cx, cz] of [[280, -125], [430, -25], [280, 25], [330, 25], [430, 25]]) { rowN(cx, cz); rowS(cx, cz); sides(cx, cz); }
-  big('cao-oc-1', 380, -126, 0, 20, 20, 60);
-  big('chung-cu', 330, -134.5, Math.PI, 26, 11, 33, { tint: '#f0d9a8' });
-  big('chung-cu', 330, -115.5, 0, 26, 11, 33, { tint: '#bfd9d4' });
   rowN(430, -125);
-  big('benh-vien', 430, -114.5, 0, 26, 12, 14);
-  big('thap-sen', 380, -75, 0, 26, 26, 68);
-  addPlatform({ x: 380, z: -63.5, w: 16.6, d: 16.6, ry: 0, y: bigHeight(380, -75) + 3.2 + 92 * 0.72 + 0.32, round: true });
-  big('cong-an', 430, -86, Math.PI, 16, 10, 8);
-  big('buu-dien', 430, -66.5, 0, 24, 11, 9);
   rowN(280, -75);
   big('cay-xang', 280, -66, 0, 1, 1, 5, { box: undefined });
   taken.add(280, -66, 10);
-  big('nha-tho', 280, -27, 0, 13, 28, 14);
-  big('cho-lon', 330, -29, 0, 32, 28, 11);
-  big('khach-san', 380, -15.5, 0, 25, 14, 36);
-  big('cao-oc-2', 380, -34.5, Math.PI, 23, 16, 46);
   big('gara', 380, 24, 0, 12.4, 0.4, 5, { tint: '#d9d2bf', box: undefined });
   taken.add(380, 25, 9);
   put('dai-phun', 380, 40, 0, { round: 4.8 }); taken.add(380, 40, 6);
   // Công viên Hồ Con Rùa.
-  put('thap-rua', 330, -75, 0, { y: SEA + 0.1, round: 5 }); taken.add(330, -75, 15);
   for (let k = 0; k < 14; k++) { const a = (k / 14) * 6.283; if (k % 7 !== 3) { put(k % 3 ? 'cay-nhe-1' : 'phuong-nhe', 330 + Math.sin(a) * 19 * 0.86, -75 + Math.cos(a) * 19 * 0.86, a, { s: 1 + rnd() * 0.3, round: 0.4, plant: true }); } }
-  for (let k = 0; k < 8; k++) { const a = ((k + 0.5) / 8) * 6.283; put('ghe-da', 330 + Math.sin(a) * 14.2, -75 + Math.cos(a) * 14.2, a + Math.PI, { small: true }); spots.push({ x: 330 + Math.sin(a) * 15.4, z: -75 + Math.cos(a) * 15.4, region: 'pho-thi' }); }
+  for (let k = 0; k < 8; k++) { const a = ((k + 0.5) / 8) * 6.283; spots.push({ x: 330 + Math.sin(a) * 15.4, z: -75 + Math.cos(a) * 15.4, region: 'pho-thi' }); }
   // Dãy nhà vòng ngoài lưới phố.
   for (let t = 0; t < 34; t++) {
     const u = 260 + t * 5.8, v = -145 + t * 5.8;
@@ -108,50 +98,42 @@ function build(): Layout {
   }
 
   // ===== PHỐ CỔ =====
-  const old = (x: number, z: number, ry: number, wide = false) => { const m = wide ? 'co-c' : pick(['co-a', 'co-b', 'co-b']); big(m, x, z, ry, wide ? 9 : 7, 9, m === 'co-a' ? 5 : 8, { tint: pick(['#f0c04a', '#eab33c', '#f4cf6a', '#e8a944']) }); };
+  const old = (x: number, z: number, ry: number, wide = false) => { const m = wide ? 'ha-nha-c' : pick(['ha-nha-a', 'ha-nha-b', 'ha-nha-b']); big(m, x, z, ry, wide ? 9 : 7, 9, m === 'ha-nha-a' ? 5 : 8, { tint: pick(VOI_CU) }); };
   for (const cx of [252.5, 287.5]) for (const cz of [272.5, 307.5]) for (const x of [-7.2, 0, 7.2]) { old(cx + x, cz - 5.9, Math.PI); old(cx + x, cz + 5.9, 0); }
   for (let t = 0; t < 10; t++) {
     const u = 238 + t * 7.3, v = 258 + t * 7.3;
     for (const [x, z, ry] of [[u, 243.6, 0], [u, 336.4, Math.PI], [316.4, v, -HALF_PI], [223.6, v, HALF_PI]] as const) if (roadGap(x, z) > 1.9 && taken.free(x, z, 3.4) && bigHeight(x, z) > 1 && !(x === 223.6 && Math.abs(z - 290) < 9) && !(z === 243.6 && Math.abs(x - 270) < 8)) old(x, z, ry);
   }
-  put('chua-cau', 211, 290, 0, { y: 1.35 }); taken.add(211, 290, 9);
-  for (let i = 0; i < 9; i++) { const t = (i + 0.5) / 9; addPlatform({ x: 202 + t * 18, z: 290, w: 2.02, d: 4.7, ry: 0, y: 1.65 + 1.1 * Math.sin(Math.PI * t) }); }
   for (const x of [235, 270, 305]) for (let z = 258; z < 324; z += 9.5) if (Math.abs(z - 290) > 4) put('day-den-long', x, z, 0, { s: 0.96 });
   for (const z of [255, 290, 325]) for (let x = 239; x < 304; x += 9.5) if (Math.abs(x - 270) > 4) put('day-den-long', x, z, HALF_PI, { s: 0.96 });
-  big('hoi-quan', 270, 351, Math.PI, 16, 11, 9);
 
   // ===== BẢN MÂY =====
-  big('nha-san', -2, -298, 0, 8, 6, 7);
-  put('ga-cap', 38, -301, 0); taken.add(38, -301, 8);
-  put('ga-cap', -38, -490, Math.PI); taken.add(-38, -490, 8);
+  big('nha-san-ta-van', -2, -298, 0, 8, 6, 7);
+  put('ga-cap-sp', 38, -301, 0); taken.add(38, -301, 8);
+  put('ga-cap-sp', -38, -490, Math.PI); taken.add(-38, -490, 8);
   addPlatform({ x: 38, z: -301, w: 13, d: 10, ry: 0, y: bigHeight(38, -301) + 0.8 }); addPlatform({ x: -38, z: -490, w: 13, d: 10, ry: 0, y: bigHeight(-38, -490) + 0.8 });
-  put('cot-co', -62, -500, 0, { round: 3.2 }); taken.add(-62, -500, 7);
+  put('cot-co-fan', -62, -500, 0, { round: 1.5 }); taken.add(-62, -500, 7);
   for (const [r, y] of [[11.4, 1], [9.4, 2], [7.4, 3]]) addPlatform({ x: -62, z: -500, w: r, d: r, ry: 0, y: bigHeight(-62, -500) + y, round: true });
-  big('chua', -118, -446, 0, 14, 8, 11); addPlatform({ x: -118, z: -446, w: 18, d: 13, ry: 0, y: bigHeight(-118, -446) + 1 });
-  put('thap-chua', -139, -452, 0, { round: 4.4 }); taken.add(-139, -452, 5);
-  put('tuong-phat', -139, -436, 0.6, { round: 5.4 }); taken.add(-139, -436, 6);
+  big('chua-fan', -118, -446, 0, 14, 8, 11); addPlatform({ x: -118, z: -446, w: 18, d: 13, ry: 0, y: bigHeight(-118, -446) + 1 });
+  put('thap-da-fan', -139, -452, 0, { round: 4.4 }); taken.add(-139, -452, 5);
+  put('phat-a-di-da', -139, -436, 0.6, { round: 5.4 }); taken.add(-139, -436, 6);
 
-  // ===== RỪNG THÁP CỔ =====
-  big('thap-cham-1', -245, -274, 0, 8.4, 8.4, 19); big('thap-cham-2', -227, -266, 0, 5.6, 5.6, 12); big('thap-cham-2', -263, -264, 0, 5.6, 5.6, 12); big('thap-cham-2', -236, -289, 0, 5.6, 5.6, 12);
-  for (const [x, z, ry] of [[-215, -280, 0.3], [-272, -282, 1.4], [-256, -292, 0], [-262, -248, 2], [-216, -252, 0.8]]) big('tuong-do', x, z, ry, 8, 1, 2.4);
-  for (const z of [-256, -262.5]) for (const s of [-1, 1]) put('tuong-da', -245 + s * 4.2, z, s * -HALF_PI, { round: 1.3 });
-  put('cua-hang', -307, -300, 0.7, { s: 1.3 }); taken.add(-307, -300, 6);
 
   // ===== MIỀN TÂY =====
-  big('lo-gach', -430, -22, 0.4, 7, 7, 8); big('lo-gach', -441, -36, 1, 7, 7, 8); big('lo-gach', -424, -40, 2, 7, 7, 8);
+  big('ct-lo-gach', -430, -22, 0.4, 7, 7, 8); big('ct-lo-gach', -441, -36, 1, 7, 7, 8); big('ct-lo-gach', -424, -40, 2, 7, 7, 8);
   for (const r of RIVERS.slice(0, 4)) for (let i = 1; i < r.points.length; i++) {
     const [ax, az] = r.points[i - 1], [bx, bz] = r.points[i], l = Math.hypot(bx - ax, bz - az), tx = (bx - ax) / l, tz = (bz - az) / l;
     for (let d = 6; d < l; d += 7.5) for (const s of [-1, 1]) {
       const at = (o: number): [number, number] => [ax + tx * d - tz * s * o, az + tz * d + tx * s * o], face = Math.atan2(tz * s, -tx * s), [hx, hz] = at(r.w / 2 + 7.5), [px, pz] = at(r.w / 2 + 2.2);
-      if (rnd() < 0.3 && taken.free(hx, hz, 5) && roadGap(hx, hz) > 5 && bigHeight(hx, hz) > 0.5 && bigHeight(hx, hz) < 6) { big('nha-la', hx, hz, face, 7, 4.6, 4, { y: Math.max(0.3, bigHeight(hx, hz) - 0.1) }); addPlatform({ x: hx + Math.sin(face) * 1, z: hz + Math.cos(face) * 1, w: 8.4, d: 7.4, ry: face, y: Math.max(0.3, bigHeight(hx, hz) - 0.1) + 0.78 }); }
+      if (rnd() < 0.3 && taken.free(hx, hz, 5) && roadGap(hx, hz) > 5 && bigHeight(hx, hz) > 0.5 && bigHeight(hx, hz) < 6) { big('ct-nha-la', hx, hz, face, 7, 4.6, 4, { y: Math.max(0.3, bigHeight(hx, hz) - 0.1) }); addPlatform({ x: hx + Math.sin(face) * 1, z: hz + Math.cos(face) * 1, w: 8.4, d: 7.4, ry: face, y: Math.max(0.3, bigHeight(hx, hz) - 0.1) + 0.78 }); }
       else if (rnd() < 0.75 && roadGap(px, pz) > 2 && taken.free(px, pz, 0.5)) put('cay-ban', px, pz, rnd() * 6, { s: 0.8 + rnd() * 0.7, plant: true, y: Math.max(-1, bigHeight(px, pz)) });
     }
   }
-  const khi = (x: number, z: number, ry: number, L: number) => { put('cau-khi', x, z, ry, { y: 0.2, s: L / 14 }); for (let i = 0; i < 10; i++) { const u = (i + 0.5) / 10 - 0.5; addPlatform({ x: x + Math.cos(ry) * u * L, z: z - Math.sin(ry) * u * L, w: L / 10 + 0.1, d: 1, ry, y: 0.2 + (1.4 + 0.9 * Math.cos(u * 3)) * (L / 14) + 0.12 }); } };
+  const khi = (x: number, z: number, ry: number, L: number) => { put('ct-cau-khi', x, z, ry, { y: 0.2, s: L / 14 }); for (let i = 0; i < 10; i++) { const u = (i + 0.5) / 10 - 0.5; addPlatform({ x: x + Math.cos(ry) * u * L, z: z - Math.sin(ry) * u * L, w: L / 10 + 0.1, d: 1, ry, y: 0.2 + (1.4 + 0.9 * Math.cos(u * 3)) * (L / 14) + 0.12 }); } };
   khi(-264, -40, 0.15, 19); khi(-240, 1, HALF_PI - 0.2, 21);
 
   // ===== BIỂN, VỊNH, ĐẢO =====
-  put('hai-dang', -388, 278, 2.4, { round: 4.4 }); taken.add(-388, 278, 6);
+  put('vt-hai-dang', -388, 278, 2.4, { round: 3.9, box: [3.2, 3.2, 19] }); taken.add(-388, 278, 6);
   for (let i = 0, tries = 0; i < 34 && tries < 3000; tries++) {
     const x = -300 + (rnd() - 0.3) * 190, z = 250 + (rnd() - 0.45) * 190, y = bigHeight(x, z);
     if (y < 0 || y > 0.75 || !taken.free(x, z, 2.5) || roadGap(x, z) < 5) continue;
@@ -159,13 +141,9 @@ function build(): Layout {
     spots.push({ x: x + 2.6, z, region: 'bien' });
     i++;
   }
-  for (let i = 0, tries = 0; i < 40 && tries < 4000; tries++) {
-    const a = rnd() * 6.283, r = 40 + Math.sqrt(rnd()) * 220, x = Math.sin(a) * r * 1.15, z = 375 + Math.cos(a) * r * 0.8, k = 1 + (i % 3), s = 0.35 + rnd() * 0.75, w = 16 * s, moonland = z > 540 && x > 30 && x < 330, deep = (a: number, b: number, h: number) => moonland || bigHeight(a, b) <= h;
-    if (z < 200 || z > 600 || !deep(x, z, -4) || !taken.free(x, z, w + 9) || Math.hypot(x, z - 14) < 150 || !deep(x - 34, z, -3) || !deep(x + 34, z, -3) || !deep(x, z - 34, -3) || !deep(x, z + 34, -3)) continue;
-    const ry = rnd() * 6;
-    if (!moonland) put(`nui-${k}`, x, z, ry, { y: SEA - 1.2, s, round: 9.5 * s }); taken.add(x, z, w); i++;
-  }
-  for (const [x, z] of [[62, 330], [74, 342], [60, 348], [-52, 352], [-66, 344]]) { put('nha-noi', x, z, rnd() * 6, { y: SEA, round: 4.6 }); taken.add(x, z, 8); }
+  // Núi đá Hạ Long nằm cố định trong canh/tay-bac.ts; gieo bỏ đúng số lần xúc xắc cũ để nhà cửa phía sau giữ nguyên chỗ.
+  for (let i = 0; i < 2926; i++) rnd();
+  for (const [x, z] of [[62, 330], [74, 342], [60, 348], [-52, 352], [-66, 344]]) { put('nha-noi-hl', x, z, rnd() * 6, { y: SEA, round: 4.6 }); taken.add(x, z, 8); }
   put('ruong-bau', 4, 326, 0.4);
   // Khu vui chơi Sóng Xanh: vòng quay và đu quay phần động nằm trong `KhuVui`.
   big('vong-quay-chan', -319, 310, HALF_PI, 12, 4.4, 0.36, { box: [14, 0.36, 6.4] }); addPlatform({ x: -319, z: 310, w: 16, d: 7, ry: HALF_PI, y: bigHeight(-319, 310) + 0.36 });
@@ -184,24 +162,24 @@ function build(): Layout {
   big('rap-xiec', 30, 491, Math.PI * 0.75, 12, 12, 9, { box: undefined, round: 9.1 }); taken.add(30, 491, 12);
 
   // ===== ĐỒI CHÈ, SÂN BAY =====
-  put('coi-xay', 262, -326, -0.6, { round: 2.6 }); taken.add(262, -326, 5); put('coi-xay', 172, -338, 0.4, { round: 2.6 }); taken.add(172, -338, 5);
+  put('coi-xay-mc', 262, -326, -0.6, { round: 2.6 }); taken.add(262, -326, 5); put('coi-xay-mc', 172, -338, 0.4, { round: 2.6 }); taken.add(172, -338, 5);
   for (let z = -365; z < -245; z += 2.5) for (let x = 150; x < 292; x += 6.05) {
     const w = Math.floor(z / 2.5) % 9;
     if (w === 0 || Math.hypot((x - 218) / 1.1, z + 306) > 58 || roadGap(x, z) < 3 || !taken.free(x, z, 1.5) || noise(x * 0.03, z * 0.03) > 0.72) continue;
-    put('luong-che', x, z, 0, { lean: true, plant: false });
+    put('luong-che-mc', x, z, 0, { lean: true, plant: false });
   }
 
   // ===== NHÀ DỌC ĐƯỜNG =====
   const LINED: Record<string, { every: number; chance: number; kinds: [string, number, number, number][] }> = {
-    'cauD-p03': { every: 7, chance: 0.6, kinds: [['pho-d', 5.6, 9, 6], ['pho-a', 5.6, 9, 9], ['pho-e', 5.6, 9, 9]] }, 'p24-noiCo': { every: 7, chance: 0.65, kinds: [['pho-d', 5.6, 9, 6], ['pho-e', 5.6, 9, 9], ['pho-a', 5.6, 9, 9]] },
-    'p04-coT': { every: 9, chance: 0.6, kinds: [['pho-d', 5.6, 9, 6], ['co-b', 7, 9, 8]] }, 'noiCo-coB': { every: 9, chance: 0.55, kinds: [['co-b', 7, 9, 8], ['co-a', 7, 9, 5], ['pho-d', 5.6, 9, 6]] }, 'coT-c00': { every: 9, chance: 0.8, kinds: [['co-b', 7, 9, 8], ['co-a', 7, 9, 5]] },
-    'coB-c10': { every: 9, chance: 0.7, kinds: [['co-b', 7, 9, 8], ['co-a', 7, 9, 5]] }, 'bienD-noiCo': { every: 14, chance: 0.4, kinds: [['pho-d', 5.6, 9, 6], ['choi-bien', 4, 3, 3]] },
-    'che3-ban': { every: 13, chance: 0.6, kinds: [['nha-trinh-tuong', 8.8, 6.6, 6], ['nha-san-nhe', 8, 6, 7]] }, 'ban-ban2': { every: 11, chance: 0.9, kinds: [['nha-trinh-tuong', 8.8, 6.6, 6], ['nha-san-nhe', 8, 6, 7]] }, 'ban2-rung1': { every: 14, chance: 0.5, kinds: [['nha-san-nhe', 8, 6, 7]] }, 'ban-deo1': { every: 12, chance: 0.8, kinds: [['nha-trinh-tuong', 8.8, 6.6, 6], ['nha-san-nhe', 8, 6, 7]] }, 'deo1-deo2': { every: 16, chance: 0.6, kinds: [['nha-trinh-tuong', 8.8, 6.6, 6]] },
-    'cauT-tay0': { every: 11, chance: 0.75, kinds: [['nha-la', 7, 4.6, 5], ['pho-d', 5.6, 9, 6], ['nha-trinh-tuong', 8.8, 6.6, 6]] }, 'tayNoi-tay0': { every: 12, chance: 0.6, kinds: [['nha-la', 7, 4.6, 5]] }, 'tay0-noi': { every: 11, chance: 0.7, kinds: [['pho-d', 5.6, 9, 6], ['nha-la', 7, 4.6, 5]] }, 'tay2-tayNoi': { every: 15, chance: 0.5, kinds: [['nha-la', 7, 4.6, 5]] }, 'tayQ-tayX': { every: 14, chance: 0.5, kinds: [['nha-la', 7, 4.6, 5]] }, 'tayX-tayB': { every: 15, chance: 0.45, kinds: [['nha-la', 7, 4.6, 5]] },
-    'noi-bien': { every: 10, chance: 0.7, kinds: [['pho-d', 5.6, 9, 6], ['choi-bien', 4, 3, 3], ['pho-a', 5.6, 9, 9]] }, 'bien-bienN': { every: 8, chance: 0.75, kinds: [['pho-d', 5.6, 9, 6], ['pho-a', 5.6, 9, 9], ['pho-e', 5.6, 9, 9]] },
-    'trang1-trang2': { every: 10, chance: 0.6, kinds: [['co-b', 7, 9, 8], ['co-a', 7, 9, 5]] }, 'trang6-trang1': { every: 10, chance: 0.6, kinds: [['co-b', 7, 9, 8], ['co-a', 7, 9, 5]] }, 'trang2-trang3': { every: 10, chance: 0.6, kinds: [['co-a', 7, 9, 5], ['co-b', 7, 9, 8]] }, 'trang4-trang5': { every: 13, chance: 0.55, kinds: [['co-a', 7, 9, 5], ['nha-la', 7, 4.6, 5]] }, 'trang5-trang6': { every: 12, chance: 0.5, kinds: [['co-a', 7, 9, 5], ['nha-la', 7, 4.6, 5]] },
-    'cang1-cang2': { every: 90, chance: 0, kinds: [['pho-d', 5.6, 9, 6]] }, 'cn1-cn2': { every: 22, chance: 0.4, kinds: [['nha-san-nhe', 8, 6, 7], ['nha-trinh-tuong', 8.8, 6.6, 6]] }, 'cat1-cat2': { every: 13, chance: 0.5, kinds: [['choi-bien', 4, 3, 3], ['pho-d', 5.6, 9, 6]] }, 'coB-cauN': { every: 10, chance: 0.6, kinds: [['co-b', 7, 9, 8], ['co-a', 7, 9, 5]] }, 'che3-tuyetC': { every: 24, chance: 0.35, kinds: [['nha-san-nhe', 8, 6, 7], ['nha-trinh-tuong', 8.8, 6.6, 6]] },
-    'bay-bayT': { every: 40, chance: 0, kinds: [['pho-d', 5.6, 9, 6]] },
+    'cauD-p03': { every: 7, chance: 0.6, kinds: [['sg-nha-d', 5.6, 9, 6], ['sg-nha-a', 5.6, 9, 9], ['sg-nha-e', 5.6, 9, 9]] }, 'p24-noiCo': { every: 7, chance: 0.65, kinds: [['sg-nha-d', 5.6, 9, 6], ['sg-nha-e', 5.6, 9, 9], ['sg-nha-a', 5.6, 9, 9]] },
+    'p04-coT': { every: 9, chance: 0.6, kinds: [['sg-nha-d', 5.6, 9, 6], ['ha-nha-b', 7, 9, 8]] }, 'noiCo-coB': { every: 9, chance: 0.55, kinds: [['ha-nha-b', 7, 9, 8], ['ha-nha-a', 7, 9, 5], ['sg-nha-d', 5.6, 9, 6]] }, 'coT-c00': { every: 9, chance: 0.8, kinds: [['ha-nha-b', 7, 9, 8], ['ha-nha-a', 7, 9, 5]] },
+    'coB-c10': { every: 9, chance: 0.7, kinds: [['ha-nha-b', 7, 9, 8], ['ha-nha-a', 7, 9, 5]] }, 'bienD-noiCo': { every: 14, chance: 0.4, kinds: [['sg-nha-d', 5.6, 9, 6], ['choi-bien', 4, 3, 3]] },
+    'che3-ban': { every: 13, chance: 0.6, kinds: [['nha-trinh-tuong-sp', 8.8, 6.6, 6], ['nha-san-sp', 8, 6, 7]] }, 'ban-ban2': { every: 11, chance: 0.9, kinds: [['nha-trinh-tuong-sp', 8.8, 6.6, 6], ['nha-san-sp', 8, 6, 7]] }, 'ban2-rung1': { every: 14, chance: 0.5, kinds: [['nha-san-sp', 8, 6, 7]] }, 'ban-deo1': { every: 12, chance: 0.8, kinds: [['nha-trinh-tuong-sp', 8.8, 6.6, 6], ['nha-san-sp', 8, 6, 7]] }, 'deo1-deo2': { every: 16, chance: 0.6, kinds: [['nha-trinh-tuong-sp', 8.8, 6.6, 6]] },
+    'cauT-tay0': { every: 11, chance: 0.75, kinds: [['ct-nha-la', 7, 4.6, 5], ['sg-nha-d', 5.6, 9, 6], ['nha-trinh-tuong', 8.8, 6.6, 6]] }, 'tayNoi-tay0': { every: 12, chance: 0.6, kinds: [['ct-nha-la', 7, 4.6, 5]] }, 'tay0-noi': { every: 11, chance: 0.7, kinds: [['sg-nha-d', 5.6, 9, 6], ['ct-nha-la', 7, 4.6, 5]] }, 'tay2-tayNoi': { every: 15, chance: 0.5, kinds: [['ct-nha-la', 7, 4.6, 5]] }, 'tayQ-tayX': { every: 14, chance: 0.5, kinds: [['ct-nha-la', 7, 4.6, 5]] }, 'tayX-tayB': { every: 15, chance: 0.45, kinds: [['ct-nha-la', 7, 4.6, 5]] },
+    'noi-bien': { every: 10, chance: 0.7, kinds: [['sg-nha-d', 5.6, 9, 6], ['choi-bien', 4, 3, 3], ['sg-nha-a', 5.6, 9, 9]] }, 'bien-bienN': { every: 8, chance: 0.75, kinds: [['sg-nha-d', 5.6, 9, 6], ['sg-nha-a', 5.6, 9, 9], ['sg-nha-e', 5.6, 9, 9]] },
+    'trang1-trang2': { every: 10, chance: 0.6, kinds: [['ha-nha-c', 9, 9, 8], ['ha-nha-a', 7, 9, 5]] }, 'trang6-trang1': { every: 10, chance: 0.6, kinds: [['ha-nha-b', 7, 9, 8], ['ha-nha-a', 7, 9, 5]] }, 'trang2-trang3': { every: 10, chance: 0.6, kinds: [['ha-nha-a', 7, 9, 5], ['ha-nha-b', 7, 9, 8]] }, 'trang4-trang5': { every: 13, chance: 0.55, kinds: [['ha-nha-a', 7, 9, 5], ['ct-nha-la', 7, 4.6, 5]] }, 'trang5-trang6': { every: 12, chance: 0.5, kinds: [['ha-nha-a', 7, 9, 5], ['ct-nha-la', 7, 4.6, 5]] },
+    'cang1-cang2': { every: 90, chance: 0, kinds: [['sg-nha-d', 5.6, 9, 6]] }, 'cn1-cn2': { every: 22, chance: 0.4, kinds: [['nha-san-nhe', 8, 6, 7], ['nha-trinh-tuong', 8.8, 6.6, 6]] }, 'cat1-cat2': { every: 13, chance: 0.5, kinds: [['choi-bien', 4, 3, 3], ['sg-nha-d', 5.6, 9, 6]] }, 'coB-cauN': { every: 10, chance: 0.6, kinds: [['ha-nha-b', 7, 9, 8], ['ha-nha-a', 7, 9, 5]] }, 'che3-tuyetC': { every: 24, chance: 0.35, kinds: [['nha-san-sp', 8, 6, 7], ['nha-trinh-tuong-sp', 8.8, 6.6, 6]] },
+    'bay-bayT': { every: 40, chance: 0, kinds: [['sg-nha-d', 5.6, 9, 6]] },
   };
   const walk = (r: Road, gap: number, each: (x: number, z: number, y: number, tx: number, tz: number, bridge: boolean, i: number) => void) => { let run = gap / 2, n = 0; for (let i = 1; i < r.line.length; i++) { const a = r.line[i - 1], b = r.line[i], l = Math.hypot(b.x - a.x, b.z - a.z); while (run < l) { const t = run / l; each(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, a.y + (b.y - a.y) * t, a.tx, a.tz, a.bridge || b.bridge, n++); run += gap; } run -= l; } };
   const moon = (r: Road) => (rnd = /^(bd|kl|tt)/.test(r.a) || /^(bd|kl|tt)/.test(r.b) ? bien : /^(trang|den\d|vt|pt)/.test(r.a) || r.b === 'vt1' || r.b === 'pt1' || r.b.startsWith('trang') ? own : main);
@@ -216,7 +194,7 @@ function build(): Layout {
         if (g < 0.9 || Math.abs(g - y) > 1.5 || !taken.free(hx, hz, Math.max(w, d) / 2 + 0.4) || roadGap(hx, hz) < d / 2 - 0.6) continue;
         const low = Math.min(...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([p, q]) => bigHeight(hx + p * 3, hz + q * 3)));
         if (g - low > 1.6) continue;
-        big(m, hx, hz, face, w, d, h, { y: Math.min(g, low + 0.35), tint: pick(WALLS) });
+        big(m, hx, hz, face, w, d, h, { y: Math.min(g, low + 0.35), tint: pick(m.startsWith('sg-') ? VOI_PHO : m.startsWith('ha-') ? VOI_CU : WALLS) });
       }
     });
   }
@@ -233,13 +211,15 @@ function build(): Layout {
     });
     if (spec.walk) walk(r, 8.5, (x, z, y, tx, tz, bridge, i) => {
       const s = rnd() < 0.5 ? 1 : -1, o = r.w / 2 + 2.3, px = x - tz * s * o, pz = z + tx * s * o, face = Math.atan2(tz * s, -tx * s) + Math.PI, k = rnd();
-      if (bridge || i === 0 || r.length - i * 8.5 < 14) return;
+      if (bridge || i === 0 || r.length - i * 8.5 < 14 || PARKED.some(([, a, b]) => Math.hypot(a - px, b - pz) < 3.2)) return;
       const region = regionAt(px, pz)?.id ?? 'pho-thi';
+      const truoc = items.length;
       if (k < 0.16) put('ban-ghe-nhua', px, pz, rnd() * 6, { y, small: true, round: 0.5 });
       else if (k < 0.27) put('quay-via-he', px, pz, face + Math.PI, { y, tint: pick(PAINT), small: true, round: 0.9 });
       else if (k < 0.34) put('thung-rac', px, pz, face, { y, small: true, round: 0.35 });
       else if (k < 0.44 && city) put('cot-dien', px, pz, face, { y, round: 0.25 });
       else if (k < 0.72 && city) put(k < 0.6 ? 'cay-nhe-2' : 'phuong-nhe', px, pz, rnd() * 6, { y, s: 0.85 + rnd() * 0.3, round: 0.3, plant: true });
+      if (items.length > truoc && PARKED.some(([, a, b]) => Math.hypot(a - px, b - pz) < 3.4)) items.pop(); // chừa chỗ xe đậu
       if (k < 0.27 || k > 0.9) spots.push({ x: px, z: pz, region });
     });
   }
@@ -248,50 +228,45 @@ function build(): Layout {
   for (const p of POIS) if (p.bus && p.id !== 'dinh') { put('tram-buyt', p.bus[0], p.bus[1], p.id === 'thap-sen' ? -HALF_PI : ['cho-lon', 'pho-co', 'san-bay'].includes(p.id) ? Math.PI * +(p.id === 'pho-co') : 0, { box: [4.6, 0.3, 2.6] }); taken.add(p.bus[0], p.bus[1], 3); }
 
   // ===== CẢNG RỒNG =====
-  for (let i = 0; i < 6; i++) { put('ben-cang', 590 + i * 20, 80, 0, { y: 2.2 }); addPlatform({ x: 590 + i * 20, z: 80, w: 20.2, d: 16, ry: 0, y: 2.2 }); }
-  for (const [x, c] of [[606, '#e02a22'], [642, '#ffb02e'], [676, '#2f7fd6']] as const) { put('can-cau-cang', x, 79, 0, { y: 2.2, tint: c }); for (const a of [-6, 6]) for (const b of [-5, 5]) big('can-cau-cang', x + a, 79 + b, 0, 1.4, 2.2, 6, { m: 'thung-rac', y: 2.2, s: 0.01 }); }
-  big('tau-hang', 640, 97.5, HALF_PI, 11.6, 60, 9, { y: SEA, tint: '#2f5f9f' }); big('tau-hang', 556, 118, 0.5, 11.6, 60, 9, { y: SEA, tint: '#2f8f6a' });
-  for (const [x, z, ry] of [[585, 8, 0], [612, 8, 0], [585, -26, Math.PI], [612, -26, Math.PI]] as const) big('nha-kho', x, z, ry, 20, 12, 8, { tint: pick(WALLS) });
-  for (let r = 0; r < 4; r++) for (let q = 0; q < 8; q++) { const x = 640 + q * 6.8 + Math.floor(q / 4) * 5, z = 16 - r * 8.5 - (r > 1 ? 9 : 0); if (rnd() < 0.12) continue; const n = 1 + Math.floor(rnd() * 3); for (let h = 0; h < n; h++) { const it = put('container', x, z, 0, { y: bigHeight(x, z) + h * 2.6, tint: pick(PAINT) }); if (!h) it.box = [6, 2.4, n * 2.6]; } taken.add(x, z, 3.4); addPlatform({ x, z, w: 6, d: 2.4, ry: 0, y: bigHeight(x, z) + n * 2.6 }); }
-  for (const [x, z] of [[582, -62], [597, -62], [612, -62]]) { put('bon-dau', x, z, 0, { round: 5.1 }); taken.add(x, z, 6); }
-  big('ong-khoi', 660, -66, 0, 6, 8, 12); big('ong-khoi', 676, -66, 0, 6, 8, 12); big('nha-kho', 640, -66, 0, 20, 12, 8, { tint: '#d9d2bf' });
+  for (let i = 0; i < 6; i++) { put('sg-ben-cang', 590 + i * 20, 80, 0, { y: 2.2 }); addPlatform({ x: 590 + i * 20, z: 80, w: 20.2, d: 16, ry: 0, y: 2.2 }); }
+  for (const [x, c] of [[606, '#b5402f'], [642, '#cf9434'], [676, '#33658c']] as const) { put('sg-cau-sts', x, 79, 0, { y: 2.2, tint: c }); for (const a of [-6, 6]) for (const b of [-5, 5]) big('sg-cau-sts', x + a, 79 + b, 0, 1.4, 2.2, 6, { m: 'thung-rac', y: 2.2, s: 0.01 }); }
+  big('sg-tau-container', 640, 97.5, HALF_PI, 11.6, 60, 9, { y: SEA, tint: '#2c4a66' }); big('sg-tau-container', 556, 118, 0.5, 11.6, 60, 9, { y: SEA, tint: '#34604f' });
+  for (const [x, z, ry] of [[585, 8, 0], [612, 8, 0], [585, -26, Math.PI], [612, -26, Math.PI]] as const) big('sg-nha-kho', x, z, ry, 20, 12, 8, { tint: pick(VOI_PHO) });
+  for (let r = 0; r < 4; r++) for (let q = 0; q < 8; q++) { const x = 640 + q * 6.8 + Math.floor(q / 4) * 5, z = 16 - r * 8.5 - (r > 1 ? 9 : 0); if (rnd() < 0.12) continue; const n = 1 + Math.floor(rnd() * 3); for (let h = 0; h < n; h++) { const it = put('sg-container', x, z, 0, { y: bigHeight(x, z) + h * 2.6, tint: pick(SON_THUNG) }); if (!h) it.box = [6, 2.4, n * 2.6]; } taken.add(x, z, 3.4); addPlatform({ x, z, w: 6, d: 2.4, ry: 0, y: bigHeight(x, z) + n * 2.6 }); }
+  for (const [x, z] of [[582, -62], [597, -62], [612, -62]]) { put('sg-bon-dau', x, z, 0, { round: 5.1 }); taken.add(x, z, 6); }
+  big('ong-khoi', 660, -66, 0, 6, 8, 12); big('ong-khoi', 676, -66, 0, 6, 8, 12); big('sg-nha-kho', 640, -66, 0, 20, 12, 8, { tint: '#d9d2bf' });
   for (let k = 0; k < 6; k++) spots.push({ x: 590 + k * 18, z: 64 + (k % 2) * 3, region: 'cang' });
 
   // ===== ĐỒI CÁT BAY =====
-  big('lau-dai-cat', -482, 347, HALF_PI, 1, 1, 1, { box: undefined }); taken.add(-482, 347, 9); for (const a of [-4, 4]) for (const b of [-4, 4]) put('lau-dai-cat', -482 + a, 347 + b, 0, { m: 'thung-rac', s: 0.01, round: 160 }); put('lau-dai-cat', -482, 347, 0, { m: 'thung-rac', s: 0.01, round: 215 });
-  for (let i = 0; i < 9; i++) { const x = -775 + i * 24, z = 262 + Math.sin(i * 1.3) * 10; if (bigHeight(x, z) > 0.8 && roadGap(x, z) > 6) { put('tua-bin', x, z, 0.4, { round: 1.2 }); taken.add(x, z, 5); } }
-  for (let i = 0; i < 4; i++) { const x = -765 + i * 4, z = 300 + i * 60; if (bigHeight(x, z) > 0.8 && roadGap(x, z) > 6) { put('tua-bin', x, z, 0.4, { round: 1.2 }); taken.add(x, z, 5); } }
   for (let z = 350; z < 400; z += 4) for (let x = -470; x < -425; x += 4) if (roadGap(x, z) > 2.5 && bigHeight(x, z) > 1 && taken.free(x, z, 1.5)) { put('thanh-long', x, z, rnd() * 6, { plant: true, s: 0.95 + rnd() * 0.25, round: 0.3 }); taken.add(x, z, 1); }
-  for (const [x, z, c] of [[-600, 452, '#d9483b'], [-606, 436, '#2f8fd6'], [-642, 440, '#ffb02e'], [-540, 318, '#3f9f5a'], [-528, 316, '#8e5bd0']] as const) { put('leu-cat', x, z, rnd() * 6, { tint: c }); taken.add(x, z, 4); spots.push({ x: x + 3, z, region: 'doi-cat' }); }
+  for (const [x, z, c] of [[-602, 444, '#c65a4a'], [-610, 433, '#4f88ad'], [-645, 443, '#dba444'], [-540, 312, '#5a8f68'], [-528, 311, '#8a6fa8']] as const) { put('mn-leu', x, z, rnd() * 6, { tint: c }); taken.add(x, z, 4); spots.push({ x: x + 3, z, region: 'doi-cat' }); }
   for (let k = 0; k < 16; k++) { const a = k * 0.4, r = 17.5 + rnd() * 5, x = -622 + Math.sin(a) * r, z = 452 + Math.cos(a) * r; if (taken.free(x, z, 1)) put('dua-nhe', x, z, rnd() * 6, { plant: true, s: 0.9 + rnd() * 0.5, round: 0.35 }); }
   for (let k = 0; k < 90; k++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 165, x = -600 + Math.sin(a) * r, z = 425 + Math.cos(a) * r; if (bigHeight(x, z) > 1 && roadGap(x, z) > 3 && taken.free(x, z, 1.2)) { put('xuong-rong', x, z, rnd() * 6, { plant: true, s: 0.7 + rnd() * 0.8, round: 0.35 }); taken.add(x, z, 1); } }
 
   // ===== CAO NGUYÊN CỒNG CHIÊNG =====
-  for (const [x, z, ry] of [[-600, -150, 0], [-625, -150, 0], [-650, -150, 0], [-612, -178, 0], [-638, -178, 0]] as const) { big('nha-dai', x, z, ry, 17, 4.4, 6.5, { tint: '#ffffff' }); }
-  big('nha-rong', -588, -168, HALF_PI, 10.6, 7, 14);
-  put('gian-chieng', -612, -164, 0, { box: [5.4, 0.4, 2.6] }); taken.add(-612, -164, 4);
-  for (let k = 0; k < 8; k++) put('tuong-go', -630 + k * 5, -190.5, Math.PI, { small: true, round: 0.35 });
+  for (const [x, z, ry] of [[-600, -150, 0], [-625, -150, 0], [-650, -150, 0], [-612, -178, 0], [-638, -178, 0]] as const) { big('bmt-nha-dai', x, z, ry, 17, 4.4, 6.5, { tint: '#ffffff' }); }
+  big('bmt-nha-rong', -588, -168, HALF_PI, 10.6, 7, 14);
+  put('bmt-gian-chieng', -612, -164, 0, { box: [5.4, 0.4, 2.6] }); taken.add(-612, -164, 4);
   for (let k = 0; k < 6; k++) spots.push({ x: -618 + k * 2.6, z: -167 + (k % 2) * 2, region: 'cao-nguyen' });
   for (let z = -395; z < -205; z += 3.2) for (let x = -735; x < -520; x += 6.3) {
     const w = Math.floor(z / 3.2) % 7;
     if (w === 0 || roadGap(x, z) < 3 || !taken.free(x, z, 1.6) || bigHeight(x, z) < 2 || noise(x * 0.02 + 9, z * 0.02) > 0.56 || Math.hypot(x + 655, z + 300) < 46) continue;
-    put('ca-phe', x, z, 0, { lean: true, plant: false }); taken.add(x, z, 1);
+    put('bmt-ca-phe', x, z, 0, { lean: true, plant: false }); taken.add(x, z, 1);
   }
 
   // ===== ĐỈNH TUYẾT =====
   put('cay-noel', 112, -640, 0, { round: 3.6 }); taken.add(112, -640, 6);
-  for (const [x, z, ry] of [[94, -652, 0.5], [112, -660, 0], [131, -652, -0.5], [138, -634, -HALF_PI], [86, -634, HALF_PI], [96, -620, Math.PI], [130, -622, Math.PI + 0.3]] as const) big('nha-go-tuyet', x, z, ry, 8.4, 6.4, 6.5);
+  for (const [x, z, ry] of [[94, -652, 0.5], [112, -660, 0], [131, -652, -0.5], [138, -634, -HALF_PI], [86, -634, HALF_PI], [96, -620, Math.PI], [130, -622, Math.PI + 0.3]] as const) big('nha-go-tuyet-ms', x, z, ry, 8.4, 6.4, 6.5);
   for (const [x, z] of [[104, -632], [120, -633], [118, -649], [103, -648], [54, -812]]) { put('nguoi-tuyet', x, z, rnd() * 6, { small: true, round: 0.6 }); taken.add(x, z, 1.5); }
   for (let k = 0; k < 8; k++) { const a = k * 0.785; spots.push({ x: 112 + Math.sin(a) * 7, z: -640 + Math.cos(a) * 7, region: 'dinh-tuyet' }); }
-  put('nha-go-tuyet', 48, -814, HALF_PI, { box: [8.4, 6.4, 6.5] }); taken.add(48, -814, 7);
+  put('nha-go-tuyet-ms', 48, -814, HALF_PI, { box: [8.4, 6.4, 6.5] }); taken.add(48, -814, 7);
 
   // ===== ĐẢO NGỌC =====
-  put('cong-chao', 539, 425, Math.atan2(48, 72)); taken.add(539, 425, 8);
+  put('pq-cong-chao', 539, 425, Math.atan2(48, 72)); taken.add(539, 425, 8);
   for (const s of [-1, 1]) { const a = Math.atan2(48, 72); put('cong-chao', 539 + Math.cos(a) * 6.5 * s, 425 - Math.sin(a) * 6.5 * s, 0, { m: 'thung-rac', s: 0.01, round: 130 }); }
-  const villa = (x: number, z: number, ry: number) => { big('biet-thu', x, z, ry, 14, 8.4, 7.4, { tint: pick(['#f7f1e4', '#e9dcc6', '#d9e6e8', '#f3e0d2']) }); const px = x + Math.sin(ry) * 9.5 - Math.cos(ry) * 1, pz = z + Math.cos(ry) * 9.5 + Math.sin(ry) * 1; put('be-boi', px, pz, ry); taken.add(px, pz, 6); for (const s of [-4, 4]) put('ghe-tam-nang', px + Math.cos(ry) * s, pz - Math.sin(ry) * s, ry, { tint: pick(PAINT), small: true, x: px + Math.sin(ry) * 4.6 + Math.cos(ry) * s, z: pz + Math.cos(ry) * 4.6 - Math.sin(ry) * s }); };
+  const villa = (x: number, z: number, ry: number) => { big('pq-biet-thu', x, z, ry, 14, 8.4, 7.4, { tint: pick(['#f7f1e4', '#e9dcc6', '#d9e6e8', '#f3e0d2']) }); const px = x + Math.sin(ry) * 9.5 - Math.cos(ry) * 1, pz = z + Math.cos(ry) * 9.5 + Math.sin(ry) * 1; put('be-boi', px, pz, ry); taken.add(px, pz, 6); for (const s of [-4, 4]) put('ghe-tam-nang', px + Math.cos(ry) * s, pz - Math.sin(ry) * s, ry, { tint: pick(PAINT), small: true, x: px + Math.sin(ry) * 4.6 + Math.cos(ry) * s, z: pz + Math.cos(ry) * 4.6 - Math.sin(ry) * s }); };
   for (const [x, z, ry] of [[572, 452, 0], [600, 446, 0], [628, 440, 0], [656, 446, 0], [580, 580, Math.PI], [610, 578, Math.PI], [640, 578, Math.PI], [672, 574, Math.PI], [560, 505, HALF_PI], [692, 515, -HALF_PI]] as const) villa(x, z, ry);
-  big('khach-san', 626, 536, 0, 25, 14, 36); big('khach-san', 664, 536, 0, 25, 14, 36, { tint: '#f7f1e4' });
-  for (let i = 0, k = 0; k < 60 && i < 10; k++) { const a = 2.2 + k * 0.105, dx = Math.sin(a), dz = Math.cos(a); let r = 60; while (r < 230 && bigHeight(625 + dx * r, 520 + dz * r) > -1.4) r += 2; const x = 625 + dx * (r + 5), z = 520 + dz * (r + 5); if (r >= 228 || !taken.free(x, z, 7) || bigHeight(x, z) < -4 || Math.hypot(x - 540, z - 425) < 40) continue; put('nha-lang-nuoc', x, z, a, { y: SEA + 0.2, round: 4 }); taken.add(x, z, 8); addPlatform({ x, z, w: 7.2, d: 7.4, ry: a, y: SEA + 1.8 }); i++; }
+  for (let i = 0, k = 0; k < 60 && i < 10; k++) { const a = 2.2 + k * 0.105, dx = Math.sin(a), dz = Math.cos(a); let r = 60; while (r < 230 && bigHeight(625 + dx * r, 520 + dz * r) > -1.4) r += 2; const x = 625 + dx * (r + 5), z = 520 + dz * (r + 5); if (r >= 228 || !taken.free(x, z, 7) || bigHeight(x, z) < -4 || Math.hypot(x - 540, z - 425) < 40) continue; put('pq-nha-nuoc', x, z, a, { y: SEA + 0.2, round: 4 }); taken.add(x, z, 8); addPlatform({ x, z, w: 7.2, d: 7.4, ry: a, y: SEA + 1.8 }); i++; }
   for (let i = 0, t = 0; i < 26 && t < 2500; t++) { const a = rnd() * 6.28, r = 60 + rnd() * 120, x = 625 + Math.sin(a) * r, z = 505 + Math.cos(a) * r, y = bigHeight(x, z); if (y < 0.1 || y > 1.2 || !taken.free(x, z, 2.5) || roadGap(x, z) < 4) continue; put('ghe-tam-nang', x, z, a, { tint: pick(PAINT), small: true }); taken.add(x, z, 2.5); spots.push({ x: x + 2.6, z, region: 'dao-ngoc' }); i++; }
   for (const [x, z, ry] of [[486, 505, 0.4], [478, 540, 0.1], [760, 470, 2]] as const) if (bigHeight(x, z) < -2) { put('du-thuyen', x, z, ry, { y: SEA, round: 4 }); taken.add(x, z, 9); }
   // ===== ĐẢO TRĂNG RẰM =====
@@ -369,7 +344,7 @@ function build(): Layout {
     for (const p of [P, P2]) { put('pk-san', p.x, p.z, 0); addPlatform({ x: p.x, z: p.z, w: 10, d: 18, ry: 0, y: bigHeight(p.x, p.z) + 0.05 }); chan(p.x, p.z, 7, 0.12, 0.95); taken.add(p.x, p.z - 4, 7); taken.add(p.x, p.z + 4, 7); }
     put('br-san', B.x, B.z, 0); addPlatform({ x: B.x, z: B.z, w: 15.6, d: 13.6, ry: 0, y: bigHeight(B.x, B.z) + 0.05 }); put('br-cot', B.x, B.z - 6.15, 0); chan(B.x, B.z - 6.5, 0.5, 0.5, 3.4); put('br-gia', B.x + 6.6, B.z + 5.4, 0.7, { round: 0.6 }); taken.add(B.x, B.z, 11);
     put('vt-mang', V.x, V.z, 0); for (const s of [-1, 1]) { chan(V.x, V.z + s * 5.6, 9, 4.4, 3.1); addPlatform({ x: V.x, z: V.z + s * 5.8, w: 9, d: 2.3, ry: 0, y: bigHeight(V.x, V.z) + 3.2 }); } taken.add(V.x, V.z, 10); for (const [x, z, ry] of [[-318, 838, HALF_PI], [-372, 842, -HALF_PI]] as const) { put('vt-doc', x, z, ry, { box: [3.4, 4, 0.5] }); taken.add(x, z, 4); }
-    for (const [x, z, ry] of [[-399, 806, HALF_PI], [-300, 806, -HALF_PI]] as const) { big('khan-dai', x, z, ry, 14, 5, 4); }
+    for (const [x, z, ry] of [[-399, 806, HALF_PI], [-300, 806, -HALF_PI]] as const) { big('tt-khan-dai-mai', x, z, ry, 22, 7, 5); }
     for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283 + 0.26, x = DT.x + Math.sin(a) * 58, z = 808 + Math.cos(a) * 58; if (roadGap(x, z) > 1.4 && taken.free(x, z, 1)) { put('tt-co', x, z, a, { tint: ['#e8425a', '#2f7fd6', '#ffd23f', '#2fa36b', '#ff8a2e'][i % 5], round: 0.12 }); taken.add(x, z, 1); } }
     for (let i = 0, t = 0; i < 66 && t < 2000; t++) { const a = rnd() * 6.283, r = 20 + Math.sqrt(rnd()) * 88, x = DT.x + Math.sin(a) * r, z = DT.z + Math.cos(a) * r, y = bigHeight(x, z); if (y < 0.9 || roadGap(x, z) < 2.4 || !taken.free(x, z, 2.6)) continue; put('dua-nhe', x, z, rnd() * 6, { plant: true, s: 1 + rnd() * 0.5, round: 0.35 }); taken.add(x, z, 3); i++; }
     for (const [x, z] of [[-336, 779], [-356, 779], [-362, 819], [-378, 794], [-326, 816], [-352, 829], [-338, 829], [-308, 795], [-345, 822]] as const) spots.push({ x, z, region: tt }); rnd = cu; }
@@ -411,14 +386,12 @@ function build(): Layout {
   put('x-bang', DAT.bang.x, DAT.bang.z, Math.PI, { box: [2.2, 0.3, 2.4], tint: '#d9483b' }); taken.add(DAT.x, DAT.z, DAT.r + 1); taken.add(DAT.bang.x, DAT.bang.z, 4);
   // Nhà Ma Ông Kẹ ở Miền Tây.
   big('nm-nha', NHA_NM.x, NHA_NM.z, NHA_NM.ry, 15, 14, 13, { box: [14, 10.6, 9] }); taken.add(NHA_NM.x, NHA_NM.z, 9); taken.add(NHA_NM.x + Math.sin(NHA_NM.ry) * 9, NHA_NM.z + Math.cos(NHA_NM.ry) * 9, 8);
-  // Miệng Hang Sơn Đoòng ở Thánh địa Mỹ Sơn.
-  big('mieng-hang', CUA.x, CUA.z, CUA.ry, 18, 8, 8, { y: bigHeight(CUA.x, CUA.z) - 0.3, box: [18, 8, 6] }); taken.add(CUA.x, CUA.z + 6, 7);
   // Sân gôn Tân Sơn Nhất: nhà câu lạc bộ, bảng ở chỗ phát, cây trồng hai bên đường bóng.
   big('nha-gon', NHA_GON.x, NHA_GON.z, NHA_GON.ry, 13, 9.4, 5, { tint: '#1f5f3a', box: [11, 5.6, 5] }); put('tui-gay', QUAY.x + 1.4, QUAY.z, 0.4, { round: 0.25 }); addPlatform({ x: NHA_GON.x, z: NHA_GON.z, w: 13, d: 9.4, ry: 0, y: bigHeight(NHA_GON.x, NHA_GON.z) + 0.4 });
   for (const l of LO) { const a = Math.atan2(l.lo[0] - l.phat[0], l.lo[1] - l.phat[1]); put('bang-lo', l.phat[0] - Math.cos(a) * 2.6, l.phat[1] + Math.sin(a) * 2.6, a + Math.PI, { tint: '#1f5f3a', round: 0.4 }); taken.add(...l.phat, 4); taken.add(...l.lo, l.r + 1); for (const c of l.cat) taken.add(...c); }
   for (const [m, x, z] of CAY_GON) { put(m, x, z, x, { s: 1, plant: true, round: 0.35, y: bigHeight(x, z) - 0.1 }); taken.add(x, z, 1); }
   // Đảo xa: vài thứ để người đi tới được có cái mà ngắm.
-  put('ruong-bau', -66, 745, 0.4); put('leu-cat', -80, 735, 0, { tint: '#d9483b' }); taken.add(-73, 740, 8); put('thap-cham-2', 300, 652, 0, { box: [5.6, 5.6, 12] }); taken.add(300, 652, 6); put('hai-dang', -820, 60, 0, { round: 4.4 }); taken.add(-820, 60, 6); put('tuong-phat', 800, -330, -1.6, { round: 5.4 }); taken.add(800, -330, 7); put('coi-xay', 430, 770, 2.4, { round: 2.6 }); taken.add(430, 770, 5);
+  put('ruong-bau', -66, 745, 0.4); put('mn-leu', -80, 735, 0, { tint: '#d9483b' }); taken.add(-73, 740, 8); put('coi-xay-mc', 430, 770, 2.4, { round: 2.6 }); taken.add(430, 770, 5);
 
   // ===== GÓC VUI TRONG PHỐ =====
   big('ham-phi-vu', HAM.x, HAM.z, 0, 7, 3, 2.9);
@@ -492,7 +465,7 @@ export function addWorldCollision(c: Collision) {
   for (const l of QUY_HOACH) if (l.mau) c.addBox(l.x, l.z, l.w * 0.9, l.d * 0.9, l.ry, bigHeight(l.x, l.z) + (l.cao ?? 8));
   for (const i of layout().items) {
     if (i.box) c.addBox(i.x, i.z, i.box[0], i.box[1], i.ry, i.y + i.box[2], false, i.day === undefined ? undefined : i.y + i.day);
-    if (i.round) { const q = c.addCircle(i.x, i.z, i.round * (i.m.startsWith('nui') ? 1 : i.s), i.y + (i.plant ? 6 : i.m === 'hai-dang' ? 24 : i.m.startsWith('nui') ? 36 * i.s : 8)); if (NHE[i.m] && i.round < 5) q.soft = { item: i, speed: NHE[i.m][0], drag: NHE[i.m][1], gone: false }; }
+    if (i.round) { const q = c.addCircle(i.x, i.z, i.round * (i.m.startsWith('nui') ? 1 : i.s), i.y + (i.plant ? 6 : i.m === 'nt-hai-dang' ? 24 : i.m.startsWith('nui') ? 36 * i.s : 8)); if (NHE[i.m] && i.round < 5) q.soft = { item: i, speed: NHE[i.m][0], drag: NHE[i.m][1], gone: false }; }
   }
   // Trụ cầu cạn và lan can sân ga của đường sắt trên cao.
   const { tru, ga } = duongSat();

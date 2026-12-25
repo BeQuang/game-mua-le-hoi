@@ -289,11 +289,11 @@ export class DaiLuc {
       if (speed) this.spin.push({ mesh: m, axis, speed });
       return m;
     };
-    for (const i of layout().items) if (i.m === 'coi-xay') { const o = 2.75; add('coi-canh', i.x + Math.sin(i.ry) * o, i.y + 8.6, i.z + Math.cos(i.ry) * o, i.ry, 'z', 0.7); }
-    for (const i of layout().items) if (i.m === 'tua-bin') add('tua-bin-canh', i.x + Math.sin(i.ry) * 1.5, i.y + 24, i.z + Math.cos(i.ry) * 1.5, i.ry, 'z', 0.9 + (Math.abs(i.x) % 3) * 0.12);
+    for (const i of layout().items) if (i.m.startsWith('coi-xay')) { const o = 2.75; add(i.m === 'coi-xay-mc' ? 'coi-canh-mc' : 'coi-canh', i.x + Math.sin(i.ry) * o, i.y + 8.6, i.z + Math.cos(i.ry) * o, i.ry, 'z', 0.7); }
+    for (const i of layout().items) if (i.m === 'mn-tua-bin') add('mn-tua-bin-canh', i.x + Math.sin(i.ry) * 2.6, i.y + 42, i.z + Math.cos(i.ry) * 2.6, i.ry, 'z', 0.75 + (Math.abs(i.x) % 3) * 0.1);
     this.wonders();
     add('coi-nuoc', -193.6, SEA + 2.1, -300, 0.2, 'z', -0.5);
-    const pole = layout().items.find((i) => i.m === 'cot-co')!;
+    const pole = layout().items.find((i) => i.m === 'cot-co-fan')!;
     this.flag = add('co-to', pole.x + 0.15, pole.y + 21.6, pole.z, 0.5, 'y', 0);
     // Cáp treo từ Sa Pa lên đỉnh Fansipan, đi vòng trên đầu các trụ.
     const a = new T.Vector3(38, bigHeight(38, -301) + 6.4, -301), b = new T.Vector3(-38, bigHeight(-38, -490) + 6.4, -490), up: T.Vector3[] = [a];
@@ -311,9 +311,9 @@ export class DaiLuc {
       this.group.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 60, 0.045, 4), new T.MeshLambertMaterial({ color: '#3d4048' })));
     }
     for (let k = 0; k < 10; k++) { const c = this.solo('cap-treo', ['#d9483b', '#ffb02e', '#2f8fd6', '#3f9f5a'][k % 4]); this.cabins.push(c); this.group.add(c); }
-    const lamp = layout().items.find((i) => i.m === 'hai-dang')!;
+    const lamp = layout().items.find((i) => i.m === 'vt-hai-dang')!;
     this.beam = new T.Mesh(new T.CylinderGeometry(0.4, 9, 120, 16, 1, true).translate(0, -60, 0).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffe9a8', transparent: true, opacity: 0.12, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false }));
-    this.beam.position.set(lamp.x, lamp.y + 21, lamp.z);
+    this.beam.position.set(lamp.x, lamp.y + 18, lamp.z);
     this.group.add(this.beam);
   }
 

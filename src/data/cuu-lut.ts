@@ -7,7 +7,7 @@ export const CUU_GIAY = 210, CUU_TAU = 6;
 /** Bao nhiêu nhà cần đón người, cần ném mì, có con vật kẹt lại. */
 const SO = { len: 10, mi: 4, thu: 2 };
 export interface NguoiKet { x: number; z: number; y: number; s: number; nha: string; loai: 'len' | 'mi' | 'thu' }
-const NHA = ['nha-la', 'pho-d', 'nha-trinh-tuong'];
+const NHA = ['nha-la', 'ct-nha-la', 'sg-nha-d', 'nha-trinh-tuong'];
 
 /** Chọn ngẫu nhiên các nhà có người kẹt, cách nhau và cách bè một đoạn. */
 export function chonNguoiKet(rnd: () => number): NguoiKet[] {

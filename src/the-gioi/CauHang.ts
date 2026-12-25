@@ -55,7 +55,7 @@ export class CauHang implements TroNho {
     void view;
     let b = this.boxes.at(-1);
     if (g.lives > 0 && (g.wait -= dt) <= 0 && (!b || b.state !== 'treo') && !this.boxes.some((q) => q.state === 'roi')) {
-      const mesh = soloMesh('container', COLORS[this.boxes.length % COLORS.length]);
+      const mesh = soloMesh('sg-container', COLORS[this.boxes.length % COLORS.length]);
       this.group.add(mesh); g.t = Math.random() < 0.5 ? 0 : Math.PI;
       b = { mesh, x: 0, y: 0, vx: 0, vy: 0, spin: 0, state: 'treo' }; this.boxes.push(b);
     }

@@ -135,7 +135,7 @@ export function bike(b: Builder, color: string) { b.model('xe-dap', {}, { mau: c
 /** Đồ ngoài trời: cổng làng, chợ, xe bánh mì, bến câu, ruộng, sân bóng, cột đèn, bảng tin. */
 export function outdoors(b: Builder, g: Builder, map: MapData) {
   const y = map.groundY;
-  b.model('cong-lang', { x: map.gate.x, y, z: map.gate.z });
+  b.model('cong-mong-phu', { x: map.gate.x, y, z: map.gate.z });
   for (const s of map.market) b.at(s.x, y, s.z, s.ry, () => b.model('sap-cho', {}, { mau: s.color }).model(`hang-${s.goods}`));
   b.model('xe-banh-mi', { x: map.cart.x, y, z: map.cart.z, ry: map.cart.ry });
   for (const d of map.decks) {
