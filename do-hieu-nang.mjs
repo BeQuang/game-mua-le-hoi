@@ -1,5 +1,5 @@
 // Đo tốc độ khung hình trên máy đang dùng: node do-hieu-nang.mjs [mức 0-2] [rộng] [cao]
-// Mở Chrome ẩn với hồ sơ tạm, đứng ở từng vùng vài giây, in số hình/giây và bộ nhớ. Không đụng tới Chrome đang mở.
+// Mở Chrome ẩn với hồ sơ tạm, đứng ở từng vùng, xoay góc nhìn một vòng trong 6 giây, in số hình/giây và bộ nhớ. Không đụng tới Chrome đang mở.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -7,13 +7,13 @@ import { join } from 'node:path';
 import { createServer } from 'vite';
 
 const [muc = 2, rong = 1920, cao = 1080] = process.argv.slice(2).map(Number);
-const NOI = { 'Làng': [0, 20], 'Sài Gòn': [305, -50], 'Tân Sơn Nhất': [580, -166], 'Hội An': [-250, 30], 'Huế': [812, -630], 'Mỹ Sơn': [-245, -270], 'Lý Sơn': [440, -975], 'Nha Trang': [-835, 60] };
+const NOI = { 'Làng': [0, 20], 'Sài Gòn': [305, -50], 'Tân Sơn Nhất': [500, -262], 'Hội An': [-250, 30], 'Huế': [812, -630], 'Mỹ Sơn': [-228, -236], 'Lý Sơn': [440, -975], 'Nha Trang': [-835, 60] };
 const chrome = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', `${process.env.LOCALAPPDATA}/Google/Chrome/Application/chrome.exe`,
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome'].find((f) => f && existsSync(f));
 if (!chrome) throw new Error('Không thấy Chrome hay Edge. Đặt biến CHROME là đường dẫn tới chrome.exe.');
 
 const nghi = (ms) => new Promise((r) => setTimeout(r, ms));
-const web = await createServer({ server: { port: 5199, open: false }, logLevel: 'error' }); await web.listen();
+const web = await createServer({ server: { port: 5199, strictPort: true, open: false }, logLevel: 'error' }); await web.listen();
 const hoSo = mkdtempSync(join(tmpdir(), 'do-game-'));
 const may = spawn(chrome, ['--headless=new', `--user-data-dir=${hoSo}`, '--remote-debugging-port=0', `--window-size=${rong},${cao}`, '--no-first-run', '--disable-gpu-vsync', '--disable-frame-rate-limit', '--force_high_performance_gpu', '--mute-audio', ...(process.env.THEM?.split(' ') ?? []), 'about:blank'], { stdio: 'ignore' });
 try {
@@ -37,7 +37,7 @@ try {
   for (const [ten, [x, z]] of Object.entries(NOI)) {
     bang.push({ noi: ten, ...await chay(`(async () => {
       game.wide.warp(${x}, ${z}); const cho = (ms) => new Promise((r) => setTimeout(r, ms)); await cho(4000);
-      const t = []; let chay = true; const nhip = (n) => { t.push(n); if (chay) requestAnimationFrame(nhip); }; requestAnimationFrame(nhip); await cho(5000); chay = false;
+      const t = [], goc = game.view.yaw; let chay = true; const nhip = (n) => { t.push(n); game.view.yaw = goc + (n - t[0]) / 6000 * Math.PI * 2; if (chay) requestAnimationFrame(nhip); }; requestAnimationFrame(nhip); await cho(6000); chay = false;
       const d = t.slice(1).map((v, i) => v - t[i]).sort((a, b) => a - b), tb = d.reduce((a, b) => a + b, 0) / d.length;
       return { 'hình/giây': Math.round(1000 / tb), 'chậm nhất 1% (ms)': +d[Math.floor(d.length * 0.99)].toFixed(1), 'lần vẽ': game.info.render.calls, 'tam giác': game.info.render.triangles, 'JS (MB)': Math.round(performance.memory.usedJSHeapSize / 1e6) }; })()`) });
     if (process.env.ANH) writeFileSync(join(process.env.ANH, `${bang.length}.png`), Buffer.from((await goi('Page.captureScreenshot')).result.data, 'base64'));

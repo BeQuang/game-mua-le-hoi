@@ -103,7 +103,7 @@ Game chỉ tải khi người chơi tới gần và bỏ khỏi bộ nhớ khi �
 
 ## Đo tốc độ trên máy
 
-`node do-hieu-nang.mjs` mở một Chrome ẩn, đứng ở tám vùng và in số hình/giây, số lần vẽ, bộ nhớ. Thêm `1` hoặc `0` ở cuối để đo mức đồ hoạ vừa hoặc nhẹ.
+`node do-hieu-nang.mjs` mở một Chrome ẩn, đứng ở tám vùng, xoay góc nhìn một vòng và in số hình/giây, số lần vẽ, bộ nhớ. Thêm `1` hoặc `0` ở cuối để đo mức đồ hoạ vừa hoặc nhẹ.
 
 ## Địa danh và chất liệu
 
