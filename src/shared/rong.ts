@@ -141,6 +141,7 @@ export function heroOpen(r: RongState, id: string): boolean {
     case 'co-thu': return (r.games.bida ?? 0) >= 80;
     case 'ong-dia': return (r.games['mai-hoa'] ?? 0) >= 90;
     case 'do-vat': return (r.games['dau-vat'] ?? 0) >= 85 && (r.games['du-tien'] ?? 0) >= 85;
+    case 'may-tuyet': return (r.games['truot-may'] ?? 0) >= 85 && (r.games['truot-van'] ?? 0) >= 80;
     case 'phi-cong': return (r.games['nhay-du'] ?? 0) >= 85 && (r.games['tau-luon'] ?? 0) >= 80;
     case 'van-dong': return ['pickleball', 'bong-ro', 'truot-van'].every((g) => (r.games[g] ?? 0) >= 80);
     case 'khao-co': return (r.games['khai-quat'] ?? 0) >= 80 && (r.games.safari ?? 0) >= 80;

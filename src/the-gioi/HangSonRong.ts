@@ -88,7 +88,7 @@ export class HangSonRong implements TroNho {
 
     // ----- Đồ đặt riêng -----
     const dat = (ten: string, x: number, z: number, ry = 0, s = 1, tint?: string) => { const m = soloMesh(ten, tint); m.position.set(x, nenHang(x, z)! - 0.05, z); m.rotation.y = ry; m.scale.setScalar(s); m.castShadow = m.receiveShadow = true; this.hang.add(m); return m; };
-    const R = o('rong'); dat('rong-da', R.x - 1, R.z, 1.2, 1.05); collision.addCircle(R.x - 1, R.z, 7.6, undefined, R.y - 6);
+    const R = o('rong'); const rong = dat('rong-da', R.x - 1, R.z, 1.2, 1.05), da = (rong.material = (rong.material as T.MeshLambertMaterial).clone()); da.emissive.set('#1c5568'); collision.addCircle(R.x - 1, R.z, 7.6, undefined, R.y - 6);
     dat('ga-goong', GA.x + Math.cos(GA.h) * 2.7, GA.z - Math.sin(GA.h) * 2.7, GA.h, 1); for (const [x, z] of den.filter((d) => d[3] === '#ff9a3c')) { const [a1, b1] = trongHang(x, z, 1); if (gan(a1, b1) > 1.4) dat('den-bao', a1, b1, x, 1.15); }
     dat('leu-cat', phongOf('cua').x + 10, phongOf('cua').z - 3, -1.2, 1);
     dat('gia-dan', DAN.x, DAN.z, 0); const yd = nenHang(DAN.x, DAN.z)! + 0.8; for (let i = 0; i < DAN.thanh; i++) { const m = soloMesh('thanh-dan', MAU_DAN[i]); const goc = m.material as T.MeshLambertMaterial, rieng = goc.clone(); rieng.onBeforeCompile = goc.onBeforeCompile; m.material = rieng; m.position.set(DAN.x - 2 + i, yd, DAN.z); m.scale.set(0.95, 1, 1.12 - i * 0.11); this.thanh.push(m); this.hang.add(m); } collision.addBox(DAN.x, DAN.z, 5.8, 1.6, 0, yd + 0.3, true, yd - 3);
