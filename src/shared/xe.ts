@@ -1,7 +1,7 @@
 import { PHIM } from '../data/phim.ts';
 import { CAO_VU_TRU, caoTrang } from './mat-trang.ts';
 import type { MapData } from '../data/map-thu-nghiem.ts';
-import { HALF, SEA } from '../data/the-gioi.ts';
+import { HALF, RUNWAY, SEA } from '../data/the-gioi.ts';
 import { XE, type XeId, type XeSpec } from '../data/xe.ts';
 import type { Collision } from './Collision.ts';
 import { bigHeight, deckHeight, inVillage, isWater, roadGap } from './dia-hinh.ts';
@@ -27,7 +27,7 @@ export const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const CEILING = 330, EDGE = HALF - 30, SINK = -1.25;
 
 /** Đang chạy trên mặt đường cứng. */
-export const onPavement = (x: number, z: number) => (inVillage(x, z) ? Math.abs(z - 40) < 4 : roadGap(x, z) < -0.6 || (Math.abs(z - PHIM.z) < 4.6 && Math.abs(x - PHIM.x) < 78) || !!deckHeight(x, z));
+export const onPavement = (x: number, z: number) => (inVillage(x, z) ? Math.abs(z - 40) < 4 : roadGap(x, z) < -0.6 || (Math.abs(z - PHIM.z) < 4.6 && Math.abs(x - PHIM.x) < 78) || (Math.abs(z - RUNWAY.z) < RUNWAY.w / 2 && x > RUNWAY.x0 && x < RUNWAY.x1) || !!deckHeight(x, z));
 
 export function stepXe(b: XeBody, i: XeInput, dt: number, m: MapData, c: Collision): XeEvent {
   const s = XE[b.id];
@@ -70,7 +70,7 @@ function drive(b: XeBody, s: XeSpec, i: XeInput, dt: number, m: MapData, c: Coll
     else if (i.gas < 0) b.v = b.v > 0.4 ? Math.max(0, b.v - s.pull * 2.2 * dt) : Math.max(-s.top * 0.3, b.v - s.pull * 0.6 * dt);
     else b.v -= Math.sign(b.v) * Math.min(Math.abs(b.v), (1.4 + Math.abs(b.v) * (hard ? 0.12 : 0.4)) * dt);
     if (slow) b.v -= (b.v - top) * 1.6 * dt;
-    if (i.up) b.v -= Math.sign(b.v) * Math.min(Math.abs(b.v), 9 * dt);
+    if (i.up) b.v -= Math.sign(b.v) * Math.min(Math.abs(b.v), (i.gas > 0 && Math.abs(b.steer) > 0.3 ? 5 : 9) * dt);
     const f = Math.abs(b.v), grip = Math.min(1, f / 5) / (1 + f * 0.022), turn = -b.steer * s.turn * grip * Math.sign(b.v || 1) * (i.up ? 1.45 : 1);
     b.heading += turn * dt;
     // Phanh tay khi cua thì đuôi xe văng ra.

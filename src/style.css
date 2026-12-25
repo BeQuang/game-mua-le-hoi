@@ -244,4 +244,8 @@ body:has(#bongxe:not([hidden])) :is(#quest, #keys, #top, #status, #speed) { visi
 /* Bảng tỉ số góc phải cho các trò ở Đảo Thể Thao. */
 .bangky { position: fixed; right: 16px; top: 76px; z-index: 3; padding: 10px 16px; border-radius: 10px; background: #1a2140e0; color: #fff6e4; font-weight: 600; font-size: 14px; line-height: 1.55; white-space: pre-line; pointer-events: none; }
 .bangky::first-line { color: #ffd76a; }
+.lieu { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); z-index: 3; padding: 7px 20px 10px; border-radius: 12px; background: linear-gradient(#ffd23f, #ffd23f) 0 100% / calc(var(--n, 1) * 100%) 4px no-repeat #1a1420d9; color: #ffd23f; font-weight: 800; font-size: 21px; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; overflow: hidden; }
+.lieu[data-k='chot'] { color: #a8f0a0; --n: 0 !important; }
+.lieu[data-k='mat'] { color: #ff9a8a; --n: 0 !important; }
+.lieu[hidden] { display: none; }
 .bangky[hidden] { display: none; }

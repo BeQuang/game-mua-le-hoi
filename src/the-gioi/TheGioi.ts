@@ -54,7 +54,7 @@ export interface Item { text: string; note?: string; tag?: string; off?: boolean
 
 const HOW: Record<string, string> = {
   chan: 'W phi · S lùi · A D rẽ · Space ghìm cương · F xuống ngựa',
-  bo: 'W ga · S lùi · A D lái · Space phanh tay · H còi · F xuống xe', nuoc: 'W tiến · S lùi · A D lái · F lên bờ', bay: 'W tăng ga · Space ngóc mũi lên · Shift chúi xuống · A D nghiêng cánh',
+  bo: 'W ga · S lùi · A D lái · Space phanh tay, trôi bánh · H còi · F xuống xe', nuoc: 'W tiến · S lùi · A D lái · F lên bờ', bay: 'W tăng ga · Space ngóc mũi lên · Shift chúi xuống · A D nghiêng cánh',
   'len-thang': 'Space bay lên · Shift hạ xuống · W S tiến lùi · A D xoay', luon: 'Chạy lấy đà bằng W cho tới mép núi · Shift chúi lấy tốc độ · Space ngóc lên · A D lượn',
 };
 
@@ -79,7 +79,7 @@ export class TheGioi {
   readonly state: PlayerState;
   private birds: T.Mesh[];
   private boxes: { mesh: T.Object3D; vy: number; left: number }[] = [];
-  private nitro = 1;
+  nitro = 1;
   private saveAt = 5;
   private opened: Set<string>;
   pin: Spot | null = null;
@@ -101,7 +101,7 @@ export class TheGioi {
     this.ban = new BanDo(d.world.map);
     this.ban.onPin = (p) => { this.pin = p; this.routeWait = 0; d.sound.coin(); };
     this.xe.onHonk = (at) => { if (this.horn <= 0 && at.distanceTo(d.player.pos) < 60) { d.sound.horn(); this.horn = 0.8; } };
-    this.xe.onBump = (_, force) => { d.sound.crash(force); this.duoi.add(force > 12 ? 0.45 : 0.2, 'Quệt xe người ta rồi!'); this.viec.onEvent({ kind: 'va', force }); };
+    this.xe.onBump = (_, force) => { d.sound.crash(force); this.duoi.add(force > 12 ? 0.45 : 0.2, 'Quệt xe người ta rồi!'); this.viec.onEvent({ kind: 'va', force }); this.vui.lieu.va(force); };
     this.xe.onRam = (() => { let last = 0; return () => { if (performance.now() - last > 2500) { last = performance.now(); this.duoi.add(0.6, 'Húc cả xe công an!'); } }; })();
     this.nguoi.onScare = (w, hit) => { this.speak(w, this.nguoi.scared()); this.duoi.add(hit ? 0.5 : 0.12, 'Chạy ẩu làm bà con hoảng!'); };
     this.beam = new T.Mesh(new T.CylinderGeometry(1.6, 1.6, 90, 20, 1, true).translate(0, 45, 0), new T.MeshBasicMaterial({ color: '#d75cff', transparent: true, opacity: 0.22, side: T.DoubleSide, depthWrite: false, fog: false }));
@@ -119,7 +119,7 @@ export class TheGioi {
   get busy() { return !!this.moDau?.on || this.ban.open || !$('picker').hidden || this.phone.open || this.anh.on || (this.vui?.chung.typing ?? false) || !!this.d.view.sky; }
   get driving(): Xe | null { return this.xe.driving; }
   /** Đang đua, đang làm việc hay đang chơi dở thì không được dịch chuyển. */
-  get busyNow() { return this.dua.active || !!this.viec.job || this.vui.busy || this.vui.vit.on || this.vui.co.on || this.duoi.stars > 0; }
+  get busyNow() { return this.dua.active || !!this.viec.job || this.vui.busy || !!this.vui.lieu.thi || this.vui.vit.on || this.vui.co.on || this.duoi.stars > 0; }
   escape() { if (this.ban.open) this.ban.toggle(false); this.closePicker(); this.vui.ao.close(); this.phone.close(); if (this.anh.on) this.anh.toggle(false); }
 
   /** Bảng chọn dùng chung: trạm xe buýt, gara, chọn nhân vật... */
@@ -274,6 +274,7 @@ export class TheGioi {
     const { sound, ui, player } = this.d;
     if (!e) return;
     this.viec.onEvent(e);
+    if (e.kind !== 'roi') this.vui.lieu.va(e.kind === 'va' ? e.force : 99);
     if (e.kind === 'va') { sound.crash(e.force); this.luyen.tong(); return; }
     if (e.kind === 'roi' && x.spec.way !== 'bay' && x.spec.way !== 'luon') { sound.crash(e.force * 0.7); return; }
     if (e.kind === 'chim' && x.spec.way === 'bo') {
