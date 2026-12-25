@@ -64,13 +64,13 @@ export class VitVang implements TroNho {
   private them(o: Goc, loai: Loai, x: number, z: number): Con {
     const { world } = this.w.d, to = loai === 'trum' ? 1.55 : loai === 'xo' ? 1.12 : loai === 'nhanh' ? 0.85 : 0.98, mau = { linh: VANG, nhanh: '#ff9a3c', xo: '#7fd0ff', trum: '#ffffff' }[loai];
     const p = new Person({ top: loai === 'trum' ? '#1b1b22' : '#f2f0ea', bottom: loai === 'trum' ? '#1b1b22' : '#2f6fb0', outfit: loai === 'trum' ? 'vest' : undefined, shorts: loai !== 'trum' }), mu = soloMesh('mu-vit'), phao = soloMesh('phao-vit'), sung = soloMesh(loai === 'xo' ? 'xo-nuoc' : 'sung-nuoc', mau);
-    mu.scale.setScalar(1.62); p.deo(mu, 'dau', 0, 1.72, 0); phao.scale.setScalar(1.15); p.deo(phao, 'hong', 0, 0.86, 0); sung.position.set(0.02, 1.02, 0.52); p.add(sung); p.scale.setScalar(to);
+    mu.scale.setScalar(0.8); p.deo(mu, 'dau', 0, 1.7, 0); phao.scale.setScalar(1.15); p.deo(phao, 'hong', 0, 0.86, 0); sung.position.set(0.02, 1.02, 0.52); p.add(sung); p.scale.setScalar(to);
     p.position.set(x, world.floor(x, z), z); this.group.add(p);
     const c: Con = { loai, p, sung, x, z, uot: 0, mau: loai === 'trum' ? VIT.trum + o.d.kho * 14 : loai === 'xo' ? VIT.mau + 4 : loai === 'nhanh' ? VIT.mau - 2 : VIT.mau, thua: 0, ben: Math.random() < 0.5 ? 1 : -1, xa: loai === 'nhanh' ? 4.5 : loai === 'xo' ? 10 : loai === 'trum' ? 8 : 6 + Math.random() * 4, ban: 1.2 + Math.random() * 1.6, buoc: Math.random() * 6, doi: 0, nup: null, chay: { x: 0, z: 0 } };
     o.con.push(c); return c;
   }
   private nhac(i: number) {
-    const p = new Person({ top: '#f2f0ea', bottom: ['#2f6fb0', '#c9304b', '#2f8f4f', '#7a4fb0'][i], shorts: true }), mu = soloMesh('mu-vit'), phao = soloMesh('phao-vit'); mu.scale.setScalar(1.62); p.deo(mu, 'dau', 0, 1.72, 0); phao.scale.setScalar(1.15); p.deo(phao, 'hong', 0, 0.86, 0); this.ban.push(p); return p;
+    const p = new Person({ top: '#f2f0ea', bottom: ['#2f6fb0', '#c9304b', '#2f8f4f', '#7a4fb0'][i], shorts: true }), mu = soloMesh('mu-vit'), phao = soloMesh('phao-vit'); mu.scale.setScalar(0.8); p.deo(mu, 'dau', 0, 1.7, 0); phao.scale.setScalar(1.15); p.deo(phao, 'hong', 0, 0.86, 0); this.ban.push(p); return p;
   }
   private don(o: Goc) { for (const c of o.con) { c.p.removeFromParent(); c.p.dispose(); } o.con = []; for (const b of this.bong) { b.m.removeFromParent(); b.vong.removeFromParent(); } this.bong = []; }
   batDau(o: Goc) {

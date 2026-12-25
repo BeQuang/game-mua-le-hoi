@@ -101,7 +101,7 @@ export class MatTrang implements TroNho {
     this.tree.position.set(CAY_DA.x, caoTrang(CAY_DA.x, CAY_DA.z)!, CAY_DA.z); this.cuoi.position.set(CAY_DA.x + 5, caoTrang(CAY_DA.x + 5, CAY_DA.z - 4)!, CAY_DA.z - 4); this.moon.add(this.tree, this.cuoi);
     w.xe.add('xe-trang', TRAM.x + 17, TRAM.z + 14, 0.5);
     // Mũ kính và bình dưỡng khí, ra khỏi Trái Đất là tự đội.
-    const glass = new T.Mesh(new T.SphereGeometry(0.42, 20, 14), new T.MeshLambertMaterial({ color: '#bfe6ff', transparent: true, opacity: 0.26, depthWrite: false })); glass.position.y = 1.5; this.helmet.add(soloMesh('mu-phi-hanh'), glass);
+    const glass = new T.Mesh(new T.SphereGeometry(0.26, 20, 14), new T.MeshLambertMaterial({ color: '#bfe6ff', transparent: true, opacity: 0.26, depthWrite: false })); glass.position.y = 1.55; glass.scale.y = 1.28; this.helmet.add(soloMesh('mu-phi-hanh'), glass);
     this.moon.visible = false;
   }
   get busy() { return !!this.fly; }
