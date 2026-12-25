@@ -461,7 +461,9 @@ class Tufts {
     let n = 0;
     for (let j = Math.floor((at.z - r) / g); j <= (at.z + r) / g; j++) for (let i = Math.floor((at.x - r) / g); i <= (at.x + r) / g; i++) {
       const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453, a = s - Math.floor(s), s2 = Math.sin(i * 269.5 + j * 183.3) * 43758.5453, b = s2 - Math.floor(s2), x = (i + a) * g, z = (j + b) * g;
-      if (n >= max || Math.hypot(x - at.x, z - at.z) > r || inVillage(x, z)) continue;
+      const d = Math.hypot(x - at.x, z - at.z);
+      if (n >= max || d > r || inVillage(x, z)) continue;
+      if (this.what === 'co' && d > 16 && (a * 7.31) % 1 < (d - 16) / 26) continue; // càng xa càng thưa, mắt không nhận ra
       const y = bigHeight(x, z), crop = paddy(x, z);
       const lat = platformAt(x, z); if (lat !== null && lat > y - 0.2 && lat < y + 1.4) continue; // sân lát, thềm nhà: cỏ không đâm qua
       if (Math.hypot(x - HX.vat.x, z - HX.vat.z) < 4.7) continue;

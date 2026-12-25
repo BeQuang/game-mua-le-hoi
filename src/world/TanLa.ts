@@ -25,7 +25,7 @@ export function tanLa(name: string, parts: Part[]): Part | null {
   if (!mat.length) return null;
   let hat = 7; const rnd = () => { hat = (hat * 16807) % 2147483647; return hat / 2147483647; };
   // Cây to thì lá to hơn, để số lá không phình theo.
-  const so = Math.round(Math.min(nhoLa(name) ? 220 : 620, Math.max(120, tong * 9))), dai = Math.min(0.95, Math.max(0.2, Math.sqrt(tong / so) * 1.25)), P = new Float32Array(so * 12), N = new Float32Array(so * 12), C = new Float32Array(so * 12), I = new Uint32Array(so * 6);
+  const so = Math.round(Math.min(nhoLa(name) ? 220 : name.startsWith('cay-da') ? 2600 : 620, Math.max(120, tong * 9))), dai = Math.min(0.95, Math.max(0.2, Math.sqrt(tong / so) * 1.25)), P = new Float32Array(so * 12), N = new Float32Array(so * 12), C = new Float32Array(so * 12), I = new Uint32Array(so * 6);
   for (let q = 0; q < so; q++) {
     const can = ((q + rnd()) / so) * tong; let lo = 0, hi = mat.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (mat[m].s < can) lo = m + 1; else hi = m; }
     const { p, n, c, i } = mat[lo]; let u = rnd(), v = rnd(); if (u + v > 1) { u = 1 - u; v = 1 - v; }

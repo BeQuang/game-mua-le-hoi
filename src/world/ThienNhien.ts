@@ -52,6 +52,7 @@ export function plant(name: string, spots: Planted[], opts: { grass?: boolean; s
     const v = opts.vary ?? 0;
     mesh.setColorAt(i, c.setRGB(1 + Math.sin(i * 12.9) * v, 1 + Math.sin(i * 7.3) * v * 0.6, 1 + Math.cos(i * 5.1) * v));
   });
+  if (la) { const het = g.index!.count; mesh.userData.la = [het - la.index.length, het]; }
   mesh.castShadow = !!opts.shadow;
   mesh.receiveShadow = true;
   return mesh;
@@ -144,7 +145,15 @@ export class ThienNhien {
   }
 
   /** Ở quá xa thì cỏ hoa nhỏ hơn một điểm ảnh, khỏi vẽ. */
-  xa(away: boolean) { for (const { mesh } of this.small) mesh.visible = !away; }
+  xa(away: boolean) {
+    for (const m of this.group.children) {
+      if (!(m instanceof T.InstancedMesh)) continue;
+      if (m.userData.la) m.geometry.setDrawRange(0, m.userData.la[away ? 0 : 1]);
+      if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+      m.visible = !away || m.geometry.boundingSphere!.radius > 2.1; // lúa, sen, đá nhỏ: xa thế này không thấy nữa
+    }
+    for (const { mesh } of this.small) mesh.visible = !away;
+  }
   /** Giữ lại bao nhiêu phần cỏ hoa (0 đến 1), dùng khi máy yếu. */
   density(k: number) { this.dam = k; this.moc.x = 1e9; }
 
