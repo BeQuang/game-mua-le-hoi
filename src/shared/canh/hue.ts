@@ -128,8 +128,11 @@ export function hue(c: Canh) {
     for (const s of [-1, 1]) k.hop(s * 3.3, 14.7, 0.6, 5.6, 0.2);
     k.cot(0, 3.6, 5);
     for (const s of [-1, 1]) { k.cot(s * 8, -3.4, 2.6); for (const u of [2.9, 6.2]) k.cot(s * u, 11, 0.55); k.hop(s * 2.3, -11, 2.2, 3, 5); k.hop(s * 5.95, -11, 1.2, 3, 5); k.hop(s * 9.1, -11, 5, 0.7, 3); k.hop(s * 9.2, 11.6, 4.8, 0.3, 1.1); k.hop(s * 11.6, 1.5, 0.3, 20, 1.1); c.spots.push({ x: x + s * 5, z: z + 8.6, region: VUNG }); }
-    for (const [u, v] of [[-15, -8], [15.5, -6], [-14.5, 2], [15, 6], [-9, -17], [8, -17], [0, -19], [16, -16]] as const) if (bigHeight(x + u, z + v) > 1.5) c.put('thong', x + u, z + v, u, { s: 1.35 + ((u * 7 + v) % 3) * 0.1, round: 0.4, plant: true });
+    for (const [u, v] of [[-15, -8], [15.5, -6], [-14.5, 2], [15, 6], [-9, -17], [8, -17], [16, -16], [-13, -34], [13, -36], [-7, -47], [7, -47]] as const) if (bigHeight(x + u, z + v) > 1.5) c.put('thong', x + u, z + v, u, { s: 1.35 + ((u * 7 + v) % 3) * 0.1, round: 0.4, plant: true });
   }
+
+  // Điện Đại Hùng sau cổng tam quan, lối gạch nối thẳng trục với tháp.
+  c.big('dinh', THIEN_MU.x, THIEN_MU.z - 36, 0, 15, 9.5, 8, { y: bigHeight(THIEN_MU.x, THIEN_MU.z - 36) - 0.1 }); c.giu(THIEN_MU.x, THIEN_MU.z - 36, 0, 20, 14);
 
   // ----- Trong cung: nhà bát giác, trường thi, đèn, cây -----
   c.put('nha-bat-giac', X + 31, Z - 26, 0); addPlatform({ x: X + 31, z: Z - 26, w: 8.8, d: 8.8, ry: 0, y: 3.8, round: true });
