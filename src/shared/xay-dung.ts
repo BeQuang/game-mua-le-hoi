@@ -30,6 +30,9 @@ import { HAM } from '../data/phi-vu.ts';
 import { CAU_GA } from '../data/duong-sat.ts';
 import { duongSat, ganRay, trongGa } from './duong-sat.ts';
 import { PARKED } from '../data/xe.ts';
+import { QUY_HOACH } from '../data/quy-hoach.ts';
+import type { Canh, DatCanh } from './canh/chung.ts';
+import { DAT_CANH } from './canh/index.ts';
 
 /** Một vật đặt trong thế giới. `box`/`round` là vật cản; `tint` tô màu tường, sơn. */
 export interface Item { m: string; x: number; y: number; z: number; ry: number; s: number; /** Kéo giãn riêng từng chiều, dùng thay `s`. */ keo?: [number, number, number]; tint?: string; box?: [number, number, number]; round?: number; /** Nghiêng theo dốc. */ lean?: boolean; /** Cây cối, cho lá đung đưa. */ plant?: boolean; /** Đồ nhỏ, chỉ vẽ khi ở gần. */ small?: boolean }
@@ -60,6 +63,13 @@ function build(): Layout {
   const put = (m: string, x: number, z: number, ry = 0, o: Partial<Item> = {}) => { const it: Item = { m, x, z, y: bigHeight(x, z), ry, s: 1, ...o }; items.push(it); return it; };
   /** Công trình lớn: chiếm chỗ và chắn đường. */
   const big = (m: string, x: number, z: number, ry: number, w: number, d: number, h: number, o: Partial<Item> = {}) => { taken.add(x, z, Math.hypot(w, d) / 2 - 1); return put(m, x, z, ry, { box: [w, d, h], ...o }); };
+
+  /** Chiếm chỗ cả hình chữ nhật, kể cả khi xoay chéo. */
+  const giu = (x: number, z: number, ry: number, w: number, d: number) => { const c = Math.cos(ry), s = Math.sin(ry); for (let a = -w / 2; a <= w / 2 + 0.01; a += Math.min(4, w)) for (let b = -d / 2; b <= d / 2 + 0.01; b += Math.min(4, d)) taken.add(x + a * c + b * s, z - a * s + b * c, 1.5); };
+  for (const [m, x, z] of PARKED) if (m === 'khinh-khi-cau') taken.add(x, z, 3);
+  // Lô đất chờ xây và địa danh từng vùng giữ chỗ trước, nhà dân với cây cối tránh ra.
+  for (const l of QUY_HOACH) giu(l.x, l.z, l.ry, l.w, l.d);
+  DAT_CANH.forEach((dat: DatCanh, k: number) => { const c: Canh = { put, big, giu, taken, spots, rnd: dice(9000 + k * 77), chan: (x, z, ry, w, d, h) => put('thung-rac', x, z, ry, { s: 0.001, box: [w, d, h] }) }; dat(c); });
 
   // ===== PHỐ THỊ =====
   const HOMES: [string, number][] = [['pho-a', 9.3], ['pho-b', 12.4], ['pho-c', 15.5], ['pho-d', 6.2], ['pho-e', 9.3]];
@@ -467,7 +477,7 @@ function build(): Layout {
     let m = region === 'dinh-tuyet' ? (y > 9 ? 'thong-tuyet' : 'thong') : y < 1 && region !== 'mien-tay' ? 'dua-nhe' : spec.kinds[Math.floor(q * spec.kinds.length)];
     if (y > 34 && region === 'ban-may') { if (y > 76) continue; m = 'thong'; }
     if (m === 'co-thu' && q < 0.93) m = 'cay-nhe-1';
-    if (roadGap(x, z) < 1.8 || ganRay(x, z) || !taken.free(x, z, m === 'co-thu' ? 4 : 1.2) || paddy(x, z) >= 0) continue;
+    if (ruongToi(x, z) || (x > 456 && x < 680 && z > -248 && z < -168) || roadGap(x, z) < 1.8 || ganRay(x, z) || !taken.free(x, z, m === 'co-thu' ? 4 : 1.2) || paddy(x, z) >= 0) continue;
     put(m, x, z, turn, { s: 0.9 + size, plant: true, round: m === 'co-thu' ? 1.5 : m === 'tre-nhe' ? 0.7 : 0.35, y: y - 0.1 });
     taken.add(x, z, 1);
   }
@@ -488,10 +498,19 @@ export function paddy(x: number, z: number): number {
   return -1;
 }
 
-/** Thêm vật cản của mọi công trình vào bộ va chạm. */
+/** Ruộng tỏi Lý Sơn: từng thửa chữ nhật trên bãi phẳng giữa đảo, chừa bờ đá bazan và lối đi. */
+export const TOI = { x0: 372, x1: 476, z0: -1030, z1: -952, w: 26, d: 15.6, bo: 1.6 };
+export const ruongToi = (x: number, z: number) => {
+  if (x < TOI.x0 || x > TOI.x1 || z < TOI.z0 || z > TOI.z1) return false;
+  const u = (x - TOI.x0) % TOI.w, v = (z - TOI.z0) % TOI.d;
+  return u > TOI.bo && v > TOI.bo && bigHeight(x, z) > 1.4;
+};
+
 /** Đồ xe húc văng được: tốc độ tối thiểu (m/s) và phần đà bị mất. */
 const NHE: Record<string, [number, number]> = { 'thung-rac': [4, 0.05], 'ban-ghe-nhua': [4, 0.05], 'quay-via-he': [8, 0.16], 'nguoi-tuyet': [4, 0.06], 'den-pho': [11, 0.28], 'den-duong': [11, 0.28], 'den-giao-thong': [11, 0.28] };
+/** Thêm vật cản của mọi công trình vào bộ va chạm. */
 export function addWorldCollision(c: Collision) {
+  for (const l of QUY_HOACH) if (l.mau) c.addBox(l.x, l.z, l.w * 0.9, l.d * 0.9, l.ry, bigHeight(l.x, l.z) + (l.cao ?? 8));
   for (const i of layout().items) {
     if (i.box) c.addBox(i.x, i.z, i.box[0], i.box[1], i.ry, i.y + i.box[2]);
     if (i.round) { const q = c.addCircle(i.x, i.z, i.round * (i.m.startsWith('nui') ? 1 : i.s), i.y + (i.plant ? 6 : i.m === 'hai-dang' ? 24 : i.m.startsWith('nui') ? 36 * i.s : 8)); if (NHE[i.m] && i.round < 5) q.soft = { item: i, speed: NHE[i.m][0], drag: NHE[i.m][1], gone: false }; }

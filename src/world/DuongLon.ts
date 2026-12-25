@@ -1,6 +1,7 @@
 import * as T from 'three';
-import { CROSS, ROAD, RUNWAY, SEA, type RoadKind } from '../data/the-gioi';
+import { CROSS, ROAD, RUNWAY, RUNWAY2, SEA, type RoadKind } from '../data/the-gioi';
 import type { Collision } from '../shared/Collision';
+import { vanDuong } from './ChatLieu';
 import { bigHeight, field, inVillage, ROAD_LIFT, type Road } from '../shared/dia-hinh';
 
 const TONE: Record<RoadKind, string> = { 'dai-lo': '#4d4f57', pho: '#53555c', 'cao-toc': '#575960', dat: '#b98f5c', gach: '#b5a488' };
@@ -31,7 +32,7 @@ export class Quads {
 }
 
 const flat = (k: number) => new T.MeshPhongMaterial({ vertexColors: true, side: T.DoubleSide, specular: '#000000', shininess: 38, polygonOffset: true, polygonOffsetFactor: -k, polygonOffsetUnits: -k * 2 });
-const ground = flat(1), paint = flat(3);
+const ground = vanDuong(flat(1), 'nhua-duong'), paint = flat(3);
 /** Trời mưa thì mặt đường sẫm và bóng lên. */
 export function wetRoads(k: number) { for (const m of [ground, paint]) { m.color.setScalar(1 - 0.4 * k); m.specular.set('#aebccc').multiplyScalar(k * 0.9); } }
 
@@ -107,6 +108,10 @@ export function buildRoads(collision: Collision): T.Group {
   for (let x = x0 + 14; x < x1 - 14; x += 10) slab(lines, PAINT, x, x + 5, z - 0.22, z + 0.22, L + 0.015);
   for (const e of [x0, x1 - 7]) for (let k = -6; k < 6.5; k += 1.7) slab(lines, PAINT, e, e + 7, z + k - 0.45, z + k + 0.45, L + 0.015);
   for (const e of [-1, 1]) slab(lines, PAINT, x0, x1, z + e * (w / 2 - 0.6) - 0.1, z + e * (w / 2 - 0.6) + 0.1, L + 0.015);
+  // Đường băng thứ hai và đường lăn nối hai đường băng với sân đỗ.
+  { const r = RUNWAY2; slab(run, '#4a4c54', r.x0 - 4, r.x1 + 4, r.z - r.w / 2, r.z + r.w / 2, L); for (let x = r.x0 + 14; x < r.x1 - 14; x += 10) slab(lines, PAINT, x, x + 5, r.z - 0.22, r.z + 0.22, L + 0.015); for (const e of [r.x0, r.x1 - 7]) for (let k = -6; k < 6.5; k += 1.7) slab(lines, PAINT, e, e + 7, r.z + k - 0.45, r.z + k + 0.45, L + 0.015); for (const e of [-1, 1]) slab(lines, PAINT, r.x0, r.x1, r.z + e * (r.w / 2 - 0.6) - 0.1, r.z + e * (r.w / 2 - 0.6) + 0.1, L + 0.015); }
+  for (const x of [472, 566, 660]) { slab(run, '#5a5c63', x - 5, x + 5, -260, -244, L); slab(lines, SUN, x - 0.15, x + 0.15, -260, -244, L + 0.015); }
+  slab(run, '#5a5c63', 654, 666, -382, -276, L); slab(lines, SUN, 659.85, 660.15, -382, -276, L + 0.015);
   slab(lines, SUN, 379, 443, -254.1, -253.8, L + 0.015);
   group.add(run.mesh(ground), lines.mesh(paint));
   return group;

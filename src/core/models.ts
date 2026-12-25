@@ -1,5 +1,9 @@
 import * as T from 'three';
 import packed from '../assets/lang-mua-hoi.bin?inline';
+import { lopTheoO, soLop, taiChatLieu } from '../world/ChatLieu';
+
+/** Địa danh từng vùng, mỗi nhóm một file để sửa nhóm nào thì gói lại nhóm đó. */
+const CANH = Object.values(import.meta.glob<string>('../assets/canh-*.bin', { query: '?inline', import: 'default', eager: true }));
 
 /**
  * Mô hình dựng bằng Blender, gói trong `src/assets/lang-mua-hoi.bin`.
@@ -8,6 +12,8 @@ import packed from '../assets/lang-mua-hoi.bin?inline';
  */
 export interface Part {
   slot: string;
+  /** Số chất liệu bề mặt, xem `world/ChatLieu.ts`; 0 là trơn. */
+  lop: number;
   position: Float32Array;
   normal: Float32Array;
   color: Float32Array;
@@ -29,12 +35,15 @@ interface Head {
 /** Gọi một lần trước khi dựng cảnh. */
 export async function loadModels() {
   if (models.size) return;
+  await Promise.all([taiChatLieu(), docGoi(packed, true), ...CANH.map((g) => docGoi(g))]);
+}
+async function docGoi(packed: string, chinh = false) {
   const text = atob(packed.slice(packed.indexOf(',') + 1)), zip = Uint8Array.from(text, (c) => c.charCodeAt(0));
   const raw = new Uint8Array(await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   const size = new DataView(raw.buffer).getUint32(0, true), head: Head = JSON.parse(new TextDecoder().decode(raw.subarray(4, 4 + size)));
   let at = 4 + size;
   const take = (n: number) => raw.subarray(at, (at += n));
-  BONES = head.xuong.map(([name, pos, parent]) => ({ name, at: pos, parent }));
+  if (chinh) BONES = head.xuong.map(([name, pos, parent]) => ({ name, at: pos, parent }));
   for (const [name, list] of Object.entries(head.mau)) models.set(name, list.map((e) => {
     const position = new Float32Array(e.v * 3), normal = new Float32Array(e.v * 3), color = new Float32Array(e.v * 3), index = new Uint32Array(e.i);
     for (let k = 0; k < 3; k++) {
@@ -45,7 +54,7 @@ export async function loadModels() {
     for (let k = 0; k < 3; k++) { const c = take(e.v); for (let i = 0; i < e.v; i++) color[i * 3 + k] = (c[i] / 255) ** 2; }
     const a = take(e.i), b = take(e.i), c = take(e.i);
     for (let i = 0, v = 0; i < e.i; i++) { const z = a[i] | (b[i] << 8) | (c[i] << 16); v += (z >>> 1) ^ -(z & 1); index[i] = v; }
-    const part: Part = { slot: e.o, position, normal, color, index };
+    const [o, chat] = e.o.split('.'), part: Part = { slot: o, lop: chat ? soLop(chat) : lopTheoO(o), position, normal, color, index };
     if (e.x) {
       const spread = () => { const out = new Uint8Array(e.v * 4); for (let k = 0; k < 4; k++) { const s = take(e.v); for (let i = 0; i < e.v; i++) out[i * 4 + k] = s[i]; } return out; };
       part.joints = spread();
@@ -55,6 +64,7 @@ export async function loadModels() {
   }));
 }
 
+export const coMau = (name: string) => models.has(name);
 export function model(name: string): Part[] {
   const m = models.get(name);
   if (!m) throw new Error(`Không có mô hình "${name}" trong lang-mua-hoi.bin`);

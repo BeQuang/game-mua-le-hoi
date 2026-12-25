@@ -4,7 +4,7 @@ import { DT } from '../data/the-thao';
 import { KL } from '../data/khung-long';
 import { BOWLING, QUAN_GAME } from '../data/pho-bien';
 import { HX } from '../shared/hoi-xuan';
-import { model } from '../core/models';
+import { model, coMau } from '../core/models';
 import { CELL, FLATS, HALF, LAKES, RUNWAY, SEA, regionAt } from '../data/the-gioi';
 import type { MapData } from '../data/map-thu-nghiem';
 import type { Collision } from '../shared/Collision';
@@ -16,9 +16,11 @@ import { CAO_HANG } from '../shared/hang';
 import { CAO_VU_TRU } from '../shared/mat-trang';
 import { banGon } from './GonNhe';
 import { groundHeight } from '../shared/terrain';
-import { addWorldCollision, layout, paddy, type Item } from '../shared/xay-dung';
+import { addWorldCollision, layout, paddy, ruongToi, type Item } from '../shared/xay-dung';
 import { buildRoads } from './DuongLon';
 import { VUC } from '../data/lan-bien';
+import { LoDat } from './LoDat';
+import { vanChung, vanDat, vanNha } from './ChatLieu';
 import { detailTexture, waterMaterial } from './MatDat';
 import { GRASS, TREE } from './ThienNhien';
 
@@ -27,10 +29,11 @@ const FALL = { x: -454, z: -296, x1: -447, z1: -269 }, VOLCANO = { x: 540, z: -1
 const CHUNK = 80, SPAN = CHUNK / CELL;
 const hex = (h: string) => new T.Color(h);
 const C = {
-  lush: hex('#5d9c38'), light: hex('#8fc24c'), dry: hex('#b3b657'), sand: hex('#f0dca6'), wet: hex('#b99d6a'), rock: hex('#8d8a7c'), high: hex('#a7b77c'), jungle: hex('#3f7d33'),
-  town: hex('#c4bba9'), old: hex('#cdb88f'), mud: hex('#86754a'), basalt: hex('#a8643c'), ash: hex('#4a4244'), dune: hex('#eac57c'), snow: hex('#f2f7fc'), rice: [hex('#6f8f4a'), hex('#7fbf3f'), hex('#b7c24a'), hex('#e0b23f')], tea: hex('#4f8f3a'), field: hex('#93b765'),
+  toi: hex('#a9b585'), lush: hex('#566f35'), light: hex('#7a9048'), dry: hex('#9c945a'), sand: hex('#dcc89a'), wet: hex('#a88e62'), rock: hex('#8b887e'), high: hex('#8f9a6c'), jungle: hex('#3f6a30'),
+  town: hex('#c4bba9'), old: hex('#cdb88f'), mud: hex('#86754a'), basalt: hex('#a8643c'), ash: hex('#6b5c50'), dune: hex('#eac57c'), snow: hex('#f2f7fc'), rice: [hex('#6f8f4a'), hex('#7fbf3f'), hex('#b7c24a'), hex('#e0b23f')], tea: hex('#486f34'), field: hex('#7b9253'),
 };
 const paved = (x: number, z: number) => {
+  if (x > 460 && x < 676 && z > -244 && z < -172) return 1; // sân đỗ máy bay
   if ((x > 264 && x < 312 && z > 96 && z < 128) || (x > 544 && x < 742 && z > -74 && z < 60)) return 1;
   // Phim trường: sân đạo diễn, đường chạy đà và bãi nổ.
   if (x > -560 && x < -400 && z > -784 && z < -676) { if (Math.abs(z + 745) < 6 || (Math.abs(x + 480) < 24 && z > -716)) return 1; if (Math.abs(z + 777) < 6.5 && x > -543 && x < -420) return 2; }
@@ -39,6 +42,24 @@ const paved = (x: number, z: number) => {
   return x > b.x0 + 12 && x < b.x1 - 10 && z > b.z0 + 10 && z < b.z1 - 8 ? 2 : 0;
 };
 
+/** Chất đất từng chỗ, mỗi số từ 0 đến 1: đá, cát, đất, lát đá; luống rau, đá bazan, tuyết, để trống. Phần còn lại là cỏ. */
+const lo = [0, 0, 0, 0, 0, 0, 0, 0];
+function loaiDat(x: number, z: number, y: number, slope: number) {
+  lo.fill(0);
+  const p = paved(x, z), region = regionAt(x, z)?.id, b = noise(x * 0.17 + 9, z * 0.17);
+  if (p && y > 0.6) { lo[3] = 1; return lo; }
+  if (ruongToi(x, z)) { lo[4] = 1; return lo; }
+  const beach = region === 'bien' ? 1.6 : 0.62;
+  lo[1] = 1 - smooth(y + (b - 0.5) * 0.5, beach * 0.55, beach);
+  if (region === 'doi-cat') lo[1] = Math.max(lo[1], 0.95 * Math.min(1, (190 - Math.hypot(x + 595, z - 420)) / 50));
+  if (region === 'pho-bien' && x < -872.5) lo[1] = 1;
+  lo[0] = smooth(slope, 0.7, 1.2) * (1 - lo[1]);
+  if (region === 'dao-lua') { lo[5] = lo[0]; lo[0] = 0; }
+  if (region === 'dinh-tuyet') { lo[6] = smooth(y + b * 5, 9, 17) * (1 - smooth(slope, 1.1, 1.9) * 0.7); lo[0] *= 1 - lo[6]; }
+  if (paddy(x, z) >= 0) lo[2] = 0.7; else if (region === 'cao-nguyen') lo[2] = 0.3 + smooth(noise(x * 0.05, z * 0.05), 0.45, 0.75) * 0.4; else lo[2] = Math.max(0, b - 0.72) * 1.6 * (1 - lo[1]);
+  return lo;
+}
+
 const tmp = new T.Color();
 /** Màu mặt đất theo vùng, độ cao, độ dốc và ruộng lúa. */
 function groundTone(x: number, z: number, y: number, slope: number, out: T.Color) {
@@ -46,12 +67,13 @@ function groundTone(x: number, z: number, y: number, slope: number, out: T.Color
   if (town && y > 0.6) return out.copy(town === 1 ? C.town : C.old).multiplyScalar(0.94 + b * 0.1);
   const crop = paddy(x, z), region = regionAt(x, z)?.id;
   if (region === 'thuy-cung' && y < -6) return out.copy(C.sand).lerp(C.wet, b * 0.7).lerp(C.rock, smooth(slope, 0.3, 0.8) * 0.8);
+  if (ruongToi(x, z)) return out.copy(C.toi).multiplyScalar(0.92 + b * 0.16);
   if (crop >= 0) return out.copy(C.rice[crop]).lerp(C.mud, 0.22 + b * 0.12);
   out.copy(C.lush).lerp(C.light, Math.min(1, a * 0.75 + b * 0.45));
   if (region === 'rung-thap') out.lerp(C.jungle, 0.55); else if (region === 'doi-che') out.lerp(C.tea, 0.35); else if (region === 'san-bay') out.lerp(C.field, 0.5);
   out.lerp(C.dry, Math.max(0, b - 0.6) * 1.3);
   out.lerp(C.high, smooth(y, 28, 70) * 0.7);
-  if (region === 'cao-nguyen') out.lerp(C.basalt, 0.28 + smooth(a, 0.45, 0.75) * 0.4); else if (region === 'dao-lua') out.lerp(C.ash, 0.35 + smooth(y, 6, 40) * 0.6);
+  if (region === 'cao-nguyen') out.lerp(C.basalt, 0.28 + smooth(a, 0.45, 0.75) * 0.4); else if (region === 'dao-lua') out.lerp(C.dry, smooth(y, 6, 30) * 0.35);
   if (region === 'doi-cat') { const k = Math.min(1, (190 - Math.hypot(x + 595, z - 420)) / 50); out.lerp(tmp.copy(C.sand).lerp(C.dune, b), 0.95 * k); }
   out.lerp(region === 'dao-lua' ? C.ash : C.rock, smooth(slope, 0.75, 1.3));
   if (region === 'dinh-tuyet') out.lerp(C.snow, smooth(y + b * 5, 9, 17) * (1 - smooth(slope, 1.1, 1.9) * 0.7));
@@ -67,18 +89,7 @@ function groundTone(x: number, z: number, y: number, slope: number, out: T.Color
 export const night = { value: 0 };
 /** Cúp điện cả phố: mọi ô cửa và đèn đường quanh người chơi tắt ngóm. */
 export const cupDien = { on: false };
-export function townMaterial() {
-  const m = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
-  m.onBeforeCompile = (s) => {
-    s.uniforms.uNight = night;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aMark; attribute vec3 iTint; varying float vGlow;')
-      .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= mix(vec3(1.0), iTint, aMark.x); vGlow = aMark.y;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight; varying float vGlow;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vGlow * uNight * mix(diffuseColor.rgb, vec3(1.0, 0.72, 0.36), diffuseColor.r > diffuseColor.g * 3.0 ? 0.0 : 0.6) * 1.25;');
-  };
-  m.customProgramCacheKey = () => 'pho';
-  return m;
-}
+export const townMaterial = () => vanNha(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), night);
 const TOWN = townMaterial();
 /** Hình của một mô hình, đánh dấu chỗ nhuộm màu (x) và chỗ phát sáng (y). */
 const shapes = new Map<string, T.BufferGeometry>();
@@ -86,18 +97,18 @@ export function markedGeometry(name: string): T.BufferGeometry {
   const old = shapes.get(name);
   if (old) return old;
   const parts = model(name), nv = parts.reduce((s, p) => s + p.position.length / 3, 0), ni = parts.reduce((s, p) => s + p.index.length, 0);
-  const p = new Float32Array(nv * 3), n = new Float32Array(nv * 3), c = new Float32Array(nv * 3), k = new Float32Array(nv * 2), idx = new Uint32Array(ni);
+  const p = new Float32Array(nv * 3), n = new Float32Array(nv * 3), c = new Float32Array(nv * 3), k = new Float32Array(nv * 3), idx = new Uint32Array(ni);
   let v = 0, i = 0;
   for (const q of parts) {
     p.set(q.position, v * 3); n.set(q.normal, v * 3); c.set(q.color, v * 3);
     const count = q.position.length / 3, tint = +['tuong', 'mau'].includes(q.slot), glow = q.slot === 'am' ? 0.2 : +['den', 'sang'].includes(q.slot);
-    for (let j = 0; j < count; j++) { k[(v + j) * 2] = tint; k[(v + j) * 2 + 1] = glow; }
+    for (let j = 0; j < count; j++) { k[(v + j) * 3] = tint; k[(v + j) * 3 + 1] = glow; k[(v + j) * 3 + 2] = q.lop; }
     for (const j of q.index) idx[i++] = j + v;
     v += count;
   }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(n, 3));
-  g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('aMark', new T.BufferAttribute(k, 2));
+  g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('aMark', new T.BufferAttribute(k, 3));
   g.setIndex(new T.BufferAttribute(idx, 1));
   g.computeBoundingSphere();
   shapes.set(name, g);
@@ -110,6 +121,7 @@ class Kind {
   readonly tam: T.InstancedMesh[];
   private all: { m: T.Matrix4; at: T.Vector3; r: number; far: number; tint: T.Color }[];
   private shown = '';
+  private xa: number;
   constructor(name: string, items: Item[], private plant: boolean) {
     const base = markedGeometry(name), g = new T.BufferGeometry();
     for (const [k, a] of Object.entries(base.attributes)) g.setAttribute(k, a);
@@ -122,7 +134,11 @@ class Kind {
       const tint = i.tint ? new T.Color(i.tint) : this.plant ? new T.Color(1 + Math.sin(k * 12.9) * 0.1, 1 + Math.sin(k * 7.3) * 0.07, 1 + Math.cos(k * 5.1) * 0.1) : new T.Color(1, 1, 1);
       return { m, at: ball.center.clone().applyMatrix4(m), r, far: i.small ? 75 : Math.min(560, 70 + r * (plant ? 52 : 46)), tint };
     });
-    const gon = banGon(g, GON), hinh = [g]; if (gon) { const h = new T.BufferGeometry(); for (const [k, a] of Object.entries(base.attributes)) h.setAttribute(k, a); h.setIndex(g.index); h.setDrawRange(...gon.gon); hinh.push(h); }
+    // Công trình lớn có mô hình nhìn xa riêng, tên thêm đuôi `-xa`; đồ nhỏ thì tự gom đỉnh.
+    const nhinXa = coMau(`${name}-xa`) ? markedGeometry(`${name}-xa`) : null, gon = nhinXa ? null : banGon(g, GON), hinh = [g];
+    this.xa = nhinXa ? Math.max(XA_GON, 26 + ball.radius * 1.1) : XA_GON;
+    if (nhinXa) { const h = new T.BufferGeometry(); for (const [k, a] of Object.entries(nhinXa.attributes)) h.setAttribute(k, a); h.setIndex(nhinXa.index); hinh.push(h); }
+    if (gon) { const h = new T.BufferGeometry(); for (const [k, a] of Object.entries(base.attributes)) h.setAttribute(k, a); h.setIndex(g.index); h.setDrawRange(...gon.gon); hinh.push(h); }
     this.tam = hinh.map((h, xa) => {
       const m = new T.InstancedMesh(h, plant ? TREE : TOWN, items.length);
       if (plant) m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(items.length * 3), 3);
@@ -140,7 +156,7 @@ class Kind {
     for (let i = 0; i < this.all.length; i++) {
       const a = this.all[i], d = a.at.distanceTo(eye) - a.r;
       if (this.off.has(i) || d > a.far * scale || (d > 48 && !view.intersectsSphere(ball.set(a.at, a.r)))) continue;
-      keep[keep.length > 1 && d > XA_GON ? 1 : 0].push(i);
+      keep[keep.length > 1 && d > this.xa ? 1 : 0].push(i);
     }
     const key = keep.join('|');
     if (key === this.shown) return;
@@ -174,6 +190,7 @@ export class DaiLuc {
   private flag!: T.Mesh;
   private beam!: T.Mesh;
   private tufts: Tufts[];
+  private lo = new LoDat();
   /** Vệt sáng dưới chân đèn đường và trước đầu xe lúc trời tối. */
   private pools!: T.InstancedMesh;
   private lamps: T.Matrix4[] = [];
@@ -185,16 +202,7 @@ export class DaiLuc {
   constructor(private map: MapData, collision: Collision) {
     field();
     addWorldCollision(collision);
-    this.soil = new T.MeshLambertMaterial({ vertexColors: true });
-    const detail = { value: detailTexture() };
-    this.soil.onBeforeCompile = (s) => {
-      s.uniforms.uDetail = detail;
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSpot;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSpot = position.xz;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uDetail; varying vec2 vSpot;').replace('#include <color_fragment>', `#include <color_fragment>
-        vec2 grain = texture2D(uDetail, vSpot / 2.6).rg, broad = texture2D(uDetail, vSpot / 17.0).rg;
-        float green = smoothstep(0.0, 0.09, diffuseColor.g - diffuseColor.r), away = length(vViewPosition), near = 1.0 - smoothstep(14.0, 60.0, away);
-        diffuseColor.rgb *= 1.0 + (mix(grain.g, grain.r, green) - 0.47) * mix(0.5, 1.5, green) * near + (broad.r - 0.5) * 0.5 * green * (1.0 - smoothstep(60.0, 240.0, away));`);
-    };
+    this.soil = vanDat(detailTexture());
     for (let z = -HALF; z < HALF; z += CHUNK) for (let x = -HALF; x < HALF; x += CHUNK) {
       let top = -9;
       for (let j = 0; j <= SPAN; j += 4) for (let i = 0; i <= SPAN; i += 4) top = Math.max(top, bigHeight(Math.min(x + i * CELL, HALF - 0.1), Math.min(z + j * CELL, HALF - 0.1)));
@@ -203,7 +211,7 @@ export class DaiLuc {
       this.chunks.push({ x: x + CHUNK / 2, z: z + CHUNK / 2, far });
       this.group.add(far);
     }
-    this.group.add(buildRoads(collision));
+    this.group.add(buildRoads(collision), this.lo.group);
     const by = new Map<string, Item[]>();
     for (const i of layout().items) by.set(i.m, [...(by.get(i.m) ?? []), i]);
     for (const [name, items] of by) { const k = new Kind(name, items, !!items[0].plant); this.kinds.push(k); this.named.set(name, { k, items }); this.group.add(...k.tam); }
@@ -220,13 +228,14 @@ export class DaiLuc {
 
   /** Một mảnh đất; `skip` là bỏ bớt mấy ô lưới, 1 là mịn nhất. Viền gập xuống để che khe giữa hai mức mịn. */
   private patch(x0: number, z0: number, skip: number): T.Mesh {
-    const n = SPAN / skip, w = n + 3, p = new Float32Array(w * w * 3), c = new Float32Array(w * w * 3), nor = new Float32Array(w * w * 3), idx: number[] = [], tone = new T.Color(), v = new T.Vector3(), step = CELL * skip, at = (x: number, z: number) => bigHeight(Math.max(-HALF + 0.01, Math.min(HALF - 0.01, x)), Math.max(-HALF + 0.01, Math.min(HALF - 0.01, z)));
+    const n = SPAN / skip, w = n + 3, p = new Float32Array(w * w * 3), c = new Float32Array(w * w * 3), dat = new Uint8Array(w * w * 4), them = new Uint8Array(w * w * 4), nor = new Float32Array(w * w * 3), idx: number[] = [], tone = new T.Color(), v = new T.Vector3(), step = CELL * skip, at = (x: number, z: number) => bigHeight(Math.max(-HALF + 0.01, Math.min(HALF - 0.01, x)), Math.max(-HALF + 0.01, Math.min(HALF - 0.01, z)));
     for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) {
       const x = x0 + Math.max(0, Math.min(n, i - 1)) * step, z = z0 + Math.max(0, Math.min(n, j - 1)) * step, edge = i === 0 || j === 0 || i === w - 1 || j === w - 1, y = at(x, z), q = (j * w + i) * 3;
       v.set(at(x - 2, z) - at(x + 2, z), 4, at(x, z - 2) - at(x, z + 2));
       const slope = Math.hypot(v.x, v.z) / 4;
       v.normalize();
       groundTone(x, z, y, slope, tone);
+      const lo = loaiDat(x, z, y, slope); for (let k = 0; k < 4; k++) { dat[(j * w + i) * 4 + k] = lo[k] * 255; them[(j * w + i) * 4 + k] = lo[k + 4] * 255; }
       p[q] = x; p[q + 1] = y - (edge ? 1.2 * skip : 0) - (this.low(x, z) ? 6 : 0); p[q + 2] = z;
       nor[q] = v.x; nor[q + 1] = v.y; nor[q + 2] = v.z;
       c[q] = tone.r; c[q + 1] = tone.g; c[q + 2] = tone.b;
@@ -235,6 +244,7 @@ export class DaiLuc {
     }
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3));
+    g.setAttribute('aDat', new T.BufferAttribute(dat, 4, true)); g.setAttribute('aThem', new T.BufferAttribute(them, 4, true));
     g.setIndex(idx);
     const m = new T.Mesh(g, this.soil);
     m.receiveShadow = true;
@@ -358,6 +368,7 @@ export class DaiLuc {
     night.value = cupDien.on ? 0 : at.y > CAO_HANG ? 0.2 : at.y > CAO_VU_TRU ? 0.6 : smooth(dark, 0.35, 0.8); // trên Mặt Trăng trời đen nên đèn lúc nào cũng sáng
     const u = this.sea.uniforms;
     u.uTime.value = time; u.uLight.value.copy(light); u.uSky.value.copy(sky);
+    vanChung.uTroi.value.copy(sky);
     camera.updateMatrixWorld();
     this.frustum.setFromProjectionMatrix(this.matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     // Mảnh đất gần thì vẽ mịn; mỗi khung hình dựng nhiều nhất một mảnh để không giật.
@@ -382,6 +393,7 @@ export class DaiLuc {
     this.beam.visible = dark > 0.5;
     this.beam.rotation.y = time * 0.7;
     for (const t of this.tufts) t.update(at, this.reach);
+    this.lo.update(at, light);
     this.shine(camera.position);
   }
 }
@@ -409,7 +421,7 @@ export function soloMesh(name: string, tint = '#ffffff') {
 }
 
 /** Chỗ không mọc cỏ: cát, tuyết, tro núi lửa. */
-const bare = (x: number, z: number, y: number) => { const r = regionAt(x, z)?.id; return r === 'doi-cat' || (r === 'pho-bien' && x < -872) || (r === 'dinh-tuyet' && y > 10) || (r === 'dao-lua' && y > 12); };
+const bare = (x: number, z: number, y: number) => { const r = regionAt(x, z)?.id; return r === 'doi-cat' || (r === 'pho-bien' && x < -872) || (r === 'dinh-tuyet' && y > 10) || (r === 'dao-lua' && ruongToi(x, z)); };
 /** Cỏ và lúa mọc quanh người chơi, đi tới đâu trồng tới đó. */
 class Tufts {
   readonly mesh: T.InstancedMesh;

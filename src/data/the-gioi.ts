@@ -3,6 +3,7 @@
  * Cùng hệ trục với map làng: x sang đông, z sang nam, mét. Đảo làng nằm giữa, bán kính 62 m.
  * Sửa số ở đây là đất, đường, cầu tự tính lại; chỗ nào đường băng qua nước thì tự thành cầu.
  */
+import { QUY_HOACH, nuaLo } from './quy-hoach.ts';
 import type { Spot } from './map-thu-nghiem.ts';
 
 /** Nửa cạnh thế giới và cỡ ô lưới độ cao. */
@@ -94,6 +95,8 @@ export const FLATS: { x0: number; x1: number; z0: number; z1: number; y: number;
   { x0: -888, x1: -690, z0: -784, z1: -596, y: 3, soft: 12 },
   { x0: 734, x1: 890, z0: -790, z1: -606, y: 3, soft: 14 },
   { x0: -328, x1: -294, z0: 294, z1: 322, y: 2.2, soft: 9 }, { x0: 18, x1: 42, z0: 482, z1: 500, y: 1.1, soft: 9 },
+  // Các lô đất chờ xây.
+  ...QUY_HOACH.filter((l) => l.y !== undefined).map((l) => { const [a, b] = nuaLo(l); return { x0: l.x - a, x1: l.x + a, z0: l.z - b, z1: l.z + b, y: l.y!, soft: 9 }; }),
 ];
 /** Đồi cát: gờ sắc uốn lượn, cao nhất ở giữa. */
 export const DUNES = [{ x: -615, z: 435, r: 165, h: 17 }];
