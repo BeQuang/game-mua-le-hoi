@@ -2,6 +2,7 @@ import * as T from 'three';
 import { Person } from '../entities/Person';
 import type { Thing } from '../village/Village';
 import { soloMesh } from '../world/DaiLuc';
+import { cayNoel } from './CayNoel';
 import type { Place, TroNho } from './KhuVui';
 import { bangDen } from './PhoBien';
 import type { TheGioi } from './TheGioi';
@@ -16,7 +17,7 @@ export class QuaLang implements TroNho {
   readonly places: Place[] = this.mua ? [{ name: 'Quà Giáng Sinh trong làng', note: 'Ông già Noel làm rơi mười gói quà quanh làng, nhặt giùm trong 150 giây', x: CAY.x - 2.6, z: CAY.z + 3.4, game: 'qua-lang' }] : [];
   private hop: Hop[] = []; private con = 0; private het = 0; private quit = -9; private ong: Person | null = null; private o = { x: CAY.x - 2.3, z: CAY.z + 1.5 }; private den: T.InstancedMesh | null = null;
   constructor(private w: TheGioi) {
-    if (!this.mua) return; const { world } = w.d, y = world.height(CAY.x, CAY.z), cay = soloMesh('cay-noel'), bien = bangDen('GIÁNG SINH AN LÀNH', '#e8425a', 3.6, 0.62), hop = [[2.1, 0.6], [1.5, 1.9], [-0.2, 2.4], [-1.6, 1.7], [2.3, -0.9]]; cay.position.set(CAY.x, y - 0.05, CAY.z); cay.scale.setScalar(0.6); bien.position.set(CAY.x, y + 2.5, CAY.z + 2.7); this.group.add(cay, bien); world.collision.addCircle(CAY.x, CAY.z, 1.4, y + 10);
+    if (!this.mua) return; const { world } = w.d, y = world.height(CAY.x, CAY.z), cay = cayNoel(), bien = bangDen('GIÁNG SINH AN LÀNH', '#e8425a', 3.6, 0.62), hop = [[2.1, 0.6], [1.5, 1.9], [-0.2, 2.4], [-1.6, 1.7], [2.3, -0.9]]; cay.position.set(CAY.x, y - 0.05, CAY.z); cay.scale.setScalar(0.6); bien.position.set(CAY.x, y + 2.5, CAY.z + 2.7); this.group.add(cay, bien); world.collision.addCircle(CAY.x, CAY.z, 1.4, y + 10);
     hop.forEach(([dx, dz], i) => { const m = soloMesh('qua-noel', MAU[i % 5]); m.position.set(CAY.x + dx, y, CAY.z + dz); m.rotation.y = i * 1.3; this.group.add(m); });
     this.ong = new Person({ top: '#d92b3a', bottom: '#d92b3a', hat: 'khan', hatColor: '#d92b3a', beard: true }); this.ong.position.set(this.o.x, y, this.o.z); this.group.add(this.ong); world.collision.addCircle(this.o.x, this.o.z, 0.4, y + 2);
     this.den = new T.InstancedMesh(new T.CylinderGeometry(0.5, 0.5, 14, 12, 1, true).translate(0, 7, 0), new T.MeshBasicMaterial({ color: '#ffd76a', transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false, fog: false }), SO); this.den.frustumCulled = false; this.den.visible = false; this.group.add(this.den);
