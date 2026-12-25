@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { vanNha } from '../world/ChatLieu';
 import { model, type Tints } from './models';
 
 /** Gộp nhiều khối màu và mô hình Blender vào một mesh duy nhất để giảm số lần vẽ. */
@@ -9,7 +10,8 @@ const cached = (key: string, make: () => T.BufferGeometry) => {
   return g;
 };
 
-export const solidMaterial = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
+/** Vật liệu của mọi mesh dựng bằng `Builder`: tường vôi, mái ngói, gỗ có vân; mảnh không ghi chất liệu thì trơn. */
+export const solidMaterial = vanNha(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), { value: 0 });
 
 const m4 = new T.Matrix4(), quat = new T.Quaternion(), euler = new T.Euler(), n3 = new T.Matrix3();
 const pos = new T.Vector3(), scl = new T.Vector3(), color = new T.Color(), V = new T.Vector3();
@@ -52,7 +54,7 @@ function chamfer(w: number, h: number, d: number): T.BufferGeometry {
 }
 
 export class Builder {
-  private chunks: { p: Float32Array; n: Float32Array; c: Float32Array; i: ArrayLike<number> }[] = [];
+  private chunks: { p: Float32Array; n: Float32Array; c: Float32Array; i: ArrayLike<number>; lop: number }[] = [];
   private frame = new T.Matrix4();
 
   private place(o: Placement) {
@@ -61,14 +63,14 @@ export class Builder {
     m4.compose(pos.set(o.x ?? 0, o.y ?? 0, o.z ?? 0), quat.setFromEuler(euler), scl.set(sx, o.sy ?? sx, o.sz ?? sx)).premultiply(this.frame);
     n3.getNormalMatrix(m4);
   }
-  private push(P: ArrayLike<number>, N: ArrayLike<number>, index: ArrayLike<number>, tone: (i: number, k: number) => number) {
+  private push(P: ArrayLike<number>, N: ArrayLike<number>, index: ArrayLike<number>, tone: (i: number, k: number) => number, lop = 0) {
     const p = new Float32Array(P.length), n = new Float32Array(P.length), c = new Float32Array(P.length);
     for (let i = 0; i < P.length; i += 3) {
       V.set(P[i], P[i + 1], P[i + 2]).applyMatrix4(m4).toArray(p, i);
       V.set(N[i], N[i + 1], N[i + 2]).applyMatrix3(n3).normalize().toArray(n, i);
       for (let k = 0; k < 3; k++) c[i + k] = tone(i, k);
     }
-    this.chunks.push({ p, n, c, i: index });
+    this.chunks.push({ p, n, c, i: index, lop });
   }
 
   add(geo: T.BufferGeometry, hex: string, o: Placement = {}): this {
@@ -87,7 +89,7 @@ export class Builder {
     for (const part of model(name)) {
       color.set(tints[part.slot] ?? '#ffffff');
       const tone = [color.r, color.g, color.b];
-      this.push(part.position, part.normal, part.index, (i, k) => part.color[i + k] * tone[k]);
+      this.push(part.position, part.normal, part.index, (i, k) => part.color[i + k] * tone[k], part.lop);
     }
     return this;
   }
@@ -122,12 +124,13 @@ export class Builder {
 
   build(): T.Mesh {
     const nv = this.chunks.reduce((s, c) => s + c.p.length, 0), ni = this.chunks.reduce((s, c) => s + c.i.length, 0);
-    const p = new Float32Array(nv), n = new Float32Array(nv), c = new Float32Array(nv), idx = new Uint32Array(ni);
+    const p = new Float32Array(nv), n = new Float32Array(nv), c = new Float32Array(nv), dau = new Uint8Array((nv / 3) * 4), idx = new Uint32Array(ni);
     let v = 0, i = 0;
     for (const k of this.chunks) {
       p.set(k.p, v);
       n.set(k.n, v);
       c.set(k.c, v);
+      if (k.lop) for (let j = v / 3; j < (v + k.p.length) / 3; j++) dau[j * 4 + 2] = k.lop;
       for (let j = 0; j < k.i.length; j++) idx[i++] = k.i[j] + v / 3;
       v += k.p.length;
     }
@@ -135,6 +138,7 @@ export class Builder {
     g.setAttribute('position', new T.BufferAttribute(p, 3));
     g.setAttribute('normal', new T.BufferAttribute(n, 3));
     g.setAttribute('color', new T.BufferAttribute(c, 3));
+    g.setAttribute('aMark', new T.BufferAttribute(dau, 4));
     g.setIndex(new T.BufferAttribute(idx, 1));
     const mesh = new T.Mesh(g, solidMaterial);
     mesh.castShadow = mesh.receiveShadow = true;

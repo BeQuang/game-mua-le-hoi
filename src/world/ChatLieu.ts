@@ -75,7 +75,10 @@ export function vanNha(m: T.MeshLambertMaterial, night: { value: number }) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       if (coVan) { float g2 = 1.0 - smoothstep(16.0, 60.0, length(vViewPosition)); if (g2 > 0.01) normal = normalize(mix(normal, goGhe(normal, -vViewPosition, caoVan * (lop == 1 ? 0.008 : 0.03)), g2)); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      totalEmissiveRadiance += vGlow * uNight * mix(diffuseColor.rgb, vec3(1.0, 0.72, 0.36), diffuseColor.r > diffuseColor.g * 3.0 ? 0.0 : 0.6) * 1.25;`)
+      float den = 1.25;
+      // Ô kính ban đêm: mỗi ô sáng một kiểu, có ô kéo rèm, dưới sáng hơn trên.
+      if (lop == ${KINH} && vGlow * uNight > 0.0) { vec2 oKinh = chieu(vCho, normalize(vHuong)) / vec2(2.3, 3.1), so = floor(oKinh), le = fract(oKinh); float rieng = fract(sin(dot(so, vec2(12.9, 78.2))) * 43758.5); den = (0.22 + 0.75 * rieng) * mix(1.1, 0.7, le.y); }
+      totalEmissiveRadiance += vGlow * uNight * mix(diffuseColor.rgb, vec3(1.0, 0.72, 0.36), diffuseColor.r > diffuseColor.g * 3.0 ? 0.0 : 0.6) * den;`)
       .replace('#include <opaque_fragment>', `
       { vec3 mat = normalize(vViewPosition); float bong = uBong[lop];
         if (bong > 0.0) {

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { soLop, vanChung } from './ChatLieu';
 import type { MapData } from '../data/map-thu-nghiem';
 import { groundHeight } from '../shared/terrain';
 
@@ -16,7 +17,7 @@ const texture = (c: HTMLCanvasElement) => { const t = new T.CanvasTexture(c); t.
 export function groundTexture(map: MapData, size: number): T.Texture {
   const N = 512, F = 2048, x0 = map.center.x - size / 2, z0 = map.center.z - size / 2;
   const [low, lg] = canvas(N), img = lg.createImageData(N, N);
-  const lush = rgb('#579a35'), light = rgb('#8abf49'), dry = rgb('#a9b953'), sand = rgb('#f0dca6'), wet = rgb('#c9ae78'), mud = rgb('#857447');
+  const lush = rgb('#566f35'), light = rgb('#7a9048'), dry = rgb('#9c945a'), sand = rgb('#f0dca6'), wet = rgb('#c9ae78'), mud = rgb('#857447');
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const x = x0 + ((i + 0.5) / N) * size, z = z0 + ((j + 0.5) / N) * size, y = groundHeight(map, x, z);
     const a = noise(x * 0.11, z * 0.11), b = noise(x * 0.45 + 9, z * 0.45), d = noise(x * 1.7, z * 1.7);
@@ -56,7 +57,7 @@ export function groundTexture(map: MapData, size: number): T.Texture {
   for (const h of [...map.houses, ...map.places, { ...map.dinh, wall: '' }]) { const w = h.x === map.dinh.x && h.z === map.dinh.z ? 9.6 : 5.4, q = g.createRadialGradient(h.x, h.z, w * 0.55, h.x, h.z, w * 1.12); q.addColorStop(0, 'rgba(199,170,118,.95)'); q.addColorStop(1, 'rgba(199,170,118,0)'); g.fillStyle = q; g.fillRect(h.x - w * 1.2, h.z - w * 1.2, w * 2.4, w * 2.4); }
   // Sân bóng cắt cỏ sọc, ruộng nước.
   const p = map.pitch;
-  for (let k = 0, n = 8, d = (p.z1 - p.z0) / 8; k < n; k++) { g.fillStyle = k % 2 ? '#93c653' : '#82b845'; g.fillRect(p.x0 - 0.5, p.z0 + k * d, p.x1 - p.x0 + 1, d + 0.02); }
+  for (let k = 0, n = 8, d = (p.z1 - p.z0) / 8; k < n; k++) { g.fillStyle = k % 2 ? '#7f9a4c' : '#718b43'; g.fillRect(p.x0 - 0.5, p.z0 + k * d, p.x1 - p.x0 + 1, d + 0.02); }
   const f = map.field;
   g.fillStyle = '#7d6a40';
   g.fillRect(f.x0, f.z0, f.x1 - f.x0, f.z1 - f.z0);
@@ -104,11 +105,14 @@ export function detailTexture() {
 export function groundMaterial(map: MapData, size: number) {
   const m = new T.MeshLambertMaterial({ map: groundTexture(map, size) }), detail = { value: detailTexture() };
   m.onBeforeCompile = (s) => {
-    s.uniforms.uDetail = detail;
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uDetail;').replace('#include <map_fragment>', `#include <map_fragment>
+    Object.assign(s.uniforms, vanChung, { uDetail: detail });
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uDetail; uniform mediump sampler2DArray uVan;').replace('#include <map_fragment>', `#include <map_fragment>
       vec2 grain = texture2D(uDetail, vMapUv * ${(size / 2.6).toFixed(1)}).rg;
-      float green = smoothstep(0.0, 0.09, diffuseColor.g - diffuseColor.r), near = 1.0 - smoothstep(14.0, 46.0, length(vViewPosition));
-      diffuseColor.rgb *= 1.0 + (mix(grain.g, grain.r, green) - 0.47) * mix(0.9, 1.5, green) * near;`);
+      vec2 dat = vMapUv * ${size.toFixed(1)};
+      vec3 vanCo = mix(texture(uVan, vec3(dat / 3.7, ${soLop('co') - 1}.0)).rgb, texture(uVan, vec3(vec2(dat.x * 0.8 - dat.y * 0.6, dat.x * 0.6 + dat.y * 0.8) / 11.3, ${soLop('co') - 1}.0)).rgb, 0.4), vanDat = texture(uVan, vec3(dat / 3.0, ${soLop('dat') - 1}.0)).rgb;
+      float green = smoothstep(-0.02, 0.05, diffuseColor.g - diffuseColor.r), near = 1.0 - smoothstep(14.0, 46.0, length(vViewPosition));
+      diffuseColor.rgb *= 1.0 + (mix(grain.g, grain.r, green) - 0.47) * mix(0.5, 0.7, green) * near;
+      diffuseColor.rgb *= mix(vec3(1.0), mix(vanDat, vanCo, green) * 2.0, 0.85);`);
   };
   return m;
 }

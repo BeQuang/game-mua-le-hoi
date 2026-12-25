@@ -75,7 +75,7 @@ export function model(name: string): Part[] {
 export function mergeParts(list: { part: Part; tint?: string }[], skin = false): T.BufferGeometry {
   const nv = list.reduce((s, l) => s + l.part.position.length / 3, 0), ni = list.reduce((s, l) => s + l.part.index.length, 0);
   const p = new Float32Array(nv * 3), n = new Float32Array(nv * 3), c = new Float32Array(nv * 3), idx = new Uint32Array(ni);
-  const j = new Uint8Array(skin ? nv * 4 : 0), w = new Uint8Array(skin ? nv * 4 : 0), tone = new T.Color();
+  const j = new Uint8Array(skin ? nv * 4 : 0), w = new Uint8Array(skin ? nv * 4 : 0), dau = new Uint8Array(nv * 4), tone = new T.Color();
   let v = 0, i = 0;
   for (const { part, tint } of list) {
     p.set(part.position, v * 3);
@@ -83,6 +83,7 @@ export function mergeParts(list: { part: Part; tint?: string }[], skin = false):
     tone.set(tint ?? '#ffffff');
     for (let k = 0; k < part.color.length; k += 3) { c[v * 3 + k] = part.color[k] * tone.r; c[v * 3 + k + 1] = part.color[k + 1] * tone.g; c[v * 3 + k + 2] = part.color[k + 2] * tone.b; }
     if (skin) { j.set(part.joints!, v * 4); w.set(part.weights!, v * 4); }
+    if (part.lop) for (let k = 0; k < part.position.length / 3; k++) dau[(v + k) * 4 + 2] = part.lop;
     for (const q of part.index) idx[i++] = q + v;
     v += part.position.length / 3;
   }
@@ -90,6 +91,7 @@ export function mergeParts(list: { part: Part; tint?: string }[], skin = false):
   g.setAttribute('position', new T.BufferAttribute(p, 3));
   g.setAttribute('normal', new T.BufferAttribute(n, 3));
   g.setAttribute('color', new T.BufferAttribute(c, 3));
+  if (!skin) g.setAttribute('aMark', new T.BufferAttribute(dau, 4));
   if (skin) { g.setAttribute('skinIndex', new T.BufferAttribute(j, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(w, 4, true)); }
   g.setIndex(new T.BufferAttribute(idx, 1));
   return g;
