@@ -1,5 +1,5 @@
 import type { MapData, Spot } from './data/map-thu-nghiem';
-import { CELL, FLATS, HALF, POIS, REGIONS, RUNWAY, regionAt, type PlaceIcon } from './data/the-gioi';
+import { CELL, FLATS, HALF, POIS, REGIONS, RUNWAY, RUNWAY2, regionAt, type PlaceIcon } from './data/the-gioi';
 import { duongSat } from './shared/duong-sat';
 import { field, inVillage, N, noise } from './shared/dia-hinh';
 import { HOUSE_SIZE, ROOM } from './shared/layout';
@@ -82,7 +82,7 @@ export class BanDo {
         const crop = onRoad[q] ? -1 : paddy(x, z), k = Math.min(1, h / 80);
         c = crop >= 0 ? [[128, 152, 84], [142, 192, 84], [190, 196, 92], [224, 188, 84]][crop] : [121 + 60 * k, 176 - 8 * k, 74 + 60 * k];
         const reg = crop < 0 ? regionAt(x, z)?.id : undefined;
-        if (reg === 'dinh-tuyet' && h > 11) c = [236, 242, 248]; else if (reg === 'doi-cat') c = [236, 207, 142]; else if (reg === 'cao-nguyen') c = [176, 134, 92]; else if (reg === 'dao-lua' && h > 8) c = [112, 94, 92]; else if (reg === 'cang') c = [196, 192, 182]; else if (reg === 'the-thao') c = [150, 196, 120]; else if (reg === 'khung-long') c = [126, 158, 84]; else if (reg === 'pho-bien') c = x < -873 ? [240, 220, 166] : [172, 196, 128];
+        if (reg === 'dinh-tuyet' && h > 11) c = [236, 242, 248]; else if (reg === 'doi-cat') c = [236, 207, 142]; else if (reg === 'cao-nguyen') c = [176, 134, 92]; else if (reg === 'dao-lua' && h > 8) c = [118 + h, 146, 78]; else if (reg === 'cang') c = [196, 192, 182]; else if (reg === 'the-thao') c = [150, 196, 120]; else if (reg === 'khung-long') c = [126, 158, 84]; else if (reg === 'pho-bien') c = x < -873 ? [240, 220, 166] : [172, 196, 128];
         const n = noise(x * 0.04, z * 0.04) * 12 - 6;
         c = c.map((v) => v + lit + n);
       }
@@ -105,7 +105,9 @@ export class BanDo {
     // Đường sắt trên cao: nét đen trắng xen kẽ.
     for (const [color, w, dash] of [['#3a404a', 4.4, []], ['#f6f0e2', 2.4, [7, 7]]] as const) { g.strokeStyle = color; g.lineWidth = w * S; g.setLineDash(dash.map((v) => v * S)); g.lineCap = 'butt'; g.beginPath(); duongSat().line.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...at(p.x, p.z))); g.closePath(); g.stroke(); }
     g.setLineDash([]); g.lineCap = 'round';
-    g.fillStyle = '#6a6d76'; g.fillRect(...at(RUNWAY.x0, RUNWAY.z - RUNWAY.w / 2), (RUNWAY.x1 - RUNWAY.x0) * S, RUNWAY.w * S);
+    g.fillStyle = '#c3c1b8'; g.fillRect(...at(463, -256), 235 * S, 48 * S);
+    g.fillStyle = '#6a6d76'; for (const r of [RUNWAY, RUNWAY2]) g.fillRect(...at(r.x0, r.z - r.w / 2), (r.x1 - r.x0) * S, r.w * S);
+    g.fillRect(...at(655, RUNWAY2.z), 10 * S, (RUNWAY.z - RUNWAY2.z) * S);
     for (const i of layout().items) if (i.box) { g.save(); g.translate(...at(i.x, i.z)); g.rotate(-i.ry); g.fillStyle = i.m.startsWith('co-') ? '#c98a3a' : i.box[2] > 25 ? '#6f86a8' : '#a8735a'; g.fillRect((-i.box[0] / 2) * S, (-i.box[1] / 2) * S, i.box[0] * S, i.box[1] * S); g.restore(); } else if (i.m.startsWith('nui')) { g.fillStyle = '#5a7f58'; g.beginPath(); g.arc(...at(i.x, i.z), i.round! * S, 0, 7); g.fill(); }
   }
 

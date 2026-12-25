@@ -110,7 +110,12 @@ export function buildRoads(collision: Collision): T.Group {
   for (const e of [-1, 1]) slab(lines, PAINT, x0, x1, z + e * (w / 2 - 0.6) - 0.1, z + e * (w / 2 - 0.6) + 0.1, L + 0.015);
   // Đường băng thứ hai và đường lăn nối hai đường băng với sân đỗ.
   { const r = RUNWAY2; slab(run, '#4a4c54', r.x0 - 4, r.x1 + 4, r.z - r.w / 2, r.z + r.w / 2, L); for (let x = r.x0 + 14; x < r.x1 - 14; x += 10) slab(lines, PAINT, x, x + 5, r.z - 0.22, r.z + 0.22, L + 0.015); for (const e of [r.x0, r.x1 - 7]) for (let k = -6; k < 6.5; k += 1.7) slab(lines, PAINT, e, e + 7, r.z + k - 0.45, r.z + k + 0.45, L + 0.015); for (const e of [-1, 1]) slab(lines, PAINT, r.x0, r.x1, r.z + e * (r.w / 2 - 0.6) - 0.1, r.z + e * (r.w / 2 - 0.6) + 0.1, L + 0.015); }
-  for (const x of [472, 566, 660]) { slab(run, '#5a5c63', x - 5, x + 5, -260, -244, L); slab(lines, SUN, x - 0.15, x + 0.15, -260, -244, L + 0.015); }
+  for (const x of [472, 566, 660]) { slab(run, '#5a5c63', x - 5, x + 5, -260, -256, L); slab(lines, SUN, x - 0.15, x + 0.15, -260, -256, L + 0.015); }
+  // Lối nối đường lớn với hai chân dốc cầu cạn trước ga quốc tế.
+  for (const [a, b, c, d] of [[[479, -180.5], [498.5, -182], [498.5, -173.5], [494, -168.5]], [[661.5, -182], [685, -175.5], [670, -168], [661.5, -173.5]]]) for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) {
+    const p = (u: number, v: number): [number, number, number] => { const e = (k: number) => (a[k] * (1 - u) + b[k] * u) * (1 - v) + (d[k] * (1 - u) + c[k] * u) * v; return [e(0), bigHeight(e(0), e(1)) + L - 0.015, e(1)]; };
+    run.add('#4a4c54', p(i / 5, (j + 1) / 4), p((i + 1) / 5, (j + 1) / 4), p((i + 1) / 5, j / 4), p(i / 5, j / 4));
+  }
   slab(run, '#5a5c63', 654, 666, -382, -276, L); slab(lines, SUN, 659.85, 660.15, -382, -276, L + 0.015);
   slab(lines, SUN, 379, 443, -254.1, -253.8, L + 0.015);
   group.add(run.mesh(ground), lines.mesh(paint));

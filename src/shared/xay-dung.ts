@@ -23,7 +23,6 @@ import { CHOI_DU } from '../data/nhay-du.ts';
 import { DT } from '../data/the-thao.ts';
 import { KL } from '../data/khung-long.ts';
 import { BOWLING, CAU_TAU, KHACH_SAN, NHA_PB, PB, QUAN_GAME, TU_GAME, tuNha } from '../data/pho-bien.ts';
-import { bayBia, duongNgua, KINH, MA_QUAN, QUAN_CHU_KHAO } from '../data/kinh-thanh.ts';
 import { BAY, DEM, MAI, PHIM } from '../data/phim.ts';
 import { BAN_CO, KARAOKE, XE_PHO } from '../data/pho-vui.ts';
 import { HAM } from '../data/phi-vu.ts';
@@ -35,7 +34,7 @@ import type { Canh, DatCanh } from './canh/chung.ts';
 import { DAT_CANH } from './canh/index.ts';
 
 /** Một vật đặt trong thế giới. `box`/`round` là vật cản; `tint` tô màu tường, sơn. */
-export interface Item { m: string; x: number; y: number; z: number; ry: number; s: number; /** Kéo giãn riêng từng chiều, dùng thay `s`. */ keo?: [number, number, number]; tint?: string; box?: [number, number, number]; round?: number; /** Nghiêng theo dốc. */ lean?: boolean; /** Cây cối, cho lá đung đưa. */ plant?: boolean; /** Đồ nhỏ, chỉ vẽ khi ở gần. */ small?: boolean }
+export interface Item { m: string; x: number; y: number; z: number; ry: number; s: number; /** Kéo giãn riêng từng chiều, dùng thay `s`. */ keo?: [number, number, number]; tint?: string; box?: [number, number, number]; /** Đáy vật cản cách chân bao nhiêu mét, để đi lọt bên dưới. */ day?: number; round?: number; /** Nghiêng theo dốc. */ lean?: boolean; /** Cây cối, cho lá đung đưa. */ plant?: boolean; /** Đồ nhỏ, chỉ vẽ khi ở gần. */ small?: boolean }
 
 const dice = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const WALLS = ['#f3dca0', '#e8b4a0', '#a9cfc9', '#f7ecd0', '#c9d9a5', '#d9b8d6', '#f2c879', '#9fc3dc', '#efe3c8', '#e9c1a0'];
@@ -191,8 +190,6 @@ function build(): Layout {
     if (w === 0 || Math.hypot((x - 218) / 1.1, z + 306) > 58 || roadGap(x, z) < 3 || !taken.free(x, z, 1.5) || noise(x * 0.03, z * 0.03) > 0.72) continue;
     put('luong-che', x, z, 0, { lean: true, plant: false });
   }
-  big('nha-ga', 426, -240, 0, 34, 12, 8.5); put('dai-khong-luu', 470, -240, 0, { round: 2.4 }); taken.add(470, -240, 4);
-  for (const x of [372, 392]) { put('nha-chua-may-bay', x, -245, Math.PI, { tint: '#c9d2d8' }); taken.add(x, -245, 10); }
 
   // ===== NHÀ DỌC ĐƯỜNG =====
   const LINED: Record<string, { every: number; chance: number; kinds: [string, number, number, number][] }> = {
@@ -348,24 +345,6 @@ function build(): Layout {
     put('bang-ti-so', X, Z + R + 5, Math.PI, {}); for (const s of [-1, 1]) put('thung-rac', X + s * 5, Z + R + 5, 0, { s: 0.01, round: 0.4 });
     for (const x of [-30, -8, 8, 30]) { put('den-duong', X + x, Z + R + 1.4, 0, { round: 0.2 }); spots.push({ x: X + x + 1, z: Z + R + 1.8, region: 'pho-thi' }); }
   }
-  // ===== KINH THÀNH MÂY VÀNG =====
-  {
-    const { x: X, z: Z, tuong: R } = KINH, kt = 'kinh-thanh' as const;
-    for (let i = 0; i < 14; i++) { const u = -52 + i * 8; for (const [x, z, ry] of [[u, -R, 0], [-R, u, HALF_PI], [R, u, HALF_PI], ...(Math.abs(u) > 20 ? [[u, R, 0]] : [])] as const) if (Math.abs(u) < 56) put('tuong-thanh', X + x, Z + z, ry, { box: [8, 1.9, 4] }); }
-    for (const s of [-1, 1]) { put('tuong-thanh', X + s * 20.4, Z + R, 0, { keo: [0.62, 1, 1], box: [5, 1.9, 4] }); for (const q of [-1, 1]) big('vong-canh', X + s * R, Z + q * R, 0, 5.4, 5.4, 4.1); }
-    put('ngo-mon', X, Z + R, 0); taken.add(X, Z + R, 19); for (const s of [-1, 1]) put('thung-rac', X + s * 10.4, Z + R, 0, { s: 0.01, box: [13.2, 9, 6.2] });
-    put('san-chau', X, Z + 20.2, 0); put('dien-thai-hoa', X, Z - 18, 0); taken.add(X, Z - 18, 21); addPlatform({ x: X, z: Z - 18, w: 34, d: 20, ry: 0, y: 4.25 }); addPlatform({ x: X, z: Z - 6.8, w: 8.6, d: 2.6, ry: Math.PI, y: 3.05, rise: 1.2 });
-    for (const [x, z, w, d] of [[0, -25.6, 29, 0.4], [-14.6, -19.6, 0.4, 12], [14.6, -19.6, 0.4, 12], ...[0, 1, 2, 5, 6, 7].map((i) => [-12.6 + i * 3.6, -13.6, 3, 0.3])]) put('thung-rac', X + x, Z + z, 0, { s: 0.01, box: [w, d, 6] });
-    for (let i = 0; i < 9; i++) for (const z of [-10.4, -13.6]) if (z < -11 || i !== 4) put('thung-rac', X - 14.4 + i * 3.6, Z + z, 0, { s: 0.01, round: 0.32 });
-    big('ky-dai', X + 38, Z + 90, 0, 18, 18, 8);
-    for (let i = 0; i < 9; i++) put('dinh-dong', X - 34, Z - 32 + i * 5.4, 0, { round: 0.85 }); taken.add(X - 34, Z - 10, 26);
-    for (let i = 0; i < 5; i++) for (const s of [-1, 1]) put('tuong-quan', X + s * 8.5, Z + 4 + i * 6.4, -s * HALF_PI, { round: 0.5 }); taken.add(X, Z + 16, 13);
-    put('nha-bat-giac', X + 31, Z - 26, 0); addPlatform({ x: X + 31, z: Z - 26, w: 8.8, d: 8.8, ry: 0, y: 3.8, round: true }); taken.add(X + 31, Z - 26, 6); big('binh-phong', X, Z - 36, Math.PI, 7.4, 1.1, 3.5);
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) put('ban-thi', X + 24 + i * 3.4, Z + 8 - j * 3.4, 0, { box: [1.3, 0.6, 0.5] }); taken.add(QUAN_CHU_KHAO.x, QUAN_CHU_KHAO.z - 4, 10);
-    for (const [x, z] of [[-14, 30], [14, 30], [-24, 10], [22, -4], [-22, -14], [38, -40], [-38, 36]] as const) { put('den-duong', X + x, Z + z, 0, { round: 0.2 }); spots.push({ x: X + x + 1.6, z: Z + z, region: kt }); }
-    for (let i = 0; i < 6; i++) for (const s of [-1, 1]) put('phuong-nhe', X + s * (19 + (i % 2) * 5), Z + 34 - i * 5, i, { s: 1.1, round: 0.4, plant: true });
-    for (const s of [-1, 1]) spots.push({ x: X + s * 6, z: Z + 82, region: kt }); taken.add(MA_QUAN.x, MA_QUAN.z, 5); for (const b of [...bayBia(0), ...bayBia(1)]) { const p = duongNgua(b.s, b.lech); taken.add(p.x, p.z, 1.6); }
-  }
   // ===== NHA TRANG =====
   {
     const T = -HALF_PI, pb = 'pho-bien' as const, cu = rnd; rnd = bien;
@@ -473,7 +452,7 @@ function build(): Layout {
     if (y < 0.15 || inVillage(x, z)) continue;
     const region = regionAt(x, z)?.id, spec = TREES[region ?? 'doi-che'];
     if (!spec || k > spec.d * (0.45 + 1.1 * noise(x * 0.025 + 40, z * 0.025))) continue;
-    if ((region === 'san-bay' && z < -250) || (region === 'dao-lua' && y > 26)) continue;
+    if ((region === 'san-bay' && z < -250) || (region === 'dao-lua' && y > 14)) continue;
     let m = region === 'dinh-tuyet' ? (y > 9 ? 'thong-tuyet' : 'thong') : y < 1 && region !== 'mien-tay' ? 'dua-nhe' : spec.kinds[Math.floor(q * spec.kinds.length)];
     if (y > 34 && region === 'ban-may') { if (y > 76) continue; m = 'thong'; }
     if (m === 'co-thu' && q < 0.93) m = 'cay-nhe-1';
@@ -512,7 +491,7 @@ const NHE: Record<string, [number, number]> = { 'thung-rac': [4, 0.05], 'ban-ghe
 export function addWorldCollision(c: Collision) {
   for (const l of QUY_HOACH) if (l.mau) c.addBox(l.x, l.z, l.w * 0.9, l.d * 0.9, l.ry, bigHeight(l.x, l.z) + (l.cao ?? 8));
   for (const i of layout().items) {
-    if (i.box) c.addBox(i.x, i.z, i.box[0], i.box[1], i.ry, i.y + i.box[2]);
+    if (i.box) c.addBox(i.x, i.z, i.box[0], i.box[1], i.ry, i.y + i.box[2], false, i.day === undefined ? undefined : i.y + i.day);
     if (i.round) { const q = c.addCircle(i.x, i.z, i.round * (i.m.startsWith('nui') ? 1 : i.s), i.y + (i.plant ? 6 : i.m === 'hai-dang' ? 24 : i.m.startsWith('nui') ? 36 * i.s : 8)); if (NHE[i.m] && i.round < 5) q.soft = { item: i, speed: NHE[i.m][0], drag: NHE[i.m][1], gone: false }; }
   }
   // Trụ cầu cạn và lan can sân ga của đường sắt trên cao.

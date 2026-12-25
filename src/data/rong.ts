@@ -43,7 +43,7 @@ export const RACES: Race[] = [
   { id: 'voi', name: 'Hội đua voi', way: 'bo', note: 'Voi chạy chậm mà vui, cả buôn ra cổ vũ', at: [-590, -198, -Math.PI / 2], xe: 'voi', gates: [[-656, -224], [-722, -262]], medal: [24, 30, 42], pay: 26, doi: ['voi', 'voi', 'voi'] },
   { id: 'ngua', name: 'Đua ngựa Kinh thành Huế', way: 'bo', note: 'Hai vòng quanh hoàng cung, vó ngựa rầm rập', at: [818, -665, Math.PI / 2], xe: 'ngua', gates: [[859, -712], [812, -759], [765, -712], [812, -665]], laps: 2, medal: [52, 62, 85], pay: 30, doi: ['ngua', 'bach-ma', 'ngua'] },
   { id: 'trang', name: 'Vòng Trăng Rằm', way: 'bo', note: 'Ba vòng quanh đảo dưới ánh đèn lồng', at: [170, 611, 1.3], xe: 'xe-con', gates: [[256, 652], [262, 738], [172, 790], [76, 752], [84, 652], [162, 610]], laps: 3, medal: [118, 145, 185], pay: 34 },
-  { id: 'lua', name: 'Vòng lửa Lý Sơn', way: 'bay', note: 'Lượn quanh miệng núi lửa đang bốc khói', at: [356, -268, Math.PI / 2], xe: 'may-bay', gates: [[560, -330, 60], [640, -560, 75], [660, -860, 70], [540, -1140, 75], [400, -1010, 70], [450, -700, 85], [440, -400, 60]], medal: [58, 74, 98], pay: 38 },
+  { id: 'lua', name: 'Vòng lửa Lý Sơn', way: 'bay', note: 'Lượn quanh miệng núi lửa cổ có hồ nước ngọt', at: [356, -268, Math.PI / 2], xe: 'may-bay', gates: [[560, -330, 60], [640, -560, 75], [660, -860, 70], [540, -1140, 75], [400, -1010, 70], [450, -700, 85], [440, -400, 60]], medal: [58, 74, 98], pay: 38 },
 ];
 export const raceOf = (id: string) => RACES.find((r) => r.id === id);
 

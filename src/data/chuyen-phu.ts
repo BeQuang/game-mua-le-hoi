@@ -37,8 +37,8 @@ export const CHUYEN_PHU: ChuyenPhu[] = [
     ] },
   { id: 've-que', ten: 'Chuyến bay cuối cùng', who: 'Anh Sang', at: [330, -14], xu: 22,
     noi: ['Bạn ơi, bạn có xe không? Taxi hết sạch rồi, mà chuyến bay của má tôi sắp hạ cánh!', 'Năm năm rồi tôi chưa gặp má. Chở tôi ra sân bay với!'], buoc: [
-      { k: 'cho', who: 'Anh Sang', at: [330, -14], den: [420, -230], giay: 150, muon: { xe: 'xe-con', at: [324, -4, 1.57] }, task: 'Chở anh Sang ra sân bay', noi: ['Hồi tôi đi, má còn đứng ở bến xe vẫy hoài.', 'Tôi cứ hẹn Tết này về, Tết này về. Rồi năm Tết trôi qua.', 'Má nói qua điện thoại: "Má bay vô với con, khỏi hẹn nữa".', 'Nhanh chút nữa được không bạn? Tôi hồi hộp quá!'] },
-      { k: 'gap', who: 'Má anh Sang', at: [432, -240], task: 'Tìm má anh Sang trước nhà ga', lines: ['Cháu là bạn thằng Sang hả? Nó đâu rồi? À, thấy rồi, cái dáng lóng ngóng y như hồi nhỏ!', 'Cháu coi, má mang cả nồi thịt kho tàu lên máy bay đây. Cô tiếp viên cười quá trời.', 'Cảm ơn cháu nghen. Nhà mình hôm nay đủ người rồi.'] },
+      { k: 'cho', who: 'Anh Sang', at: [330, -14], den: [600, -170], giay: 180, muon: { xe: 'xe-con', at: [324, -4, 1.57] }, task: 'Chở anh Sang ra sân bay', noi: ['Hồi tôi đi, má còn đứng ở bến xe vẫy hoài.', 'Tôi cứ hẹn Tết này về, Tết này về. Rồi năm Tết trôi qua.', 'Má nói qua điện thoại: "Má bay vô với con, khỏi hẹn nữa".', 'Nhanh chút nữa được không bạn? Tôi hồi hộp quá!'] },
+      { k: 'gap', who: 'Má anh Sang', at: [594, -172.4], task: 'Tìm má anh Sang trước nhà ga', lines: ['Cháu là bạn thằng Sang hả? Nó đâu rồi? À, thấy rồi, cái dáng lóng ngóng y như hồi nhỏ!', 'Cháu coi, má mang cả nồi thịt kho tàu lên máy bay đây. Cô tiếp viên cười quá trời.', 'Cảm ơn cháu nghen. Nhà mình hôm nay đủ người rồi.'] },
     ] },
   { id: 'to-tinh', ten: 'Chú Long tỏ tình', who: 'Chú Long bán hoa', at: [294, 262], xu: 20,
     noi: ['Cháu ơi, chú bán hoa ba chục năm, bán cho cả ngàn người đi tỏ tình, mà chú... chưa tỏ tình lần nào.', 'Chú thương cô Hạnh ở đồi chè Mộc Châu. Cô thích hoa đăng. Cháu nhặt giúp chú ba cái hoa đăng trong phố cổ được không?'], buoc: [

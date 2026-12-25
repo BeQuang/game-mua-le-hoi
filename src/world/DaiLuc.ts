@@ -11,6 +11,7 @@ import type { Collision } from '../shared/Collision';
 import { LO, matCo } from '../shared/gon';
 import { BAI, CHUONG } from '../shared/tia-hut';
 import { SAN_XE } from '../shared/bong-xe';
+import { platformAt } from '../shared/san';
 import { bigHeight, field, inVillage, N, noise, roadGap, smooth } from '../shared/dia-hinh';
 import { CAO_HANG } from '../shared/hang';
 import { CAO_VU_TRU } from '../shared/mat-trang';
@@ -29,11 +30,15 @@ const FALL = { x: -454, z: -296, x1: -447, z1: -269 }, VOLCANO = { x: 540, z: -1
 const CHUNK = 80, SPAN = CHUNK / CELL;
 const hex = (h: string) => new T.Color(h);
 const C = {
-  toi: hex('#a9b585'), lush: hex('#566f35'), light: hex('#7a9048'), dry: hex('#9c945a'), sand: hex('#dcc89a'), wet: hex('#a88e62'), rock: hex('#8b887e'), high: hex('#8f9a6c'), jungle: hex('#3f6a30'),
+  toi: hex('#a9b585'), reu: hex('#6b8238'), doNau: hex('#87604a'), daDo: hex('#8f7460'), lush: hex('#566f35'), light: hex('#7a9048'), dry: hex('#9c945a'), sand: hex('#dcc89a'), wet: hex('#a88e62'), rock: hex('#8b887e'), high: hex('#8f9a6c'), jungle: hex('#3f6a30'),
   town: hex('#c4bba9'), old: hex('#cdb88f'), mud: hex('#86754a'), basalt: hex('#a8643c'), ash: hex('#6b5c50'), dune: hex('#eac57c'), snow: hex('#f2f7fc'), rice: [hex('#6f8f4a'), hex('#7fbf3f'), hex('#b7c24a'), hex('#e0b23f')], tea: hex('#486f34'), field: hex('#7b9253'),
 };
+/** Đảo Bé Lý Sơn: bãi cát trắng rộng quanh bờ. */
+const daoBe = (x: number, z: number) => Math.hypot(x - 232, z + 1108) < 48;
+/** Mảng đất đỏ nâu lộ ra trên sườn cỏ núi Thới Lới. */
+const datDo = (x: number, z: number, y: number) => smooth(noise(x * 0.055 + 20, z * 0.055 + 3) + (noise(x * 0.2, z * 0.2) - 0.5) * 0.25, 0.66, 0.8) * smooth(y, 9, 16);
 const paved = (x: number, z: number) => {
-  if (x > 460 && x < 676 && z > -244 && z < -172) return 1; // sân đỗ máy bay
+  if ((x > 462 && x < 699 && z > -257 && z < -205) || (x > 520 && x < 640 && z > -206 && z < -161) || (x > 640 && x < 696 && z > -206 && z < -184) || (x > 535 && x < 645 && z > -152 && z < -136)) return 1; // sân đỗ máy bay, trước ga, bãi xe
   if ((x > 264 && x < 312 && z > 96 && z < 128) || (x > 544 && x < 742 && z > -74 && z < 60)) return 1;
   // Phim trường: sân đạo diễn, đường chạy đà và bãi nổ.
   if (x > -560 && x < -400 && z > -784 && z < -676) { if (Math.abs(z + 745) < 6 || (Math.abs(x + 480) < 24 && z > -716)) return 1; if (Math.abs(z + 777) < 6.5 && x > -543 && x < -420) return 2; }
@@ -49,14 +54,15 @@ function loaiDat(x: number, z: number, y: number, slope: number) {
   const p = paved(x, z), region = regionAt(x, z)?.id, b = noise(x * 0.17 + 9, z * 0.17);
   if (p && y > 0.6) { lo[3] = 1; return lo; }
   if (ruongToi(x, z)) { lo[4] = 1; return lo; }
-  const beach = region === 'bien' ? 1.6 : 0.62;
+  const beach = region === 'bien' || daoBe(x, z) ? 1.6 : 0.62;
   lo[1] = 1 - smooth(y + (b - 0.5) * 0.5, beach * 0.55, beach);
   if (region === 'doi-cat') lo[1] = Math.max(lo[1], 0.95 * Math.min(1, (190 - Math.hypot(x + 595, z - 420)) / 50));
   if (region === 'pho-bien' && x < -872.5) lo[1] = 1;
   lo[0] = smooth(slope, 0.7, 1.2) * (1 - lo[1]);
-  if (region === 'dao-lua') { lo[5] = lo[0]; lo[0] = 0; }
+  if (region === 'dao-lua') { lo[5] = smooth(slope, 1.05, 1.6) * (1 - lo[1]); lo[0] = 0; }
   if (region === 'dinh-tuyet') { lo[6] = smooth(y + b * 5, 9, 17) * (1 - smooth(slope, 1.1, 1.9) * 0.7); lo[0] *= 1 - lo[6]; }
   if (paddy(x, z) >= 0) lo[2] = 0.7; else if (region === 'cao-nguyen') lo[2] = 0.3 + smooth(noise(x * 0.05, z * 0.05), 0.45, 0.75) * 0.4; else lo[2] = Math.max(0, b - 0.72) * 1.6 * (1 - lo[1]);
+  if (region === 'dao-lua') lo[2] = Math.max(lo[2], datDo(x, z, y) * 0.5);
   return lo;
 }
 
@@ -73,14 +79,14 @@ function groundTone(x: number, z: number, y: number, slope: number, out: T.Color
   if (region === 'rung-thap') out.lerp(C.jungle, 0.55); else if (region === 'doi-che') out.lerp(C.tea, 0.35); else if (region === 'san-bay') out.lerp(C.field, 0.5);
   out.lerp(C.dry, Math.max(0, b - 0.6) * 1.3);
   out.lerp(C.high, smooth(y, 28, 70) * 0.7);
-  if (region === 'cao-nguyen') out.lerp(C.basalt, 0.28 + smooth(a, 0.45, 0.75) * 0.4); else if (region === 'dao-lua') out.lerp(C.dry, smooth(y, 6, 30) * 0.35);
+  if (region === 'cao-nguyen') out.lerp(C.basalt, 0.28 + smooth(a, 0.45, 0.75) * 0.4); else if (region === 'dao-lua') out.lerp(C.reu, smooth(y, 4, 14) * 0.6).lerp(C.doNau, datDo(x, z, y) * 0.7);
   if (region === 'doi-cat') { const k = Math.min(1, (190 - Math.hypot(x + 595, z - 420)) / 50); out.lerp(tmp.copy(C.sand).lerp(C.dune, b), 0.95 * k); }
-  out.lerp(region === 'dao-lua' ? C.ash : C.rock, smooth(slope, 0.75, 1.3));
+  out.lerp(region === 'dao-lua' ? C.daDo : C.rock, region === 'dao-lua' ? smooth(slope, 1.05, 1.6) * 0.75 : smooth(slope, 0.75, 1.3));
   if (region === 'dinh-tuyet') out.lerp(C.snow, smooth(y + b * 5, 9, 17) * (1 - smooth(slope, 1.1, 1.9) * 0.7));
   if (region === 'khung-long') { out.lerp(C.jungle, 0.4); if (Math.hypot(x - KL.chuong.x, z - KL.chuong.z) < KL.chuong.r) out.lerp(C.mud, 0.55); if (Math.max(Math.abs(x - KL.ho.x), Math.abs(z - KL.ho.z)) < 5) out.lerp(C.dune, 0.8); }
   if (region === 'the-thao') out.lerp(C.field, 0.3);
   if (region === 'pho-bien' && x < -872.5) out.lerp(C.sand, 0.95 * Math.min(1, (-872.5 - x) / 2));
-  const beach = region === 'bien' ? 1.6 : 0.62;
+  const beach = region === 'bien' || daoBe(x, z) ? 1.6 : 0.62;
   out.lerp(C.sand, 1 - smooth(y + (b - 0.5) * 0.5, beach * 0.55, beach));
   return out.lerp(C.wet, 1 - smooth(y, -1.4, -0.35));
 }
@@ -349,8 +355,8 @@ export class DaiLuc {
     const foam = new T.Mesh(new T.CircleGeometry(8, 28).rotateX(-Math.PI / 2), flow('float r = distance(vUv, vec2(0.5)) * 2.0; float s = n(vUv * 14.0 + vec2(0.0, uTime)) ; gl_FragColor = vec4(1.0, 1.0, 1.0, smoothstep(1.0, 0.2, r) * s * 0.9);'));
     foam.position.set(FALL.x1, SEA + 0.08, FALL.z1 + 2);
     // Hồ nước ngọt trong miệng núi Thới Lới.
-    const hot = new T.Mesh(new T.CircleGeometry(17, 40).rotateX(-Math.PI / 2), flow('vec2 p = vUv * 11.0; float s = n(p + vec2(uTime * 0.25, uTime * 0.1)) * 0.6 + n(p * 2.7 - uTime * 0.3) * 0.4; vec3 c = mix(vec3(0.10, 0.36, 0.40), vec3(0.26, 0.60, 0.58), s); c += smoothstep(0.72, 0.86, s) * 0.35; gl_FragColor = vec4(c, 0.93);'));
-    hot.position.set(VOLCANO.x, bigHeight(VOLCANO.x, VOLCANO.z) + 5, VOLCANO.z);
+    const hot = new T.Mesh(new T.CircleGeometry(19, 40).rotateX(-Math.PI / 2), flow('vec2 p = vUv * 11.0; float s = n(p + vec2(uTime * 0.25, uTime * 0.1)) * 0.6 + n(p * 2.7 - uTime * 0.3) * 0.4; vec3 c = mix(vec3(0.10, 0.36, 0.40), vec3(0.26, 0.60, 0.58), s); c += smoothstep(0.72, 0.86, s) * 0.35; gl_FragColor = vec4(c, 0.93);'));
+    hot.position.set(VOLCANO.x, bigHeight(VOLCANO.x, VOLCANO.z) + 6, VOLCANO.z);
     this.group.add(m, foam, hot);
   }
   /** Một bản riêng lẻ của mô hình, dùng chung vật liệu với nhà cửa. */
@@ -444,6 +450,7 @@ class Tufts {
       const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453, a = s - Math.floor(s), s2 = Math.sin(i * 269.5 + j * 183.3) * 43758.5453, b = s2 - Math.floor(s2), x = (i + a) * g, z = (j + b) * g;
       if (n >= max || Math.hypot(x - at.x, z - at.z) > r || inVillage(x, z)) continue;
       const y = bigHeight(x, z), crop = paddy(x, z);
+      const lat = platformAt(x, z); if (lat !== null && lat > y - 0.2 && lat < y + 1.4) continue; // sân lát, thềm nhà: cỏ không đâm qua
       if (Math.hypot(x - HX.vat.x, z - HX.vat.z) < 4.7) continue;
       if (BAI_DAP.some((b) => Math.abs(x - b.x) < 9 && Math.hypot(x - b.x, z - b.z) < 9)) continue;
       if (z > 770 && x < -300 && x > -400 && ((Math.abs(z - DT.pk.z) < 9.4 && Math.min(Math.abs(x - DT.pk.x), Math.abs(x - DT.pk2.x)) < 5.4) || (Math.abs(x - DT.vt.x) < 5 && Math.abs(z - DT.vt.z) < 7.4))) continue;
@@ -451,7 +458,7 @@ class Tufts {
       if (x < -700 && z < -600 && (Math.max(Math.abs(x - KL.ho.x), Math.abs(z - KL.ho.z)) < 4.4 || Math.hypot(x - KL.xuong.x, z - KL.xuong.z) < 3)) continue;
       if (x < -770 && [BOWLING, QUAN_GAME].some((h) => Math.abs(x - h.x) < h.d / 2 + 0.3 && Math.abs(z - h.z) < h.w / 2 + 0.3)) continue;
       if (Math.hypot(x - BAI.x, z - BAI.z) < 6 || Math.hypot(x - CHUONG.x, z - CHUONG.z) < CHUONG.r + 1) continue;
-      if (this.what === 'lua' ? crop < 1 : crop >= 0 || y < 0.75 || bare(x, z, y) || roadGap(x, z) < 0.6 || paved(x, z) || (Math.abs(x - SAN_XE.x) < SAN_XE.dai + 1 && Math.abs(z - SAN_XE.z) < SAN_XE.rong + 1) || (x > RUNWAY.x0 - 8 && x < RUNWAY.x1 + 8 && z > -280 && z < -230) || (x > 355 && x < 500 && z < -290 && z > -356 && LO.some((_, n) => matCo(n, x, z) !== 'ram')) || LAKES.some((l) => Math.hypot(x - l.x, z - l.z) < l.r) || noise(x * 0.09, z * 0.09) < 0.25) continue;
+      if (this.what === 'lua' ? crop < 1 : crop >= 0 || y < 0.75 || bare(x, z, y) || roadGap(x, z) < 0.6 || paved(x, z) || (Math.abs(x - SAN_XE.x) < SAN_XE.dai + 1 && Math.abs(z - SAN_XE.z) < SAN_XE.rong + 1) || (x > RUNWAY.x0 - 8 && x < RUNWAY.x1 + 8 && ((z > -280 && z < -230) || (z > -400 && z < -380))) || (x > 497 && x < 663 && z > -183 && z < -161) || (x > 355 && x < 500 && z < -290 && z > -356 && LO.some((_, n) => matCo(n, x, z) !== 'ram')) || LAKES.some((l) => Math.hypot(x - l.x, z - l.z) < l.r) || noise(x * 0.09, z * 0.09) < 0.25) continue;
       const k = this.what === 'lua' ? 0.8 + crop * 0.22 + a * 0.3 : 0.7 + b * 0.8, t = a * 6.283, c = Math.cos(t) * k, q = Math.sin(t) * k;
       e.set([c, 0, -q, 0, 0, k, 0, 0, q, 0, c, 0, x, y - 0.03, z, 1], n * 16);
       n++;

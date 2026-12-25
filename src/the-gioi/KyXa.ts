@@ -17,7 +17,7 @@ export class KyXa implements TroNho {
   readonly group = new T.Group();
   readonly places: Place[] = [{ name: 'Cưỡi ngựa bắn cung', note: 'Hai vòng quanh hoàng cung, ba mươi bia', x: MA_QUAN.x, z: MA_QUAN.z, game: 'ky-xa' }];
   private quan = new Person({ outfit: 'ngu-than', top: '#b3261e', bottom: '#2b2b38', accent: '#ffd23f', hat: 'khan', hatColor: '#7c1a16', face: 'rau' });
-  private flag = soloMesh('co-ngu-sac');
+  private flag = soloMesh('hue-co-do');
   private bow = soloMesh('cung');
   private nock = soloMesh('mui-ten');
   private horse: Xe | null = null;
@@ -26,7 +26,7 @@ export class KyXa implements TroNho {
   constructor(private w: TheGioi) {
     const { world } = w.d, y = world.height(MA_QUAN.x, MA_QUAN.z);
     this.quan.position.set(MA_QUAN.x, y, MA_QUAN.z); this.quan.rotation.y = Math.PI; world.collision.addCircle(MA_QUAN.x, MA_QUAN.z, 0.4, y + 2);
-    this.flag.position.set(KINH.x + 38, world.height(KINH.x + 38, KINH.z + 90) + 21.2, KINH.z + 90);
+    this.flag.position.set(KINH.x + 39, world.height(KINH.x + 39, KINH.z + 91) + 33.6, KINH.z + 91);
     this.bow.visible = this.nock.visible = false;
     this.group.add(this.quan, this.flag, this.bow, this.nock);
   }

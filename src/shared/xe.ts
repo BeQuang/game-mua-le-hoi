@@ -1,7 +1,7 @@
 import { PHIM } from '../data/phim.ts';
 import { CAO_VU_TRU, caoTrang } from './mat-trang.ts';
 import type { MapData } from '../data/map-thu-nghiem.ts';
-import { HALF, RUNWAY, SEA } from '../data/the-gioi.ts';
+import { HALF, RUNWAY, RUNWAY2, SEA } from '../data/the-gioi.ts';
 import { XE, type XeId, type XeSpec } from '../data/xe.ts';
 import type { Collision } from './Collision.ts';
 import { bigHeight, deckHeight, inVillage, isWater, roadGap } from './dia-hinh.ts';
@@ -27,7 +27,7 @@ export const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const CEILING = 330, EDGE = HALF - 30, SINK = -1.25;
 
 /** Đang chạy trên mặt đường cứng. */
-export const onPavement = (x: number, z: number) => (inVillage(x, z) ? Math.abs(z - 40) < 4 : roadGap(x, z) < -0.6 || (Math.abs(z - PHIM.z) < 4.6 && Math.abs(x - PHIM.x) < 78) || (Math.abs(z - RUNWAY.z) < RUNWAY.w / 2 && x > RUNWAY.x0 && x < RUNWAY.x1) || !!deckHeight(x, z));
+export const onPavement = (x: number, z: number) => (inVillage(x, z) ? Math.abs(z - 40) < 4 : roadGap(x, z) < -0.6 || (Math.abs(z - PHIM.z) < 4.6 && Math.abs(x - PHIM.x) < 78) || [RUNWAY, RUNWAY2].some((r) => Math.abs(z - r.z) < r.w / 2 && x > r.x0 && x < r.x1) || (x > 463 && x < 698 && z > -256 && z < -208) || (x > 498 && x < 662 && z > -182 && z < -161.4) || !!deckHeight(x, z));
 
 export function stepXe(b: XeBody, i: XeInput, dt: number, m: MapData, c: Collision): XeEvent {
   const s = XE[b.id];
