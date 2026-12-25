@@ -44,19 +44,23 @@ export function buildRoads(collision: Collision): T.Group {
   const ends = new Map<string, Road[]>();
   for (const r of roads) for (const n of [r.a, r.b]) ends.set(n, [...(ends.get(n) ?? []), r]);
   const cut = (r: Road, n: string) => { const o = ends.get(n)!.filter((q) => q !== r); return o.length > 1 || o.some((q) => q.kind !== r.kind) ? Math.max(...o.map((q) => q.w / 2)) : 0; };
-  const L = ROAD_LIFT;
+  /** Đường đất gặp đường nhựa thì dừng ở mép nhựa, không phủ lên trên. */
+  const nhuong = (r: Road, n: string) => (r.kind === 'dat' ? Math.max(0, ...ends.get(n)!.filter((q) => q.kind !== 'dat').map((q) => q.w / 2 - 0.4)) : 0);
+  const L = ROAD_LIFT, nhua = roads.filter((q) => q.kind !== 'dat');
 
   for (const r of roads) {
-    const s = r.line, n = s.length, spec = ROAD[r.kind], half = r.w / 2, base = new Quads(), marks = new Quads(), bridge = new Quads(), from = cut(r, r.a), to = r.length - cut(r, r.b), gap = r.length / (n - 1);
+    const s = r.line, n = s.length, spec = ROAD[r.kind], half = r.w / 2, base = new Quads(), marks = new Quads(), bridge = new Quads(), from = cut(r, r.a), to = r.length - cut(r, r.b), gap = r.length / (n - 1), dau = nhuong(r, r.a), cuoi = r.length - nhuong(r, r.b);
     /** Điểm cách đầu đường d mét, lệch sang phải o mét. */
     const at = (d: number, o: number, up = L): [number, number, number] => {
       const u = Math.max(0, Math.min(n - 1.001, d / gap)), i = Math.floor(u), t = u - i, a = s[i], b = s[i + 1], tx = a.tx + (b.tx - a.tx) * t, tz = a.tz + (b.tz - a.tz) * t, l = Math.hypot(tx, tz) || 1;
       return [a.x + (b.x - a.x) * t - (tz / l) * o, a.y + (b.y - a.y) * t + up, a.z + (b.z - a.z) * t + (tx / l) * o];
     };
+    // Đoạn đường đất nằm gọn trên mặt nhựa thì bỏ, khỏi vẽ đè.
+    const de = r.kind === 'dat' ? s.map((a) => nhua.some((q) => q.line.some((b) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2 < (q.w / 2 - 2) ** 2))) : null;
     const strip = (q: Quads, hex: string, d0: number, d1: number, o0: number, o1: number, up = L) => { if (d1 > d0 + 0.05) q.add(hex, at(d0, o0, up), at(d0, o1, up), at(d1, o1, up), at(d1, o0, up)); };
     for (let i = 0; i < n - 1; i++) {
       const d0 = i * gap, d1 = d0 + gap, w0 = Math.max(d0, from), w1 = Math.min(d1, to), over = s[i].bridge || s[i + 1].bridge, home = inVillage(s[i].x, s[i].z) && r.a.startsWith('lang');
-      strip(base, over && home ? '#a48a68' : TONE[r.kind], d0, d1, -half, half);
+      if (!de?.[i] || !de[i + 1]) strip(base, over && home ? '#a48a68' : TONE[r.kind], Math.max(d0, dau), Math.min(d1, cuoi), -half, half, r.kind === 'dat' ? L - 0.045 : L);
       if (spec.walk && !over) for (const e of [-1, 1]) { strip(base, WALK, w0, w1, e * (half + 0.25), e * (half + spec.walk)); strip(base, KERB, w0, w1, e * half, e * (half + 0.25)); }
       if (!over) continue;
       // Cầu: sườn, gầm, lan can, trụ.
@@ -85,7 +89,7 @@ export function buildRoads(collision: Collision): T.Group {
       if (wide) for (let d = d0 + 1.5; d < d1 - 2; d += 7) for (const e of [-3, 3]) strip(marks, PAINT, d, d + 3, e - 0.07, e + 0.07, up);
       // Vạch qua đường ở ngã tư phố.
       if (city) for (const [d, ok] of [[from + 0.5, from > 0], [to - 2.7, to < r.length]] as const) if (ok) for (let o = -half + 0.5; o < half - 0.4; o += 1) strip(marks, PAINT, d, d + 2.2, o, o + 0.5, up);
-    } else if (r.kind === 'dat') for (let i = 0; i < n - 1; i++) for (const e of [-1, 1]) strip(marks, '#a57d4d', i * gap, (i + 1) * gap, e * 0.85 - 0.28, e * 0.85 + 0.28, L + 0.01);
+    } else if (r.kind === 'dat') for (let i = 0; i < n - 1; i++) for (const e of [-1, 1]) if (!de![i] && !de![i + 1]) strip(base, '#a57d4d', Math.max(i * gap, dau), Math.min((i + 1) * gap, cuoi), e * 0.85 - 0.28, e * 0.85 + 0.28, L - 0.03);
     group.add(base.mesh(ground));
     if (!marks.empty) group.add(marks.mesh(paint));
     if (!bridge.empty) { const m = bridge.mesh(solid); m.castShadow = true; group.add(m); }
