@@ -96,7 +96,7 @@ export const PARKED: [XeId, number, number, number][] = [
   ['xe-tai', 586, 40, H], ['xe-tai', 600, 40, H], ['xe-tai', 700, -44, -H], ['xe-con', 562, 10, 0], ['ca-no', 588, 104, H], ['truc-thang', 735, 50, 0],
   ['xe-dien', 566, 435, H], ['xe-dien', 574, 433, H], ['xe-dien', 697, 572, 0], ['xe-the-thao', 640, 421, H], ['xe-the-thao', 700, 560, 0], ['moto-nuoc', 486, 480, -H], ['moto-nuoc', 485, 487, -H], ['ca-no', 600, 668, H], ['truc-thang', 632, 504, 0],
   ['ngua', 787, -674, H], ['ngua', 787, -678, H], ['bach-ma', 835, -750, H], ['ngua', 800, -606, 0], ['ngua', -548, -186, 0], ['ngua', 96, -300, 1], ['ngua', 262, 106, 0],
-  ['ca-no', 440, -640, H], ['truc-thang', 640, -640, 0], ['ghe-ba-la', -140, 730, H],
+  ['ca-no', 420, -900, H], ['truc-thang', 620, -1010, 0], ['ghe-ba-la', -140, 730, H],
   // Biển, vịnh.
   ['moto-nuoc', -203, 311, H], ['moto-nuoc', -199, 304, H], ['ca-no', -210, 321, H], ['xe-jeep', -262, 292, Math.PI], ['xe-the-thao', -300, 214, H], ['xe-tay-ga', -376, 262, H],
   ['ca-no', 6.4, 82, 0], ['thuyen-rong', -8, 86, 0], ['moto-nuoc', 52, 330, -H], ['ca-no', 48, 340, -H], ['ghe-ba-la', 30, 435, H],

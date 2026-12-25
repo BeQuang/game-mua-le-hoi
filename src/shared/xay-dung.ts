@@ -458,7 +458,7 @@ function build(): Layout {
   // Gieo xúc xắc riêng, mỗi ô luôn dùng đủ sáu số: sau này thêm vùng mới cũng không làm cây chỗ khác nhảy lung tung.
   rnd = dice(31);
   for (const [, x, z] of PARKED) taken.add(x, z, 2);
-  for (let gz = -932; gz < 800; gz += 9) for (let gx = -848; gx < 860; gx += 9) {
+  for (let gz = -1172; gz < 900; gz += 9) for (let gx = -920; gx < 1130; gx += 9) {
     const x = gx + rnd() * 7.5, z = gz + rnd() * 7.5, k = rnd(), q = rnd(), turn = rnd() * 6.28, size = rnd() * 0.6, y = bigHeight(x, z);
     if (y < 0.15 || inVillage(x, z)) continue;
     const region = regionAt(x, z)?.id, spec = TREES[region ?? 'doi-che'];

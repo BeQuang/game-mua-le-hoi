@@ -24,7 +24,7 @@ export class CanhVat {
     const one = soloMesh('hoa-dang', '#ffb3cf');
     this.lanterns = new T.InstancedMesh(one.geometry, one.material, 70); this.lanterns.frustumCulled = false; this.lanterns.visible = false;
     this.group.add(...this.fish, ...this.balloons, this.lanterns, this.crater.group, ...this.herd);
-    this.crater.place(560, w.d.world.height(560, -640) + 4, -640); this.crater.group.scale.setScalar(8); this.crater.power = 0.7;
+    this.crater.place(540, w.d.world.height(540, -1010) + 4, -1010); this.crater.group.scale.setScalar(8); this.crater.power = 0.7;
   }
   update(dt: number, time: number, night: number) {
     const p = this.w.d.player.pos, { sound } = this.w.d;

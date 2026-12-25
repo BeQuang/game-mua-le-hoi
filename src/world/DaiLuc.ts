@@ -23,7 +23,7 @@ import { detailTexture, waterMaterial } from './MatDat';
 import { GRASS, TREE } from './ThienNhien';
 
 const M2 = new T.Matrix4();
-const FALL = { x: -454, z: -296, x1: -447, z1: -269 }, VOLCANO = { x: 560, z: -640 };
+const FALL = { x: -454, z: -296, x1: -447, z1: -269 }, VOLCANO = { x: 540, z: -1010 };
 const CHUNK = 80, SPAN = CHUNK / CELL;
 const hex = (h: string) => new T.Color(h);
 const C = {
@@ -258,7 +258,7 @@ export class DaiLuc {
       .replace('vec2 p = vAt.xz; float t = uTime;', `vec2 p = vAt.xz; float t = uTime;
         float deep = max(abs(p.x), abs(p.y)) > ${HALF - 3}.0 ? 6.0 : texture2D(uDeepMap, (p + ${(HALF + CELL / 2).toFixed(1)}) / ${(N * CELL).toFixed(1)}).r;
         if (deep < -0.35 || distance(p, uPond.xy) < uPond.z) discard;`);
-    const g = new T.PlaneGeometry(3400, 3400).rotateX(-Math.PI / 2), mesh = new T.Mesh(g, s);
+    const g = new T.PlaneGeometry(6400, 6400).rotateX(-Math.PI / 2), mesh = new T.Mesh(g, s);
     mesh.position.y = SEA;
     mesh.frustumCulled = false;
     return mesh;
@@ -338,7 +338,8 @@ export class DaiLuc {
     const m = new T.Mesh(g, flow('float s = n(vec2(vUv.x * 16.0, vUv.y * 3.0 + uTime * 2.4)) * 0.6 + n(vec2(vUv.x * 40.0, vUv.y * 5.0 + uTime * 3.6)) * 0.4; float e = smoothstep(0.0, 0.12, vUv.x) * smoothstep(1.0, 0.88, vUv.x); gl_FragColor = vec4(mix(vec3(0.55, 0.78, 0.86), vec3(1.0), smoothstep(0.35, 0.7, s)), e * (0.62 + s * 0.4));'));
     const foam = new T.Mesh(new T.CircleGeometry(8, 28).rotateX(-Math.PI / 2), flow('float r = distance(vUv, vec2(0.5)) * 2.0; float s = n(vUv * 14.0 + vec2(0.0, uTime)) ; gl_FragColor = vec4(1.0, 1.0, 1.0, smoothstep(1.0, 0.2, r) * s * 0.9);'));
     foam.position.set(FALL.x1, SEA + 0.08, FALL.z1 + 2);
-    const hot = new T.Mesh(new T.CircleGeometry(17, 36).rotateX(-Math.PI / 2), flow('vec2 p = vUv * 9.0; float s = n(p + vec2(uTime * 0.12, 0.0)) * 0.6 + n(p * 2.3 - uTime * 0.16) * 0.4; vec3 c = mix(vec3(0.16, 0.03, 0.01), vec3(1.0, 0.36, 0.04), smoothstep(0.38, 0.56, s)); c = mix(c, vec3(1.0, 0.86, 0.3), smoothstep(0.62, 0.78, s)); gl_FragColor = vec4(c, 1.0);'));
+    // Hồ nước ngọt trong miệng núi Thới Lới.
+    const hot = new T.Mesh(new T.CircleGeometry(17, 40).rotateX(-Math.PI / 2), flow('vec2 p = vUv * 11.0; float s = n(p + vec2(uTime * 0.25, uTime * 0.1)) * 0.6 + n(p * 2.7 - uTime * 0.3) * 0.4; vec3 c = mix(vec3(0.10, 0.36, 0.40), vec3(0.26, 0.60, 0.58), s); c += smoothstep(0.72, 0.86, s) * 0.35; gl_FragColor = vec4(c, 0.93);'));
     hot.position.set(VOLCANO.x, bigHeight(VOLCANO.x, VOLCANO.z) + 5, VOLCANO.z);
     this.group.add(m, foam, hot);
   }

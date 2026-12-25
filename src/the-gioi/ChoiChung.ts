@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { HALF } from '../data/the-gioi';
 import { moKenh, type Kenh } from '../core/Kenh';
 import { RACES, heroOf, raceOf } from '../data/rong';
 import { boThanhLook, docBo } from '../data/tu-do';
@@ -384,7 +385,7 @@ export class ChoiChung implements TroNho {
       let f = this.friends.get(q.id);
       if (!f) {
         const tag = document.createElement('p'); tag.className = 'nametag'; document.body.append(tag);
-        const x = num(p[0], -960, 960), y = num(p[1], -30, 2400), z = num(p[2], -960, 960), ry = num(p[3], -99, 99);
+        const x = num(p[0], -HALF, HALF), y = num(p[1], -30, 2400), z = num(p[2], -HALF, HALF), ry = num(p[3], -99, 99);
         let h = 0; for (const c of q.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
         const root = new T.Group(), person = new Person(lookOf('ba-ba')); root.add(person); this.group.add(root);
         f = { id: q.id, name, color: COLOR[h % COLOR.length], person, root, look: '', xe: null, xeKey: '', tag, tagText: '', x, y, z, ry, v: 0, way: 'bo', phase: 0, to: { x, y, z, ry, vx: 0, vz: 0, at: 0, pitch: 0, roll: 0, steer: 0 }, pet: null, raw: '', ride: '', act: '', gun: null, shot: num(arr(d.s)[0], 0, 1e9), chat: num(arr(d.c)[0], 0, 1e9), said: '', saidAt: -99, emote: num(arr(d.e)[0], 0, 1e9), emoteId: 0, emoteAt: -99, dare: num(arr(d.d)[0], 0, 1e9), done: num(arr(d.f)[0], 0, 1e9), born: 0, hoi: { k: '', n: 0, lan: 0, a: 0, b: 0, c: 0, nem: [] }, ruHoi: num(arr(d.hr)[0], 0, 1e9), bongSo: num(arr(d.pv)[1], 0, 1e9), tron: { n: 0, vai: 0, do: 0 }, ru: 0, moi: false, san: { n: 0, doi: 0 }, ruSan: 0, ruQua: 0, ruBida: num(arr(d.bd)[0], 0, 1e9), dat: '', bai: null, coTran: { n: 0, doi: 0, ra: 0, trung: [] }, ruCo: num(arr(d.cr)[0], 0, 1e9), gheDua: { n: 0, s: 0, xong: 0, lan: 0 }, ruGhe: num(arr(d.gr)[0], 0, 1e9), nhaMa: { n: 0, h: 0, den: false, nap: false, chay: false, lay: 0 }, ruMa: num(arr(d.mr)[0], 0, 1e9), ruBai: num((d.tl as TinBai | undefined)?.n, 0, 1e9), lop: null, lopKey: -1, troi: '' };
@@ -422,7 +423,7 @@ export class ChoiChung implements TroNho {
     const raw = p.join();
     if (raw !== f.raw) {
       f.raw = raw;
-      const x = num(p[0], -960, 960), y = num(p[1], -30, 2400), z = num(p[2], -960, 960), now = performance.now() / 1000, gap = Math.max(0.05, now - f.to.at), jump = Math.hypot(x - f.to.x, z - f.to.z) > 60;
+      const x = num(p[0], -HALF, HALF), y = num(p[1], -30, 2400), z = num(p[2], -HALF, HALF), now = performance.now() / 1000, gap = Math.max(0.05, now - f.to.at), jump = Math.hypot(x - f.to.x, z - f.to.z) > 60;
       f.to = { x, y, z, ry: num(p[3], -99, 99), vx: jump || gap > 0.6 ? 0 : (x - f.to.x) / gap, vz: jump || gap > 0.6 ? 0 : (z - f.to.z) / gap, at: now, pitch: num(p[4], -3, 3), roll: num(p[5], -7, 7), steer: num(p[6], -1, 1) };
       if (jump) Object.assign(f, { x, y, z });
     }

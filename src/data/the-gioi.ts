@@ -6,11 +6,11 @@
 import type { Spot } from './map-thu-nghiem.ts';
 
 /** Nửa cạnh thế giới và cỡ ô lưới độ cao. */
-export const HALF = 960;
+export const HALF = 1200;
 export const CELL = 2;
 export const SEA = -0.6;
 
-export type RegionId = 'lang' | 'pho-thi' | 'pho-co' | 'ban-may' | 'doi-che' | 'san-bay' | 'rung-thap' | 'mien-tay' | 'bien' | 'vinh' | 'dinh-tuyet' | 'cao-nguyen' | 'doi-cat' | 'cang' | 'dao-ngoc' | 'dao-lua' | 'dao-trang' | 'thuy-cung' | 'vu-tru' | 'mat-trang' | 'hang' | 'phim' | 'kinh-thanh' | 'pho-bien' | 'khung-long' | 'the-thao';
+export type RegionId = 'lang' | 'pho-thi' | 'pho-co' | 'ban-may' | 'doi-che' | 'san-bay' | 'rung-thap' | 'mien-tay' | 'bien' | 'vinh' | 'dinh-tuyet' | 'cao-nguyen' | 'doi-cat' | 'cang' | 'dao-ngoc' | 'dao-lua' | 'dao-trang' | 'thuy-cung' | 'vu-tru' | 'mat-trang' | 'hang' | 'phim' | 'kinh-thanh' | 'pho-bien' | 'khung-long' | 'the-thao' | 'do-thi-moi';
 export interface Region { id: RegionId; name: string; note: string; x: number; z: number; r: number; /** Màu trên bản đồ. */ color: string }
 export const REGIONS: Region[] = [
   { id: 'lang', name: 'Làng cổ Đường Lâm', note: 'Nơi mọi chuyện bắt đầu', x: 0, z: 14, r: 78, color: '#79b04a' },
@@ -18,7 +18,7 @@ export const REGIONS: Region[] = [
   { id: 'pho-co', name: 'Phố cổ Hội An', note: 'Tường vàng, ngói âm dương', x: 270, z: 285, r: 105, color: '#dcb95c' },
   { id: 'ban-may', name: 'Sa Pa', note: 'Ruộng bậc thang và đỉnh Fansipan', x: -30, z: -380, r: 195, color: '#8bb85a' },
   { id: 'doi-che', name: 'Mộc Châu', note: 'Xanh mướt tới chân trời', x: 215, z: -300, r: 110, color: '#5da047' },
-  { id: 'san-bay', name: 'Sân bay Tân Sơn Nhất', note: 'Muốn bay thì tới đây', x: 435, z: -270, r: 105, color: '#a7b08a' },
+  { id: 'san-bay', name: 'Sân bay Tân Sơn Nhất', note: 'Hai đường băng, bay đi đâu cũng được', x: 520, z: -275, r: 172, color: '#a7b08a' },
   { id: 'rung-thap', name: 'Thánh địa Mỹ Sơn', note: 'Gạch đỏ ngủ quên ngàn năm', x: -245, z: -265, r: 130, color: '#3f7f45' },
   { id: 'mien-tay', name: 'Cần Thơ', note: 'Chợ nổi, đi đâu cũng gặp ghe', x: -360, z: 10, r: 190, color: '#9cc15a' },
   { id: 'bien', name: 'Vũng Tàu', note: 'Cát trắng, hải đăng, gió', x: -300, z: 250, r: 125, color: '#ecd9a0' },
@@ -28,15 +28,16 @@ export const REGIONS: Region[] = [
   { id: 'doi-cat', name: 'Mũi Né', note: 'Cát vàng, nắng và gió', x: -595, z: 420, r: 190, color: '#efcf86' },
   { id: 'cang', name: 'Cảng Hải Phòng', note: 'Tàu lớn từ khắp nơi ghé về', x: 640, z: -5, r: 125, color: '#9aa6b0' },
   { id: 'dao-ngoc', name: 'Phú Quốc', note: 'Biệt thự, bể bơi, biển xanh', x: 625, z: 500, r: 165, color: '#7fd0a8' },
-  { id: 'dao-lua', name: 'Đảo Lý Sơn', note: 'Đảo tỏi trên miệng núi lửa', x: 560, z: -640, r: 130, color: '#7a5548' },
+  { id: 'dao-lua', name: 'Đảo Lý Sơn', note: 'Vương quốc tỏi bên miệng núi lửa cổ', x: 450, z: -1005, r: 200, color: '#5f9a6a' },
   { id: 'dao-trang', name: 'Tuyên Quang', note: 'Trung thu kéo dài quanh năm', x: 172, z: 700, r: 140, color: '#8f7fd0' },
   { id: 'thuy-cung', name: 'Hòn Mun', note: 'Hít một hơi sâu rồi bấm X để lặn', x: -150, z: 590, r: 96, color: '#2f8fb0' },
   { id: 'vu-tru', name: 'Hoà Lạc', note: 'Năm, bốn, ba, hai, một...', x: 650, z: 780, r: 112, color: '#b9c0cc' },
   { id: 'phim', name: 'Cổ Loa', note: 'Phim trường, máy chạy, diễn!', x: -480, z: -745, r: 150, color: '#c9a3a0' },
-  { id: 'kinh-thanh', name: 'Kinh thành Huế', note: 'Ngói vàng, tường son, trống điểm canh', x: 812, z: -712, r: 128, color: '#e0b04a' },
+  { id: 'kinh-thanh', name: 'Kinh thành Huế', note: 'Ngói vàng, tường son, trống điểm canh', x: 812, z: -720, r: 215, color: '#e0b04a' },
   { id: 'pho-bien', name: 'Nha Trang', note: 'Nắng tắt là đèn lên', x: -810, z: 60, r: 132, color: '#ff9ac0' },
   { id: 'khung-long', name: 'Cúc Phương', note: 'Thung lũng khủng long, đừng ngoái lại', x: -790, z: -690, r: 128, color: '#6fa04a' },
   { id: 'the-thao', name: 'Đảo Cát Bà', note: 'Đảo thể thao, khởi động kỹ nha', x: -345, z: 810, r: 118, color: '#58c0d8' },
+  { id: 'do-thi-moi', name: 'Thủ Thiêm', note: 'Đất trống chờ bạn xây', x: 930, z: -20, r: 165, color: '#b7c58f' },
   // Mặt Trăng không nằm trên bản đồ: bán kính gần bằng 0 để đứng dưới biển không bị tính là đã tới.
   { id: 'mat-trang', name: 'Mặt Trăng', note: 'Nhảy một cái cao bốn mét', x: -720, z: 740, r: 0.01, color: '#c9ccd6' },
   // Hang Sơn Đoòng cũng là cõi riêng, chỉ tới được qua cửa hang ở Thánh địa Mỹ Sơn.
@@ -55,9 +56,11 @@ export const LAND: [x: number, z: number, r: number][] = [
   [-330, -130, 130], [-360, 20, 185], [-345, 150, 115], [-300, 250, 112],
   // Đất mới quanh rìa thế giới.
   [60, -740, 195], [-90, -700, 140], [160, -590, 90], [-630, -320, 195], [-490, -210, 130], [-600, 430, 180], [-470, 350, 115], [-690, 300, 110],
-  [600, -10, 92], [685, -10, 92], [600, 480, 112], [690, 540, 92], [560, 565, 85], [398, 215, 62], [560, -640, 118],
+  [600, -10, 92], [685, -10, 92], [600, 480, 112], [690, 540, 92], [560, 565, 85], [398, 215, 62], [540, -1010, 112], [440, -1000, 86], [360, -1006, 78], [300, -1012, 58], [232, -1108, 34],
   [300, 650, 40], [-70, 740, 58], [-310, 640, 48], [430, 770, 44], [-810, 60, 122], [-820, 0, 90], [-820, 125, 90], [800, -330, 50],
-  [170, 700, 122], [258, 690, 76], [92, 735, 70], [650, 780, 84], [-480, -745, 138], [812, -712, 121], [-345, 810, 100], [-390, 805, 68], [-300, 805, 68], [-790, -690, 118], [-790, -650, 88], [-790, -738, 84],
+  [170, 700, 122], [258, 690, 76], [92, 735, 70], [650, 780, 84], [-480, -745, 138], [812, -745, 178], [690, -868, 66], [934, -868, 66], [934, -625, 80], [690, -625, 80], [812, -560, 100], [650, -585, 62], [980, -560, 60],
+  // Tân Sơn Nhất nối dài về phía đông, Thủ Thiêm.
+  [470, -350, 95], [570, -345, 104], [660, -320, 92], [600, -190, 90], [690, -215, 70], [930, -20, 160], [842, -105, 66], [1018, -105, 66], [842, 70, 66], [1018, 70, 66], [-345, 810, 100], [-390, 805, 68], [-300, 805, 68], [-790, -690, 118], [-790, -650, 88], [-790, -738, 84],
   // Đảo nhỏ trong vịnh.
   [0, 330, 34], [104, 372, 22], [-96, 392, 24], [30, 470, 26], [-150, 470, 20], [150, 470, 24], [-14, 210, 12],
 ];
@@ -69,7 +72,7 @@ export const PEAKS: { x: number; z: number; h: number; w: number }[] = [
   // Mẫu Sơn, cao nguyên, Phú Quốc, Lý Sơn (miệng núi lửa là đỉnh âm).
   { x: 60, z: -815, h: 112, w: 78 }, { x: -85, z: -775, h: 74, w: 66 }, { x: -150, z: -690, h: 40, w: 50 }, { x: -20, z: -870, h: 60, w: 60 }, { x: 20, z: -600, h: 14, w: 60 },
   { x: -480, z: -318, h: 34, w: 40 }, { x: -760, z: -400, h: 42, w: 60 }, { x: -640, z: -470, h: 30, w: 55 }, { x: -790, z: -250, h: 26, w: 46 }, { x: -560, z: -290, h: 9, w: 60 },
-  { x: 632, z: 505, h: 24, w: 34 }, { x: 560, z: -640, h: 118, w: 58 }, { x: 560, z: -640, h: -66, w: 19 }, { x: 610, z: -580, h: 14, w: 26 },
+  { x: 632, z: 505, h: 24, w: 34 }, { x: 540, z: -1010, h: 64, w: 50 }, { x: 540, z: -1010, h: -42, w: 19 }, { x: 330, z: -1022, h: 34, w: 27 }, { x: 330, z: -1022, h: -15, w: 11 }, { x: 292, z: -985, h: 13, w: 17 }, { x: 396, z: -1048, h: 12, w: 18 },
   { x: 300, z: 650, h: 8, w: 18 }, { x: -70, z: 740, h: 18, w: 24 }, { x: -310, z: 640, h: 10, w: 20 }, { x: 430, z: 770, h: 9, w: 18 }, { x: 800, z: -330, h: 11, w: 20 },
   { x: 0, z: 330, h: 9, w: 16 }, { x: 104, z: 372, h: 5, w: 12 }, { x: -96, z: 392, h: 6, w: 12 }, { x: 30, z: 470, h: 8, w: 14 }, { x: 150, z: 470, h: 5, w: 12 },
 ];
@@ -77,7 +80,7 @@ export const PEAKS: { x: number; z: number; h: number; w: number }[] = [
 export const FLATS: { x0: number; x1: number; z0: number; z1: number; y: number; soft: number }[] = [
   { x0: -393, x1: -327, z0: 139, z1: 205, y: 1.85, soft: 10 }, // Bãi Đất Trống
   { x0: -283, x1: -245, z0: 134, z1: 192, y: 1.85, soft: 8 }, // Công viên Té Nước
-  { x0: 238, x1: 478, z0: -168, z1: 70, y: 1.8, soft: 26 }, { x0: 473, x1: 541, z0: -42, z1: 12, y: 2.1, soft: 5 }, { x0: -524, x1: -470, z0: -154, z1: -114, y: 1.8, soft: 9 }, { x0: 345, x1: 525, z0: -300, z1: -228, y: 2.6, soft: 26 },
+  { x0: 238, x1: 478, z0: -168, z1: 70, y: 1.8, soft: 26 }, { x0: 473, x1: 541, z0: -42, z1: 12, y: 2.1, soft: 5 }, { x0: -524, x1: -470, z0: -154, z1: -114, y: 1.8, soft: 9 }, { x0: 345, x1: 700, z0: -300, z1: -150, y: 2.6, soft: 26 }, { x0: 380, x1: 690, z0: -412, z1: -368, y: 2.6, soft: 18 }, { x0: 805, x1: 1055, z0: -145, z1: 105, y: 2.4, soft: 18 }, { x0: 370, x1: 478, z0: -1032, z1: -950, y: 2.6, soft: 16 }, { x0: 672, x1: 952, z0: -885, z1: -604, y: 3, soft: 16 },
   { x0: 218, x1: 322, z0: 238, z1: 340, y: 1.6, soft: 20 }, { x0: -52, x1: 18, z0: -305, z1: -262, y: 7, soft: 26 }, { x0: -272, x1: -208, z0: -292, z1: -232, y: 4.2, soft: 22 },
   { x0: -152, x1: -102, z0: -462, z1: -430, y: 54, soft: 14 }, { x0: -78, x1: -26, z0: -514, z1: -480, y: 92, soft: 16 }, { x0: 24, x1: 52, z0: -312, z1: -290, y: 8, soft: 12 },
   // Khu vui chơi Bãi Biển và bãi dựng rạp xiếc trên đảo phía nam.
@@ -105,7 +108,9 @@ export const RIVERS: { w: number; points: [number, number][] }[] = [
   { w: 13, points: [[-356, 45], [-420, 32], [-480, 44], [-560, 40]] },
   { w: 11, points: [[-270, 8], [-262, -50], [-285, -100], [-330, -112], [-392, -108]] },
   { w: 9, points: [[212, 256], [211, 290], [206, 322]] },
-  // Hào nước quanh Kinh thành Huế.
+  // Sông Hương chảy trước mặt kinh thành.
+  { w: 30, points: [[540, -620], [625, -600], [700, -574], [812, -566], [920, -574], [1000, -600], [1090, -640]] },
+  // Hào nước quanh Hoàng thành Huế.
   { w: 10, points: [[742, -642], [882, -642], [882, -782], [742, -782], [742, -642]] },
 ];
 /** Hồ: ăn xuống mực nước biển. */
@@ -139,6 +144,7 @@ export const CROSS: Record<string, [number, number]> = {
   pt1: [-480, -650], pt2: [-386, -745], pt3: [-480, -840], pt4: [-574, -745],
   tt1: [-345, 734], tt2: [-272, 808], tt3: [-345, 880], tt4: [-418, 808],
   kl1: [-708, -690], kl2: [-790, -612], kl3: [-872, -690], kl4: [-790, -768],
+  moi1: [805, -20], moi2: [930, -20], moi3: [1055, -20], moi4: [805, -145], moi5: [930, -145], moi6: [1055, -145], moi7: [805, 105], moi8: [930, 105], moi9: [1055, 105],
   kt1: [812, -616], kt2: [812, -665], ktD: [859, -712], ktB: [812, -759], ktT: [765, -712],
   cauN: [398, 214], ngoc1: [548, 432], ngoc2: [628, 408], ngoc3: [716, 478], ngoc4: [716, 572], ngoc5: [628, 600], ngoc6: [536, 560],
 };
@@ -178,9 +184,12 @@ export const LINKS_BIG: Link[] = [
   { a: 'c22', b: 'trang1', kind: 'cao-toc', via: [[322, 372], [312, 460], [240, 550]] }, { a: 'trang1', b: 'trang2', kind: 'pho', via: [[214, 622]] }, { a: 'trang1', b: 'den1', kind: 'gach' }, { a: 'den1', b: 'den2', kind: 'gach' }, { a: 'den2', b: 'trang2', kind: 'gach' }, { a: 'trang2', b: 'trang3', kind: 'pho', via: [[272, 694]] }, { a: 'trang3', b: 'trang4', kind: 'pho', via: [[226, 776]] }, { a: 'trang4', b: 'trang5', kind: 'pho', via: [[118, 784]] }, { a: 'trang5', b: 'trang6', kind: 'pho', via: [[62, 702]] }, { a: 'trang6', b: 'trang1', kind: 'pho', via: [[116, 620]] },
   { a: 'ngoc5', b: 'vt1', kind: 'cao-toc', via: [[630, 664]] }, { a: 'vt1', b: 'vt2', kind: 'dai-lo', via: [[684, 738]] }, { a: 'vt2', b: 'vt3', kind: 'dai-lo', via: [[692, 814]] }, { a: 'vt3', b: 'vt4', kind: 'dai-lo', via: [[616, 822]] }, { a: 'vt4', b: 'vt1', kind: 'dai-lo', via: [[610, 742]] },
   { a: 'cn6', b: 'pt1', kind: 'cao-toc', via: [[-512, -440], [-500, -540]] }, { a: 'pt1', b: 'pt2', kind: 'dai-lo', via: [[-436, -661], [-397, -701]] }, { a: 'pt2', b: 'pt3', kind: 'dai-lo', via: [[-397, -789], [-436, -829]] }, { a: 'pt3', b: 'pt4', kind: 'dai-lo', via: [[-524, -829], [-563, -789]] }, { a: 'pt4', b: 'pt1', kind: 'dai-lo', via: [[-563, -701], [-524, -661]] },
-  { a: 'bay', b: 'kt1', kind: 'cao-toc', via: [[530, -232], [590, -312], [664, -436], [752, -546]] }, { a: 'kt1', b: 'kt2', kind: 'gach' },
+  { a: 'bay', b: 'kt1', kind: 'cao-toc', via: [[482, -176], [530, -160], [640, -160], [715, -200], [752, -300], [778, -420], [806, -520]] }, { a: 'kt1', b: 'kt2', kind: 'gach' },
   { a: 'kt2', b: 'ktD', kind: 'gach', via: [[844, -665], [854.6, -669.4], [859, -680]] }, { a: 'ktD', b: 'ktB', kind: 'gach', via: [[859, -744], [854.6, -754.6], [844, -759]] },
   { a: 'ktB', b: 'ktT', kind: 'gach', via: [[780, -759], [769.4, -754.6], [765, -744]] }, { a: 'ktT', b: 'kt2', kind: 'gach', via: [[765, -680], [769.4, -669.4], [780, -665]] },
+  // Khu đô thị mới Thủ Thiêm: bốn ô phố trống, đất để dành cho công trình tự thiết kế.
+  { a: 'cang3', b: 'moi1', kind: 'dai-lo', via: [[768, -34]] }, { a: 'moi1', b: 'moi2', kind: 'dai-lo' }, { a: 'moi2', b: 'moi3', kind: 'dai-lo' }, { a: 'moi5', b: 'moi2', kind: 'dai-lo' }, { a: 'moi2', b: 'moi8', kind: 'dai-lo' },
+  { a: 'moi4', b: 'moi5', kind: 'pho' }, { a: 'moi5', b: 'moi6', kind: 'pho' }, { a: 'moi6', b: 'moi3', kind: 'pho' }, { a: 'moi3', b: 'moi9', kind: 'pho' }, { a: 'moi9', b: 'moi8', kind: 'pho' }, { a: 'moi8', b: 'moi7', kind: 'pho' }, { a: 'moi7', b: 'moi1', kind: 'pho' }, { a: 'moi1', b: 'moi4', kind: 'pho' },
   // Đảo Cát Bà: cây cầu dài từ Mũi Né và vòng đường quanh đảo.
   { a: 'cat6', b: 'tt1', kind: 'cao-toc', via: [[-478, 580], [-420, 660], [-362, 700]] }, { a: 'tt1', b: 'tt2', kind: 'pho', via: [[-292, 754]] }, { a: 'tt2', b: 'tt3', kind: 'pho', via: [[-292, 861]] }, { a: 'tt3', b: 'tt4', kind: 'pho', via: [[-398, 861]] }, { a: 'tt4', b: 'tt1', kind: 'pho', via: [[-398, 754]] },
   // Cúc Phương: cầu nối từ Phim Trường và vòng đường đất safari.
@@ -191,7 +200,9 @@ export const LINKS_BIG: Link[] = [
 ];
 
 /** Đường băng: chỉ là mặt phẳng, máy bay cất cánh theo trục x. */
-export const RUNWAY = { x0: 350, x1: 520, z: -268, w: 16 };
+export const RUNWAY = { x0: 350, x1: 690, z: -268, w: 16 };
+/** Đường băng thứ hai, song song phía bắc sân gôn. */
+export const RUNWAY2 = { x0: 386, x1: 684, z: -390, w: 16 };
 export const inRect = (p: Spot, r: { x0: number; x1: number; z0: number; z1: number }) => p.x > r.x0 && p.x < r.x1 && p.z > r.z0 && p.z < r.z1;
 
 /** Nơi đáng ghé: hiện trên bản đồ. `bus`: có trạm xe buýt để đi nhanh. */
@@ -246,7 +257,7 @@ export const POIS: Poi[] = [
   { id: 'oc-dao', name: 'Bàu Trắng', x: -622, z: 452, icon: 'bien' },
   { id: 'cang', name: 'Cảng Hải Phòng', x: 640, z: 50, icon: 'thuyen', bus: [570, 26] },
   { id: 'dao-ngoc', name: 'Phú Quốc', x: 600, z: 440, icon: 'bien', bus: [560, 421] },
-  { id: 'hoa-son', name: 'Núi Thới Lới', x: 560, z: -640, icon: 'nui' },
+  { id: 'hoa-son', name: 'Núi Thới Lới', x: 540, z: -1010, icon: 'nui' },
   { id: 'cung-trang', name: 'Cung Trăng', x: 138, z: 682, icon: 'thap', bus: [170, 619] },
   { id: 'cay-da', name: 'Cây đa chú Cuội', x: 112, z: 726, icon: 'nui' },
   { id: 'pho-den', name: 'Phố đèn Trung Thu', x: 205, z: 652, icon: 'cho' },

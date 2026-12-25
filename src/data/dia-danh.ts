@@ -27,5 +27,6 @@ export const DIA_DANH: Partial<Record<RegionId, DiaDanh>> = {
   'pho-bien': { tinh: 'Khánh Hoà', ghim: [12.245, 109.195], nghe: 'trầm hương, yến sào', tro: 'lễ hội Tháp Bà' },
   'khung-long': { tinh: 'Ninh Bình', ghim: [20.32, 105.61], nghe: 'thêu Văn Lâm, đá mỹ nghệ Ninh Vân', tro: 'đánh mảng, bắn nỏ của người Mường' },
   'the-thao': { tinh: 'Hải Phòng', ghim: [20.73, 107.05], nghe: 'nước mắm Cát Hải', tro: 'đua thuyền rồng' },
+  'do-thi-moi': { tinh: 'Thành phố Hồ Chí Minh', ghim: [10.772, 106.722], nghe: 'dệt chiếu, trồng rau ven sông xưa', tro: 'thả diều bên bờ sông' },
   hang: { tinh: 'Quảng Trị', ghim: [17.457, 106.287], nghe: 'nón lá Ba Đồn', tro: 'đua thuyền Lệ Thuỷ' },
 };

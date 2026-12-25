@@ -22,7 +22,7 @@ export const KHACH = {
 /** Bến giao hàng trên nước. */
 export const BEN: { name: string; x: number; z: number }[] = [
   { name: 'Bến câu làng', x: 8, z: 92 }, { name: 'Chợ nổi Cái Răng', x: -356, z: 34 }, { name: 'Đảo Ti Tốp', x: 44, z: 326 }, { name: 'Vũng Tàu', x: -198, z: 312 }, { name: 'Nhà nổi giữa vịnh', x: 84, z: 336 },
-  { name: 'Cảng Hải Phòng', x: 620, z: 100 }, { name: 'Phú Quốc', x: 489, z: 468 }, { name: 'Đảo Cô Tô', x: -50, z: 668 }, { name: 'Đảo Lý Sơn', x: 501, z: -532 }, { name: 'Bờ Mũi Né', x: -369, z: 416 },
+  { name: 'Cảng Hải Phòng', x: 620, z: 100 }, { name: 'Phú Quốc', x: 489, z: 468 }, { name: 'Đảo Cô Tô', x: -50, z: 668 }, { name: 'Đảo Lý Sơn', x: 420, z: -900 }, { name: 'Bờ Mũi Né', x: -369, z: 416 },
   { name: 'Đảo Tuần Châu', x: 0, z: 505 }, { name: 'Bờ Sài Gòn', x: 176, z: 60 }, { name: 'Cửa sông miền Tây', x: -130, z: -20 }, { name: 'Hòn Trống Mái', x: -64, z: 392 },
 ];
 
@@ -43,7 +43,7 @@ export const RACES: Race[] = [
   { id: 'voi', name: 'Hội đua voi', way: 'bo', note: 'Voi chạy chậm mà vui, cả buôn ra cổ vũ', at: [-590, -198, -Math.PI / 2], xe: 'voi', gates: [[-656, -224], [-722, -262]], medal: [24, 30, 42], pay: 26, doi: ['voi', 'voi', 'voi'] },
   { id: 'ngua', name: 'Đua ngựa Kinh thành Huế', way: 'bo', note: 'Hai vòng quanh hoàng cung, vó ngựa rầm rập', at: [818, -665, Math.PI / 2], xe: 'ngua', gates: [[859, -712], [812, -759], [765, -712], [812, -665]], laps: 2, medal: [52, 62, 85], pay: 30, doi: ['ngua', 'bach-ma', 'ngua'] },
   { id: 'trang', name: 'Vòng Trăng Rằm', way: 'bo', note: 'Ba vòng quanh đảo dưới ánh đèn lồng', at: [170, 611, 1.3], xe: 'xe-con', gates: [[256, 652], [262, 738], [172, 790], [76, 752], [84, 652], [162, 610]], laps: 3, medal: [118, 145, 185], pay: 34 },
-  { id: 'lua', name: 'Vòng lửa Lý Sơn', way: 'bay', note: 'Lượn quanh miệng núi lửa đang bốc khói', at: [356, -268, Math.PI / 2], xe: 'may-bay', gates: [[500, -330, 60], [600, -480, 70], [690, -640, 60], [560, -760, 60], [440, -640, 60], [540, -500, 80], [440, -330, 60]], medal: [58, 74, 98], pay: 38 },
+  { id: 'lua', name: 'Vòng lửa Lý Sơn', way: 'bay', note: 'Lượn quanh miệng núi lửa đang bốc khói', at: [356, -268, Math.PI / 2], xe: 'may-bay', gates: [[560, -330, 60], [640, -560, 75], [660, -860, 70], [540, -1140, 75], [400, -1010, 70], [450, -700, 85], [440, -400, 60]], medal: [58, 74, 98], pay: 38 },
 ];
 export const raceOf = (id: string) => RACES.find((r) => r.id === id);
 
@@ -52,7 +52,7 @@ export const BIRDS: [number, number, number][] = [
   [0, 78, 1.4], [28, -4, 1.4], [330, -65, 1.4], [380, -63.5, 1.8], [380, 24, 1.6], [430, -100, 1.4], [270, 290, 1.4], [211, 290, 1.4], [270, 344, 1.4], [308, 238, 1.4],
   [-118, -441, 1.6], [-62, -494, 1.6], [38, -300, 1.4], [60, -372, 1.4], [-128, -372, 1.4], [218, -324, 1.4], [262, -331, 1.4], [500, -268, 1.4], [-245, -262, 1.4], [-307, -294, 1.4],
   [-205, -300, 1.2], [-264, -40, 2.9], [-354, 28, 1.2], [-436, -30, 1.4], [-478, 14, 1.4], [-388, 268, 1.6], [-262, 306, 1.4], [0, 334, 1.4], [104, 372, 1.4], [30, 470, 1.4], [-149, 468.5, 1.4], [-14, 210, 1.4],
-  [112, -640, 16], [60, -812, 1.6], [150, -782, 1.4], [-655, -262, 1.4], [-700, -320, 1.4], [-482, 347, 13], [-615, 420, 1.6], [-690, 340, 1.4], [640, -14, 1.4], [632, 505, 1.6], [560, -602, 1.4], [-70, 740, 1.4],
+  [112, -640, 16], [60, -812, 1.6], [150, -782, 1.4], [-655, -262, 1.4], [-700, -320, 1.4], [-482, 347, 13], [-615, 420, 1.6], [-690, 340, 1.4], [640, -14, 1.4], [632, 505, 1.6], [540, -972, 1.4], [-70, 740, 1.4],
   [168, 38, 9], [-178, 40, 9], [330, -30, 16], [355, -75, 48], [112, 738, 1.4], [200, 722.4, 1.4],
 ];
 export const BIRD_PAY = 2, BIRD_SET = 9, BIRD_BONUS = 15;
@@ -136,7 +136,7 @@ export const ANH: Anh[] = [
   { id: 'cong-troi', name: 'Chùa Kim Sơn Bảo Thắng', x: -118, z: -444, y: 5, far: 90 }, { id: 'thap-co', name: 'Tháp cổ trong rừng', x: -245, z: -272, y: 8, far: 80 }, { id: 'cho-noi', name: 'Chợ nổi Cái Răng', x: -354, z: 28, y: 2, far: 70 },
   { id: 'lang-noel', name: 'Cây thông Làng Noel', x: 112, z: -640, y: 9, far: 90 }, { id: 'dinh-tuyet', name: 'Nhà gỗ Mẫu Sơn', x: 48, z: -814, y: 4, far: 120 }, { id: 'nha-dai', name: 'Buôn Ako Dhong', x: -625, z: -160, y: 4, far: 80 },
   { id: 'bien-ho', name: 'Hồ Lắk', x: -655, z: -300, y: 0, far: 110 }, { id: 'thac', name: 'Thác Dray Nur', x: -451, z: -284, y: 3, far: 80 }, { id: 'lau-dai-cat', name: 'Lâu đài cát Mũi Né', x: -482, z: 347, y: 6, far: 80 },
-  { id: 'cang', name: 'Cẩu cảng Hải Phòng', x: 642, z: 79, y: 14, far: 170 }, { id: 'dao-ngoc', name: 'Cổng chào Phú Quốc', x: 539, z: 425, y: 5, far: 90 }, { id: 'hoa-son', name: 'Núi Thới Lới', x: 560, z: -640, y: 45, far: 420 },
+  { id: 'cang', name: 'Cẩu cảng Hải Phòng', x: 642, z: 79, y: 14, far: 170 }, { id: 'dao-ngoc', name: 'Cổng chào Phú Quốc', x: 539, z: 425, y: 5, far: 90 }, { id: 'hoa-son', name: 'Núi Thới Lới', x: 540, z: -1010, y: 40, far: 420 },
   { id: 'hai-dang', name: 'Hải đăng Vũng Tàu', x: -385, z: 275, y: 16, far: 150 }, { id: 'vong-quay', name: 'Vòng quay Bãi Biển', x: -319, z: 310, y: 15, far: 170 }, { id: 'rap-xiec', name: 'Rạp xiếc Sao Băng', x: 30, z: 491, y: 5, far: 120 },
   { id: 'ten-lua', name: 'Tên lửa Sao Vàng', x: 652, z: 782, y: 15, far: 190 }, { id: 'ngo-mon', name: 'Ngọ Môn', x: 812, z: -654, y: 10, far: 120 }, { id: 'dien-vang', name: 'Điện Thái Hoà', x: 812, z: -730, y: 9, far: 90 }, { id: 'phim', name: 'Cổng phim trường', x: -480, z: -672, y: 6, far: 90 }, { id: 'long-cung', name: 'Long Cung', x: -150, z: 578, y: 9, far: 60 }, { id: 'xac-tau', name: 'Xác tàu dưới đáy vịnh', x: -190, z: 628, y: 3, far: 45 },
   { id: 'the-thao', name: 'Ngọn đuốc Đảo Cát Bà', x: -345, z: 786, y: 5, far: 60 },
