@@ -191,7 +191,7 @@ function build(): Layout {
       for (const s of [-1, 1]) {
         if (bridge || rnd() > spec.chance) continue;
         const [m, w, d, h] = pick(spec.kinds), o = r.w / 2 + ROAD[r.kind].walk + d / 2 + 3, hx = x - tz * s * o, hz = z + tx * s * o, face = Math.atan2(tz * s, -tx * s), g = bigHeight(hx, hz);
-        if (g < 0.9 || Math.abs(g - y) > 1.5 || !taken.free(hx, hz, Math.max(w, d) / 2 + 0.4) || roadGap(hx, hz) < d / 2 - 0.6) continue;
+        if (g < 0.9 || Math.abs(g - y) > 1.5 || !taken.free(hx, hz, Math.max(w, d) / 2 + 0.4) || roadGap(hx, hz) < d / 2 - 0.6 || [-1, 0, 1].some((q) => ganRay(hx + Math.cos(face) * q * w * 0.5, hz - Math.sin(face) * q * w * 0.5) || ganRay(hx + Math.sin(face) * q * d * 0.5, hz + Math.cos(face) * q * d * 0.5))) continue;
         const low = Math.min(...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([p, q]) => bigHeight(hx + p * 3, hz + q * 3)));
         if (g - low > 1.6) continue;
         big(m, hx, hz, face, w, d, h, { y: Math.min(g, low + 0.35), tint: pick(m.startsWith('sg-') ? VOI_PHO : m.startsWith('ha-') ? VOI_CU : WALLS) });

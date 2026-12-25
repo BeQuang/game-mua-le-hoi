@@ -54,19 +54,19 @@ export function hoiAnNamTrung(c: Canh) {
   { const y = bigHeight(CUA.x, CUA.z) - 0.3; c.put('sd-mieng-hang', CUA.x, CUA.z, CUA.ry, { y }); c.giu(CUA.x, CUA.z - 3, 0, 21, 14); khung(CUA.x, CUA.z, CUA.ry, y).hop(0, -3, 20, 11, 8); c.taken.add(CUA.x, CUA.z + 6, 7); }
   c.put('sd-cua-hang', -307, -300, 0.7, { y: 26.2, box: [10.5, 4, 6] }); c.taken.add(-307, -300, 7);
 
-  // ===== BIỂN: tháp Trầm Hương, tháp Bà Ponagar, khách sạn =====
+  // ===== NHA TRANG: tháp Trầm Hương, tháp Bà Ponagar; khách sạn cao tầng ở Vũng Tàu =====
   {
-    const X = -349, Z = 333, y = 2.35, k = khung(X, Z, PI, y); c.put('nt-tram-huong', X, Z, PI, { y }); c.taken.add(X, Z, 13);
+    const X = -846, Z = 170, y = 2.15, k = khung(X, Z, PI, y); c.put('nt-tram-huong', X, Z, PI, { y }); c.taken.add(X, Z, 13);
     k.san(0, 0, 25.2, 25.2, 0, true); k.san(0, 0, 21.2, 21.2, 0.45, true); k.san(0, 0, 16.6, 16.6, 0.9, true); k.cot(0, 0, 7);
     for (let i = 0; i < 6; i++) { const a = ((i + 0.5) * PI) / 3; k.cot(Math.sin(a) * 9.1, Math.cos(a) * 9.1, 1.3); }
-    for (const s of [-1, 1]) c.spots.push({ x: X + s * 5, z: Z - 10.5, region: 'bien' });
+    for (const s of [-1, 1]) c.spots.push({ x: X + s * 5, z: Z - 14, region: 'pho-bien' });
   }
   {
-    const X = -370, Z = 222, y = 3.3, k = khung(X, Z, V, y); c.put('nt-ponagar', X, Z, V, { y }); c.giu(X, Z, V, 26, 24); c.giu(X + 14, Z, V, 8, 7);
+    const X = -802, Z = 166, y = 2.15, k = khung(X, Z, PI, y); c.put('nt-ponagar', X, Z, PI, { y }); c.giu(X, Z, PI, 26, 24); c.giu(X, Z - 14, PI, 8, 7);
     k.hop(0, 0, 23.8, 21.8, 2.25); k.san(0, 0, 24, 22, 2.4); k.bac(0, 13.3, 5.6, 4.6, -0.95, 2.4); for (const s of [-1, 1]) { k.hop(s * 3.1, 13.4, 0.6, 4.8, 2.4); k.hop(s * 7.5, 10.75, 9, 0.5, 2.95); k.hop(s * 11.75, 0, 0.5, 22, 2.95); }
     k.hop(0, -10.75, 24, 0.5, 2.95); k.hop(-2.2, -4, 8, 8.4, 20); k.hop(6.9, -4.4, 5.3, 5.8, 14); k.hop(-8.9, -5.2, 3.9, 4.2, 11);
     for (let i = 0; i < 5; i++) for (const v of [8.2, 5.2]) k.cot(i * 3 - 6, v, 0.6);
-    c.spots.push({ x: X + 14, z: Z + 6, region: 'bien' });
+    c.spots.push({ x: X + 6, z: Z - 14, region: 'pho-bien' });
   }
   c.big('nt-khach-san', -397, 336.5, 0, 28, 15, 47, { y: 2 });
 
