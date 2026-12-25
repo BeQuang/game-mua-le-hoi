@@ -7,7 +7,9 @@ const MELODY = [5, 4, 3, 4, 5, 7, 6, -1, 5, 6, 7, 8, 7, 5, -1, -1, 4, 5, 3, 2, 3
 
 export class Sound {
   muted: boolean;
+  /** Có sau lần bấm phím đầu; trước đó mọi tiếng đều bỏ qua. */
   private ac?: AudioContext;
+  private san?: AudioContext;
   private out?: GainNode;
   private noise?: AudioBuffer;
   private beat = 0;
@@ -24,9 +26,15 @@ export class Sound {
 
   /** Trình duyệt chỉ cho phát tiếng sau khi người chơi bấm phím hoặc chuột. */
   unlock() {
-    if (this.ac) { if (this.ac.state === 'suspended') void this.ac.resume(); return; }
+    this.chuanBi(); this.ac = this.san;
+    if (this.ac?.state === 'suspended') void this.ac.resume();
+  }
+
+  /** Dựng sẵn bộ phát tiếng lúc tải game (mất khoảng 40 ms), để lần bấm phím đầu không bị khựng. */
+  chuanBi() {
+    if (this.san) return;
     try {
-      const ac = (this.ac = new AudioContext());
+      const ac = (this.san = new AudioContext());
       this.out = ac.createGain();
       this.out.gain.value = this.muted ? 0 : 0.8;
       this.out.connect(ac.createDynamicsCompressor()).connect(ac.destination);
@@ -46,7 +54,7 @@ export class Sound {
       this.rain = ac.createGain(); this.rain.gain.value = 0;
       src.connect(high).connect(soft).connect(this.rain).connect(this.out);
       src.start();
-    } catch { this.ac = undefined; }
+    } catch { this.san = undefined; }
   }
 
   toggle() {

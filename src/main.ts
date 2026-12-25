@@ -151,6 +151,7 @@ document.getElementById('phimnut')!.onclick = () => { if (wide.phim.open || (!bu
 function toggleSound() { sound.toggle(); ui.muted(sound.muted); }
 ui.muted(sound.muted);
 ui.onTalkLine = () => sound.talk();
+sound.chuanBi();
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => sound.unlock());
 
 // ----- Hội thoại -----

@@ -12,6 +12,21 @@ const chrome = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome'].find((f) => f && existsSync(f));
 if (!chrome) throw new Error('Không thấy Chrome hay Edge. Đặt biến CHROME là đường dẫn tới chrome.exe.');
 
+/** SOI=Làng node do-hieu-nang.mjs: với mỗi khung trên 33 ms, in các hàm chiếm nhiều thời gian nhất trong khung đó. */
+function soi(ten, { nodes, samples, timeDeltas, startTime }, moc, t) {
+  const nut = new Map(nodes.map((n) => [n.id, n])), cha = new Map(nodes.flatMap((n) => (n.children ?? []).map((c) => [c, n.id])));
+  const goiTen = (n) => `${n.callFrame.functionName || '(vô danh)'} ${n.callFrame.url.split('/').at(-1).split('?')[0]}:${n.callFrame.lineNumber + 1}`;
+  for (let i = 1; i < t.length; i++) if (t[i] - t[i - 1] > 33) {
+    const tong = new Map(); let luc = startTime;
+    samples.forEach((id, k) => {
+      luc += timeDeltas[k]; const ms = (luc - startTime) / 1000 + moc; if (ms < t[i - 1] - 6 || ms > t[i] + 6) return;
+      const duong = []; for (let n = id; n && duong.length < 5; n = cha.get(n)) duong.push(goiTen(nut.get(n))); const ten = duong.join(' < '); tong.set(ten, (tong.get(ten) ?? 0) + timeDeltas[k] / 1000);
+    });
+    console.log(`${ten}: khung ${i}, giây ${((t[i] - t[0]) / 1000).toFixed(2)}, dài ${(t[i] - t[i - 1]).toFixed(0)} ms`);
+    for (const [q, v] of [...tong].sort((a, b) => b[1] - a[1]).slice(0, 6)) console.log(`   ${v.toFixed(1)} ms  ${q}`);
+  }
+}
+
 const nghi = (ms) => new Promise((r) => setTimeout(r, ms));
 const web = await createServer({ server: { port: 5199, strictPort: true, open: false }, logLevel: 'error' }); await web.listen();
 const hoSo = mkdtempSync(join(tmpdir(), 'do-game-'));
@@ -35,11 +50,14 @@ try {
   await chay(`game.muc(${muc})`); await nghi(6000); // chờ game nạp xong phần chạy nền
   const bang = [];
   for (const [ten, [x, z]] of Object.entries(NOI)) {
+    if (process.env.SOI && !process.env.SOI.split(',').includes(ten)) continue;
+    let moc = 0; if (process.env.SOI) { await goi('Profiler.enable'); await goi('Profiler.setSamplingInterval', { interval: 500 }); await goi('Profiler.start'); moc = await chay('performance.now()'); }
     bang.push({ noi: ten, ...await chay(`(async () => {
       game.wide.warp(${x}, ${z}); const cho = (ms) => new Promise((r) => setTimeout(r, ms)); await cho(4000);
       const t = [], goc = game.view.yaw; let chay = true; const nhip = (n) => { t.push(n); game.view.yaw = goc + (n - t[0]) / 6000 * Math.PI * 2; if (chay) requestAnimationFrame(nhip); }; const phim = (k) => ['KeyW', 'ShiftLeft'].forEach((code) => window.dispatchEvent(new KeyboardEvent(k, { code, bubbles: true }))); phim('keydown'); requestAnimationFrame(nhip); await cho(6000); chay = false; phim('keyup');
-      const d = t.slice(1).map((v, i) => v - t[i]).sort((a, b) => a - b), tb = d.reduce((a, b) => a + b, 0) / d.length;
+      window.khung = t; const d = t.slice(1).map((v, i) => v - t[i]).sort((a, b) => a - b), tb = d.reduce((a, b) => a + b, 0) / d.length;
       return { 'hình/giây': Math.round(1000 / tb), 'chậm nhất 1% (ms)': +d[Math.floor(d.length * 0.99)].toFixed(1), 'khung lâu nhất (ms)': +d.at(-1).toFixed(1), 'khung trên 33 ms': d.filter((v) => v > 33).length, 'lần vẽ': game.info.render.calls, 'tam giác': game.info.render.triangles, 'JS (MB)': Math.round(performance.memory.usedJSHeapSize / 1e6) }; })()`) });
+    if (process.env.SOI) soi(ten, (await goi('Profiler.stop')).result.profile, moc, await chay('khung'));
     if (process.env.ANH) writeFileSync(join(process.env.ANH, `${bang.length}.png`), Buffer.from((await goi('Page.captureScreenshot')).result.data, 'base64'));
   }
   console.table(bang);
