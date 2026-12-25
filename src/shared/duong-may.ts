@@ -13,7 +13,7 @@ export interface Bac { i: number; kieu: KieuBac; x: number; y: number; z: number
 /** `lui`: khoảng hở mép tới mép. `len`: cao hơn bậc trước bao nhiêu. */
 type Buoc = [kieu: KieuBac, ho: number, len: number, dong?: ['ngang' | 'doc', number, number]];
 
-export const DM = { x: 166, z: 331, r: 22, /** Bậc đầu nằm phía đông, sát bờ Phố Cổ. */ dau: Math.PI / 2, y: 1, /** Chỗ người chỉ đường đứng. */ bao: { x: 193.6, z: 331 }, tan: 1.25, moc: 2.6, nhun: 12.2, quay: 1.05, thanh: 3.55 };
+export const DM = { x: 166, z: 331, r: 22, /** Bậc đầu nằm phía đông, sát bờ Hội An. */ dau: Math.PI / 2, y: 1, /** Chỗ người chỉ đường đứng. */ bao: { x: 193.6, z: 331 }, tan: 1.25, moc: 2.6, nhun: 12.2, quay: 1.05, thanh: 3.55 };
 const TANG: { name: string; meo: string; buoc: Buoc[] }[] = [
   { name: 'Ao sen', meo: 'Lá sen rộng, cứ chạy lấy đà rồi nhảy.', buoc: [['sen', 1.6, 0.7], ['sen', 1.8, 0.7], ['sen', 1.8, 0.8], ['sen', 2, 0.8], ['sen', 2, 0.8], ['sen', 2.2, 0.8], ['sen', 2.2, 0.9], ['sen', 2.4, 0.9]] },
   { name: 'Phố nón lá', meo: 'Trống đỏ có lò xo: đứng lên là bật cao.', buoc: [['non', 1.8, 0.8], ['non', 2, 0.8], ['trong', 1.8, 0.4], ['non', 1.4, 3.4], ['non', 2.2, 0.8], ['trong', 1.8, 0.3], ['non', 1.6, 3.4], ['non', 2.4, 0.8], ['trong', 1.8, 0.3], ['sen', 1.6, 3.5]] },

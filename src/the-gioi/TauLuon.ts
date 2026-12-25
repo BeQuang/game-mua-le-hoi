@@ -13,7 +13,7 @@ const TOA = 4, CACH = 2.9, M = new T.Matrix4(), V = new T.Vector3(), W = new T.V
 const ghe = (i: number): { toa: number; x: number; z: number } => ({ toa: Math.floor(i / 4), x: i % 2 ? -0.33 : 0.33, z: i % 4 < 2 ? 0.42 : -0.72 });
 const HET = ['Áaaaaa!', 'Trời ơi cứu tui!', 'Nữa đi! Nữa đi!', 'Cái nón của tui!'];
 
-/** Tàu lượn Rồng Lửa ở Bãi Biển Nắng: leo dốc ra biển, lao dốc, lộn một vòng. Hai đoàn tàu chạy theo đồng hồ nên bạn bè ngồi chung tàu được. */
+/** Tàu lượn Rồng Lửa ở Vũng Tàu: leo dốc ra biển, lao dốc, lộn một vòng. Hai đoàn tàu chạy theo đồng hồ nên bạn bè ngồi chung tàu được. */
 export class TauLuon implements TroNho {
   readonly group = new T.Group();
   readonly places: Place[] = [{ name: 'Tàu lượn Rồng Lửa', note: 'Leo ba mươi mét rồi lao xuống biển, lộn một vòng; giơ tay đúng vòng sao để lấy điểm', x: GA.x - 9, z: GA.z, game: 'tau-luon' }];

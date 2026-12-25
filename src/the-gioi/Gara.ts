@@ -39,7 +39,7 @@ export class Gara {
   /** Phím G: gọi xe riêng tới chỗ đang đứng. */
   call() {
     const w = this.w, cars = w.state.rong.cars, { ui, player, world, sound } = w.d;
-    if (!cars.length) return ui.toast('Chưa có xe riêng. Gara Tám Tốc Độ ở Phố Thị có bán.');
+    if (!cars.length) return ui.toast('Chưa có xe riêng. Gara Tám Tốc Độ ở Sài Gòn có bán.');
     if (w.driving) return ui.toast('Đang ngồi trên xe rồi mà.');
     if (player.pos.y > CAO_HANG) return ui.toast('Xe không chui lọt miệng hang đâu.');
     if (player.pos.y > CAO_VU_TRU) return ui.toast('Thợ gara chưa có tên lửa để giao xe lên đây.');

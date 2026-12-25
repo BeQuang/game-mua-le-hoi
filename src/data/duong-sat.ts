@@ -5,14 +5,14 @@ export const RAY: [number, number][] = [
 ];
 /** Ga: toạ độ gần đúng, tự bắt vào điểm gần nhất trên đường ray. */
 export const GA: { id: string; name: string; x: number; z: number; /** Sân ga nằm bên phải (1) hay bên trái (-1) đường ray. */ ben: 1 | -1; /** Độ cao nền cửa ga khi dưới chân là nước. */ nen?: number; noi: string }[] = [
-  { id: 'pho-thi', name: 'Ga Phố Thị', x: 210, z: -58, ben: 1, noi: 'Tháp Búp Sen, Chợ Lớn, gara chú Ba' },
-  { id: 'pho-co', name: 'Ga Phố Cổ', x: 202, z: 100, ben: 1, noi: 'đèn lồng, Chùa Cầu, sân bóng' },
-  { id: 'ben-lang', name: 'Ga Bến Làng', x: 0, z: 108, ben: -1, nen: 0.72, noi: 'Làng Mùa Hội, bến tàu ra Vịnh Đảo Đá' },
-  { id: 'bien', name: 'Ga Bãi Biển', x: -246, z: 116, ben: 1, noi: 'Bãi Biển Nắng, khu vui chơi Sóng Xanh' },
-  { id: 'mien-tay', name: 'Ga Miền Tây', x: -265, z: -90, ben: -1, noi: 'chợ nổi, rừng tràm' },
-  { id: 'rung-thap', name: 'Ga Rừng Tháp', x: -140, z: -227, ben: -1, noi: 'tháp cổ, đường lên Chùa Cổng Trời' },
-  { id: 'ban-may', name: 'Ga Bản Mây', x: -20, z: -242, ben: 1, noi: 'ruộng bậc thang, cáp treo lên Đỉnh Cờ' },
-  { id: 'doi-che', name: 'Ga Đồi Chè', x: 122, z: -239, ben: 1, noi: 'đồi chè, sân bay Cánh Cò' },
+  { id: 'pho-thi', name: 'Ga Sài Gòn', x: 210, z: -58, ben: 1, noi: 'Tháp Bitexco, Chợ Bến Thành, gara chú Ba' },
+  { id: 'pho-co', name: 'Ga Hội An', x: 202, z: 100, ben: 1, noi: 'đèn lồng, Chùa Cầu, sân bóng' },
+  { id: 'ben-lang', name: 'Ga Bến Làng', x: 0, z: 108, ben: -1, nen: 0.72, noi: 'làng cổ Đường Lâm, bến tàu ra Vịnh Hạ Long' },
+  { id: 'bien', name: 'Ga Vũng Tàu', x: -246, z: 116, ben: 1, noi: 'Vũng Tàu, khu vui chơi Sóng Xanh' },
+  { id: 'mien-tay', name: 'Ga Cần Thơ', x: -265, z: -90, ben: -1, noi: 'chợ nổi, rừng tràm' },
+  { id: 'rung-thap', name: 'Ga Mỹ Sơn', x: -140, z: -227, ben: -1, noi: 'tháp cổ, đường lên Chùa Kim Sơn Bảo Thắng' },
+  { id: 'ban-may', name: 'Ga Sa Pa', x: -20, z: -242, ben: 1, noi: 'ruộng bậc thang, cáp treo lên đỉnh Fansipan' },
+  { id: 'doi-che', name: 'Ga Mộc Châu', x: 122, z: -239, ben: 1, noi: 'đồi chè, sân bay Tân Sơn Nhất' },
 ];
 /** Tàu: số toa, dài mỗi toa (m), tốc độ chạy và tốc độ tối đa khi tự lái (m/s), dừng ở ga bao lâu (giây). */
 export const TAU = { toa: 4, dai: 11.6, v: 19, max: 27, dung: 9, doan: 2 };

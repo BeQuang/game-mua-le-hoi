@@ -9,7 +9,7 @@ export interface Ca {
   /** Hiếm từ 1 (gặp hoài) tới 4 (hên lắm), và sức kéo. */
   hiem: 1 | 2 | 3 | 4; khoe: number;
 }
-export const NUOC: Record<Nuoc, string> = { song: 'Sông rạch miền Tây', ho: 'Hồ và sông trong đất liền', bien: 'Ven biển', khoi: 'Ngoài khơi, phải đi thuyền', lua: 'Quanh Đảo Hoả Sơn', tuyet: 'Suối lạnh Đỉnh Tuyết' };
+export const NUOC: Record<Nuoc, string> = { song: 'Sông rạch miền Tây', ho: 'Hồ và sông trong đất liền', bien: 'Ven biển', khoi: 'Ngoài khơi, phải đi thuyền', lua: 'Quanh Đảo Lý Sơn', tuyet: 'Suối lạnh Mẫu Sơn' };
 export const CA: Ca[] = [
   { id: 'ca-ro', name: 'Cá rô đồng', note: 'Chiên giòn chấm mắm me là hết sảy', model: 'ca-tron', color: '#8a8f5a', o: ['song', 'ho'], kg: [0.1, 0.5], dai: 0.35, hiem: 1, khoe: 0.5 },
   { id: 'ca-loc', name: 'Cá lóc', note: 'Nướng trui bằng rơm mới đúng điệu', model: 'ca-thon', color: '#5f5a44', o: ['song'], kg: [0.5, 3], dai: 0.7, hiem: 1, khoe: 0.8 },
@@ -26,7 +26,7 @@ export const CA: Ca[] = [
   { id: 'ca-thu', name: 'Cá thu', note: 'Bơi như tên bắn', model: 'ca-ngu', color: '#7f9fb8', o: ['khoi'], kg: [3, 18], dai: 1.2, hiem: 1, khoe: 1.25 },
   { id: 'ca-duoi', name: 'Cá đuối', note: 'Bay dưới nước như cánh diều', model: 'ca-duoi-bien', color: '#7a6f8f', o: ['khoi', 'bien'], kg: [5, 40], dai: 1.7, hiem: 3, khoe: 1.4 },
   { id: 'ca-ngu', name: 'Cá ngừ đại dương', note: 'Kéo mỏi tay, bán mỏi miệng', model: 'ca-ngu', color: '#3f5f9a', o: ['khoi'], luc: 'ngay', kg: [30, 120], dai: 2, hiem: 3, khoe: 1.65 },
-  { id: 'ca-lua', name: 'Cá lửa Hoả Sơn', note: 'Quẫy một cái nước bốc hơi', model: 'ca-thon', color: '#ff4a1f', o: ['lua'], kg: [2, 14], dai: 1, hiem: 2, khoe: 1.3 },
+  { id: 'ca-lua', name: 'Cá lửa Lý Sơn', note: 'Quẫy một cái nước bốc hơi', model: 'ca-thon', color: '#ff4a1f', o: ['lua'], kg: [2, 14], dai: 1, hiem: 2, khoe: 1.3 },
   { id: 'ca-hoi', name: 'Cá hồi', note: 'Lội ngược dòng suốt đời không biết mệt', model: 'ca-thon', color: '#f0937a', o: ['tuyet'], kg: [2, 12], dai: 0.95, hiem: 2, khoe: 1.2 },
   { id: 'dep-to-ong', name: 'Dép tổ ong', note: 'Của ai rớt, xin mời lên nhận lại một chiếc', model: 'dep-to-ong', color: '#e8dcae', o: ['song', 'ho', 'bien', 'khoi', 'lua', 'tuyet'], kg: [0.2, 0.3], dai: 0.34, hiem: 3, khoe: 0.4 },
 ];

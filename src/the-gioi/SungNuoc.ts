@@ -15,10 +15,10 @@ type Owner = 'me' | 'ban' | 'tre' | 'luon' | 'vit' | 'co';
 interface Drop { p: T.Vector3; v: T.Vector3; t: number; who: Owner; big: number }
 interface Kid { p: Person; gun: T.Object3D; x: number; z: number; wet: number; out: number; side: number; far: number; shot: number; phase: number; turn: number }
 
-/** Súng nước: bấm X để rút, rê chuột ngắm, giữ chuột để bắn. Có trận đấu với đám trẻ ở Bãi Biển Nắng và bắn được bạn bè khi chơi chung. */
+/** Súng nước: bấm X để rút, rê chuột ngắm, giữ chuột để bắn. Có trận đấu với đám trẻ ở Vũng Tàu và bắn được bạn bè khi chơi chung. */
 export class SungNuoc implements TroNho {
   readonly group = new T.Group();
-  readonly places: Place[] = [{ name: 'Trận súng nước Nắng', note: 'Năm đợt trẻ con mang súng nước, đừng để ướt quá năm lần', x: AT.x, z: AT.z + R + 2, game: 'sung-nuoc' }];
+  readonly places: Place[] = [{ name: 'Trận súng nước Vũng Tàu', note: 'Năm đợt trẻ con mang súng nước, đừng để ướt quá năm lần', x: AT.x, z: AT.z + R + 2, game: 'sung-nuoc' }];
   on = false;
   /** Đang phun nước, để báo cho bạn bè thấy. */
   firing = false;

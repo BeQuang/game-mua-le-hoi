@@ -99,7 +99,7 @@ export class DienThoai {
   private story() {
     this.close();
     const w = this.w, [ch] = w.state.rong.story;
-    w.picker(phanOf(ch).ten, w.truyen.done ? 'Bạn đã mang tiếng trống về làng, đưa bốn linh vật về núi, rủ được Bà Nguyệt đi hội, thắp lại ngọn đèn trên Mặt Trăng giữ vững mái điện Kinh Thành, mở lại công viên Vịt Vàng, đưa Tí Sao liên lạc được với mẹ và trả lại tiếng rao cho Hội Chợ Đêm. Cảm ơn bạn đã chơi hết câu chuyện!' : w.truyen.task + '.', [
+    w.picker(phanOf(ch).ten, w.truyen.done ? 'Bạn đã mang tiếng trống về làng, đưa bốn linh vật về núi, rủ được Bà Nguyệt đi hội, thắp lại ngọn đèn trên Mặt Trăng giữ vững mái điện Kinh thành Huế, mở lại công viên Vịt Vàng, đưa Tí Sao liên lạc được với mẹ và trả lại tiếng rao cho Hội Chợ Đêm. Cảm ơn bạn đã chơi hết câu chuyện!' : w.truyen.task + '.', [
       ...(w.truyen.done ? [] : [{ text: w.truyen.title, note: w.truyen.follow ? 'Đang theo: ngôi sao đỏ trên bản đồ là nơi cần tới' : 'Đang tạm gác lại', tag: w.truyen.follow ? 'Tạm gác' : 'Theo tiếp', act: () => { w.truyen.follow = !w.truyen.follow; if (w.truyen.follow) w.pinTo(null); w.closePicker(); } }]),
       ...(PHAN.some((q) => q.tu > ch) ? [{ text: 'Nhảy tới phần sau', note: 'Dành cho ai muốn chơi thử chuyện mới trước', tag: 'Chọn', act: () => this.nhayPhan() }] : []),
       ...TRUYEN.map((c, i) => ({ text: `Chương ${i + 1}: ${i <= ch ? c.ten : '???'}`, note: i <= ch ? c.mo : 'Chơi hết chương trước để mở', tag: i < ch ? 'Xong' : i === ch ? 'Đang chơi' : 'Khoá', off: true, act: () => {} })),
@@ -134,7 +134,7 @@ export class DienThoai {
   private progress() {
     this.close();
     const r = this.w.state.rong, p = phanTram(r);
-    this.w.picker(`Đã khám phá ${p}%`, p >= 100 ? 'Trọn vẹn cả thế giới! Bạn là huyền thoại của Làng Mùa Hội.' : 'Mỗi mục góp một phần bằng nhau. Tới Nhà Truyền Thống ở Phố Thị để lãnh thưởng theo mốc.', tienDo(r).map((q) => ({ text: q.name, note: `${'▰'.repeat(Math.round((q.have / q.all) * 12))}${'▱'.repeat(12 - Math.round((q.have / q.all) * 12))}`, tag: `${q.have}/${q.all}`, off: true, act: () => {} })));
+    this.w.picker(`Đã khám phá ${p}%`, p >= 100 ? 'Trọn vẹn cả thế giới! Bạn là huyền thoại của Làng Mùa Hội.' : 'Mỗi mục góp một phần bằng nhau. Tới Nhà Truyền Thống ở Sài Gòn để lãnh thưởng theo mốc.', tienDo(r).map((q) => ({ text: q.name, note: `${'▰'.repeat(Math.round((q.have / q.all) * 12))}${'▱'.repeat(12 - Math.round((q.have / q.all) * 12))}`, tag: `${q.have}/${q.all}`, off: true, act: () => {} })));
   }
   private skills() {
     this.close();

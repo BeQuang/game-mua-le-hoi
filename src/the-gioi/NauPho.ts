@@ -10,7 +10,7 @@ import type { TheGioi } from './TheGioi';
 const W = 860, H = 500, KIEN = 24;
 interface Khach { mon: number[]; cho: number; het: number; look: number; vui: number }
 
-/** Phụ bếp xe phở Phố Cổ: khách gọi gì thì cho đúng thứ đó vào tô rồi bưng ra. */
+/** Phụ bếp xe phở Hội An: khách gọi gì thì cho đúng thứ đó vào tô rồi bưng ra. */
 export class NauPho implements TroNho {
   readonly places: Place[] = [{ name: 'Phụ bếp xe phở cô Mận', note: 'Nấu đúng món khách gọi trong 80 giây', x: XE_PHO.x, z: XE_PHO.z + 2.6, game: 'nau-pho' }];
   readonly group = new T.Group();

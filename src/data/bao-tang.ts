@@ -1,4 +1,4 @@
-/** Nhà Truyền Thống ở Phố Thị: mỗi mục khám phá có một bệ trưng bày, đi càng nhiều nhà càng đầy. */
+/** Nhà Truyền Thống ở Sài Gòn: mỗi mục khám phá có một bệ trưng bày, đi càng nhiều nhà càng đầy. */
 export const BAO_TANG = { x: 386, z: 88, /** Cao độ nền đất và sàn gạch. */ dat: 2.8, san: 3.3, w: 30, d: 20 };
 /** Bệ trưng bày theo đúng thứ tự trong `tienDo`: mô hình, cỡ so với bệ, màu. */
 export const HIEN_VAT: { m: string; mau?: string; loi: string }[] = [
@@ -11,7 +11,7 @@ export const HIEN_VAT: { m: string; mau?: string; loi: string }[] = [
   { m: 'xe-dia-hinh', mau: '#ff9a3c', loi: 'Nó nhớ hết từng con dốc.' },
   { m: 'may-quay', loi: 'Mọi tấm ảnh đẹp đều bắt đầu từ một lần dừng lại.' },
   { m: 'ca-chep', mau: '#ff7a2f', loi: 'Cá chép đang tập hoá rồng.' },
-  { m: 'trai-ngoc', loi: 'Mò từ đáy Vịnh Thuỷ Cung.' },
+  { m: 'trai-ngoc', loi: 'Mò từ đáy biển Hòn Mun.' },
   { m: 'bong-da', loi: 'Quả bóng của mọi trò vui.' },
   { m: 'biet-thu', loi: 'Mô hình cơ ngơi của bạn, đo từng viên gạch.' },
   { m: 'den-phim', loi: 'Đèn trường quay đêm đóng cảnh khó nhất.' },

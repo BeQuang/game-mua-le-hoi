@@ -12,5 +12,5 @@ export const HOI = 45;
 export const BOT: [number, number][] = [[-150, 600], [-184, 612], [-120, 580], [-168, 556], [-134, 648]];
 /** Các vòng của trò lướt cùng rùa: [x, z, cách mặt nước]. */
 export const VONG: [number, number, number][] = Array.from({ length: 14 }, (_, i) => { const a = 0.5 + i * 0.45, r = 44 + Math.sin(i * 1.9) * 7; return [Math.round(VUC.x + Math.sin(a) * r), Math.round(VUC.z + Math.cos(a) * r), 5 + 4 * Math.sin(i * 1.1)]; });
-/** Chỗ thuyền lặn đón khách ở Bãi Biển Nắng. */
+/** Chỗ thuyền lặn đón khách ở Vũng Tàu. */
 export const BEN_LAN = { x: -222, z: 303 };

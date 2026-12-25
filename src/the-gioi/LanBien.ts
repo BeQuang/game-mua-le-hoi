@@ -13,12 +13,12 @@ const V = new T.Vector3(), W = new T.Vector3(), M = new T.Matrix4(), Q = new T.Q
 const put = (m: T.InstancedMesh, i: number, x: number, y: number, z: number, ry: number, s: number, rx = 0) => m.setMatrixAt(i, M.compose(V.set(x, y, z), Q.setFromEuler(E.set(rx, ry, 0, 'YXZ')), S.setScalar(s)));
 interface School { mesh: T.InstancedMesh; n: number; r: number; x: number; z: number; up: number; v: number; size: number; tall: number }
 
-/** Vịnh Thuỷ Cung: lặn ngắm san hô, mò ngọc trai, bám cá voi, gặp Vua Thuỷ Tề và lướt qua vòng cùng rùa biển. */
+/** Hòn Mun: lặn ngắm san hô, mò ngọc trai, bám cá voi, gặp Vua Thuỷ Tề và lướt qua vòng cùng rùa biển. */
 export class LanBien implements TroNho {
   readonly group = new T.Group();
   readonly places: Place[] = [
-    { name: 'Thuyền lặn Bãi Biển Nắng', note: 'Chở ra Vịnh Thuỷ Cung ngắm san hô, tìm ngọc trai', x: BEN_LAN.x, z: BEN_LAN.z },
-    { name: 'Lướt cùng rùa biển', note: 'Dưới Vịnh Thuỷ Cung: 14 vòng bọt trong 75 giây', x: LONG_CUNG.x + 12, z: LONG_CUNG.z + 20, game: 'vong-bien' },
+    { name: 'Thuyền lặn Vũng Tàu', note: 'Chở ra Hòn Mun ngắm san hô, tìm ngọc trai', x: BEN_LAN.x, z: BEN_LAN.z },
+    { name: 'Lướt cùng rùa biển', note: 'Dưới biển Hòn Mun: 14 vòng bọt trong 75 giây', x: LONG_CUNG.x + 12, z: LONG_CUNG.z + 20, game: 'vong-bien' },
   ];
   /** Máy quay ở dưới mặt nước bao nhiêu mét. */
   deep = 0;
@@ -101,9 +101,9 @@ export class LanBien implements TroNho {
   things(): Thing[] {
     const { player, ui } = this.w.d, p = player.pos, out: Thing[] = [], near = (x: number, y: number, z: number, r: number) => Math.hypot(p.x - x, p.y - y, p.z - z) < r;
     if (this.w.driving) return out;
-    if (Math.hypot(p.x - BEN_LAN.x, p.z - BEN_LAN.z) < 4) out.push({ x: BEN_LAN.x, z: BEN_LAN.z, reach: 4, weight: 2, label: 'Đi thuyền ra điểm lặn', act: () => ui.say('Anh Sáu Lặn', ['Dưới Vịnh Thuỷ Cung có mười hai con trai ngậm ngọc với một rương báu trong xác tàu. Xuống đó nhớ canh hơi thở nha!', 'Bấm X để lặn xuống, Space để ngoi lên, giữ Shift bơi nhanh. Thấy cột bọt khí thì chui vô mà thở.'], () => this.w.fade('Ra Vịnh Thuỷ Cung', () => this.w.warp(VUC.x + 4, VUC.z + 16, Math.PI))) });
+    if (Math.hypot(p.x - BEN_LAN.x, p.z - BEN_LAN.z) < 4) out.push({ x: BEN_LAN.x, z: BEN_LAN.z, reach: 4, weight: 2, label: 'Đi thuyền ra điểm lặn', act: () => ui.say('Anh Sáu Lặn', ['Dưới biển Hòn Mun có mười hai con trai ngậm ngọc với một rương báu trong xác tàu. Xuống đó nhớ canh hơi thở nha!', 'Bấm X để lặn xuống, Space để ngoi lên, giữ Shift bơi nhanh. Thấy cột bọt khí thì chui vô mà thở.'], () => this.w.fade('Ra Hòn Mun', () => this.w.warp(VUC.x + 4, VUC.z + 16, Math.PI))) });
     if (!player.body.swim || !this.inside) return out;
-    if (!player.body.under) { out.push({ x: p.x, z: p.z, reach: 2, label: 'Gọi thuyền về bờ', act: () => this.w.fade('Về Bãi Biển Nắng', () => this.w.warp(BEN_LAN.x + 2, BEN_LAN.z, 0)) }); return out; }
+    if (!player.body.under) { out.push({ x: p.x, z: p.z, reach: 2, label: 'Gọi thuyền về bờ', act: () => this.w.fade('Về Vũng Tàu', () => this.w.warp(BEN_LAN.x + 2, BEN_LAN.z, 0)) }); return out; }
     this.pearls.forEach((q, i) => { if (!this.w.state.rong.ngoc.includes(i) && near(q.x, q.y + 0.6, q.z, 3)) out.push({ x: q.x, z: q.z, reach: 3, weight: 3, label: i === RUONG ? 'Mở rương báu' : 'Lấy ngọc trai', act: () => this.open(i) }); });
     if (near(this.king.position.x, this.king.position.y, this.king.position.z, 5)) out.push({ x: this.king.position.x, z: this.king.position.z, reach: 5, weight: 2, label: 'Yết kiến Vua Thuỷ Tề', act: () => this.audience() });
     const g = this.guide.position;

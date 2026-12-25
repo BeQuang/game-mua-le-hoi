@@ -20,10 +20,10 @@ const tron = (x: number, z: number, r: number, meo: number) => (u: number, v: nu
 type Pha = 'ngam' | 'luc' | 'vung' | 'bay' | 'cho';
 interface Van { n: number; gay: number; chon: boolean; bong: Bong; truoc: [number, number]; pha: Pha; t: number; luc: number; danh: number; ket: number[]; goiY: number; huong: number; xem: string }
 
-/** Sân Gôn Cánh Cò: đi sáu lỗ, ngắm bằng chuột, canh thanh lực rồi đánh. */
+/** Sân gôn Tân Sơn Nhất: đi sáu lỗ, ngắm bằng chuột, canh thanh lực rồi đánh. */
 export class GonCanhCo implements TroNho {
   readonly group = new T.Group();
-  readonly places: Place[] = [{ name: 'Sân Gôn Cánh Cò', note: 'Sáu lỗ trên đồi cỏ cạnh sân bay, bốn loại gậy, hố cát và chim non', x: QUAY.x, z: QUAY.z - 2.4, game: 'gon' }];
+  readonly places: Place[] = [{ name: 'Sân gôn Tân Sơn Nhất', note: 'Sáu lỗ trên đồi cỏ cạnh sân bay, bốn loại gậy, hố cát và chim non', x: QUAY.x, z: QUAY.z - 2.4, game: 'gon' }];
   van: Van | null = null;
   private bong = new T.Mesh(new T.IcosahedronGeometry(0.085, 2), new T.MeshLambertMaterial({ color: '#ffffff', emissive: '#777777' }));
   private vet = new T.InstancedMesh(new T.SphereGeometry(0.09, 8, 6), new T.MeshBasicMaterial({ color: '#fff3a0' }), 40);
@@ -88,7 +88,7 @@ export class GonCanhCo implements TroNho {
     if (v.pha === 'ngam' && v.t > 0.25) { v.pha = 'luc'; v.t = 0; v.luc = 0; sound.tickTock(); } else if (v.pha === 'luc' && v.t > 0.12) { v.pha = 'vung'; v.t = 0; } else if (v.pha === 'cho') v.t = 9;
     return true;
   }
-  private ghiBang() { const v = this.van!; let tong = 0; this.bang.textContent = ['Sân Gôn Cánh Cò', ...LO.map((l, i) => { const k = v.ket[i]; if (k) tong += k - l.par; return `${i === v.n && !k ? '› ' : ''}${i + 1}. ${l.ten} (${l.par})  ${k ?? (i === v.n ? v.danh || '·' : '·')}`; }), `So với chuẩn: ${tong > 0 ? '+' : ''}${tong}`].join('\n'); }
+  private ghiBang() { const v = this.van!; let tong = 0; this.bang.textContent = ['Sân gôn Tân Sơn Nhất', ...LO.map((l, i) => { const k = v.ket[i]; if (k) tong += k - l.par; return `${i === v.n && !k ? '› ' : ''}${i + 1}. ${l.ten} (${l.par})  ${k ?? (i === v.n ? v.danh || '·' : '·')}`; }), `So với chuẩn: ${tong > 0 ? '+' : ''}${tong}`].join('\n'); }
   private vaoLo() {
     const v = this.van!, { sound, ui } = this.w.d, l = LO[v.n]; v.ket[v.n] = v.danh; sound.win(); if (v.danh < l.par) this.w.celebrate(); ui.toast(goiTen(v.danh, l.par), 3); v.pha = 'cho'; v.t = 0; this.ghiBang();
   }

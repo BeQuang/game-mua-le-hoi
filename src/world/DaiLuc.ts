@@ -279,7 +279,7 @@ export class DaiLuc {
     add('coi-nuoc', -193.6, SEA + 2.1, -300, 0.2, 'z', -0.5);
     const pole = layout().items.find((i) => i.m === 'cot-co')!;
     this.flag = add('co-to', pole.x + 0.15, pole.y + 21.6, pole.z, 0.5, 'y', 0);
-    // Cáp treo từ Bản Mây lên Đỉnh Cờ, đi vòng trên đầu các trụ.
+    // Cáp treo từ Sa Pa lên đỉnh Fansipan, đi vòng trên đầu các trụ.
     const a = new T.Vector3(38, bigHeight(38, -301) + 6.4, -301), b = new T.Vector3(-38, bigHeight(-38, -490) + 6.4, -490), up: T.Vector3[] = [a];
     for (let k = 1; k < 5; k++) {
       const x = a.x + ((b.x - a.x) * k) / 5, z = a.z + ((b.z - a.z) * k) / 5, y = bigHeight(x, z), s = 1 + Math.max(0, (a.y + ((b.y - a.y) * k) / 5 - y - 13) / 14);
@@ -327,7 +327,7 @@ export class DaiLuc {
     p.instanceMatrix.needsUpdate = true;
   }
 
-  /** Thác Mây đổ xuống đầu nguồn sông và hồ dung nham trong miệng Hoả Sơn. */
+  /** Thác Dray Nur đổ xuống đầu nguồn sông và hồ dung nham trong miệng núi Thới Lới. */
   private falls = { uTime: { value: 0 } };
   private wonders() {
     // Thác bám theo vách đá: lưới 8 x 26 ô, mỗi hàng lấy độ cao mặt đất ở đó.

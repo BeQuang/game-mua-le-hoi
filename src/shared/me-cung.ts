@@ -1,4 +1,4 @@
-/** Mê cung cây xén ở Đảo Trăng Rằm: 10 x 8 ô, mỗi ô 5,6 m, cửa vào phía bắc, cửa ra phía nam trước Dinh Nguyệt. */
+/** Mê cung cây xén ở Tuyên Quang: 10 x 8 ô, mỗi ô 5,6 m, cửa vào phía bắc, cửa ra phía nam trước Dinh Nguyệt. */
 export const MC = { x0: 172, z0: 700, cell: 5.6, nx: 10, nz: 8, vao: 4, ra: 5 };
 /** Tâm ô (i, j). */
 export const oMe = (i: number, j: number): [number, number] => [MC.x0 + (i + 0.5) * MC.cell, MC.z0 + (j + 0.5) * MC.cell];

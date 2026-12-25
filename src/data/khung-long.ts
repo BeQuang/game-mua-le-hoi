@@ -1,4 +1,4 @@
-/** Thung Lũng Khủng Long: đường safari chạy vòng quanh, chuồng bạo chúa phía bắc, đồng cỏ phía nam, hố khai quật phía đông bắc. */
+/** Cúc Phương: đường safari chạy vòng quanh, chuồng bạo chúa phía bắc, đồng cỏ phía nam, hố khai quật phía đông bắc. */
 export const KL = {
   x: -790, z: -690, r: 128,
   cong: { x: -690, z: -698.5, ry: 2.01 },

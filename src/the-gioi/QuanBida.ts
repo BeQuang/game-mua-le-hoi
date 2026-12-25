@@ -25,7 +25,7 @@ const V = new T.Vector3(), Q = new T.Quaternion(), so5 = (v: number) => Math.rou
 /** Quán Bida Cô Ba: đánh lỗ tám bóng với cô chủ quán, hoặc với bạn bè trong phòng. */
 export class QuanBida implements TroNho {
   readonly group = new T.Group();
-  readonly places: Place[] = [{ name: 'Quán Bida Cô Ba', note: 'Bida lỗ tám bóng sau cây xăng Phố Thị, đánh với cô chủ quán hoặc rủ bạn bè', x: BIDA.x, z: BIDA.z + 5.6, game: 'bida' }];
+  readonly places: Place[] = [{ name: 'Quán Bida Cô Ba', note: 'Bida lỗ tám bóng sau cây xăng Sài Gòn, đánh với cô chủ quán hoặc rủ bạn bè', x: BIDA.x, z: BIDA.z + 5.6, game: 'bida' }];
   van: VanBida | null = null;
   pha: Pha = 'ngam';
   /** Ván với bạn: số ván, mình là bên nào, tên bạn. */

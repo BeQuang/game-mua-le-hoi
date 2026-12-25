@@ -11,7 +11,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') 
 /** Tiệm Áo Cô Mai: bốn sạp trên bản đồ, thử đồ ngay trên người, mua từng món, đổi màu thoải mái. */
 export class TiemAo implements TroNho {
   readonly group = new T.Group();
-  readonly places: Place[] = TIEM_AO.map(([x, z], i) => ({ name: `Tiệm Áo Cô Mai ${['Phố Thị', 'Phố Cổ', 'Đảo Ngọc', 'Bãi Biển'][i]}`, note: 'Phối áo, mũ, tóc, kính, cánh bướm...', x, z }));
+  readonly places: Place[] = TIEM_AO.map(([x, z], i) => ({ name: `Tiệm Áo Cô Mai ${['Sài Gòn', 'Hội An', 'Phú Quốc', 'Vũng Tàu'][i]}`, note: 'Phối áo, mũ, tóc, kính, cánh bướm...', x, z }));
   private mai = new Person({ outfit: 'ao-dai', top: '#ff7fa8', bottom: '#fbf7ee', accent: '#ffffff', hair: 'duoi-ngua', glasses: 'tron', face: 'nu' });
   private panel = document.getElementById('tu')!;
   private shop = true;

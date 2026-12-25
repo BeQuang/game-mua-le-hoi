@@ -12,7 +12,7 @@ interface Dich extends Bia { mesh: T.Object3D; p: T.Vector3; ry: number; trung: 
 interface Ten { mesh: T.Object3D; v: T.Vector3; t: number; dinh: number }
 const XEP: [number, string][] = [[210, 'Thần tiễn'], [150, 'Cung thủ cấm vệ'], [90, 'Lính mới tài cao'], [0, 'Bắn cho ngựa vui']];
 
-/** Cưỡi ngựa bắn cung quanh Kinh Thành: ngựa tự chạy theo đường, người chơi lo ngắm, giương cung và thả tên. */
+/** Cưỡi ngựa bắn cung quanh Kinh thành Huế: ngựa tự chạy theo đường, người chơi lo ngắm, giương cung và thả tên. */
 export class KyXa implements TroNho {
   readonly group = new T.Group();
   readonly places: Place[] = [{ name: 'Cưỡi ngựa bắn cung', note: 'Hai vòng quanh hoàng cung, ba mươi bia', x: MA_QUAN.x, z: MA_QUAN.z, game: 'ky-xa' }];

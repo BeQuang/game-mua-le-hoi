@@ -20,12 +20,12 @@ type Pha = 'dung' | 'luc' | 'xoay' | 'lan' | 'xem' | 'xong';
 const TEN_MAY = Object.fromEntries(TU_GAME.map((t) => [t.id, t.ten]));
 const HUONG: Record<Game['loai'], string> = { 'xep-gach': 'A D dời · W xoay · S rơi nhanh · Space thả', 'ran-san-moi': 'W A S D để rẽ, đi xuyên tường được', 'pha-gach': 'A D đưa vợt · Space phát bóng' };
 
-/** Phố Biển Đèn Màu: bảng đèn khách sạn, nhà bowling ba làn và quán game thùng. */
+/** Nha Trang: bảng đèn khách sạn, nhà bowling ba làn và quán game thùng. */
 export class PhoBien implements TroNho {
   readonly group = new T.Group();
   readonly places: Place[] = [
     { name: 'Bowling Ba Làn', note: 'Năm lượt ném, chỉnh hướng, lực và độ xoáy, đổ hết mười ky là strike', x: -849.5, z: BOWLING.z, game: 'bowling' },
-    ...TU_GAME.map((t) => { const [x, z] = tuNha(QUAN_GAME, t.x, t.z + 1.5); return { name: `Game thùng ${t.ten}`, note: 'Quán Game Thùng ở Phố Biển Đèn Màu', x, z, game: t.id }; }),
+    ...TU_GAME.map((t) => { const [x, z] = tuNha(QUAN_GAME, t.x, t.z + 1.5); return { name: `Game thùng ${t.ten}`, note: 'Quán Game Thùng ở Nha Trang', x, z, game: t.id }; }),
   ];
   // Bowling.
   pha: Pha | null = null; cu: number[] = []; ky: Ky[] = xepKy(); lan: Lan | null = null; x = 0; goc = 0; luc = 0; xoay = 0;
@@ -45,7 +45,7 @@ export class PhoBien implements TroNho {
     for (const [m, z, h, , ten, mau] of KHACH_SAN) treo(bangDen(ten, mau, 7.2, 1.5), { x: -839.6, z }, m === 'ks-bien-a' ? 4.8 : m === 'ks-bien-b' ? 5.2 : 0, h + 1.05 + (m === 'ks-bien-c' ? 3.1 : 0), 6.1);
     // Bảng tên phố trên đầu cầu tàu, đọc được từ cả hai phía.
     const g = new T.Group(), cot = new T.MeshLambertMaterial({ color: '#fbf4e8' }); g.position.set(CAU_TAU.x + 2, CAU_TAU.y, CAU_TAU.z); g.rotation.y = -TAY; for (const s of [-1, 1]) { const c = new T.Mesh(new T.CylinderGeometry(0.14, 0.18, 6.4, 8), cot); c.position.set(s * 6.2, 3.1, 0); c.castShadow = true; g.add(c); } for (const [yy, d] of [[4.6, 0.12], [6.2, 0.12]]) { const c = new T.Mesh(new T.BoxGeometry(12.6, d, 0.14), cot); c.position.y = yy; g.add(c); }
-    for (const s of [0, 1]) { const b = bangDen('PHỐ BIỂN ĐÈN MÀU', s ? '#38d6e8' : '#ff5fa8', 11.6, 1.5); (b.material as T.MeshBasicMaterial).side = T.FrontSide; b.position.set(0, 5.4, s ? -0.05 : 0.05); b.rotation.y = s * Math.PI; this.bangs.push(b); g.add(b); } this.group.add(g);
+    for (const s of [0, 1]) { const b = bangDen('NHA TRANG', s ? '#38d6e8' : '#ff5fa8', 11.6, 1.5); (b.material as T.MeshBasicMaterial).side = T.FrontSide; b.position.set(0, 5.4, s ? -0.05 : 0.05); b.rotation.y = s * Math.PI; this.bangs.push(b); g.add(b); } this.group.add(g);
     // Ngôi sao cuối cầu tàu của Cụ Ánh: năm cánh năm màu, hiện ra khi cốt truyện phần mười đã bật lên.
     this.sao.position.set(CAU_TAU.x - CAU_TAU.doan * 10 + 1.2, CAU_TAU.y, CAU_TAU.z); this.sao.rotation.y = Math.PI / 2; { const c = new T.Mesh(new T.CylinderGeometry(0.13, 0.2, 5.4, 8), cot); c.position.y = 2.7; c.castShadow = true; this.sao.add(c); }
     for (let i = 0; i < 5; i++) { const a = (i * Math.PI * 2) / 5, o = (r: number, g: number) => new T.Vector3(Math.sin(g) * r, 7.4 + Math.cos(g) * r, 0), d = Math.PI / 5, q = new T.CatmullRomCurve3([o(0.95, a - d), o(2.4, a), o(0.95, a + d)], false, 'catmullrom', 0.02), m = new T.MeshBasicMaterial({ color: ['#ff7fae', '#ffd23f', '#38d6e8', '#b48bff', '#ff9a5a'][i] }); this.sao.add(new T.Mesh(new T.TubeGeometry(q, 24, 0.09, 7), m)); }

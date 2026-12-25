@@ -1,4 +1,4 @@
-/** Kinh Thành Mây Vàng: vị trí trong hoàng cung, đường ngựa chạy, bia bắn cung và đề thi Trạng Nguyên. */
+/** Kinh thành Huế: vị trí trong hoàng cung, đường ngựa chạy, bia bắn cung và đề thi Trạng Nguyên. */
 export const KINH = { x: 812, z: -712, tuong: 58, hao: 70 };
 /** Đường ngựa chạy quanh hoàng cung: hình vuông bo góc. */
 export const DUA = { nua: 47, bo: 15 };

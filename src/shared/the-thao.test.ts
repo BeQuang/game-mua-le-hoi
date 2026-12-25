@@ -34,6 +34,6 @@ test('máng trượt: nhún đúng đáy thì bay cao, làm quá sức thì té'
   const im = choi(false, () => ''); assert.ok(im.g.cao < 0.6 && diemTruot(im.g) === 0); const a = choi(true, (t, T, n) => (T < 0.75 ? '' : t < 0.08 ? (n % 2 ? 'x' : 'l') : t > 0.12 && t < T - 0.1 && T > 1 ? 'n' : '')); assert.ok(a.g.cao > 1.6, `cao ${a.g.cao}`); assert.ok(diemTruot(a.g) >= 70, `${diemTruot(a.g)} điểm`); assert.equal(a.te, 0);
   const lieu = choi(true, (t) => (Math.floor(t * 20) % 2 ? 'l' : '')); assert.ok(lieu.te >= 3, `${lieu.te}`); assert.ok(diemTruot(lieu.g) < diemTruot(a.g));
 });
-test('Đảo Thể Thao: sân bãi nằm trên đất phẳng, không lấn đường', () => {
+test('Đảo Cát Bà: sân bãi nằm trên đất phẳng, không lấn đường', () => {
   for (const [p, r] of [[DT.nha, 8], [DT.pk, 9], [DT.pk2, 9], [DT.br, 10], [DT.vt, 7.5]] as const) { assert.ok(roadGap(p.x, p.z) > r - 1, `${p.x} ${p.z}: ${roadGap(p.x, p.z)}`); assert.ok(Math.abs(bigHeight(p.x, p.z) - 2.6) < 0.3, `${bigHeight(p.x, p.z)}`); }
 });

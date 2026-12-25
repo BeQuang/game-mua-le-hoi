@@ -116,7 +116,7 @@ const FIXED: Record<string, number> = { langD: 0.66, langT: 0.66, tuyetC: 9, tuy
 export const VILLAGE = { x: 0, z: 14, r: 74 };
 export const inVillage = (x: number, z: number) => (x - VILLAGE.x) ** 2 + (z - VILLAGE.z) ** 2 < VILLAGE.r ** 2;
 
-/** Lòng vịnh Thuỷ Cung: sườn thoải xuống đáy sâu, gò san hô nhấp nhô, chừa nền phẳng cho Long Cung. */
+/** Lòng Hòn Mun: sườn thoải xuống đáy sâu, gò san hô nhấp nhô, chừa nền phẳng cho Long Cung. */
 function abyss(x: number, z: number) {
   const d = Math.hypot(x - VUC.x, z - VUC.z);
   if (d > VUC.r) return -7;

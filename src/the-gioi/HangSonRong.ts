@@ -14,12 +14,12 @@ const RA = { x: phongOf('cua').x + 5, z: phongOf('cua').z + 13 }, GA = trenRay(4
 /** Đèn nướng sẵn vào vách đá: [x, z, cao hơn nền, màu, tầm, mạnh]. */
 type Den = [number, number, number, string, number, number];
 
-/** Hang Sơn Rồng: một thế giới ngầm sáu phòng, nhũ vàng để gõ, xe goòng lao hang và đàn đá năm tiếng. */
+/** Hang Sơn Đoòng: một thế giới ngầm sáu phòng, nhũ vàng để gõ, xe goòng lao hang và đàn đá năm tiếng. */
 export class HangSonRong implements TroNho {
   readonly places: Place[] = [
-    { name: 'Hang Sơn Rồng', note: `Sáu phòng dưới lòng đất, ${NHU.length} nhũ vàng giấu quanh vách`, x: CUA.x, z: CUA.z + 9 },
-    { name: 'Xe goòng lao hang', note: 'Trong Hang Sơn Rồng: hai vòng, nhảy qua đá, cúi né nhũ', x: CUA.x, z: CUA.z + 9, game: 'xe-goong' },
-    { name: 'Đàn đá', note: 'Trong Hang Sơn Rồng: nghe tiếng vọng rồi gõ lại cho đúng', x: CUA.x, z: CUA.z + 9, game: 'dan-da' },
+    { name: 'Hang Sơn Đoòng', note: `Sáu phòng dưới lòng đất, ${NHU.length} nhũ vàng giấu quanh vách`, x: CUA.x, z: CUA.z + 9 },
+    { name: 'Xe goòng lao hang', note: 'Trong Hang Sơn Đoòng: hai vòng, nhảy qua đá, cúi né nhũ', x: CUA.x, z: CUA.z + 9, game: 'xe-goong' },
+    { name: 'Đàn đá', note: 'Trong Hang Sơn Đoòng: nghe tiếng vọng rồi gõ lại cho đúng', x: CUA.x, z: CUA.z + 9, game: 'dan-da' },
   ];
   /** Đang ở trong hang. */
   trong = false;
@@ -109,14 +109,14 @@ export class HangSonRong implements TroNho {
 
   things(): Thing[] {
     const w = this.w, p = w.d.player.pos, o: Thing[] = []; if (this.busy || w.driving) return o;
-    if (!this.trong) { const x = CUA.x + Math.sin(CUA.ry) * 3.4, z = CUA.z + Math.cos(CUA.ry) * 3.4; if (Math.hypot(p.x - x, p.z - z) < 6) o.push({ x, z, reach: 5, weight: 3, label: 'Vào Hang Sơn Rồng', act: () => this.vao() }); return o; }
+    if (!this.trong) { const x = CUA.x + Math.sin(CUA.ry) * 3.4, z = CUA.z + Math.cos(CUA.ry) * 3.4; if (Math.hypot(p.x - x, p.z - z) < 6) o.push({ x, z, reach: 5, weight: 3, label: 'Vào Hang Sơn Đoòng', act: () => this.vao() }); return o; }
     if (Math.hypot(p.x - RA.x, p.z - RA.z) < 5) o.push({ ...RA, reach: 4, weight: 3, label: 'Ra khỏi hang', act: () => this.ra() });
     if (Math.hypot(p.x - GA.x, p.z - GA.z) < 6) o.push({ x: GA.x, z: GA.z, reach: 4.6, weight: 2, label: 'Lên xe goòng', act: () => this.len() });
     if (Math.hypot(p.x - DAN.x, p.z - DAN.z) < 6) o.push({ x: DAN.x, z: DAN.z, reach: 4.6, weight: 2, label: 'Gõ đàn đá', act: () => this.go() });
     NHU.forEach(([x, z], i) => { if (!w.state.rong.nhu.includes(i) && Math.hypot(p.x - x, p.z - z) < 2.8) o.push({ x, z, reach: 2.6, weight: 4, label: 'Gõ nhũ vàng', act: () => { if (!w.send({ type: 'go-nhu', i })) return; const n = w.state.rong.nhu.length; w.d.sound.gong(4); if (n === NHU.length) { w.celebrate(); w.reward('Gõ đủ cả 14 nhũ vàng!', 65, 'Mở được nhân vật Thợ Hang'); } else w.d.ui.toast(`Coong! Nhũ vàng thứ ${n} trên ${NHU.length}. Tiếng vang lên tận trần hang.`, 3); } }); });
     return o;
   }
-  vao() { const w = this.w; if (w.duoi.stars > 0) return w.d.ui.toast('Công an đang đuổi, chui vô hang giờ này là bí lối đó.'); w.fade('Vào Hang Sơn Rồng', () => { this.dung(); w.warp(RA.x - 3, RA.z - 3.5, Math.PI, HANG.y + 100); w.d.sound.pour(); if (!this.moi) { this.moi = true; w.d.ui.toast('Chào mừng xuống lòng đất! Đi theo đèn bão và đường ray, coi chừng bị dơi giỡn.', 5); } }); }
+  vao() { const w = this.w; if (w.duoi.stars > 0) return w.d.ui.toast('Công an đang đuổi, chui vô hang giờ này là bí lối đó.'); w.fade('Vào Hang Sơn Đoòng', () => { this.dung(); w.warp(RA.x - 3, RA.z - 3.5, Math.PI, HANG.y + 100); w.d.sound.pour(); if (!this.moi) { this.moi = true; w.d.ui.toast('Chào mừng xuống lòng đất! Đi theo đèn bão và đường ray, coi chừng bị dơi giỡn.', 5); } }); }
   private ra() { this.w.fade('Ra ngoài nắng', () => this.w.warp(CUA.x + Math.sin(CUA.ry) * 7.5, CUA.z + Math.cos(CUA.ry) * 7.5, CUA.ry)); }
 
   // ----- Xe goòng -----

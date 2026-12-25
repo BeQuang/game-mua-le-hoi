@@ -1,4 +1,4 @@
-/** Phim Trường Sao Khuya: bãi quay nằm giữa đảo, đường điện ảnh chạy theo trục đông tây. */
+/** Phim trường Cổ Loa: bãi quay nằm giữa đảo, đường điện ảnh chạy theo trục đông tây. */
 export const PHIM = { x: -480, z: -745, r: 138 }, DAO_DIEN = { x: -480, z: -704 };
 /** Dốc bay, vòng lửa, dãy xe hơi nằm giữa hai đầu cú bay. */
 export const BAY = { x: -507, z: PHIM.z, start: -553, ring: -492.5, cars: [-499.4, -496.9, -488.2, -485.7], land: -484 };

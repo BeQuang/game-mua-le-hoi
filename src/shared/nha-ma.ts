@@ -1,4 +1,4 @@
-/** Nhà Ma Ông Kẹ: mê cung gỗ đổi mới mỗi lần vào, sáu lồng đèn bị giấu, ba con ma Ú Oà và một Ông Kẹ. Giống Hang Sơn Rồng, bên trong nhà là vùng riêng trên cao. Không dùng Three.js. */
+/** Nhà Ma Ông Kẹ: mê cung gỗ đổi mới mỗi lần vào, sáu lồng đèn bị giấu, ba con ma Ú Oà và một Ông Kẹ. Giống Hang Sơn Đoòng, bên trong nhà là vùng riêng trên cao. Không dùng Three.js. */
 export const NM = { x: 850, z: 190, y: 2000, o: 6, n: 9, den: 6, tu: 7, tim: 3, cao: 3.8 }, CAO_MA = 1800;
 /** Căn nhà ngoài đời ở Miền Tây, cửa hướng đông ra đường cái. */
 export const NHA_NM = { x: -478, z: -83, ry: Math.PI / 2 };

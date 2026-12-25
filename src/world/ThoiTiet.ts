@@ -17,7 +17,7 @@ export class ThoiTiet {
   private left = 150;
   private bolt = 6;
   private rain: T.LineSegments<T.BufferGeometry, T.ShaderMaterial>;
-  /** Tuyết rơi quanh Đỉnh Tuyết. */
+  /** Tuyết rơi quanh Mẫu Sơn. */
   private snow: T.Points<T.BufferGeometry, T.ShaderMaterial>;
   private flakes = 0;
   onThunder = (_far: number) => {};

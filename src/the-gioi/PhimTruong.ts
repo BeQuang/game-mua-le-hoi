@@ -17,10 +17,10 @@ interface Quay { canh: Canh; t: number; wait: number; clip: Khung[]; booms: { t:
 /** Góc đặt máy cho mỗi đoạn chiếu lại, tính theo hướng đi của diễn viên: bên phải, độ cao, phía trước. */
 const GOC: [number, number, number][] = [[7, 1.2, 7], [-9, 3.4, 2], [3.5, 0.7, 11], [10, 6, -5], [-5, 1.6, 9]];
 
-/** Phim Trường Sao Khuya: năm cảnh đóng thế, quay xong được xem lại như phim. */
+/** Phim trường Cổ Loa: năm cảnh đóng thế, quay xong được xem lại như phim. */
 export class PhimTruong implements TroNho {
   readonly group = new T.Group();
-  readonly places: Place[] = [{ name: 'Phim Trường Sao Khuya', note: 'Đóng thế năm cảnh, xem lại như phim', x: DAO_DIEN.x, z: DAO_DIEN.z }];
+  readonly places: Place[] = [{ name: 'Phim trường Cổ Loa', note: 'Đóng thế năm cảnh, xem lại như phim', x: DAO_DIEN.x, z: DAO_DIEN.z }];
   private boss = new Person({ outfit: 'vest', top: '#6b4a8c', bottom: '#22242c', accent: '#ffcf3f', hat: 'phot', hatColor: '#22242c', glasses: 'tron', face: 'rau', hairColor: '#7d8494' });
   private crew: { p: Person; x: number; z: number; ry: number }[] = [];
   private q: Quay | null = null;

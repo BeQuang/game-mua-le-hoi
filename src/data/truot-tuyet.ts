@@ -1,4 +1,4 @@
-/** Đường Trượt Mây: dải tuyết lơ lửng từ Đỉnh Tuyết lượn vòng xuống Làng Noel. Điểm là [x, cao, z]. */
+/** Đường Trượt Mây: dải tuyết lơ lửng từ Mẫu Sơn lượn vòng xuống Làng Noel. Điểm là [x, cao, z]. */
 export const DUONG_TUYET: [number, number, number][] = [
   [87, 129.6, -819], [104, 127, -828], [135, 120, -832], [185, 110, -815], [226, 101, -772], [212, 91, -716], [160, 81, -700], [110, 72, -724], [60, 61, -716], [20, 51, -690], [22, 41, -655], [48, 32.5, -645], [68, 27.2, -647], [84, 24.6, -651],
 ];

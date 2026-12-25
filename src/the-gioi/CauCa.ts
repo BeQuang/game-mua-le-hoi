@@ -17,9 +17,9 @@ const HO: Partial<Record<string, Nuoc>> = { 'mien-tay': 'song', 'pho-thi': 'ho',
 export class CauCa implements TroNho {
   readonly group = new T.Group();
   readonly places: Place[] = [
-    { name: 'Câu cá Miền Tây', note: 'Cá lóc, cá trê, tôm càng, có khi gặp cá tra dầu', x: -308, z: 26 },
-    { name: 'Câu cá Biển Hồ', note: 'Hồ trên cao nguyên, đêm mưa có cá lạ', x: -638, z: -275 },
-    { name: 'Câu cá Bãi Biển Nắng', note: 'Muốn cá lớn thì lấy thuyền ra khơi rồi bấm E', x: -214, z: 316 },
+    { name: 'Câu cá Cần Thơ', note: 'Cá lóc, cá trê, tôm càng, có khi gặp cá tra dầu', x: -308, z: 26 },
+    { name: 'Câu cá Hồ Lắk', note: 'Hồ trên cao nguyên, đêm mưa có cá lạ', x: -638, z: -275 },
+    { name: 'Câu cá Vũng Tàu', note: 'Muốn cá lớn thì lấy thuyền ra khơi rồi bấm E', x: -214, z: 316 },
   ];
   private rod = soloMesh('can-cau');
   private float = soloMesh('phao');

@@ -1,8 +1,8 @@
 import { noise, smooth } from './dia-hinh.ts';
 
-/** Hang Sơn Rồng: cả một thế giới ngầm. Giống Mặt Trăng, hang là vùng riêng đặt tít trên cao (trên mức `CAO_HANG`) nên dùng chung luật đi lại, người chơi chỉ vào được qua cửa hang. Không dùng Three.js. */
+/** Hang Sơn Đoòng: cả một thế giới ngầm. Giống Mặt Trăng, hang là vùng riêng đặt tít trên cao (trên mức `CAO_HANG`) nên dùng chung luật đi lại, người chơi chỉ vào được qua cửa hang. Không dùng Three.js. */
 export const HANG = { x: 850, z: 190, y: 1200 }, CAO_HANG = 1000;
-/** Cửa hang ngoài đời, ở Rừng Tháp Cổ. */
+/** Cửa hang ngoài đời, ở Thánh địa Mỹ Sơn. */
 export const CUA = { x: -275, z: -254, ry: 0 };
 export interface Phong { id: string; ten: string; x: number; z: number; r: number; /** Độ cao nền so với gốc. */ y: number; /** Trần cao bao nhiêu mét. */ cao: number }
 const p = (id: string, ten: string, x: number, z: number, r: number, y: number, cao: number): Phong => ({ id, ten, x: HANG.x + x, z: HANG.z + z, r, y: HANG.y + y, cao });

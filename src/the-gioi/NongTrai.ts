@@ -11,7 +11,7 @@ import type { Item, TheGioi } from './TheGioi';
 const gan = (a: { x: number; z: number }, x: number, z: number) => Math.hypot(a.x - x, a.z - z);
 interface O { nen: T.Mesh; cay: T.Object3D | null; ten: string; y: number }
 
-/** Nông trại Dì Tư: gieo hạt, tưới nước, gặt rồi mang ra vựa hoặc ra Chợ Lớn bán. Cây lớn theo thời gian chơi, kể cả lúc đi chỗ khác. */
+/** Nông trại Dì Tư: gieo hạt, tưới nước, gặt rồi mang ra vựa hoặc ra Chợ Bến Thành bán. Cây lớn theo thời gian chơi, kể cả lúc đi chỗ khác. */
 export class NongTrai implements TroNho {
   readonly group = new T.Group();
   readonly places: Place[] = [{ name: 'Nông trại Dì Tư', note: 'Trồng bảy loại cây, bán theo giá chợ mỗi ngày', x: CAN.x, z: CAN.z - 3 }];
@@ -39,7 +39,7 @@ export class NongTrai implements TroNho {
   things(): Thing[] {
     if (this.w.driving) return [];
     const p = this.w.d.player.pos, v = this.v, out: Thing[] = [];
-    if (gan(CHO, p.x, p.z) < 5) out.push({ ...CHO, reach: 4, weight: 2, label: 'Bán nông sản ở Chợ Lớn', act: () => this.ban(true) });
+    if (gan(CHO, p.x, p.z) < 5) out.push({ ...CHO, reach: 4, weight: 2, label: 'Bán nông sản ở Chợ Bến Thành', act: () => this.ban(true) });
     if (gan(TRAI, p.x, p.z) > 45) return out;
     out.push({ x: CAN.x, z: CAN.z - 1.4, reach: 3.4, weight: 2, label: 'Ghé vựa Dì Tư', act: () => this.vua() });
     if (!v.bom) out.push({ x: BOM.x, z: BOM.z, reach: 3, label: `Mua máy bơm (${BOM_GIA} xu)`, act: () => this.muaBom() });
@@ -60,7 +60,7 @@ export class NongTrai implements TroNho {
   private muaBom() { if (this.w.send({ type: 'mua-bom' })) { this.w.d.sound.win(); this.w.d.ui.toast('Máy bơm chạy rồi! Từ nay cả ruộng tự có nước.', 4); } else this.het(); }
   private gieo(i: number) {
     const w = this.w, v = this.v, trong = v.o.slice(0, v.mo).map((q, k) => (q ? -1 : k)).filter((k) => k >= 0), cu = cayOf(this.giongCu)!, lam = (c: string, ks: number[]) => { let n = 0; for (const k of ks) if (w.send({ type: 'gieo', o: k, c })) n++; this.giongCu = c; w.closePicker(); if (!n) return this.het(); w.d.sound.kick(); w.d.ui.toast(n > 1 ? `Gieo ${cayOf(c)!.name.toLowerCase()} kín ${n} luống.` : `Đã gieo ${cayOf(c)!.name.toLowerCase()}.`); };
-    w.picker('Gieo gì đây?', `Bạn có ${w.state.coins} xu. Giá hôm nay tính theo Chợ Lớn.`, [
+    w.picker('Gieo gì đây?', `Bạn có ${w.state.coins} xu. Giá hôm nay tính theo Chợ Bến Thành.`, [
       ...(trong.length > 1 ? [{ text: `Gieo ${cu.name.toLowerCase()} vào cả ${trong.length} luống trống`, note: 'Giống bạn vừa gieo lần trước', tag: `${cu.giong * trong.length} xu`, act: () => lam(cu.id, trong) }] : []),
       ...CAY.map((c) => { const k = heGia(w.state.rong.ngay.d, c.id); return { text: c.name, note: `Chín sau ${clockText(c.lon)} · một giỏ bán ${giaNong(w.state.rong.ngay.d, c.id, true)} xu${k > 1.25 ? ', đang được giá' : k < 0.85 ? ', đang rớt giá' : ''}`, tag: `${c.giong} xu`, act: () => lam(c.id, [i]) }; }),
     ]);
@@ -74,19 +74,19 @@ export class NongTrai implements TroNho {
   private vua() {
     const w = this.w, v = this.v;
     w.picker('Vựa Dì Tư', `"Con cứ trồng, dì cân hết!" Đã gặt ${v.gat} luống. Bạn có ${w.state.coins} xu.`, [
-      { text: 'Bán cho Dì Tư', note: 'Gần ruộng, giá thấp hơn Chợ Lớn một chút', tag: 'Cân', act: () => this.ban(false) },
+      { text: 'Bán cho Dì Tư', note: 'Gần ruộng, giá thấp hơn Chợ Bến Thành một chút', tag: 'Cân', act: () => this.ban(false) },
       ...(v.bom ? [] : [{ text: 'Máy bơm và cần tưới', note: 'Khỏi phải tưới tay, cây không bao giờ khát', tag: `${BOM_GIA} xu`, act: () => { this.muaBom(); this.vua(); } }]),
       ...(v.mo < LUONG.length ? [{ text: 'Vỡ thêm một luống', note: `Đang có ${v.mo} trên ${LUONG.length} luống`, tag: `${moGia(v.mo)} xu`, act: () => { this.moLuong(); this.vua(); } }] : []),
       { text: 'Xem giá chợ hôm nay', tag: 'Xem', act: () => this.bangGia() },
     ]);
   }
-  private bangGia() { const d = this.w.state.rong.ngay.d; this.w.picker('Giá chợ hôm nay', 'Mỗi ngày trong game giá một khác. Giữ trong kho chờ được giá cũng hay.', CAY.map((c) => { const k = heGia(d, c.id); return { text: `${k > 1.12 ? '▲' : k < 0.95 ? '▼' : '■'} ${c.name}`, note: `Chợ Lớn trả ${giaNong(d, c.id, true)} xu, Dì Tư trả ${giaNong(d, c.id, false)} xu`, tag: `${Math.round(k * 100)}%`, off: true, act: () => {} }; })); }
+  private bangGia() { const d = this.w.state.rong.ngay.d; this.w.picker('Giá chợ hôm nay', 'Mỗi ngày trong game giá một khác. Giữ trong kho chờ được giá cũng hay.', CAY.map((c) => { const k = heGia(d, c.id); return { text: `${k > 1.12 ? '▲' : k < 0.95 ? '▼' : '■'} ${c.name}`, note: `Chợ Bến Thành trả ${giaNong(d, c.id, true)} xu, Dì Tư trả ${giaNong(d, c.id, false)} xu`, tag: `${Math.round(k * 100)}%`, off: true, act: () => {} }; })); }
   private ban(cho: boolean) {
     const w = this.w, v = this.v, d = w.state.rong.ngay.d, co = CAY.filter((c) => v.kho[c.id]);
     if (!co.length) return w.d.ui.toast('Kho chưa có giỏ nào. Ra ruộng gặt đã nha.', 3);
     const ds: Item[] = co.map((c) => ({ text: `${v.kho[c.id]} giỏ ${c.name.toLowerCase()}`, note: `${giaNong(d, c.id, cho)} xu một giỏ${heGia(d, c.id) > 1.25 ? ', đang được giá!' : heGia(d, c.id) < 0.85 ? ', đang rớt giá, để dành cũng được' : ''}`, tag: `+${v.kho[c.id] * giaNong(d, c.id, cho)} xu`, act: () => { if (w.send({ type: 'ban-nong', c: c.id, cho })) { w.d.sound.coin(); if (Object.keys(this.v.kho).length) this.ban(cho); else w.closePicker(); } } }));
     if (co.length > 1) ds.push({ text: 'Bán hết', tag: `+${co.reduce((s, c) => s + v.kho[c.id] * giaNong(d, c.id, cho), 0)} xu`, act: () => { for (const c of co) w.send({ type: 'ban-nong', c: c.id, cho }); w.d.sound.win(); w.closePicker(); } });
-    w.picker(cho ? 'Sạp nông sản Chợ Lớn' : 'Cân cho Dì Tư', 'Giá đổi theo ngày trong game.', ds);
+    w.picker(cho ? 'Sạp nông sản Chợ Bến Thành' : 'Cân cho Dì Tư', 'Giá đổi theo ngày trong game.', ds);
   }
   /** Bảng trong điện thoại. */
   xem() {

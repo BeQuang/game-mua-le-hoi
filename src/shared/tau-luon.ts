@@ -1,4 +1,4 @@
-/** Tàu lượn Rồng Lửa trên Bãi Biển Nắng: đường ray, tốc độ và giờ chạy. Tàu chạy theo đồng hồ thật nên máy nào cũng thấy nó ở cùng một chỗ. Không dùng Three.js. */
+/** Tàu lượn Rồng Lửa trên Vũng Tàu: đường ray, tốc độ và giờ chạy. Tàu chạy theo đồng hồ thật nên máy nào cũng thấy nó ở cùng một chỗ. Không dùng Three.js. */
 export type V3 = [number, number, number];
 export const GA_TL = { x: -252, z: 229, y: 4.75, san: 1.75 + 3.3 };
 /** Mỗi mốc: x, y, z; ba số sau là hướng lên cố định, chỉ có ở vòng lộn. */

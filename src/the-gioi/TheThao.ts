@@ -11,7 +11,7 @@ import { bangDen } from './PhoBien';
 import type { TheGioi } from './TheGioi';
 
 const V = new T.Vector3(), KEP = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x)), QUAY = Math.PI;
-/** Đảo Thể Thao: đánh pickleball với ba đối thủ, ném bóng rổ ba điểm, trượt ván máng chữ U. */
+/** Đảo Cát Bà: đánh pickleball với ba đối thủ, ném bóng rổ ba điểm, trượt ván máng chữ U. */
 export class TheThao implements TroNho {
   readonly group = new T.Group();
   readonly places: Place[] = [
@@ -27,7 +27,7 @@ export class TheThao implements TroNho {
   private bong = soloMesh('pk-bong'); private bongM: T.Mesh; private dich: T.Mesh; private vot = soloMesh('pk-vot', '#38c6d8'); private doi: Person[] = []; private dan: { p: Person; vot: T.Mesh }[] = []; private banDan: Bong = { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0 }; private bongDan = soloMesh('pk-bong'); private ai2 = 0; private xem: Person[] = [];
   private bongRo = soloMesh('br-bong', '#e8722a'); private roGia: T.Mesh[] = []; private vanM = soloMesh('vt-van', '#ff5fa8'); private bang = document.createElement('div'); private thanh = document.createElement('div');
   constructor(private w: TheGioi) {
-    const l = [...looksFor('the-thao')], bien = bangDen('ĐẢO THỂ THAO', '#ff8a2e', 8.6, 1.7); bien.position.set(DT.nha.x, bigHeight(DT.nha.x, DT.nha.z) + 5.05, DT.nha.z - 5.7); bien.rotation.y = QUAY; this.group.add(bien);
+    const l = [...looksFor('the-thao')], bien = bangDen('ĐẢO CÁT BÀ', '#ff8a2e', 8.6, 1.7); bien.position.set(DT.nha.x, bigHeight(DT.nha.x, DT.nha.z) + 5.05, DT.nha.z - 5.7); bien.rotation.y = QUAY; this.group.add(bien);
     this.bongM = new T.Mesh(new T.CircleGeometry(0.11, 14).rotateX(-QUAY / 2), new T.MeshBasicMaterial({ color: '#10202a', transparent: true, opacity: 0.45, depthWrite: false })); this.dich = new T.Mesh(new T.RingGeometry(0.32, 0.42, 26).rotateX(-QUAY / 2), new T.MeshBasicMaterial({ color: '#fff27a', transparent: true, opacity: 0.85, depthWrite: false }));
     this.bong.scale.setScalar(1.25); this.bongDan.scale.setScalar(1.25); this.group.add(this.bong, this.bongM, this.dich, this.bongDan, this.bongRo, this.vanM);
     DO_PK.forEach((d, i) => { const p = new Person({ ...l[(i * 4 + 1) % l.length], top: d.mau, hat: i === 2 ? 'khan' : 'luoi-trai', hatColor: '#fbf7ee' }), v = soloMesh('pk-vot', d.mau); p.cam(v); this.doi.push(p); this.group.add(p); });

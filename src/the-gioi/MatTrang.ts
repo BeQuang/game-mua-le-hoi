@@ -24,7 +24,7 @@ interface Sao { m: T.Mesh; ring: T.Mesh; x: number; z: number; y: number; floor:
 /** Tên lửa Sao Vàng và Mặt Trăng: đếm ngược, bay lên, đi lại nhẹ tênh, nhặt pha lê, lái xe trăng, hứng sao băng. */
 export class MatTrang implements TroNho {
   readonly places: Place[] = [
-    { name: 'Tên lửa lên Mặt Trăng', note: `Ở Bãi Phóng Sao Vàng, vé ${VE_TAU} xu, khứ hồi`, x: COC.x, z: COC.z },
+    { name: 'Tên lửa lên Mặt Trăng', note: `Ở Bãi phóng Hoà Lạc, vé ${VE_TAU} xu, khứ hồi`, x: COC.x, z: COC.z },
     { name: 'Hứng sao băng', note: 'Trên Mặt Trăng: một phút, nhảy thật cao mà hứng', x: COC.x, z: COC.z, game: 'sao-bang' },
   ];
   space = false;

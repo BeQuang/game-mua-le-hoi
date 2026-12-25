@@ -46,14 +46,14 @@ interface Hunt { n: number; it: string }
 /** Chơi chung: thấy bạn bè chạy nhảy, lái xe trong cùng thế giới; nhắn tin, đi nhờ xe, rủ đua, đuổi bắt. */
 type KieuHoi = 'bw' | 'ck' | 'sf' | 'pk' | 'br' | 'nd' | 'tt' | 'll';
 const RU_HOI: Record<KieuHoi, { ten: string; loi: (lan: number) => string; vao: string; cho: string }> = {
-  bw: { ten: 'ném bowling', loi: (l) => `Bạn ném làn ${l}, mỗi người năm lượt, bảng điểm hiện chung.`, vao: 'Vào làn', cho: 'Phố Biển Đèn Màu' },
+  bw: { ten: 'ném bowling', loi: (l) => `Bạn ném làn ${l}, mỗi người năm lượt, bảng điểm hiện chung.`, vao: 'Vào làn', cho: 'Nha Trang' },
   ck: { ten: 'đua cà kheo', loi: (l) => `Bạn đi làn ${l}. A bước trái, D bước phải, nghiêng bên nào bước bên đó.`, vao: 'Lên cà kheo', cho: 'Bãi Hội Xuân' },
-  sf: { ten: 'chạy trốn Bạo Chúa', loi: (l) => `Xe số ${l} trong đoàn safari. Bạo Chúa chỉ rượt chiếc chạy cuối!`, vao: 'Nhảy lên xe', cho: 'Thung Lũng Khủng Long' },
-  pk: { ten: 'đấu pickleball', loi: () => 'Một chọi một, ai tới bảy điểm trước thì thắng. Người rủ giao bóng trước.', vao: 'Vào sân', cho: 'Đảo Thể Thao' },
+  sf: { ten: 'chạy trốn Bạo Chúa', loi: (l) => `Xe số ${l} trong đoàn safari. Bạo Chúa chỉ rượt chiếc chạy cuối!`, vao: 'Nhảy lên xe', cho: 'Cúc Phương' },
+  pk: { ten: 'đấu pickleball', loi: () => 'Một chọi một, ai tới bảy điểm trước thì thắng. Người rủ giao bóng trước.', vao: 'Vào sân', cho: 'Đảo Cát Bà' },
   nd: { ten: 'nhảy dù', loi: (l) => `Bạn nhảy thứ ${l}. Cả nhóm rơi cùng lúc, ai đáp gần tâm bia hơn thì thắng.`, vao: 'Lên máy bay', cho: 'cửa máy bay' },
-  ll: { ten: 'thi lái liều', loi: (l) => `Xe số ${l}, 75 giây. Trôi bánh, lách xe, bay xa khắp nơi, ai nhiều điểm hơn thì thắng.`, vao: 'Lên xe', cho: 'Sân Bay Cánh Cò' },
+  ll: { ten: 'thi lái liều', loi: (l) => `Xe số ${l}, 75 giây. Trôi bánh, lách xe, bay xa khắp nơi, ai nhiều điểm hơn thì thắng.`, vao: 'Lên xe', cho: 'Sân bay Tân Sơn Nhất' },
   tt: { ten: 'trượt tuyết', loi: (l) => `Bạn xuất phát ở vệt số ${l}. Qua cổng, nhào lộn, về đích, ai cao điểm hơn thì thắng.`, vao: 'Lên ván', cho: 'Đường Trượt Mây' },
-  br: { ten: 'thi ném ba điểm', loi: (l) => `Bạn là tay ném số ${l}, hai mươi quả trong sáu mươi giây.`, vao: 'Vào sân', cho: 'Đảo Thể Thao' },
+  br: { ten: 'thi ném ba điểm', loi: (l) => `Bạn là tay ném số ${l}, hai mươi quả trong sáu mươi giây.`, vao: 'Vào sân', cho: 'Đảo Cát Bà' },
 };
 export class ChoiChung implements TroNho {
   readonly group = new T.Group();
@@ -132,10 +132,10 @@ export class ChoiChung implements TroNho {
       this.w.vui.tron.ban ? { text: 'Nghỉ trốn tìm', tag: 'Nghỉ', act: () => { this.w.vui.tron.thoat(); this.tronTell(); w.closePicker(); } } : { text: 'Trốn tìm biến hình', note: 'Ở Bãi Rơm: người trốn biến thành đồ vật, người tìm cầm súng nước', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.tronRu(); } },
       { text: 'Nhà Ma Ông Kẹ', note: 'Chung một căn nhà tối, tìm sáu lồng đèn', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.maRu(); } },
       { text: 'Nhảy dù', note: 'Ba người rơi cùng lúc từ 400 mét, đua đáp trúng bia', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.hoiRu('nd'); } },
-      { text: 'Trượt tuyết Đường Trượt Mây', note: 'Ba ván cùng lao từ Đỉnh Tuyết xuống Làng Noel', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.hoiRu('tt'); } },
+      { text: 'Trượt tuyết Đường Trượt Mây', note: 'Ba ván cùng lao từ Mẫu Sơn xuống Làng Noel', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.hoiRu('tt'); } },
       { text: 'Thi lái liều', note: 'Ba xe, 75 giây trôi bánh khắp thành phố', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.hoiRu('ll'); } },
-      { text: 'Đấu pickleball', note: 'Một chọi một ở Đảo Thể Thao, tới bảy điểm', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); if (list.length < 2) this.hoiRu('pk'); else w.picker('Rủ ai ra sân?', 'Sân chỉ đủ hai người, mấy bạn kia đứng coi.', [...this.friends.values()].map((f) => ({ text: f.name, tag: 'Rủ', act: () => { w.closePicker(); this.hoiRu('pk', f.id); } }))); } }, { text: 'Thi ném bóng rổ ba điểm', note: 'Ba tay ném một sân, sáu mươi giây, bảng điểm chung', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.hoiRu('br'); } },
-      { text: 'Ném bowling', note: 'Ba làn ở Phố Biển Đèn Màu, ném cùng lúc, bảng điểm chung', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.hoiRu('bw'); } }, { text: 'Safari chạy trốn Bạo Chúa', note: 'Đoàn ba xe jeep, Bạo Chúa rượt chiếc chạy cuối', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.hoiRu('sf'); } }, { text: 'Đua cà kheo', note: 'Ba làn ở Bãi Hội Xuân, xuất phát cùng tiếng cồng', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.hoiRu('ck'); } },
+      { text: 'Đấu pickleball', note: 'Một chọi một ở Đảo Cát Bà, tới bảy điểm', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); if (list.length < 2) this.hoiRu('pk'); else w.picker('Rủ ai ra sân?', 'Sân chỉ đủ hai người, mấy bạn kia đứng coi.', [...this.friends.values()].map((f) => ({ text: f.name, tag: 'Rủ', act: () => { w.closePicker(); this.hoiRu('pk', f.id); } }))); } }, { text: 'Thi ném bóng rổ ba điểm', note: 'Ba tay ném một sân, sáu mươi giây, bảng điểm chung', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.hoiRu('br'); } },
+      { text: 'Ném bowling', note: 'Ba làn ở Nha Trang, ném cùng lúc, bảng điểm chung', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.hoiRu('bw'); } }, { text: 'Safari chạy trốn Bạo Chúa', note: 'Đoàn ba xe jeep, Bạo Chúa rượt chiếc chạy cuối', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.hoiRu('sf'); } }, { text: 'Đua cà kheo', note: 'Ba làn ở Bãi Hội Xuân, xuất phát cùng tiếng cồng', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.hoiRu('ck'); } },
       { text: 'Đua ghe ngo', note: 'Bốn làn, gõ trống giữ nhịp chèo', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.gheRu(); } },
       { text: 'Cướp Cờ súng nước', note: 'Bốn đấu bốn, chung đội đấu với máy', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.coRu(false); } }, { text: 'Cướp Cờ, chia hai đội', note: 'Bạn bè đấu nhau, thiếu người thì máy thế', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.coRu(true); } },
       { text: 'Đánh Tiến lên', note: 'Bốn ghế, thiếu người thì máy ngồi thế', tag: 'Rủ', off: !list.length, act: () => { w.closePicker(); this.getOff(); w.vui.bai.ru(); } },

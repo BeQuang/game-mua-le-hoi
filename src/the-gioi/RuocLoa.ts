@@ -16,7 +16,7 @@ const AO: Look[] = [
 const RU = ['Nhạc bốc quá, đi luôn!', 'Hội chợ hả? Chờ tui với!', 'Nối đuôi bà con ơi!', 'Lâu rồi mới nghe lô tô!'], MET = ['Chạy lẹ quá, thở không nổi!', 'Từ từ thôi bác tài ơi!', 'Thôi tui đứng đây chờ chuyến sau.'];
 const V = new T.Vector3(), NHAC = [69, 72, 74, 76, 74, 72, 69, 67, 69, 74, 72, 76, 79, 76, 74, 72];
 
-/** Rước khách về hội: lái xe loa quanh Phố Thị và Phố Cổ, dắt cả đoàn người nhảy múa về cổng Hội Chợ Đêm. */
+/** Rước khách về hội: lái xe loa quanh Sài Gòn và Hội An, dắt cả đoàn người nhảy múa về cổng Hội Chợ Đêm. */
 export class RuocLoa implements TroNho {
   readonly group = new T.Group();
   readonly places: Place[] = [{ name: 'Thi rước khách bằng xe loa', note: 'Lái xe loa dạo phố, bà con nối đuôi nhảy theo về Hội Chợ Đêm', x: CONG_HC.x + 6, z: CONG_HC.z + 3, game: 'ruoc-loa' }];

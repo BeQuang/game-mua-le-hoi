@@ -19,7 +19,7 @@ export class Sky {
   deep = 0;
   /** Đang ở ngoài không gian: trời đen, sao sáng, không mây. */
   space = false;
-  /** Đang ở trong Hang Sơn Rồng. */
+  /** Đang ở trong Hang Sơn Đoòng. */
   hang = false;
   /** Trong Nhà Ma: gần như tối hẳn, chỉ thấy nhờ đèn pin và nến. */
   toi = false;

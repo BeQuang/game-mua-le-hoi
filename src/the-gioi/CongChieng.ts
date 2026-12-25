@@ -9,7 +9,7 @@ const AT = { x: -612, z: -164 }, X = [-1.9, -0.95, 0, 0.95, 1.9], COLOR = ['#ff5
 /** Đánh chiêng: già làng gõ trước một bài, người chơi gõ lại đúng thứ tự; mỗi lượt dài thêm một tiếng. */
 export class CongChieng implements TroNho {
   readonly group = new T.Group();
-  readonly places: Place[] = [{ name: 'Cồng chiêng Buôn Nhà Dài', note: 'Nghe già làng đánh rồi đánh lại cho đúng', x: AT.x, z: AT.z + 4, game: 'cong-chieng' }];
+  readonly places: Place[] = [{ name: 'Cồng chiêng Buôn Ako Dhong', note: 'Nghe già làng đánh rồi đánh lại cho đúng', x: AT.x, z: AT.z + 4, game: 'cong-chieng' }];
   private lamps: T.Mesh<T.CircleGeometry, T.MeshBasicMaterial>[];
   private crowd: Person[] = [];
   private game: { song: number[]; i: number; show: boolean; wait: number; cheer: number } | null = null;

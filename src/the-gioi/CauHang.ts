@@ -8,10 +8,10 @@ import type { TheGioi } from './TheGioi';
 const AT = { x: 624, z: 68, y: 2.2 }, H = 2.6, WIDE = 6, COLORS = ['#d9483b', '#2f7fd6', '#ffb02e', '#3f9f6a', '#8a5fd0', '#e8782a', '#2a9d95'];
 interface Box { mesh: T.Mesh; x: number; y: number; vx: number; vy: number; spin: number; state: 'treo' | 'roi' | 'yen' | 'do' }
 
-/** Cẩu hàng ở Cảng Rồng: thùng đung đưa trên cẩu, thả đúng lúc để xếp chồng càng cao càng tốt. */
+/** Cẩu hàng ở Cảng Hải Phòng: thùng đung đưa trên cẩu, thả đúng lúc để xếp chồng càng cao càng tốt. */
 export class CauHang implements TroNho {
   readonly group = new T.Group();
-  readonly places: Place[] = [{ name: 'Cẩu hàng Cảng Rồng', note: 'Thả thùng đúng lúc, xếp chồng cao nhất có thể', x: AT.x, z: 60, game: 'cau-hang' }];
+  readonly places: Place[] = [{ name: 'Cẩu hàng Hải Phòng', note: 'Thả thùng đúng lúc, xếp chồng cao nhất có thể', x: AT.x, z: 60, game: 'cau-hang' }];
   private rope: T.Mesh;
   private boxes: Box[] = [];
   private game: { n: number; score: number; lives: number; t: number; wait: number; perfect: number; top: number; look: number } | null = null;

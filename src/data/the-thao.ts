@@ -1,4 +1,4 @@
-/** Đảo Thể Thao: ngoài khơi phía nam, vòng đường bao quanh sân pickleball, sân bóng rổ và máng trượt ván. */
+/** Đảo Cát Bà: ngoài khơi phía nam, vòng đường bao quanh sân pickleball, sân bóng rổ và máng trượt ván. */
 export const DT = {
   x: -345, z: 810, r: 118,
   cong: { x: -345, z: 742.5 }, nha: { x: -345, z: 766 }, duoc: { x: -345, z: 786 },

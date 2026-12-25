@@ -58,11 +58,11 @@ export interface RongState {
   phu: string[];
   /** Phi vụ đã làm: `vụ.cách` và số sao cao nhất. */
   vu: Record<string, number>;
-  /** Ngọc trai và rương báu đã mò được dưới Vịnh Thuỷ Cung. */
+  /** Ngọc trai và rương báu đã mò được dưới biển Hòn Mun. */
   ngoc: number[];
   /** Pha lê đã nhặt trên Mặt Trăng. */
   phaLe: number[];
-  /** Nhũ vàng đã gõ trong Hang Sơn Rồng. */
+  /** Nhũ vàng đã gõ trong Hang Sơn Đoòng. */
   nhu: number[];
   /** Bãi Đất Trống: các viên đã xây, gói gọn thành chuỗi. */
   dat: string;

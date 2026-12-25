@@ -9,19 +9,19 @@ const $ = <E extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 /** Một cảnh trong phim giới thiệu: máy quay lượn quanh điểm (x, z) từ góc a tới góc b (độ). */
 interface Canh { ten: string; note: string; x: number; z: number; /** Độ cao điểm ngắm so với mặt đất. */ y: number; r: number; cao: number; a: number; b: number; gio: number; giay?: number }
 export const CANH_PHIM: Canh[] = [
-  { ten: 'Làng Mùa Hội', note: 'Nơi mọi chuyện bắt đầu', x: 0, z: 2, y: 4, r: 38, cao: 15, a: 20, b: -25, gio: 8 },
-  { ten: 'Phố Thị', note: 'Lái xe, chạy việc, đua đường phố', x: 350, z: -55, y: 18, r: 135, cao: 78, a: 300, b: 340, gio: 9 },
+  { ten: 'Làng cổ Đường Lâm', note: 'Nơi mọi chuyện bắt đầu', x: 0, z: 2, y: 4, r: 38, cao: 15, a: 20, b: -25, gio: 8 },
+  { ten: 'Sài Gòn', note: 'Lái xe, chạy việc, đua đường phố', x: 350, z: -55, y: 18, r: 135, cao: 78, a: 300, b: 340, gio: 9 },
   { ten: 'Bóng Đá Xe', note: 'Một mình đá với máy, hoặc rủ bạn vô phòng', x: 507, z: -20, y: 2, r: 46, cao: 22, a: 200, b: 160, gio: 10 },
   { ten: 'Hội Chợ Đêm', note: 'Lô tô, múa lân trên cột, xe loa rước khách', x: 382, z: 162, y: 3, r: 34, cao: 13, a: 215, b: 170, gio: 17.8 },
   { ten: 'Nhà Truyền Thống', note: 'Đi càng nhiều, nhà càng đầy', x: 386, z: 88, y: 5, r: 34, cao: 13, a: 30, b: -20, gio: 15 },
-  { ten: 'Phố Cổ Đèn Lồng', note: 'Đêm nào cũng có người kể chuyện', x: 262, z: 278, y: 3, r: 40, cao: 17, a: 60, b: 20, gio: 18.4 },
-  { ten: 'Miền Tây Sông Nước', note: 'Chợ nổi, câu cá, mùa nước lên, trồng rau', x: -354, z: 28, y: 2, r: 44, cao: 15, a: 60, b: 20, gio: 7 },
-  { ten: 'Bãi Biển Nắng', note: 'Khu vui chơi, lặn biển, băng Vịt Vàng', x: -312, z: 306, y: 9, r: 62, cao: 24, a: 110, b: 150, gio: 16 },
-  { ten: 'Bản Mây', note: 'Ruộng bậc thang, cáp treo, Đỉnh Cờ', x: -20, z: -300, y: 12, r: 85, cao: 38, a: 60, b: 20, gio: 7.5 },
-  { ten: 'Làng Noel trên Đỉnh Tuyết', note: 'Tranh quà rơi từ xe tuần lộc', x: 112, z: -640, y: 6, r: 48, cao: 18, a: 40, b: 0, gio: 18.8 },
-  { ten: 'Kinh Thành Mây Vàng', note: 'Cưỡi ngựa bắn cung, thi Trạng Nguyên', x: 812, z: -700, y: 10, r: 112, cao: 42, a: 25, b: -20, gio: 9 },
-  { ten: 'Đảo Trăng Rằm', note: 'Rước đèn, phá cỗ, đấu Lươn Máy', x: 172, z: 706, y: 6, r: 66, cao: 24, a: 140, b: 180, gio: 20 },
-  { ten: 'Bãi Phóng Sao Vàng', note: 'Từ đây bay lên Mặt Trăng', x: 652, z: 782, y: 16, r: 74, cao: 26, a: 200, b: 160, gio: 17.4 },
+  { ten: 'Phố cổ Hội An', note: 'Đêm nào cũng có người kể chuyện', x: 262, z: 278, y: 3, r: 40, cao: 17, a: 60, b: 20, gio: 18.4 },
+  { ten: 'Cần Thơ', note: 'Chợ nổi, câu cá, mùa nước lên, trồng rau', x: -354, z: 28, y: 2, r: 44, cao: 15, a: 60, b: 20, gio: 7 },
+  { ten: 'Vũng Tàu', note: 'Khu vui chơi, lặn biển, băng Vịt Vàng', x: -312, z: 306, y: 9, r: 62, cao: 24, a: 110, b: 150, gio: 16 },
+  { ten: 'Sa Pa', note: 'Ruộng bậc thang, cáp treo, đỉnh Fansipan', x: -20, z: -300, y: 12, r: 85, cao: 38, a: 60, b: 20, gio: 7.5 },
+  { ten: 'Làng Noel trên Mẫu Sơn', note: 'Tranh quà rơi từ xe tuần lộc', x: 112, z: -640, y: 6, r: 48, cao: 18, a: 40, b: 0, gio: 18.8 },
+  { ten: 'Kinh thành Huế', note: 'Cưỡi ngựa bắn cung, thi Trạng Nguyên', x: 812, z: -700, y: 10, r: 112, cao: 42, a: 25, b: -20, gio: 9 },
+  { ten: 'Tuyên Quang', note: 'Rước đèn, phá cỗ, đấu Lươn Máy', x: 172, z: 706, y: 6, r: 66, cao: 24, a: 140, b: 180, gio: 20 },
+  { ten: 'Bãi phóng Hoà Lạc', note: 'Từ đây bay lên Mặt Trăng', x: 652, z: 782, y: 16, r: 74, cao: 26, a: 200, b: 160, gio: 17.4 },
   { ten: 'Bây giờ tới lượt bạn', note: 'Đi đâu trước cũng được', x: 0, z: 2, y: 5, r: 30, cao: 11, a: 0, b: 22, gio: 17.6 },
 ];
 

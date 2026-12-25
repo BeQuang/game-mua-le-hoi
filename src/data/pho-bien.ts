@@ -1,4 +1,4 @@
-/** Phố Biển Đèn Màu: đại lộ hướng tây nhìn ra biển, khách sạn viền đèn ống, nhà bowling và quán game thùng. */
+/** Nha Trang: đại lộ hướng tây nhìn ra biển, khách sạn viền đèn ống, nhà bowling và quán game thùng. */
 export const PB = { x: -810, z: 60, r: 132, /** Ba đường dọc, ba đường ngang. */ doc: [-858, -800, -742], ngang: [-30, 50, 130] } as const;
 /** Khách sạn mặt biển: mô hình, z, cao, màu sơn, tên trên bảng đèn, màu chữ. */
 export const KHACH_SAN: [string, number, number, string, string, string][] = [

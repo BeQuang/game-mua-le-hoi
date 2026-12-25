@@ -6,6 +6,7 @@ import type { FollowCamera } from '../core/FollowCamera';
 import type { Input } from '../core/Input';
 import type { Sound } from '../core/Sound';
 import type { Spot } from '../data/map-thu-nghiem';
+import { DIA_DANH } from '../data/dia-danh';
 import { POIS, REGIONS, regionAt, SEA, type RegionId } from '../data/the-gioi';
 import type { Player } from '../entities/Player';
 import { NGAY_DU, NGAY_XU, VIEC_NGAY, viecNgay } from '../data/viec-ngay';
@@ -426,9 +427,9 @@ export class TheGioi {
     const e = $('region');
     e.hidden = true;
     void e.offsetWidth;
-    e.firstElementChild!.textContent = r.name; e.lastElementChild!.textContent = r.note;
+    e.firstElementChild!.textContent = r.name; const that = DIA_DANH[r.id]; e.lastElementChild!.textContent = that ? `${that.tinh} · ${r.note}` : r.note;
     e.hidden = false;
-    if (this.send({ type: 'toi-vung', id })) { this.d.sound.win(); this.d.ui.toast(`Khám phá vùng mới: ${r.name}! +${REGION_PAY} xu (${this.state.rong.seen.length}/${REGIONS.length})`, 4); }
+    if (this.send({ type: 'toi-vung', id })) { this.d.sound.win(); this.d.ui.toast(`Khám phá vùng mới: ${r.name}! +${REGION_PAY} xu (${this.state.rong.seen.length}/${REGIONS.length})${that ? `. Làng nghề: ${that.nghe}. Trò và hội: ${that.tro}.` : ''}`, 6); }
     this.onRegion(id as RegionId);
   }
   onRegion = (_: RegionId) => {};

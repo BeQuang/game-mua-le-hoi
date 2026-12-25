@@ -41,9 +41,9 @@ export const CHUYEN_PHU: ChuyenPhu[] = [
       { k: 'gap', who: 'Má anh Sang', at: [432, -240], task: 'Tìm má anh Sang trước nhà ga', lines: ['Cháu là bạn thằng Sang hả? Nó đâu rồi? À, thấy rồi, cái dáng lóng ngóng y như hồi nhỏ!', 'Cháu coi, má mang cả nồi thịt kho tàu lên máy bay đây. Cô tiếp viên cười quá trời.', 'Cảm ơn cháu nghen. Nhà mình hôm nay đủ người rồi.'] },
     ] },
   { id: 'to-tinh', ten: 'Chú Long tỏ tình', who: 'Chú Long bán hoa', at: [294, 262], xu: 20,
-    noi: ['Cháu ơi, chú bán hoa ba chục năm, bán cho cả ngàn người đi tỏ tình, mà chú... chưa tỏ tình lần nào.', 'Chú thương cô Hạnh trên Đồi Chè. Cô thích hoa đăng. Cháu nhặt giúp chú ba cái hoa đăng trong phố cổ được không?'], buoc: [
-      { k: 'nhat', at: [[250, 262, 0.4], [272, 318, 0.4], [300, 300, 0.4]], model: 'hoa-dang', task: 'Nhặt ba hoa đăng trong Phố Cổ' },
-      { k: 'cho', who: 'Chú Long bán hoa', at: [294, 262], den: [262, -254], muon: { xe: 'xe-tay-ga', at: [291, 256, 0] }, task: 'Chở chú Long lên Đồi Chè', noi: ['Chú mặc áo này có già quá không cháu?', 'Hồi trẻ chú có viết thơ tặng cô, mà cô tưởng tờ giấy gói xôi.', 'Tim chú đập mạnh quá. Hay mình quay về?', 'Thôi, đi luôn! Ba chục năm rồi còn gì!'] },
+    noi: ['Cháu ơi, chú bán hoa ba chục năm, bán cho cả ngàn người đi tỏ tình, mà chú... chưa tỏ tình lần nào.', 'Chú thương cô Hạnh ở đồi chè Mộc Châu. Cô thích hoa đăng. Cháu nhặt giúp chú ba cái hoa đăng trong phố cổ được không?'], buoc: [
+      { k: 'nhat', at: [[250, 262, 0.4], [272, 318, 0.4], [300, 300, 0.4]], model: 'hoa-dang', task: 'Nhặt ba hoa đăng trong Hội An' },
+      { k: 'cho', who: 'Chú Long bán hoa', at: [294, 262], den: [262, -254], muon: { xe: 'xe-tay-ga', at: [291, 256, 0] }, task: 'Chở chú Long lên Mộc Châu', noi: ['Chú mặc áo này có già quá không cháu?', 'Hồi trẻ chú có viết thơ tặng cô, mà cô tưởng tờ giấy gói xôi.', 'Tim chú đập mạnh quá. Hay mình quay về?', 'Thôi, đi luôn! Ba chục năm rồi còn gì!'] },
       { k: 'do', who: 'Chú Long bán hoa', at: [258, -250], task: 'Mách chú Long câu mở lời', hoi: ['Tới rồi, chân chú run quá! Cháu mách chú nên mở lời thế nào?'], chon: ['"Cô Hạnh, cho tôi mượn ít tiền"', '"Cô ăn cơm chưa? Tôi có mang hoa đăng cho cô nè"', '"Hoa này còn ế, tặng cô"'], dung: 1, sai: 'Nói vậy chắc cô lấy đòn gánh rượt chú xuống đồi mất!' },
       { k: 'gap', who: 'Cô Hạnh hái chè', at: [222, -262], task: 'Xem cô Hạnh trả lời', lines: ['Ông Long hỏi tôi ăn cơm chưa đó hả?', 'Ba chục năm nay ông đứng dưới dốc nhìn lên, tôi biết hết. Tôi chờ mỗi câu đó thôi.', 'Cháu ở lại ăn cơm với cô chú nghen. Chè năm nay ngọt lắm!'] },
     ] },
@@ -54,14 +54,14 @@ export const CHUYEN_PHU: ChuyenPhu[] = [
     ] },
   { id: 'banh-mi', ten: 'Bánh mì nóng giòn', who: 'Dì Sáu bánh mì', at: [294, -16], xu: 16,
     noi: ['Con ơi giúp dì chút! Thằng giao hàng trốn đi coi đá banh, mà bốn chỗ đang réo bánh mì!', 'Bánh nóng mới ngon, chạy lẹ giùm dì nghen!'], buoc: [
-      { k: 'lam', at: [[372, -84], [424, -104], [404, 24], [318, 46]], label: 'Giao bánh mì', muon: { xe: 'xe-tay-ga', at: [300, -6, 1.57] }, task: 'Giao bánh mì khắp Phố Thị', thay: ['"Nhiều ớt đúng hông? Trời ơi đúng gu!"', '"Cảm ơn nghen! Trực cả đêm, may có ổ bánh mì."', '"Ủa, dì Sáu cho thêm chả nè. Thương dì quá!"', '"Hết đồ chua rồi hả? Thôi kệ, ngon là được!"'] },
+      { k: 'lam', at: [[372, -84], [424, -104], [404, 24], [318, 46]], label: 'Giao bánh mì', muon: { xe: 'xe-tay-ga', at: [300, -6, 1.57] }, task: 'Giao bánh mì khắp Sài Gòn', thay: ['"Nhiều ớt đúng hông? Trời ơi đúng gu!"', '"Cảm ơn nghen! Trực cả đêm, may có ổ bánh mì."', '"Ủa, dì Sáu cho thêm chả nè. Thương dì quá!"', '"Hết đồ chua rồi hả? Thôi kệ, ngon là được!"'] },
       { k: 'gap', who: 'Dì Sáu bánh mì', at: [294, -16], task: 'Về báo dì Sáu', lines: ['Giao xong hết rồi hả? Giỏi quá con!', 'Đây, ổ đặc biệt cho con: pa tê, chả lụa, trứng, bơ, ớt, thêm một mớ tình thương.'] },
     ] },
   { id: 'ong-tay', ten: 'Một ngày của Ông Tôm', who: 'Ông Tôm du lịch', at: [250, 307], xu: 24,
     noi: ['Xin chào! Tôi là Tom, nhưng mọi người gọi tôi là Ông Tôm. Tôi đang đói và lạc đường.', 'Tôi muốn nhìn tháp hoa sen, rồi ra biển tắm. Bạn làm hướng dẫn viên cho tôi nhé?'], buoc: [
-      { k: 'cho', who: 'Ông Tôm du lịch', at: [250, 307], den: [365, -84], muon: { xe: 'xe-jeep', at: [256, 312, 1.57] }, task: 'Chở Ông Tôm tới Tháp Búp Sen', noi: ['Ở nước tôi, sang đường thì chờ đèn xanh. Ở đây, sang đường là một niềm tin.', 'Hôm qua tôi gọi "một ly cà phê đá", người ta đưa tôi cục đá và ly cà phê. Rất đúng!', 'Tại sao mọi người cứ hỏi tôi ăn cơm chưa? Họ định mời tôi à?', 'Ồ, họ định mời thật!'] },
+      { k: 'cho', who: 'Ông Tôm du lịch', at: [250, 307], den: [365, -84], muon: { xe: 'xe-jeep', at: [256, 312, 1.57] }, task: 'Chở Ông Tôm tới Tháp Bitexco', noi: ['Ở nước tôi, sang đường thì chờ đèn xanh. Ở đây, sang đường là một niềm tin.', 'Hôm qua tôi gọi "một ly cà phê đá", người ta đưa tôi cục đá và ly cà phê. Rất đúng!', 'Tại sao mọi người cứ hỏi tôi ăn cơm chưa? Họ định mời tôi à?', 'Ồ, họ định mời thật!'] },
       { k: 'do', who: 'Ông Tôm du lịch', at: [369, -88], task: 'Dạy Ông Tôm một chút', hoi: ['Tháp đẹp quá! Bạn dạy tôi đi: người Việt cúng giao thừa, trên mâm luôn có món bánh hình vuông. Tên là gì?'], chon: ['Bánh giầy', 'Bánh chưng', 'Bánh mì'], dung: 1, sai: 'Hmm, tôi đã ăn món đó, nó không vuông!' },
-      { k: 'cho', who: 'Ông Tôm du lịch', at: [369, -88], den: [-286, 232], task: 'Chở Ông Tôm ra Bãi Biển Nắng', noi: ['Bánh chưng! Tôi đã ăn cả lá. Không ai nói cho tôi biết phải bóc.', 'Tôi định ở đây một tuần. Đó là chuyện của ba năm trước.', 'Đồng lúa, núi, rồi biển. Một nước mà như mười nước!'], sau: { who: 'Ông Tôm du lịch', lines: ['Biển đây rồi! Cảm ơn bạn. Tôi viết lên mạng: hướng dẫn viên số một, năm sao!'] } },
+      { k: 'cho', who: 'Ông Tôm du lịch', at: [369, -88], den: [-286, 232], task: 'Chở Ông Tôm ra Vũng Tàu', noi: ['Bánh chưng! Tôi đã ăn cả lá. Không ai nói cho tôi biết phải bóc.', 'Tôi định ở đây một tuần. Đó là chuyện của ba năm trước.', 'Đồng lúa, núi, rồi biển. Một nước mà như mười nước!'], sau: { who: 'Ông Tôm du lịch', lines: ['Biển đây rồi! Cảm ơn bạn. Tôi viết lên mạng: hướng dẫn viên số một, năm sao!'] } },
     ] },
   { id: 'voi-con', ten: 'Voi con ham chơi', who: "H'Linh", at: [-598, -176], xu: 16,
     noi: ["Bạn ơi, Y Nhỏ nhà mình chạy mất rồi! Y Nhỏ là voi con đó, không phải em trai mình.", 'Nó mê chuối lắm, mà bướng nữa. Lại gần từ từ rồi ôm cổ nó, nó chịu liền.'], buoc: [
@@ -87,8 +87,8 @@ export const CHUYEN_PHU: ChuyenPhu[] = [
       { k: 'gap', who: 'Bác Năm Cá Kèo', at: [-300, 232], task: 'Báo tin cho bác Năm', lines: ['Còn nguyên hết hả? Có cả con cá nhảy vô thùng nữa kìa!', 'Vậy là biển trả nợ cho bác rồi. Con cá này cháu cầm về nấu canh chua nghen.'] },
     ] },
   { id: 'tu-ro', ten: 'Lời thách của Tú Rồ', who: 'Tú Rồ', at: [-452, 322], xu: 28,
-    noi: ['Ê, nghe nói bạn chạy xe cũng được hả? Tú Rồ này chưa thua ai trên cát đâu nha!', 'Rally Đồi Cát, về nhất thì tui gọi bạn bằng thầy. Thua thì... thôi, chạy lại tới khi thắng!'], buoc: [
-      { k: 'dua', race: 'cat', hang: 1, task: 'Thắng cuộc Rally Đồi Cát' },
+    noi: ['Ê, nghe nói bạn chạy xe cũng được hả? Tú Rồ này chưa thua ai trên cát đâu nha!', 'Rally Mũi Né, về nhất thì tui gọi bạn bằng thầy. Thua thì... thôi, chạy lại tới khi thắng!'], buoc: [
+      { k: 'dua', race: 'cat', hang: 1, task: 'Thắng cuộc Rally Mũi Né' },
       { k: 'gap', who: 'Tú Rồ', at: [-452, 322], task: 'Gặp lại Tú Rồ', lines: ['Thầy! Thầy ơi! Thầy dạy con cú ôm cua đó đi!', 'Nói thiệt, tui chạy xe là để gom tiền sửa mái trường trong làng. Tiền thắng hôm nay chia đôi nha thầy.'] },
     ] },
   { id: 'container-lac', ten: 'Vịt trong thùng sắt', who: 'Chú Chín bảo vệ', at: [596, 45], xu: 16,
@@ -104,8 +104,8 @@ export const CHUYEN_PHU: ChuyenPhu[] = [
     ] },
   { id: 'trung-luoc', ten: 'Nồi trứng núi lửa', who: 'Cô Dung địa chất', at: [640, -632], xu: 24,
     noi: ['Suỵt, nhỏ tiếng thôi! Núi đang ngủ. Mình là Dung, nhà địa chất, người duy nhất ở đây đi làm mà mang theo trứng sống.', 'Mình cần đo nhiệt ở ba khe đá. Chỗ nào đủ nóng thì mình... à, thì khoa học tiến thêm một bước!'], buoc: [
-      { k: 'lam', at: [[646, -624], [650, -642], [634, -646]], label: 'Đo nhiệt độ', task: 'Đo nhiệt ba khe đá quanh trạm', thay: ['Ba mươi hai độ. Tay mình còn nóng hơn.', 'Sáu mươi độ! Trứng lòng đào.', 'Chín mươi tám độ! Chỗ này hoàn hảo... cho khoa học.'], sau: { who: 'Cô Dung địa chất', lines: ['Núi vẫn khoẻ, chưa phun đâu. Còn đây là kết quả nghiên cứu: mười hai cái trứng luộc vừa chín tới.', 'Bên Kinh Thành mấy chú lính gác thèm trứng núi lửa lắm. Bạn chở qua giùm nha, ăn nóng mới ngon!'] } },
-      { k: 'toi', at: [816, -622], r: 18, giay: 60, muon: { xe: 'truc-thang', at: [640, -640, 0] }, task: 'Bay qua Kinh Thành trước khi trứng nguội' },
+      { k: 'lam', at: [[646, -624], [650, -642], [634, -646]], label: 'Đo nhiệt độ', task: 'Đo nhiệt ba khe đá quanh trạm', thay: ['Ba mươi hai độ. Tay mình còn nóng hơn.', 'Sáu mươi độ! Trứng lòng đào.', 'Chín mươi tám độ! Chỗ này hoàn hảo... cho khoa học.'], sau: { who: 'Cô Dung địa chất', lines: ['Núi vẫn khoẻ, chưa phun đâu. Còn đây là kết quả nghiên cứu: mười hai cái trứng luộc vừa chín tới.', 'Bên Kinh thành Huế mấy chú lính gác thèm trứng núi lửa lắm. Bạn chở qua giùm nha, ăn nóng mới ngon!'] } },
+      { k: 'toi', at: [816, -622], r: 18, giay: 60, muon: { xe: 'truc-thang', at: [640, -640, 0] }, task: 'Bay qua Kinh thành Huế trước khi trứng nguội' },
       { k: 'gap', who: 'Lính gác Ngọ Môn', at: [804, -628], task: 'Đưa trứng cho lính gác', lines: ['Trứng núi lửa! Đứng gác từ canh hai tới giờ, bụng tôi kêu còn to hơn trống.', 'Mà khoan... luật là không cho mang đồ lạ vô thành. Thôi để tôi ăn hết ở ngoài này cho đúng luật.'] },
     ] },
   { id: 'quan-chung', ten: 'Vai diễn một giây', who: 'Anh Tí quần chúng', at: [-462, -690], xu: 20,
@@ -123,8 +123,8 @@ export const CHUYEN_PHU: ChuyenPhu[] = [
       { k: 'gap', who: 'Bé Nguyệt Nhi', at: [190, 616], task: 'Mang thư trả lời về cho bé', lines: ['Thỏ trả lời thiệt hả?! "Mỏi lắm, nhưng mà vui"... Trời ơi con biết ngay mà!', 'Con đem thư này lên lớp cho mấy bạn coi. Thằng Bin nói trên trăng không có ai, cho nó hết hồn luôn!'] },
     ] },
   { id: 'kem-tan', ten: 'Kem tan chảy', who: 'Bà Bảy kem que', at: [118, -606], xu: 26,
-    noi: ['Con ơi, bà mới ký hợp đồng bự nhất đời: năm trăm cây kem giao xuống Đồi Cát Bay!', 'Ký xong bà mới nhớ ra... ở dưới đó là sa mạc. Con chạy lẹ lẹ giùm bà, kem nó không có biết chờ!'], buoc: [
-      { k: 'toi', at: [-474, 322], r: 18, giay: 140, muon: { xe: 'xe-the-thao', at: [128, -606, -1.5] }, task: 'Chở kem xuống Đồi Cát trước khi tan' },
+    noi: ['Con ơi, bà mới ký hợp đồng bự nhất đời: năm trăm cây kem giao xuống Mũi Né!', 'Ký xong bà mới nhớ ra... ở dưới đó là sa mạc. Con chạy lẹ lẹ giùm bà, kem nó không có biết chờ!'], buoc: [
+      { k: 'toi', at: [-474, 322], r: 18, giay: 140, muon: { xe: 'xe-the-thao', at: [128, -606, -1.5] }, task: 'Chở kem xuống Mũi Né trước khi tan' },
       { k: 'gap', who: 'Chú Tư lạc đà', at: [-468, 332], task: 'Giao kem cho chú Tư', lines: ['Còn nguyên cây! Trời đất, tui cá với vợ là tới đây chỉ còn que không.', 'Nóng vầy mà cắn một miếng kem, ngó cát ra tuyết luôn. Nhắn bà Bảy tháng sau thêm năm trăm cây nữa!'] },
       { k: 'gap', who: 'Bà Bảy kem que', at: [118, -606], task: 'Báo tin cho bà Bảy', lines: ['Thêm năm trăm cây nữa hả? Mèn ơi, bà phải mua thêm cái tủ!', 'Đây, phần của con. Còn đây là vị mới bà chế: kem nước mắm. Khoan chạy, thử một miếng đi con!'] },
     ] },

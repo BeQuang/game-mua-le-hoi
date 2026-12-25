@@ -21,7 +21,7 @@ class BaoChua {
     this.chan.forEach((c, i) => { const q = this.pha + i * Math.PI; c.position.set(i ? -0.72 : 0.72, HONG + nhun + Math.max(0, Math.cos(q)) * 0.22 * k, 0); c.rotation.x = -Math.sin(q) * 0.62 * k; });
   }
 }
-/** Thung Lũng Khủng Long: bạo chúa trong chuồng, cổ dài, ba sừng cưỡi được, thằn lằn bay, hố khai quật và safari chạy trốn. */
+/** Cúc Phương: bạo chúa trong chuồng, cổ dài, ba sừng cưỡi được, thằn lằn bay, hố khai quật và safari chạy trốn. */
 export class KhungLong implements TroNho {
   readonly group = new T.Group();
   readonly places: Place[] = [
@@ -36,7 +36,7 @@ export class KhungLong implements TroNho {
   private co: { g: T.Group; co: T.Mesh; i: number }[] = []; private bay: { g: T.Group; canh: T.Mesh[] }[] = []; private con: { m: T.Mesh; x: number; z: number; ry: number; toi: [number, number]; cho: number; nhay: number }[] = []; private dan: Xe[] = []; private jeep: Xe | null = null;
   private dat = soMesh('kl-o-dat', HO * HO); private manh = new T.Group(); private tro: T.Mesh; private so: T.MeshBasicMaterial[]; private vat = new T.Group(); private vatM = new Map<number, T.Object3D>(); private mieng = soloMesh('kl-thit');
   constructor(private w: TheGioi) {
-    const { world } = w.d, bien = bangDen('THUNG LŨNG KHỦNG LONG', '#ff9a2e', 8.9, 1.5), g = new T.Group(); g.position.set(KL.cong.x, bigHeight(KL.cong.x, KL.cong.z), KL.cong.z); g.rotation.y = KL.cong.ry; bien.position.set(0, 8.15, 0.2); bien.children[0].position.z = -0.4; g.add(bien); this.group.add(g, this.rex.root);
+    const { world } = w.d, bien = bangDen('KHỦNG LONG CÚC PHƯƠNG', '#ff9a2e', 8.9, 1.5), g = new T.Group(); g.position.set(KL.cong.x, bigHeight(KL.cong.x, KL.cong.z), KL.cong.z); g.rotation.y = KL.cong.ry; bien.position.set(0, 8.15, 0.2); bien.children[0].position.z = -0.4; g.add(bien); this.group.add(g, this.rex.root);
     for (const [i, [x, z, ry, s]] of ([[KL.coDai.x - 5, KL.coDai.z - 5, 0.7, 1], [KL.coDai.x + 7, KL.coDai.z + 6, 2.4, 0.86], [KL.coDai.x - 5, KL.coDai.z + 10, 1.7, 0.42]] as const).entries()) { const q = new T.Group(), co = soloMesh('kl-cd-co'); co.position.set(0, 4.2, 1.75); co.rotation.order = 'YXZ'; q.add(soloMesh('kl-cd-than'), co); q.position.set(x, bigHeight(x, z), z); q.rotation.y = ry; q.scale.setScalar(s); this.co.push({ g: q, co, i }); this.group.add(q); world.collision.addCircle(x, z, 1.9 * s, q.position.y + 5); }
     for (let i = 0; i < 5; i++) { const q = new T.Group(), a = soloMesh('kl-bay-canh'), b = soloMesh('kl-bay-canh'); a.position.x = 0.14; b.position.x = -0.14; b.scale.x = -1; q.rotation.order = 'YXZ'; q.scale.setScalar(1.5 + (i % 3) * 0.35); q.add(soloMesh('kl-bay-than'), a, b); this.bay.push({ g: q, canh: [a, b] }); this.group.add(q); }
     for (let i = 0; i < 5; i++) { const m = soloMesh('kl-con', MAU_CON[i]), x = KL.o.x + Math.sin(i * 1.3) * 3, z = KL.o.z + Math.cos(i * 1.3) * 3; m.scale.setScalar(0.85 + i * 0.09); this.con.push({ m, x, z, ry: i, toi: [x, z], cho: i, nhay: 0 }); this.group.add(m); }

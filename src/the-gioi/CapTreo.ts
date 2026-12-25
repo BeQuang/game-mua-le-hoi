@@ -2,10 +2,10 @@ import type { Thing } from '../village/Village';
 import type { Place, TroNho } from './KhuVui';
 import type { TheGioi } from './TheGioi';
 
-const ENDS = [{ x: 38, z: -301, name: 'ga Bản Mây', to: 'lên Đỉnh Cờ' }, { x: -38, z: -490, name: 'ga Đỉnh Cờ', to: 'về Bản Mây' }];
-/** Cáp treo Bản Mây: đứng ở ga bấm E, cabin tới thì lên, sang ga bên kia thì tự xuống. */
+const ENDS = [{ x: 38, z: -301, name: 'ga Sa Pa', to: 'lên đỉnh Fansipan' }, { x: -38, z: -490, name: 'ga Fansipan', to: 'về Sa Pa' }];
+/** Cáp treo Sa Pa: đứng ở ga bấm E, cabin tới thì lên, sang ga bên kia thì tự xuống. */
 export class CapTreo implements TroNho {
-  readonly places: Place[] = [{ name: 'Cáp treo Bản Mây', note: 'Từ ruộng bậc thang lên tới Đỉnh Cờ', x: ENDS[0].x, z: ENDS[0].z }];
+  readonly places: Place[] = [{ name: 'Cáp treo Sa Pa', note: 'Từ ruộng bậc thang lên tới đỉnh Fansipan', x: ENDS[0].x, z: ENDS[0].z }];
   private ride: { from: number; k: number; on: boolean; time: number } | null = null;
   constructor(private w: TheGioi) {}
   things(): Thing[] { const p = this.w.d.player.pos; return this.ride || this.w.driving ? [] : ENDS.flatMap((e, i) => Math.hypot(e.x - p.x, e.z - p.z) < 9 ? [{ x: e.x, z: e.z, reach: 8, label: `Đi cáp treo ${e.to}`, act: () => { this.ride = { from: i, k: -1, on: false, time: 0 }; this.w.d.player.busy = true; this.w.d.ui.toast('Đợi cabin tới rồi lên nhé. Bấm E nếu đổi ý.', 3); } }] : []); }

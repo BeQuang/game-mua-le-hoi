@@ -53,7 +53,7 @@ let made: Layout | undefined;
 export const layout = (): Layout => (made ??= build());
 
 function build(): Layout {
-  // Đảo Trăng Rằm làm sau, dùng xúc xắc riêng để các vùng cũ giữ nguyên chỗ.
+  // Tuyên Quang làm sau, dùng xúc xắc riêng để các vùng cũ giữ nguyên chỗ.
   let rnd: () => number;
   const items: Item[] = [], spots: Layout['spots'] = [], main = dice(20270206), own = dice(8152026), bien = dice(77145), taken = new Taken(), pick = <X>(a: readonly X[]) => a[Math.floor(rnd() * a.length)];
   rnd = main;
@@ -88,7 +88,7 @@ function build(): Layout {
   big('gara', 380, 24, 0, 12.4, 0.4, 5, { tint: '#d9d2bf', box: undefined });
   taken.add(380, 25, 9);
   put('dai-phun', 380, 40, 0, { round: 4.8 }); taken.add(380, 40, 6);
-  // Công viên hồ Tháp Rùa.
+  // Công viên Hồ Con Rùa.
   put('thap-rua', 330, -75, 0, { y: SEA + 0.1, round: 5 }); taken.add(330, -75, 15);
   for (let k = 0; k < 14; k++) { const a = (k / 14) * 6.283; if (k % 7 !== 3) { put(k % 3 ? 'cay-nhe-1' : 'phuong-nhe', 330 + Math.sin(a) * 19 * 0.86, -75 + Math.cos(a) * 19 * 0.86, a, { s: 1 + rnd() * 0.3, round: 0.4, plant: true }); } }
   for (let k = 0; k < 8; k++) { const a = ((k + 0.5) / 8) * 6.283; put('ghe-da', 330 + Math.sin(a) * 14.2, -75 + Math.cos(a) * 14.2, a + Math.PI, { small: true }); spots.push({ x: 330 + Math.sin(a) * 15.4, z: -75 + Math.cos(a) * 15.4, region: 'pho-thi' }); }
@@ -112,7 +112,7 @@ function build(): Layout {
   big('hoi-quan', 270, 351, Math.PI, 16, 11, 9);
 
   // ===== BẢN MÂY =====
-  big('nha-rong', -2, -298, 0, 10.6, 7, 14);
+  big('nha-san', -2, -298, 0, 8, 6, 7);
   put('ga-cap', 38, -301, 0); taken.add(38, -301, 8);
   put('ga-cap', -38, -490, Math.PI); taken.add(-38, -490, 8);
   addPlatform({ x: 38, z: -301, w: 13, d: 10, ry: 0, y: bigHeight(38, -301) + 0.8 }); addPlatform({ x: -38, z: -490, w: 13, d: 10, ry: 0, y: bigHeight(-38, -490) + 0.8 });
@@ -165,7 +165,7 @@ function build(): Layout {
   for (const s of [-1, 1]) put('cong-vui', -294, 305, HALF_PI, { m: 'den-pho', z: 305 + s * 7.6, s: 1, round: 0.3 });
   for (const [x, z, ry] of [[-300, 302, 0.4], [-311, 319, 2.2], [-298, 309, 1.2]] as const) { put('xe-banh-mi', x, z, ry, { box: [1.8, 2, 1.1], small: true }); taken.add(x, z, 2); }
   spots.push({ x: -302, z: 305, region: 'bien' }, { x: -309, z: 309, region: 'bien' }, { x: -307, z: 302, region: 'bien' });
-  // Sân khấu nhạc trẻ trên bãi cỏ phía sau khu vui chơi, sân bóng phía nam Phố Thị.
+  // Sân khấu nhạc trẻ trên bãi cỏ phía sau khu vui chơi, sân bóng phía nam Sài Gòn.
   big('san-khau', -323, 281, 0, 10, 6, 0.6, { box: undefined }); taken.add(-323, 284, 11); addPlatform({ x: -323, z: 281, w: 10, d: 6, ry: 0, y: bigHeight(-323, 281) + 0.62 });
   for (let k = 0; k < 5; k++) spots.push({ x: -328 + k * 2.5, z: 290, region: 'bien' });
   for (let x = 262; x <= 314; x += 8) for (let z = 92; z <= 132; z += 8) taken.add(x, z, 5);
@@ -356,7 +356,7 @@ function build(): Layout {
     for (let i = 0; i < 6; i++) for (const s of [-1, 1]) put('phuong-nhe', X + s * (19 + (i % 2) * 5), Z + 34 - i * 5, i, { s: 1.1, round: 0.4, plant: true });
     for (const s of [-1, 1]) spots.push({ x: X + s * 6, z: Z + 82, region: kt }); taken.add(MA_QUAN.x, MA_QUAN.z, 5); for (const b of [...bayBia(0), ...bayBia(1)]) { const p = duongNgua(b.s, b.lech); taken.add(p.x, p.z, 1.6); }
   }
-  // ===== PHỐ BIỂN ĐÈN MÀU =====
+  // ===== NHA TRANG =====
   {
     const T = -HALF_PI, pb = 'pho-bien' as const, cu = rnd; rnd = bien;
     for (const [m, z, h, tint] of KHACH_SAN) big(m, -839.6, z, T, 17, 12, h, { tint }); const SON = ['#f9bfd0', '#ffd9a8', '#b4dcf7', '#fff0b0', '#aee6da', '#d6c4f4'];
@@ -374,7 +374,7 @@ function build(): Layout {
     addPlatform({ x: CAU_TAU.x - CAU_TAU.doan * 5, z: CAU_TAU.z, w: CAU_TAU.doan * 10, d: 5.4, ry: 0, y: CAU_TAU.y }); spots.push({ x: -906, z: 50, region: pb }, { x: -926, z: 51, region: pb });
     for (const z of [-20, 44, 60, 124]) spots.push({ x: -808.5, z, region: pb }); for (const [x, z] of [[-771, 46], [-771, 54], [-771, -24], [-825, 124], [-750.500, 60]]) spots.push({ x, z, region: pb }); rnd = cu;
   }
-  { // ===== ĐẢO THỂ THAO =====
+  { // ===== ĐẢO CÁT BÀ =====
     const cu = rnd, tt = 'the-thao' as const, { cong: C, nha: N, duoc: Q, pk: P, pk2: P2, br: B, vt: V } = DT; rnd = bien; const chan = (x: number, z: number, w: number, d: number, h: number) => put('thung-rac', x, z, 0, { s: 0.01, box: [w, d, h] });
     chan(CHOI_DU.x, CHOI_DU.z, 4.4, 5.4, 2.8); put('tt-cong', C.x, C.z, Math.PI); for (const s of [-1, 1]) put('thung-rac', C.x + s * 6.6, C.z, 0, { s: 0.01, round: 0.5 }); taken.add(C.x, C.z, 9); big('tt-nha', N.x, N.z, Math.PI, 16, 9, 7, { tint: '#ffe6c9' }); put('tt-duoc', Q.x, Q.z, 0, { round: 2.4 }); taken.add(Q.x, Q.z, 5);
     for (const p of [P, P2]) { put('pk-san', p.x, p.z, 0); addPlatform({ x: p.x, z: p.z, w: 10, d: 18, ry: 0, y: bigHeight(p.x, p.z) + 0.05 }); chan(p.x, p.z, 7, 0.12, 0.95); taken.add(p.x, p.z - 4, 7); taken.add(p.x, p.z + 4, 7); }
@@ -384,7 +384,7 @@ function build(): Layout {
     for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283 + 0.26, x = DT.x + Math.sin(a) * 58, z = 808 + Math.cos(a) * 58; if (roadGap(x, z) > 1.4 && taken.free(x, z, 1)) { put('tt-co', x, z, a, { tint: ['#e8425a', '#2f7fd6', '#ffd23f', '#2fa36b', '#ff8a2e'][i % 5], round: 0.12 }); taken.add(x, z, 1); } }
     for (let i = 0, t = 0; i < 66 && t < 2000; t++) { const a = rnd() * 6.283, r = 20 + Math.sqrt(rnd()) * 88, x = DT.x + Math.sin(a) * r, z = DT.z + Math.cos(a) * r, y = bigHeight(x, z); if (y < 0.9 || roadGap(x, z) < 2.4 || !taken.free(x, z, 2.6)) continue; put('dua-nhe', x, z, rnd() * 6, { plant: true, s: 1 + rnd() * 0.5, round: 0.35 }); taken.add(x, z, 3); i++; }
     for (const [x, z] of [[-336, 779], [-356, 779], [-362, 819], [-378, 794], [-326, 816], [-352, 829], [-338, 829], [-308, 795], [-345, 822]] as const) spots.push({ x, z, region: tt }); rnd = cu; }
-  { // ===== THUNG LŨNG KHỦNG LONG =====
+  { // ===== KHỦNG LONG CÚC PHƯƠNG =====
     const cu = rnd, kl = 'khung-long' as const, { cong: C, nha: N, xuong: S, chuong: R, ho: H, leu: L } = KL; rnd = bien;
     put('kl-cong', C.x, C.z, C.ry); for (const s of [-1, 1]) put('thung-rac', C.x + Math.cos(C.ry) * s * 6.9, C.z - Math.sin(C.ry) * s * 6.9, 0, { s: 0.01, round: 1.35 }); taken.add(C.x, C.z, 11);
     big('kl-nha', N.x, N.z, HALF_PI, 14.4, 10, 8, { tint: '#f0e2c0' }); put('kl-xuong', S.x, S.z, HALF_PI, { round: 2.7 }); taken.add(S.x, S.z, 5);
@@ -396,7 +396,7 @@ function build(): Layout {
   // Sân Tranh Quà Noel: vòng kẹo gậy, đèn và chỗ ông già Noel đứng.
   for (let i = 0; i < 16; i++) { const a = (i + 0.5) * (Math.PI / 8), r = SAN_QUA.r + 1.6; put('keo-gay', SAN_QUA.x + Math.sin(a) * r, SAN_QUA.z + Math.cos(a) * r, a + HALF_PI, { round: 0.25 }); }
   taken.add(SAN_QUA.x, SAN_QUA.z, SAN_QUA.r + 2);
-  // Quán Bida Cô Ba ở Phố Thị: nhà trống, sàn cao một bậc, bàn chắn đường.
+  // Quán Bida Cô Ba ở Sài Gòn: nhà trống, sàn cao một bậc, bàn chắn đường.
   { const X = 280, Z = -72, y = bigHeight(X, Z); put('quan-bida', X, Z, 0, { y, tint: '#d9483b' }); addPlatform({ x: X, z: Z, w: 9.4, d: 8.4, ry: 0, y: y + 0.15 }); put('ban-bida', X, Z, 0, { y: y + 0.15, box: [3, 1.75, 0.9] }); put('thung-rac', X, Z - 3.9, 0, { y, s: 0.01, box: [8.4, 0.3, 3] }); taken.add(X, Z, 7); }
   // Bãi đáp đĩa bay và chuồng thú giữa đồng Miền Tây, cửa chuồng mở về phía bãi đáp.
   { const y = bigHeight(BAI.x, BAI.z); put('bai-dap', BAI.x, BAI.z, 0, { y }); addPlatform({ x: BAI.x, z: BAI.z, w: 9, d: 9, ry: 0, y: y + 0.2, round: true }); put('cot-song', BAI.x - 3, BAI.z - 8, 0.4, { round: 0.9 }); taken.add(BAI.x, BAI.z, 9); taken.add(CHUONG.x, CHUONG.z, CHUONG.r + 3);
@@ -422,9 +422,9 @@ function build(): Layout {
   put('x-bang', DAT.bang.x, DAT.bang.z, Math.PI, { box: [2.2, 0.3, 2.4], tint: '#d9483b' }); taken.add(DAT.x, DAT.z, DAT.r + 1); taken.add(DAT.bang.x, DAT.bang.z, 4);
   // Nhà Ma Ông Kẹ ở Miền Tây.
   big('nm-nha', NHA_NM.x, NHA_NM.z, NHA_NM.ry, 15, 14, 13, { box: [14, 10.6, 9] }); taken.add(NHA_NM.x, NHA_NM.z, 9); taken.add(NHA_NM.x + Math.sin(NHA_NM.ry) * 9, NHA_NM.z + Math.cos(NHA_NM.ry) * 9, 8);
-  // Miệng Hang Sơn Rồng ở Rừng Tháp Cổ.
+  // Miệng Hang Sơn Đoòng ở Thánh địa Mỹ Sơn.
   big('mieng-hang', CUA.x, CUA.z, CUA.ry, 18, 8, 8, { y: bigHeight(CUA.x, CUA.z) - 0.3, box: [18, 8, 6] }); taken.add(CUA.x, CUA.z + 6, 7);
-  // Sân Gôn Cánh Cò: nhà câu lạc bộ, bảng ở chỗ phát, cây trồng hai bên đường bóng.
+  // Sân gôn Tân Sơn Nhất: nhà câu lạc bộ, bảng ở chỗ phát, cây trồng hai bên đường bóng.
   big('nha-gon', NHA_GON.x, NHA_GON.z, NHA_GON.ry, 13, 9.4, 5, { tint: '#1f5f3a', box: [11, 5.6, 5] }); put('tui-gay', QUAY.x + 1.4, QUAY.z, 0.4, { round: 0.25 }); addPlatform({ x: NHA_GON.x, z: NHA_GON.z, w: 13, d: 9.4, ry: 0, y: bigHeight(NHA_GON.x, NHA_GON.z) + 0.4 });
   for (const l of LO) { const a = Math.atan2(l.lo[0] - l.phat[0], l.lo[1] - l.phat[1]); put('bang-lo', l.phat[0] - Math.cos(a) * 2.6, l.phat[1] + Math.sin(a) * 2.6, a + Math.PI, { tint: '#1f5f3a', round: 0.4 }); taken.add(...l.phat, 4); taken.add(...l.lo, l.r + 1); for (const c of l.cat) taken.add(...c); }
   for (const [m, x, z] of CAY_GON) { put(m, x, z, x, { s: 1, plant: true, round: 0.35, y: bigHeight(x, z) - 0.1 }); taken.add(x, z, 1); }

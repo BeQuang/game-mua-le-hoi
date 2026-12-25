@@ -19,38 +19,38 @@ export const BAN_VU: { id: BanId; name: string; note: string; phan: number; /** 
 export const banVu = (id: BanId) => BAN_VU.find((b) => b.id === id)!;
 
 export const PHI_VU: PhiVu[] = [
-  { id: 'kho', ten: 'Kho Số Bảy', note: 'Cảng Rồng', xu: 55,
-    ke: ['Bọn Lươn Vàng còn sót mấy tên, giấu đồ diễn hội của ba làng trong bãi thùng Cảng Rồng.', 'Mình không trộm của ai hết. Mình lấy lại đồ của bà con, rồi trả về từng làng!'], cach: [
+  { id: 'kho', ten: 'Kho Số Bảy', note: 'Cảng Hải Phòng', xu: 55,
+    ke: ['Bọn Lươn Vàng còn sót mấy tên, giấu đồ diễn hội của ba làng trong bãi thùng Cảng Hải Phòng.', 'Mình không trộm của ai hết. Mình lấy lại đồ của bà con, rồi trả về từng làng!'], cach: [
       { id: 'len', ten: 'Lẻn vào ban đêm', note: 'Khoác áo công nhân, né đèn pin, chuồn bằng ca nô', giay: 260, buoc: [
-        { k: 'toi', at: [604, -2], r: 9, muon: { xe: 'xe-con', at: [429, 97, 0] }, task: 'Lái xe ra bãi thùng Cảng Rồng' },
+        { k: 'toi', at: [604, -2], r: 9, muon: { xe: 'xe-con', at: [429, 97, 0] }, task: 'Lái xe ra bãi thùng Cảng Hải Phòng' },
         { k: 'lam', at: [[612, -4]], label: 'Khoác áo công nhân', thay: ['Áo phản quang, mũ bảo hộ, tay cầm bìa kẹp giấy. Có bìa kẹp giấy thì đi đâu cũng lọt!'], task: 'Tìm bộ đồ công nhân Bông giấu sẵn' },
         { k: 'len', dem: true, vao: [622, 1, 1.57], gac: [[[640, -14], [712, -14]], [[712, 1], [644, 1]], [[642, 12], [710, 12]], [[666, 20], [666, -2]]], lay: [[664, -14], [700, 12], [712, -5]], model: 'bao-vat', den: [676, 66], task: 'Lấy đồ diễn hội, né đèn pin' },
-        { k: 'toi', dem: true, at: [180, 78], r: 20, di: 'nuoc', giay: 150, muon: { xe: 'ca-no', at: [680, 96, 0] }, task: 'Nhảy lên ca nô, chở đồ về bờ Phố Thị', sau: { who: 'Mây', lines: ['Khèn, trống, mặt nạ, không thiếu món nào. Người ta còn đang ngủ gật bên đó kìa!'] } },
+        { k: 'toi', dem: true, at: [180, 78], r: 20, di: 'nuoc', giay: 150, muon: { xe: 'ca-no', at: [680, 96, 0] }, task: 'Nhảy lên ca nô, chở đồ về bờ Sài Gòn', sau: { who: 'Mây', lines: ['Khèn, trống, mặt nạ, không thiếu món nào. Người ta còn đang ngủ gật bên đó kìa!'] } },
       ] },
       { id: 'xong', ten: 'Lao xe tải vào', note: 'Ồn ào, nhanh gọn, bị rượt cả đường về', giay: 230, buoc: [
-        { k: 'lam', at: [[592, 47]], label: 'Gắn còi hụ và đèn chớp giả', thay: ['Reng reng reng! Xe thu gom ve chai đặc biệt đây, tránh đường!'], muon: { xe: 'xe-the-thao', at: [429, 97, 0] }, task: 'Ra Cảng Rồng, hoá trang chiếc xe tải' },
+        { k: 'lam', at: [[592, 47]], label: 'Gắn còi hụ và đèn chớp giả', thay: ['Reng reng reng! Xe thu gom ve chai đặc biệt đây, tránh đường!'], muon: { xe: 'xe-the-thao', at: [429, 97, 0] }, task: 'Ra Cảng Hải Phòng, hoá trang chiếc xe tải' },
         { k: 'toi', at: [668, 1], r: 8, giay: 32, muon: { xe: 'xe-tai', at: [586, 34, 1.57] }, task: 'Lái xe tải vào giữa bãi thùng' },
         { k: 'lam', at: [[662, -5], [676, -4], [672, 11]], label: 'Khiêng đồ lên xe', thay: ['Một thùng mặt nạ!', 'Hai cái trống cơm!', 'Đủ rồi, đi mau!'], model: 'thung-hang', task: 'Khiêng đồ diễn hội lên xe' },
         { k: 'thoat', sao: 4, task: 'Bảo vệ cảng gọi cả phường! Cắt đuôi họ' },
         { k: 'toi', at: VE, r: 13, giay: 150, task: 'Chở đồ về hầm trước khi trời sáng', sau: { who: 'Tèo Giao Hàng', lines: ['Cái cản trước rớt đâu mất rồi bạn ơi... Thôi, đồ còn là được!'] } },
       ] },
     ] },
-  { id: 'thuyen', ten: 'Du Thuyền Lươn Vàng', note: 'Đảo Ngọc', xu: 65,
-    ke: ['Ba rương đèn lồng cổ của Phố Cổ nằm trên du thuyền neo ngoài Đảo Ngọc.', 'Có hai đường: chui từ dưới nước lên, hoặc thả dây từ trên trời xuống. Bạn chọn đi!'], cach: [
+  { id: 'thuyen', ten: 'Du Thuyền Lươn Vàng', note: 'Phú Quốc', xu: 65,
+    ke: ['Ba rương đèn lồng cổ của Hội An nằm trên du thuyền neo ngoài Phú Quốc.', 'Có hai đường: chui từ dưới nước lên, hoặc thả dây từ trên trời xuống. Bạn chọn đi!'], cach: [
       { id: 'lan', ten: 'Lặn từ dưới lên', note: 'Mô tô nước, nín thở, mò ba rương dưới đáy', giay: 300, buoc: [
-        { k: 'toi', at: [512, 470], r: 12, muon: { xe: 'truc-thang', at: [432, 100, 0] }, task: 'Bay ra bãi tắm phía tây Đảo Ngọc' },
+        { k: 'toi', at: [512, 470], r: 12, muon: { xe: 'truc-thang', at: [432, 100, 0] }, task: 'Bay ra bãi tắm phía tây Phú Quốc' },
         { k: 'lam', at: [[507, 474]], label: 'Đeo kính lặn', thay: ['Hít sâu ba cái. Bấm X để lặn, Space để ngoi lên thở.'], task: 'Chuẩn bị đồ lặn trên bãi cát' },
         { k: 'nhat', day: true, at: [[462, 503, 0.6], [456, 516, 0.6], [468, 488, 0.6]], model: 'ruong-bau', task: 'Lặn mò ba rương đèn lồng dưới đáy' },
-        { k: 'toi', at: [180, 78], r: 20, di: 'nuoc', giay: 90, muon: { xe: 'moto-nuoc', at: [472, 478, -2] }, task: 'Phóng mô tô nước về bờ Phố Thị', sau: { who: 'Bông thợ máy', lines: ['Đèn còn khô ráo nguyên! Người xưa bọc sáp ong khéo thiệt.'] } },
+        { k: 'toi', at: [180, 78], r: 20, di: 'nuoc', giay: 90, muon: { xe: 'moto-nuoc', at: [472, 478, -2] }, task: 'Phóng mô tô nước về bờ Sài Gòn', sau: { who: 'Bông thợ máy', lines: ['Đèn còn khô ráo nguyên! Người xưa bọc sáp ong khéo thiệt.'] } },
       ] },
       { id: 'troi', ten: 'Thả dây từ trên trời', note: 'Trực thăng qua vòng, móc rương lơ lửng', giay: 210, buoc: [
-        { k: 'bay', muon: { xe: 'truc-thang', at: [432, 100, 0] }, qua: [[440, 200, 45], [470, 330, 45], [470, 440, 30]], task: 'Bay theo các vòng ra Đảo Ngọc' },
+        { k: 'bay', muon: { xe: 'truc-thang', at: [432, 100, 0] }, qua: [[440, 200, 45], [470, 330, 45], [470, 440, 30]], task: 'Bay theo các vòng ra Phú Quốc' },
         { k: 'nhat', at: [[470, 510, 7], [450, 498, 9], [456, 530, 7]], model: 'ruong-bau', task: 'Sà xuống móc ba rương treo bằng bóng bay' },
         { k: 'bay', muon: { xe: 'truc-thang', at: [432, 100, 0] }, qua: [[430, 420, 40], [410, 280, 50], [418, 160, 30]], task: 'Chở rương về, đừng làm rớt' },
         { k: 'toi', at: [424, 101], r: 14, giay: 70, task: 'Hạ cánh cạnh hầm', sau: { who: 'Tèo Giao Hàng', lines: ['Ai thả bóng bay buộc rương vậy trời? Ý tưởng của Bông hả? Thiên tài!'] } },
       ] },
     ] },
-  { id: 'xu', ten: 'Xe Chở Xu Sô Cô La', note: 'Phố Thị', xu: 60,
+  { id: 'xu', ten: 'Xe Chở Xu Sô Cô La', note: 'Sài Gòn', xu: 60,
     ke: ['Lươn Vàng đúc cả xe xu giả bằng sô cô la để lừa trẻ con ở chợ đêm.', 'Mình chặn chiếc xe đó lại. Xu giả thì... chia cho con nít ăn thiệt!'], cach: [
       { id: 'bam', ten: 'Bám theo tới xưởng', note: 'Giữ khoảng cách, tìm ra xưởng rồi tráo hàng', giay: 240, buoc: [
         { k: 'theo', xe: 'xe-tai', tu: [355, 0], den: [286, -262], muon: { xe: 'xe-tay-ga', at: [426, 97, -1.57] }, task: 'Bám theo xe tải, đừng gần quá cũng đừng xa quá' },

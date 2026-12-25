@@ -21,7 +21,7 @@ function daiTuyet() {
 /** Đường Trượt Mây: lao ván tuyết trên dải tuyết treo giữa trời, qua cổng cờ, nhảy mô, né người tuyết. */
 export class TruotMay implements TroNho {
   readonly group = new T.Group();
-  readonly places: Place[] = [{ name: 'Đường Trượt Mây', note: 'Lao ván tuyết từ Đỉnh Tuyết xuống Làng Noel, qua cổng, nhảy mô, né người tuyết', x: TT.choi.x + 1, z: TT.choi.z + 3.4, game: 'truot-may' }];
+  readonly places: Place[] = [{ name: 'Đường Trượt Mây', note: 'Lao ván tuyết từ Mẫu Sơn xuống Làng Noel, qua cổng, nhảy mô, né người tuyết', x: TT.choi.x + 1, z: TT.choi.z + 3.4, game: 'truot-may' }];
   g: Lao | null = null; chung: { n: number; lan: number } | null = null; daChoi = 0; banBe: (n: number) => { ten: string; lan: number; a: number; b: number; c: number; person: Person }[] = () => [];
   private dem = 0; private het = 0; private quit = -9; private may = new T.Vector3(); private nhin = new T.Vector3(); private van = soloMesh('ts-van', '#ff5fa8'); private bui: T.Points; private hat = new Float32Array(HAT * 3); private toc = new Float32Array(HAT * 3); private ke = 0; private bang = document.createElement('div'); private vanBan = new Map<Person, T.Mesh>(); private co: T.Mesh[][] = []; private thay: Person; private coMau: number[] = [];
   constructor(private w: TheGioi) {

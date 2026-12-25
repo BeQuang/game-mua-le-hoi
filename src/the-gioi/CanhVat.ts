@@ -6,15 +6,15 @@ import { Lua } from './Lua';
 import type { TheGioi } from './TheGioi';
 
 const PODS: [number, number][] = [[70, 170], [-80, 210], [190, 380], [-190, 420], [70, 540], [-60, 120], [330, 420]], M = new T.Matrix4(), Q = new T.Quaternion(), P = new T.Vector3(), S = new T.Vector3(), UP = new T.Vector3(0, 1, 0);
-/** Cảnh sống động quanh thế giới: cá heo trong vịnh, khinh khí cầu trên Đồi Chè, hoa đăng trên sông Phố Cổ. */
+/** Cảnh sống động quanh thế giới: cá heo trong vịnh, khinh khí cầu ở đồi chè Mộc Châu, hoa đăng trên sông Hội An. */
 export class CanhVat {
   readonly group = new T.Group();
   private fish: T.Mesh[] = [];
   private balloons: T.Mesh[] = [];
   private lanterns: T.InstancedMesh;
-  /** Lửa khói trong miệng Hoả Sơn. */
+  /** Lửa khói trong miệng núi Thới Lới. */
   private crater = new Lua();
-  /** Đàn voi thong thả quanh Biển Hồ: bố, mẹ và hai voi con. */
+  /** Đàn voi thong thả quanh Hồ Lắk: bố, mẹ và hai voi con. */
   private herd = ['voi', 'voi', 'voi-con', 'voi-con'].map((m) => soloMesh(m));
   private pod = 0;
   private wait = 0;

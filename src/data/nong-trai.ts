@@ -14,5 +14,5 @@ export const LUONG_DAU = 4, moGia = (mo: number) => 6 + (mo - LUONG_DAU) * 3, BO
 export const AM = 0.5;
 /** Hôm nay chợ trả cao hay thấp: 0,7 tới 1,5 lần giá thường. */
 export function heGia(ngay: number, id: string): number { const i = CAY.findIndex((c) => c.id === id), s = Math.sin((ngay + 1) * 12.9898 + i * 78.233) * 43758.5453; return 0.7 + 0.8 * (s - Math.floor(s)); }
-/** Vựa Dì Tư ở ngay ruộng nên trả thấp hơn Chợ Lớn một chút. */
+/** Vựa Dì Tư ở ngay ruộng nên trả thấp hơn Chợ Bến Thành một chút. */
 export const giaNong = (ngay: number, id: string, cho: boolean) => Math.max(1, Math.round(cayOf(id)!.gia * heGia(ngay, id) * (cho ? 1 : 0.8)));

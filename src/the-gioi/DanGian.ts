@@ -55,9 +55,9 @@ abstract class Hoi implements TroNho {
   }
 }
 
-/** Ném còn Bản Mây: giữ Space lấy lực, thả ra để quả còn bay lọt vòng trên ngọn cây còn. */
+/** Ném còn Sa Pa: giữ Space lấy lực, thả ra để quả còn bay lọt vòng trên ngọn cây còn. */
 export class NemCon extends Hoi {
-  readonly places: Place[] = [{ name: 'Ném còn Bản Mây', note: 'Tám quả, ném lọt vòng tròn trên ngọn tre', x: -20, z: -254, game: 'nem-con' }];
+  readonly places: Place[] = [{ name: 'Ném còn Sa Pa', note: 'Tám quả, ném lọt vòng tròn trên ngọn tre', x: -20, z: -254, game: 'nem-con' }];
   private ball = soloMesh('qua-con');
   private pole = soloMesh('cot-con');
   private g: { n: number; score: number; row: number; power: number; aim: number; wind: number; wait: number; fly: { x: number; y: number; z: number; vx: number; vy: number; vz: number; t: number; done: boolean } | null } | null = null;

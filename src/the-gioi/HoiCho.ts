@@ -17,7 +17,7 @@ const DAN: { at: [number, number]; ry: number; look: Look }[] = [
   { at: [7.4, -4.2], ry: 1.3, look: { outfit: 'hoodie', top: '#3f9f4a', bottom: '#23242c' } }, { at: [8, -1.6], ry: 1.6, look: { outfit: 'ao-dai', top: '#f3a6c0', bottom: '#fffaf0', hair: 'dai' } }, { at: [-8.4, -6.6], ry: -1.2, look: { top: '#e8722a', bottom: '#2b2b34', hair: 'xoan' } },
 ];
 
-/** Hội Chợ Đêm cạnh Phố Cổ: chơi lô tô với bà con, múa lân trên Mai Hoa Thung, ném vòng cổ chai. */
+/** Hội Chợ Đêm cạnh Hội An: chơi lô tô với bà con, múa lân trên Mai Hoa Thung, ném vòng cổ chai. */
 export class HoiCho implements TroNho {
   readonly group = new T.Group();
   readonly places: Place[] = [

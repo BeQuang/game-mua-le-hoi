@@ -13,7 +13,7 @@ const HO = { x: 138, z: 682 }, DA = { x: 112, z: 726 }, SAN = { x: 172, z: 672, 
 /** Trẻ con cầm đèn ông sao. */
 function kid(i: number): Person { const p = new Person(KID[i % KID.length]), d = soloMesh('den-ong-sao'); p.scale.setScalar(0.7); d.position.set(-0.26, 0.86, 0.3); d.scale.setScalar(1.35); p.add(d); return p; }
 
-/** Đảo Trăng Rằm: chú Cuội, chị Hằng, thỏ ngọc, đoàn rước đèn; trò rước đèn rồng rắn và trò ăn bánh né lân trong mê cung. */
+/** Tuyên Quang: chú Cuội, chị Hằng, thỏ ngọc, đoàn rước đèn; trò rước đèn rồng rắn và trò ăn bánh né lân trong mê cung. */
 export class TrangRam implements TroNho {
   readonly group = new T.Group();
   readonly places: Place[] = [
