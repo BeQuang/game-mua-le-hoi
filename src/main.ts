@@ -446,6 +446,8 @@ renderer.setAnimationLoop((now) => {
   // Bóng đổ vẽ lại cả làng thêm một lần nữa, nên chỉ làm ở khung hình lẻ, mắt không nhận ra.
   renderer.shadowMap.needsUpdate ||= (khung++ & 1) === 0;
   renderer.render(scene, view.camera);
+  // Dịch sẵn mọi vật liệu ở luồng phụ, để lần đầu quay sang chỗ mới không bị khựng.
+  if (khung === 3) void renderer.compileAsync(scene, view.camera);
 });
 
 // Chỉ có khi phát triển: gõ `game` trong Console để thử nhanh.
