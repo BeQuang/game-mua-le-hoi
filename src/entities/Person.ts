@@ -86,9 +86,10 @@ function shapeOf(look: Look) {
 /** Bản nhẹ cho người đứng xa: gộp các đỉnh nằm chung một ô nhỏ, cùng khớp, cùng màu; dùng lại nguyên bộ đỉnh, chỉ thay danh sách mặt. */
 const xa = [new Map<T.BufferGeometry, T.BufferGeometry>(), new Map<T.BufferGeometry, T.BufferGeometry>()];
 function banNhe(g: T.BufferGeometry, muc: 0 | 1) {
-  const o = muc ? 0.085 : 0.042, m = muc ? 3 : 4; let r = xa[muc].get(g); if (r) return r;
+  // Đầu, mặt, tóc nhỏ mà ai cũng nhìn vào nên gộp ô nhỏ hơn hẳn thân mình.
+  const dau = new Set(BONES.flatMap((b, i) => (['dau', 'mat', 'toc'].includes(b.name) ? [i] : []))), m = muc ? 3 : 4; let r = xa[muc].get(g); if (r) return r;
   const p = g.getAttribute('position'), c = g.getAttribute('color'), k = g.getAttribute('skinIndex'), cho = new Map<string, number>(), doi = new Uint32Array(p.count), mat: number[] = [];
-  for (let i = 0; i < p.count; i++) { const key = `${Math.round(p.getX(i) / o)} ${Math.round(p.getY(i) / o)} ${Math.round(p.getZ(i) / o)} ${k.getX(i)} ${Math.round(c.getX(i) * m)} ${Math.round(c.getY(i) * m)} ${Math.round(c.getZ(i) * m)}`, cu = cho.get(key); if (cu === undefined) cho.set(key, i); doi[i] = cu ?? i; }
+  for (let i = 0; i < p.count; i++) { const o = dau.has(k.getX(i)) ? (muc ? 0.04 : 0.018) : muc ? 0.055 : 0.026; const key = `${Math.round(p.getX(i) / o)} ${Math.round(p.getY(i) / o)} ${Math.round(p.getZ(i) / o)} ${k.getX(i)} ${Math.round(c.getX(i) * m)} ${Math.round(c.getY(i) * m)} ${Math.round(c.getZ(i) * m)}`, cu = cho.get(key); if (cu === undefined) cho.set(key, i); doi[i] = cu ?? i; }
   const n = g.index?.count ?? p.count, dinh = (i: number) => doi[g.index ? g.index.getX(i) : i];
   for (let i = 0; i < n; i += 3) { const a = dinh(i), b = dinh(i + 1), d = dinh(i + 2); if (a !== b && b !== d && a !== d) mat.push(a, b, d); }
   r = new T.BufferGeometry(); for (const [ten, q] of Object.entries(g.attributes)) r.setAttribute(ten, q); r.setIndex(mat); r.boundingSphere = g.boundingSphere; r.boundingBox = g.boundingBox; xa[muc].set(g, r); return r;
