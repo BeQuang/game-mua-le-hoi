@@ -119,5 +119,28 @@ export function buildRoads(collision: Collision): T.Group {
   slab(run, '#5a5c63', 654, 666, -382, -276, L); slab(lines, SUN, 659.85, 660.15, -382, -276, L + 0.015);
   slab(lines, SUN, 379, 443, -254.1, -253.8, L + 0.015);
   group.add(run.mesh(ground), lines.mesh(paint));
-  return group;
+  return gomO(group);
+}
+
+/** Cỡ ô gom đường: đứng giữa phố chỉ còn vài chục lần vẽ thay cho vài trăm. */
+const O_GOM = 240;
+/** Gom mọi mảnh cùng vật liệu trong một ô vuông thành một mesh; ô khuất hay quá xa thì khỏi vẽ. */
+function gomO(tu: T.Group): T.Group {
+  const o = new Map<string, { m: T.Mesh; tam: [T.BufferGeometry, number][] }>();
+  for (const m of tu.children as T.Mesh<T.BufferGeometry, T.Material>[]) {
+    const p = m.geometry.getAttribute('position');
+    for (let i = 0; i < p.count; i += 3) {
+      const k = `${m.material.uuid} ${Math.floor(p.getX(i) / O_GOM)} ${Math.floor(p.getZ(i) / O_GOM)}`;
+      let q = o.get(k); if (!q) o.set(k, (q = { m, tam: [] })); q.tam.push([m.geometry, i]);
+    }
+  }
+  const ra = new T.Group();
+  for (const { m, tam } of o.values()) {
+    const g = new T.BufferGeometry();
+    for (const ten of ['position', 'normal', 'color']) { const a = new Float32Array(tam.length * 9); tam.forEach(([h, i], k) => a.set((h.getAttribute(ten).array as Float32Array).subarray(i * 3, i * 3 + 9), k * 9)); g.setAttribute(ten, new T.BufferAttribute(a, 3)); }
+    g.computeBoundingSphere();
+    const n = new T.Mesh(g, m.material); n.receiveShadow = true; n.castShadow = m.castShadow; n.matrixAutoUpdate = false; ra.add(n);
+  }
+  for (const m of tu.children as T.Mesh[]) m.geometry.dispose();
+  return ra;
 }

@@ -61,9 +61,9 @@ export function vanNha(m: T.MeshLambertMaterial, night: { value: number }) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, vanChung, { uNight: night });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec3 aMark; attribute vec3 iTint; varying float vGlow; varying vec3 vCho, vHuong; flat varying float vLop;`)
+      attribute vec4 aMark; attribute vec3 iTint; varying float vGlow; varying vec3 vCho, vHuong; flat varying float vLop;`)
       .replace('#include <color_vertex>', `#include <color_vertex>
-      vColor.rgb *= mix(vec3(1.0), iTint, aMark.x); vGlow = aMark.y; vLop = aMark.z; vHuong = normal; vCho = position;
+      vColor.rgb *= mix(vec3(1.0), iTint, aMark.x); vGlow = aMark.y * 0.2; vLop = aMark.z; vHuong = normal; vCho = position;
       #ifdef USE_INSTANCING
         vCho *= vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
       #endif`);
@@ -71,9 +71,9 @@ export function vanNha(m: T.MeshLambertMaterial, night: { value: number }) {
       uniform float uNight, uCo[${KINH + 1}], uBong[${KINH + 1}]; uniform vec3 uTroi, uNang; varying float vGlow; varying vec3 vCho, vHuong; flat varying float vLop; ${VAN_GLSL}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       int lop = int(vLop + 0.5); float gan = 1.0 - smoothstep(70.0, 170.0, length(vViewPosition)), caoVan = 0.5; bool coVan = lop > 0 && lop < ${KINH};
-      if (coVan) { vec4 van = texture(uVan, vec3(chieu(vCho, normalize(vHuong)) * uCo[lop], float(lop - 1))); diffuseColor.rgb *= mix(vec3(1.0), van.rgb * 2.0, (0.35 + 0.65 * gan) * (lop == 1 ? 0.45 : 1.0)); caoVan = van.a; }`)
+      if (coVan) { vec4 van = texture(uVan, vec3(chieu(vCho, normalize(vHuong)) * uCo[lop], float(lop - 1))); diffuseColor.rgb *= mix(vec3(1.0), van.rgb * 2.0, (0.35 + 0.65 * gan) * (lop == 1 ? 0.35 : 1.0)); caoVan = van.a; }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      if (coVan) { float g2 = 1.0 - smoothstep(16.0, 60.0, length(vViewPosition)); if (g2 > 0.01) normal = normalize(mix(normal, goGhe(normal, -vViewPosition, caoVan * 0.035), g2)); }`)
+      if (coVan) { float g2 = 1.0 - smoothstep(16.0, 60.0, length(vViewPosition)); if (g2 > 0.01) normal = normalize(mix(normal, goGhe(normal, -vViewPosition, caoVan * (lop == 1 ? 0.008 : 0.03)), g2)); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       totalEmissiveRadiance += vGlow * uNight * mix(diffuseColor.rgb, vec3(1.0, 0.72, 0.36), diffuseColor.r > diffuseColor.g * 3.0 ? 0.0 : 0.6) * 1.25;`)
       .replace('#include <opaque_fragment>', `

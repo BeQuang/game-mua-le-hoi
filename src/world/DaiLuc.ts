@@ -103,18 +103,22 @@ export function markedGeometry(name: string): T.BufferGeometry {
   const old = shapes.get(name);
   if (old) return old;
   const parts = model(name), nv = parts.reduce((s, p) => s + p.position.length / 3, 0), ni = parts.reduce((s, p) => s + p.index.length, 0);
-  const p = new Float32Array(nv * 3), n = new Float32Array(nv * 3), c = new Float32Array(nv * 3), k = new Float32Array(nv * 3), idx = new Uint32Array(ni);
+  // Pháp tuyến 8 bit, màu 16 bit, dấu 8 bit: mỗi đỉnh 26 byte thay vì 48, nhẹ bộ nhớ đồ hoạ gần một nửa.
+  const p = new Float32Array(nv * 3), n = new Int8Array(nv * 4), c = new Uint16Array(nv * 3), k = new Uint8Array(nv * 4), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
   let v = 0, i = 0;
   for (const q of parts) {
-    p.set(q.position, v * 3); n.set(q.normal, v * 3); c.set(q.color, v * 3);
-    const count = q.position.length / 3, tint = +['tuong', 'mau'].includes(q.slot), glow = q.slot === 'am' ? 0.2 : +['den', 'sang'].includes(q.slot);
-    for (let j = 0; j < count; j++) { k[(v + j) * 3] = tint; k[(v + j) * 3 + 1] = glow; k[(v + j) * 3 + 2] = q.lop; }
+    p.set(q.position, v * 3);
+    const count = q.position.length / 3, tint = +['tuong', 'mau'].includes(q.slot), glow = q.slot === 'am' ? 1 : ['den', 'sang'].includes(q.slot) ? 5 : 0;
+    for (let j = 0; j < count; j++) {
+      for (let e = 0; e < 3; e++) { n[(v + j) * 4 + e] = Math.round(q.normal[j * 3 + e] * 127); c[(v + j) * 3 + e] = Math.round(Math.min(1, q.color[j * 3 + e]) * 65535); }
+      k[(v + j) * 4] = tint; k[(v + j) * 4 + 1] = glow; k[(v + j) * 4 + 2] = q.lop;
+    }
     for (const j of q.index) idx[i++] = j + v;
     v += count;
   }
   const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(n, 3));
-  g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('aMark', new T.BufferAttribute(k, 3));
+  g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(n, 4, true));
+  g.setAttribute('color', new T.BufferAttribute(c, 3, true)); g.setAttribute('aMark', new T.BufferAttribute(k, 4));
   g.setIndex(new T.BufferAttribute(idx, 1));
   g.computeBoundingSphere();
   shapes.set(name, g);
@@ -127,6 +131,7 @@ class Kind {
   readonly tam: T.InstancedMesh[];
   private all: { m: T.Matrix4; at: T.Vector3; r: number; far: number; tint: T.Color }[];
   private shown = '';
+  private bong = [0, 0];
   private xa: number;
   constructor(name: string, items: Item[], private plant: boolean) {
     const base = markedGeometry(name), g = new T.BufferGeometry();
@@ -150,7 +155,7 @@ class Kind {
       if (plant) m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(items.length * 3), 3);
       else h.setAttribute('iTint', new T.InstancedBufferAttribute(new Float32Array(items.length * 3), 3));
       m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.count = 0; m.visible = false; m.userData.gon = true;
-      if (gon && !xa) { m.onBeforeShadow = () => h.setDrawRange(...gon.gon); m.onAfterShadow = () => h.setDrawRange(0, gon.het); }
+      let n = 0; m.onBeforeShadow = () => { n = m.count; m.count = this.bong[xa]; if (gon && !xa) h.setDrawRange(...gon.gon); }; m.onAfterShadow = () => { m.count = n; if (gon && !xa) h.setDrawRange(0, gon.het); };
       return m;
     });
   }
@@ -158,23 +163,27 @@ class Kind {
   hide(k: number, off: boolean) { if (off) this.off.add(k); else this.off.delete(k); this.shown = '?'; }
   private off = new Set<number>();
   update(eye: T.Vector3, view: T.Frustum, scale: number, ball: T.Sphere) {
-    const keep: number[][] = this.tam.map(() => []);
+    const keep: number[][] = this.tam.map(() => []), gan: number[][] = this.tam.map(() => []);
     for (let i = 0; i < this.all.length; i++) {
       const a = this.all[i], d = a.at.distanceTo(eye) - a.r;
       if (this.off.has(i) || d > a.far * scale || (d > 48 && !view.intersectsSphere(ball.set(a.at, a.r)))) continue;
-      keep[keep.length > 1 && d > this.xa ? 1 : 0].push(i);
+      (d < BONG_GAN ? gan : keep)[keep.length > 1 && d > this.xa ? 1 : 0].push(i);
     }
-    const key = keep.join('|');
+    // Vật ở gần xếp trước, để lượt vẽ bóng chỉ vẽ đúng những vật ấy.
+    gan.forEach((l, q) => { this.bong[q] = l.length; keep[q].unshift(...l); });
+    const key = `${this.bong} ${keep.join('|')}`;
     if (key === this.shown) return;
     this.shown = key;
     this.tam.forEach((mesh, q) => {
       const tint = (this.plant ? mesh.instanceColor! : mesh.geometry.getAttribute('iTint')) as T.BufferAttribute, l = keep[q];
-      mesh.count = l.length; mesh.visible = l.length > 0; if (!l.length) return;
+      mesh.count = l.length; mesh.visible = l.length > 0; mesh.castShadow = this.bong[q] > 0; if (!l.length) return;
       l.forEach((i, k) => { mesh.setMatrixAt(k, this.all[i].m); tint.setXYZ(k, this.all[i].tint.r, this.all[i].tint.g, this.all[i].tint.b); });
       for (const a of [mesh.instanceMatrix, tint] as T.BufferAttribute[]) { a.clearUpdateRanges(); a.addUpdateRange(0, l.length * a.itemSize); a.needsUpdate = true; }
     });
   }
 }
+/** Bóng đổ chỉ phủ khoảng 40 m quanh người chơi, vật xa hơn mức này khỏi vẽ vào ảnh bóng. */
+const BONG_GAN = 85;
 /** Xa hơn chừng này mét thì vẽ bản gọn; gom đỉnh trong ô lưới cỡ `GON`. */
 const XA_GON = 34, GON = 0.14;
 
@@ -197,6 +206,7 @@ export class DaiLuc {
   private beam!: T.Mesh;
   private tufts: Tufts[];
   private lo = new LoDat();
+  private duong: T.Group;
   /** Vệt sáng dưới chân đèn đường và trước đầu xe lúc trời tối. */
   private pools!: T.InstancedMesh;
   private lamps: T.Matrix4[] = [];
@@ -217,7 +227,7 @@ export class DaiLuc {
       this.chunks.push({ x: x + CHUNK / 2, z: z + CHUNK / 2, far });
       this.group.add(far);
     }
-    this.group.add(buildRoads(collision), this.lo.group);
+    this.duong = buildRoads(collision); this.group.add(this.duong, this.lo.group);
     const by = new Map<string, Item[]>();
     for (const i of layout().items) by.set(i.m, [...(by.get(i.m) ?? []), i]);
     for (const [name, items] of by) { const k = new Kind(name, items, !!items[0].plant); this.kinds.push(k); this.named.set(name, { k, items }); this.group.add(...k.tam); }
@@ -386,6 +396,8 @@ export class DaiLuc {
       if (c.near) c.near.visible = close || d < 170;
       c.far.visible = !c.near?.visible && d < 640;
     }
+    // Ngoài 600 m sương đã che kín.
+    for (const m of this.duong.children as T.Mesh[]) { const b = m.geometry.boundingSphere!; m.visible = b.center.distanceTo(camera.position) - b.radius < 600; }
     for (const k of this.kinds) k.update(camera.position, this.frustum, this.reach, this.ball);
     for (const s of this.spin) s.mesh.rotation[s.axis] += s.speed * dt;
     this.flag.rotation.y = Math.sin(time * 1.3) * 0.12;

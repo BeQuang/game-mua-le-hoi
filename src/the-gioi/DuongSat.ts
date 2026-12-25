@@ -158,7 +158,7 @@ export class DuongSat implements TroNho {
     this.group.visible = !up; if (up) return;
     // Chơi chung thì lấy lại giờ thật, để mọi người thấy tàu ở cùng một chỗ.
     if (this.w.vui.chung.on && !this.busy) { const real = Date.now() / 1000; if (Math.abs(real - this.clock) > 0.4) this.clock = real; }
-    this.trains.forEach((t, k) => { const q = this.where(k); t.s = q.s; t.v = q.v; t.group.visible = !this.job; if (t.group.visible) t.put(); });
+    this.trains.forEach((t, k) => { const q = this.where(k); t.s = q.s; t.v = q.v; t.group.visible = !this.job; if (t.group.visible) { t.put(); const c = t.group.children[2].position, p = this.w.d.player.pos; t.group.visible = this.ride?.tau === k || Math.hypot(c.x - p.x, c.z - p.z) < 620; } });
     // Dưới mái sân ga thì máy quay hạ thấp, lại gần, kẻo chỉ thấy nóc.
     const roof = !this.busy && !this.w.driving && p.y > 8 && this.near(), under = !!roof && Math.abs(p.y - roof.y - 1) < 1.6;
     if (under) { this.far ||= view.distance; view.distance = Math.min(view.distance, 6.5); view.pitch = Math.min(view.pitch, 0.14); } else if (this.far) { view.distance = this.far; this.far = 0; }
