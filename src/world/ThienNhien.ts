@@ -68,7 +68,10 @@ const toSegment = (x: number, z: number, [ax, az]: number[], [bx, bz]: number[])
 export class ThienNhien {
   readonly group = new T.Group();
   /** Cỏ và hoa nhỏ, bớt đi khi máy yếu. */
-  private small: T.InstancedMesh[] = [];
+  private small: { mesh: T.InstancedMesh; vi: Float32Array; mau: Float32Array }[] = [];
+  private dam = 1;
+  /** Chỗ đứng và tầm nhìn lần xếp cỏ gần nhất. */
+  private moc = { x: 1e9, z: 1e9, tam: 0 };
   private butterflies: { mesh: T.Group; wings: T.Mesh[]; home: T.Vector3; seed: number }[] = [];
 
   constructor(private map: MapData, collision: Collision) {
@@ -100,7 +103,7 @@ export class ThienNhien {
       }
       return out;
     };
-    const little = (name: string, spots: Planted[], vary = 0.14) => { const m = plant(name, spots, { grass: true, vary }); this.small.push(m); g.add(m); };
+    const little = (name: string, spots: Planted[], vary = 0.14) => { const m = plant(name, spots, { grass: true, vary }); m.frustumCulled = false; this.small.push({ mesh: m, vi: (m.instanceMatrix.array as Float32Array).slice(), mau: (m.instanceColor!.array as Float32Array).slice() }); g.add(m); };
     for (let k = 1; k <= 3; k++) little(`co-${k}`, scatter(2600, 0, 0.7, 1.5));
     // Hoa mọc thành khóm.
     for (let k = 1; k <= 4; k++) {
@@ -139,15 +142,34 @@ export class ThienNhien {
     }
   }
 
-  /** Giữ lại bao nhiêu phần cỏ hoa (0 đến 1), dùng khi máy yếu. */
   /** Ở quá xa thì cỏ hoa nhỏ hơn một điểm ảnh, khỏi vẽ. */
-  xa(away: boolean) { for (const m of this.small) m.visible = !away; }
-  density(k: number) { for (const m of this.small) m.count = Math.floor(m.instanceMatrix.count * k); }
+  xa(away: boolean) { for (const { mesh } of this.small) mesh.visible = !away; }
+  /** Giữ lại bao nhiêu phần cỏ hoa (0 đến 1), dùng khi máy yếu. */
+  density(k: number) { this.dam = k; this.moc.x = 1e9; }
+
+  /** Chỉ vẽ cỏ hoa quanh người chơi; ra rìa thì thấp dần để không thấy cỏ mọc lên đột ngột. */
+  private xepCo(x0: number, z0: number, tam: number) {
+    this.moc = { x: x0, z: z0, tam };
+    for (const { mesh, vi, mau } of this.small) {
+      const m = mesh.instanceMatrix.array, c = mesh.instanceColor!.array, het = Math.floor((vi.length / 16) * this.dam); let n = 0;
+      for (let i = 0; i < het; i++) {
+        const p = i * 16, d = Math.hypot(vi[p + 12] - x0, vi[p + 14] - z0); if (d > tam) continue;
+        const k = Math.min(1, (tam - d) / 9), o = n * 16;
+        for (let j = 0; j < 12; j++) m[o + j] = vi[p + j] * k;
+        for (let j = 12; j < 16; j++) m[o + j] = vi[p + j];
+        for (let j = 0; j < 3; j++) c[n * 3 + j] = mau[i * 3 + j];
+        n++;
+      }
+      mesh.count = n; mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor!.needsUpdate = true;
+    }
+  }
 
   /** reach: khoảng cách từ máy quay tới người chơi. */
   update(time: number, night: number, at: T.Vector3, reach: number) {
     wind.time.value = time;
     wind.reach.value = reach;
+    const tam = Math.max(34, Math.min(80, reach * 1.8));
+    if (this.small[0].mesh.visible && (Math.hypot(at.x - this.moc.x, at.z - this.moc.z) > 2.5 || Math.abs(tam - this.moc.tam) > 6)) this.xepCo(at.x, at.z, tam);
     for (const b of this.butterflies) {
       b.mesh.visible = night < 0.5 && Math.abs(b.home.x - at.x) + Math.abs(b.home.z - at.z) < 45;
       if (!b.mesh.visible) continue;
