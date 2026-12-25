@@ -111,7 +111,7 @@ export function markedGeometry(name: string): T.BufferGeometry {
     const count = q.position.length / 3, tint = +['tuong', 'mau'].includes(q.slot), glow = q.slot === 'am' ? 1 : ['den', 'sang'].includes(q.slot) ? 5 : 0;
     for (let j = 0; j < count; j++) {
       for (let e = 0; e < 3; e++) { n[(v + j) * 4 + e] = Math.round(q.normal[j * 3 + e] * 127); c[(v + j) * 3 + e] = Math.round(Math.min(1, q.color[j * 3 + e]) * 65535); }
-      k[(v + j) * 4] = tint; k[(v + j) * 4 + 1] = glow; k[(v + j) * 4 + 2] = q.lop;
+      k[(v + j) * 4] = tint; k[(v + j) * 4 + 1] = glow; k[(v + j) * 4 + 2] = q.lops?.[j] ?? q.lop;
     }
     for (const j of q.index) idx[i++] = j + v;
     v += count;

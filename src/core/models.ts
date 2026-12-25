@@ -14,6 +14,8 @@ export interface Part {
   slot: string;
   /** Số chất liệu bề mặt, xem `world/ChatLieu.ts`; 0 là trơn. */
   lop: number;
+  /** Chất liệu riêng cho từng đỉnh, khi một mảnh gồm nhiều thứ (mái, vách, cột). */
+  lops?: Uint8Array;
   position: Float32Array;
   normal: Float32Array;
   color: Float32Array;
@@ -37,6 +39,19 @@ export async function loadModels() {
   if (models.size) return;
   await Promise.all([taiChatLieu(), docGoi(packed, true), ...CANH.map((g) => docGoi(g))]);
 }
+/** Nhà cửa trong kho chung gộp mọi thứ vào ô `goc`: nhìn màu và hướng mặt mà đoán đâu là mái ngói, vách vôi, cột gỗ. */
+const NHA = /^(nha-|dinh|chua|tiem-|cho-|cong-(lang|chao|an|te))/, MAI_TRANH = /^nha-(la|rong|san|dai|trinh)/;
+function doanLop(name: string, normal: Float32Array, color: Float32Array) {
+  const out = new Uint8Array(color.length / 3), [voi, xi, ngoi, go, tranh, san] = ['voi', 'be-tong', 'ngoi', 'go', 'tranh', 'gach-san'].map(soLop);
+  for (let i = 0; i < out.length; i++) {
+    const [r, g, b] = [0, 1, 2].map((k) => Math.sqrt(color[i * 3 + k])), ny = normal[i * 3 + 1], doc = ny > 0.25 && ny < 0.97;
+    if (r > 0.24 && r > g * 1.75) out[i] = doc ? ngoi : ny >= 0.97 ? san : go;
+    else if (r >= g && g > b && r > b * 1.25 && r < 0.5) out[i] = doc && MAI_TRANH.test(name) ? tranh : go;
+    else if (Math.max(r, g, b) - Math.min(r, g, b) < 0.13 && r > 0.22) out[i] = r > 0.45 ? voi : xi;
+  }
+  return out;
+}
+
 async function docGoi(packed: string, chinh = false) {
   const text = atob(packed.slice(packed.indexOf(',') + 1)), zip = Uint8Array.from(text, (c) => c.charCodeAt(0));
   const raw = new Uint8Array(await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
@@ -55,6 +70,7 @@ async function docGoi(packed: string, chinh = false) {
     const a = take(e.i), b = take(e.i), c = take(e.i);
     for (let i = 0, v = 0; i < e.i; i++) { const z = a[i] | (b[i] << 8) | (c[i] << 16); v += (z >>> 1) ^ -(z & 1); index[i] = v; }
     const [o, chat] = e.o.split('.'), part: Part = { slot: o, lop: chat ? soLop(chat) : lopTheoO(o), position, normal, color, index };
+    if (chinh && e.o === 'goc' && !e.x && NHA.test(name)) part.lops = doanLop(name, normal, color);
     if (e.x) {
       const spread = () => { const out = new Uint8Array(e.v * 4); for (let k = 0; k < 4; k++) { const s = take(e.v); for (let i = 0; i < e.v; i++) out[i * 4 + k] = s[i]; } return out; };
       part.joints = spread();
@@ -83,7 +99,7 @@ export function mergeParts(list: { part: Part; tint?: string }[], skin = false):
     tone.set(tint ?? '#ffffff');
     for (let k = 0; k < part.color.length; k += 3) { c[v * 3 + k] = part.color[k] * tone.r; c[v * 3 + k + 1] = part.color[k + 1] * tone.g; c[v * 3 + k + 2] = part.color[k + 2] * tone.b; }
     if (skin) { j.set(part.joints!, v * 4); w.set(part.weights!, v * 4); }
-    if (part.lop) for (let k = 0; k < part.position.length / 3; k++) dau[(v + k) * 4 + 2] = part.lop;
+    for (let k = 0; k < part.position.length / 3; k++) dau[(v + k) * 4 + 2] = part.lops?.[k] ?? part.lop;
     for (const q of part.index) idx[i++] = q + v;
     v += part.position.length / 3;
   }

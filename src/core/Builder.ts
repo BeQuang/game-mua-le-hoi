@@ -54,7 +54,7 @@ function chamfer(w: number, h: number, d: number): T.BufferGeometry {
 }
 
 export class Builder {
-  private chunks: { p: Float32Array; n: Float32Array; c: Float32Array; i: ArrayLike<number>; lop: number }[] = [];
+  private chunks: { p: Float32Array; n: Float32Array; c: Float32Array; i: ArrayLike<number>; lop: number | Uint8Array }[] = [];
   private frame = new T.Matrix4();
 
   private place(o: Placement) {
@@ -63,7 +63,7 @@ export class Builder {
     m4.compose(pos.set(o.x ?? 0, o.y ?? 0, o.z ?? 0), quat.setFromEuler(euler), scl.set(sx, o.sy ?? sx, o.sz ?? sx)).premultiply(this.frame);
     n3.getNormalMatrix(m4);
   }
-  private push(P: ArrayLike<number>, N: ArrayLike<number>, index: ArrayLike<number>, tone: (i: number, k: number) => number, lop = 0) {
+  private push(P: ArrayLike<number>, N: ArrayLike<number>, index: ArrayLike<number>, tone: (i: number, k: number) => number, lop: number | Uint8Array = 0) {
     const p = new Float32Array(P.length), n = new Float32Array(P.length), c = new Float32Array(P.length);
     for (let i = 0; i < P.length; i += 3) {
       V.set(P[i], P[i + 1], P[i + 2]).applyMatrix4(m4).toArray(p, i);
@@ -89,7 +89,7 @@ export class Builder {
     for (const part of model(name)) {
       color.set(tints[part.slot] ?? '#ffffff');
       const tone = [color.r, color.g, color.b];
-      this.push(part.position, part.normal, part.index, (i, k) => part.color[i + k] * tone[k], part.lop);
+      this.push(part.position, part.normal, part.index, (i, k) => part.color[i + k] * tone[k], part.lops ?? part.lop);
     }
     return this;
   }
@@ -130,7 +130,7 @@ export class Builder {
       p.set(k.p, v);
       n.set(k.n, v);
       c.set(k.c, v);
-      if (k.lop) for (let j = v / 3; j < (v + k.p.length) / 3; j++) dau[j * 4 + 2] = k.lop;
+      if (k.lop) for (let j = v / 3; j < (v + k.p.length) / 3; j++) dau[j * 4 + 2] = typeof k.lop === 'number' ? k.lop : k.lop[j - v / 3];
       for (let j = 0; j < k.i.length; j++) idx[i++] = k.i[j] + v / 3;
       v += k.p.length;
     }
