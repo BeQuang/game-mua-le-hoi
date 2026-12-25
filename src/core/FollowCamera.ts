@@ -15,6 +15,9 @@ export class FollowCamera {
   private actual = 11;
   /** Đang lái thì máy quay tự vòng ra sau xe; kéo chuột thì nhường người chơi một lúc. */
   drive: { heading: number; speed: number; back: number; up: number; tilt: number } | null = null;
+  /** Rung máy quay sau cú va, 0 tới 1. Ai chỉnh máy giảm chuyển động thì không rung. */
+  private rung = 0; private dem = 0; private readonly diu = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  lac(k: number) { if (!this.diu) this.rung = Math.min(1, Math.max(this.rung, k)); }
   private free = 0;
   /** Nhìn bằng mắt nhân vật: lúc ngắm bắn hoặc chụp ảnh; số là góc nhìn (độ), 0 là tắt. */
   first = 0;
@@ -34,6 +37,7 @@ export class FollowCamera {
   update(dt: number, target: T.Vector3, input: Input, world: World) {
     if (this.film) return this.film(this.camera);
     this.track(dt, target, input, world);
+    if (this.rung > 0.01) { const r = this.rung * this.rung * 0.42, t = (this.dem += dt) * 38; this.camera.position.x += Math.sin(t * 1.1) * r; this.camera.position.y += Math.sin(t * 1.7 + 1) * r * 0.8; this.camera.position.z += Math.cos(t * 1.3) * r; this.rung *= Math.exp(-6.5 * dt); } else this.rung = 0;
     const s = this.sky; if (!s) return;
     s.t += dt;
     const c = this.camera, k = s.t / 3.6, top = 230, ease = (v: number) => { v = T.MathUtils.clamp(v, 0, 1); return v * v * (3 - 2 * v); };

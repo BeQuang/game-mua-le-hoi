@@ -6,6 +6,7 @@ import type { Spot } from '../data/map-thu-nghiem';
 import { Animal, Birds, Boats, Football, Motorbike, motorbike } from '../entities/dong-vat';
 import { Person } from '../entities/Person';
 import type { Player } from '../entities/Player';
+import { XO } from '../data/nguoi-di';
 import { Resident } from '../entities/Resident';
 import type { Command, PlayerState } from '../shared/game';
 import { fishFor, fishValue, isNight, netPrize, powers, tickVillage, wakeHour } from '../shared/lang';
@@ -59,6 +60,7 @@ export class Village {
     this.ui = new VillageUI({ book: () => { if (!d.ui.busy) this.openBook(); } });
     this.town = new PhoLang(map);
     this.residents = RESIDENTS.map((r) => new Resident(r, world, state.village.clock));
+    for (const r of this.residents) r.onBump = () => { this.talks = this.talks.filter((t) => t.who !== r).slice(-1); this.talks.unshift({ who: r, text: XO[Math.floor(Math.random() * XO.length)], left: 2.6 }); };
     this.keepers = KEEPERS.map((k) => {
       const place = map.places.find((p) => p.id === k.place), at = place ? toWorld(place, k.x, k.z) : k, ry = (place?.ry ?? 0) + k.turn, person = new Person(k.look);
       person.position.set(at.x, world.floor(at.x, at.z), at.z);

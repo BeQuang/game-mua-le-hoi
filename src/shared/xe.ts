@@ -50,6 +50,7 @@ function shift(b: XeBody, s: XeSpec, dx: number, dz: number, c: Collision, ok: (
     for (const e of arm ? [arm, -arm] : [0]) {
       const px = x + sin * e, pz = z + cos * e, [qx, qz] = c.resolve(px, pz, s.half, y), ux = qx - px, uz = qz - pz, l = Math.hypot(ux, uz);
       if (l < 1e-4) continue;
+      if (c.cham) c.vaXe = c.cham;
       x += ux; z += uz;
       // Đâm thẳng thì mất đà nhiều, quệt sườn thì mất ít và mũi xe lệch ra.
       const head = Math.abs((ux * sin + uz * cos) / l);

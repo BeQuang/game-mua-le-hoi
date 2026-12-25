@@ -101,8 +101,8 @@ export class DiaBay implements TroNho {
     if (this.van) return;
     const i = w.nguoi.list.findIndex((q) => trong(q.x, q.y, q.z));
     if (i >= 0) {
-      const q: Walker = w.nguoi.list[i], h = q.person; w.nguoi.list.splice(i, 1); this.noi(h, pick(LA));
-      return this.nhan({ x: q.x, y: q.y, z: q.z, ry: h.rotation.y, goc: [q.x, q.z], lai: false, dat: (m) => { h.position.set(m.x, m.y, m.z); h.rotation.y = m.ry; h.wave(w.now); }, xong: (m) => { q.x = m.x; q.y = m.y; q.z = m.z; q.ry = m.ry; q.walk = null; q.jump = 0; w.nguoi.list.push(q); w.speak(q, pick(VE)); } });
+      const q: Walker = w.nguoi.list[i], h = q.person; w.nguoi.bot(i); this.noi(h, pick(LA));
+      return this.nhan({ x: q.x, y: q.y, z: q.z, ry: h.rotation.y, goc: [q.x, q.z], lai: false, dat: (m) => { h.position.set(m.x, m.y, m.z); h.rotation.y = m.ry; h.wave(w.now); }, xong: (m) => { q.x = m.x; q.y = m.y; q.z = m.z; q.ry = m.ry; q.walk = null; q.jump = 0; w.nguoi.them(q); w.speak(q, pick(VE)); } });
     }
     const xe = [...w.xe.parked, ...w.xe.traffic.map((d) => d.xe)].find((q) => !q.guard && q !== w.driving && q.spec.way === 'bo' && trong(q.body.x, q.body.y, q.body.z, 1));
     if (!xe) return;

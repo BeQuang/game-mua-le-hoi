@@ -162,6 +162,15 @@ export class Sound {
   cluck() { this.seq([86, 83, 90], 0.06, 0.06); }
   /** Năm chiếc chiêng từ trầm tới bổng, ngân dài. */
   gong(i: number) { if (this.ac) { const t = this.ac.currentTime, n = [50, 55, 57, 62, 67][i]; this.drum(t, 0.25, 90 + i * 25); this.pluck(n, t, 0.22, 2.6); this.pluck(n + 12.2, t, 0.07, 1.8); this.pluck(n + 19.1, t, 0.04, 1.2); } }
+  /** Bước chân theo mặt đất; `chay` là đang chạy. */
+  step(mat: string, chay: boolean) {
+    if (!this.ac) return;
+    const k = chay ? 1.35 : 0.8, r = 0.85 + Math.random() * 0.3;
+    if (mat === 'nuoc') this.hiss(0.16, 2400 * r, 0.05 * k); else if (mat === 'cung') { this.hiss(0.035, 3600 * r, 0.03 * k); this.drum(this.ac.currentTime, 0.022 * k, 230 * r); } else if (mat === 'go') this.drum(this.ac.currentTime, 0.05 * k, 330 * r); else this.hiss(mat === 'co' ? 0.07 : 0.11, (mat === 'co' ? 1500 : mat === 'tuyet' ? 3000 : 2100) * r, 0.034 * k);
+  }
+  land(luc: number) { if (this.ac) { const k = Math.min(1, luc / 14); this.drum(this.ac.currentTime, 0.07 + k * 0.17, 130); this.hiss(0.12, 1100, 0.04 + k * 0.05); } }
+  /** Người va vào tường, vào nhau, hoặc té. */
+  bump(luc: number) { if (this.ac) { const k = Math.min(1, luc / 9); this.drum(this.ac.currentTime, 0.12 + k * 0.2, 175); this.hiss(0.09, 1500, 0.05 + k * 0.05); } }
   kick() { if (this.ac) this.drum(this.ac.currentTime, 0.35, 210); }
   horn() { this.seq([76, 76], 0.16, 0.08); }
   cricket() { this.seq([98, 98, 98], 0.07, 0.012); }

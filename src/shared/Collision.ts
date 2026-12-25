@@ -2,7 +2,10 @@ import type { Item } from './xay-dung.ts';
 
 /** Hộp chắn; `turn` có khi nhà xoay góc lẻ, lúc đó x0..z1 chỉ là khung bao. */
 export interface Box { x0: number; x1: number; z0: number; z1: number; top: number; /** Đáy vật cản, ví dụ lan can cầu: thuyền đi bên dưới không vướng. */ base?: number; /** Vách mỏng: chặn người, không chặn máy quay. */ thin?: boolean; turn?: { x: number; z: number; w: number; d: number; c: number; s: number } }
-export interface Circle { x: number; z: number; r: number; /** Đỉnh vật cản, bỏ trống là cao vô hạn. */ top?: number; /** Chân vật cản, cho đồ ở tít trên cao. */ base?: number; /** Đồ nhẹ: xe chạy từ tốc độ này trở lên thì húc văng. */ soft?: { item: Item; speed: number; drag: number; gone: boolean } }
+export interface Circle { x: number; z: number; r: number; /** Đỉnh vật cản, bỏ trống là cao vô hạn. */ top?: number; /** Chân vật cản, cho đồ ở tít trên cao. */ base?: number; /** Vật dài như thân xe: nửa chiều dài và hướng, tính từ tâm. */ dai?: { l: number; sin: number; cos: number }; /** Vận tốc đang chạy, để biết bị tông mạnh hay nhẹ. */ vx?: number; vz?: number; /** Là người, không phải tường. */ nguoi?: boolean; /** Người đi đường: chỉ người chơi đi bộ mới vướng, xe cộ có cách tránh riêng. */ nhe?: boolean; /** Bị người chơi va vào: hướng đẩy và lực. */ day?: (nx: number, nz: number, luc: number) => void; /** Đồ nhẹ: xe chạy từ tốc độ này trở lên thì húc văng. */ soft?: { item: Item; speed: number; drag: number; gone: boolean } }
+
+/** Cú chạm sâu nhất trong lần `resolve` vừa rồi: hướng bật ra, chỗ chạm, vật chạm. */
+export interface Cham { nx: number; nz: number; sau: number; x: number; z: number; vat: Circle | null }
 
 const CELL = 16, PAD = 2.6;
 const key = (x: number, z: number) => (Math.floor(x / CELL) + 2000) * 5000 + Math.floor(z / CELL) + 2000;
@@ -53,6 +56,8 @@ export class Collision {
   /** Vật cản biết đi: đổi x, z của kết quả trả về là vật cản dời theo. */
   addMover(x: number, z: number, r: number): Circle { const c = { x, z, r }; this.movers.push(c); return c; }
 
+  addMoverAgain(c: Circle): Circle { if (!this.movers.includes(c)) this.movers.push(c); return c; }
+
   removeMover(c: Circle) { const i = this.movers.indexOf(c); if (i >= 0) this.movers.splice(i, 1); }
 
   /** Có đồ nhẹ bị húc văng. */
@@ -80,29 +85,51 @@ export class Collision {
     });
   }
 
+  /** Tâm vật cản gần điểm này nhất: vật tròn là tâm, vật dài là điểm trên trục dọc. */
+  static tam(c: Circle, x: number, z: number): [number, number] {
+    if (!c.dai) return [c.x, c.z];
+    const { l, sin, cos } = c.dai, t = Math.max(-l, Math.min(l, (x - c.x) * sin + (z - c.z) * cos));
+    return [c.x + sin * t, c.z + cos * t];
+  }
+  cham: Cham | null = null;
+  /** Cú chạm gần nhất của một chiếc xe, để biết toé lửa ở đâu. */
+  vaXe: Cham | null = null;
+  private ghi(nx: number, nz: number, sau: number, x: number, z: number, vat: Circle | null) { if (!this.cham || sau > this.cham.sau) this.cham = { nx, nz, sau, x, z, vat }; }
+
   /** Đẩy một điểm bán kính r ra khỏi mọi vật cản. `y` là độ cao của vật bay, cao hơn nóc thì không vướng. */
-  resolve(x: number, z: number, r: number, y = -99): [number, number] {
+  resolve(x: number, z: number, r: number, y = -99, nguoi = false): [number, number] {
+    this.cham = null;
+    // Đẩy khỏi vật này có thể lọt vào vật kia (góc tường, hai xe đậu sát), nên lặp vài lượt.
+    for (let k = 0; k < 4; k++) {
+      const [nx, nz] = this.pass(x, z, r, y, nguoi), xong = Math.abs(nx - x) + Math.abs(nz - z) < 1e-6;
+      x = nx; z = nz;
+      if (xong) break;
+    }
+    return [x, z];
+  }
+  private pass(x: number, z: number, r: number, y: number, nguoi: boolean): [number, number] {
     const cell = this.grid.get(key(x, z));
     for (const list of [this.movers, cell?.circles]) if (list) for (const c of list) {
-      if ((c.top !== undefined && y > c.top) || (c.base !== undefined && y < c.base) || c.soft?.gone) continue;
-      const dx = x - c.x, dz = z - c.z, l = Math.hypot(dx, dz), min = c.r + r;
-      if (l < min && l > 0) { x = c.x + (dx / l) * min; z = c.z + (dz / l) * min; }
+      if ((c.top !== undefined && y > c.top) || (c.base !== undefined && y < c.base) || c.soft?.gone || (c.nhe && !nguoi)) continue;
+      const [cx, cz] = Collision.tam(c, x, z), dx = x - cx, dz = z - cz, l = Math.hypot(dx, dz), min = c.r + r;
+      if (l < min - 1e-9 && l > 0) { const nx = dx / l, nz = dz / l; this.ghi(nx, nz, min - l, cx + nx * c.r, cz + nz * c.r, c); x = cx + nx * min; z = cz + nz * min; }
     }
     if (cell) for (const b of cell.boxes) {
       if (y > b.top || (b.base !== undefined && y < b.base)) continue;
-      const t = b.turn;
-      if (t) {
-        const dx = x - t.x, dz = z - t.z, lx = dx * t.c - dz * t.s, lz = dx * t.s + dz * t.c, px = t.w + r - Math.abs(lx), pz = t.d + r - Math.abs(lz);
-        if (px <= 0 || pz <= 0) continue;
-        const nx = px < pz ? Math.sign(lx || 1) * (t.w + r) : lx, nz = px < pz ? lz : Math.sign(lz || 1) * (t.d + r);
-        x = t.x + nx * t.c + nz * t.s;
-        z = t.z - nx * t.s + nz * t.c;
-        continue;
+      const t = b.turn, w = t ? t.w : (b.x1 - b.x0) / 2, d = t ? t.d : (b.z1 - b.z0) / 2, ox = t ? t.x : (b.x0 + b.x1) / 2, oz = t ? t.z : (b.z0 + b.z1) / 2, c = t ? t.c : 1, s = t ? t.s : 0;
+      const dx = x - ox, dz = z - oz, lx = dx * c - dz * s, lz = dx * s + dz * c, px = w - Math.abs(lx), pz = d - Math.abs(lz);
+      if (px <= -r || pz <= -r) continue;
+      let ux = 0, uz = 0, sau: number;
+      if (px > 0 && pz > 0) { if (px < pz) ux = Math.sign(lx || 1); else uz = Math.sign(lz || 1); sau = Math.min(px, pz) + r; } else {
+        // Tâm ở ngoài hộp: đẩy theo điểm gần nhất, nhờ vậy lượn qua góc tường chứ không khựng ở góc vuông.
+        const ex = px < 0 ? -px * Math.sign(lx) : 0, ez = pz < 0 ? -pz * Math.sign(lz) : 0, l = Math.hypot(ex, ez);
+        if (l > 0) { ux = ex / l; uz = ez / l; } else if (px < pz) ux = Math.sign(lx || 1); else uz = Math.sign(lz || 1);
+        sau = r - l;
       }
-      const push = [x - b.x0 + r, b.x1 + r - x, z - b.z0 + r, b.z1 + r - z], m = Math.min(...push);
-      if (m <= 0) continue;
-      if (m === push[0]) x = b.x0 - r; else if (m === push[1]) x = b.x1 + r;
-      else if (m === push[2]) z = b.z0 - r; else z = b.z1 + r;
+      if (sau <= 1e-9) continue;
+      const nx = ux * c + uz * s, nz = -ux * s + uz * c;
+      this.ghi(nx, nz, sau, x - nx * (r - sau), z - nz * (r - sau), null);
+      x += nx * sau; z += nz * sau;
     }
     return [x, z];
   }

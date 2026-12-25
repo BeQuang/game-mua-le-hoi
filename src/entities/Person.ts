@@ -106,6 +106,16 @@ material.onBeforeCompile = (s) => {
 type Joint = 'goc' | 'hong' | 'lung' | 'nguc' | 'dau' | 'mat' | 'toc' | 'ta_truoc' | 'ta_truoc2' | 'ta_sau' | 'ta_sau2'
   | `${'vai' | 'khuyu' | 'tay' | 'dui' | 'goi' | 'chan'}_${0 | 1}`;
 
+/** Dài đùi và cẳng chân trong bộ xương, tính bằng mét. */
+const DUI = 0.37, CANG = 0.35;
+/** Thêm cảm giác cho dáng đi; bỏ trống là đi thẳng trên đất bằng. */
+export interface Buoc {
+  /** Khuỵu gối, 0 tới 1, lúc vừa tiếp đất. */ nen?: number;
+  /** Đang tăng tốc (dương) hay hãm lại (âm), -1 tới 1. */ lao?: number;
+  /** Độ dốc phía trước, dương là đang leo lên. */ doc?: number;
+  /** Đi lệch hướng nhìn bao nhiêu radian (lúc vừa ngắm vừa né sang bên). */ huong?: number;
+}
+
 /** Nhân vật dựng bằng Blender, có xương để cử động. Mặt nhìn về +z; số 0 là tay chân bên -x, số 1 là bên +x. */
 export class Person extends T.Group {
   /** Đồng hồ chung cho hơi thở, chớp mắt và chuyển động mềm; vòng lặp chính gọi `Person.tick`. */
@@ -157,7 +167,7 @@ export class Person extends T.Group {
     const g = (this.goal[j] ??= [0, 0, 0, 0]);
     g[0] = x; g[1] = y; g[2] = z; g[3] = quick;
   }
-  private shift(y: number, z = 0) { this.drop.set(0, y, z); }
+  private shift(y: number, z = 0, x = 0) { this.drop.set(x, y, z); }
   private ease() {
     const dt = this.eased < 0 ? 9 : Person.time - this.eased;
     if (dt <= 0) return;
@@ -187,33 +197,106 @@ export class Person extends T.Group {
     this.turn('toc', 0.05 + Math.sin(t * 1.3) * 0.03 - nod * 0.6, 0, Math.sin(t * 1.1) * 0.03, 6);
   }
 
-  /** phase tăng theo quãng đường; amount 0 là đứng yên, gần 1 là chạy. */
+  /** Sải bước ở tốc độ v (m/s, người cỡ chuẩn): bàn chân chạm đất đi lùi bao xa, chiếm mấy phần chu kỳ, và mức chạy từ 0 tới 1. */
+  private static sai(v: number) {
+    const chay = T.MathUtils.smoothstep(v, 2.2, 4.2), nhanh = T.MathUtils.clamp((v - 4.2) / 3.4, 0, 1.5);
+    return { dai: T.MathUtils.lerp(Math.min(0.72, 0.36 + 0.24 * v), 0.84 + nhanh * 0.03, chay), cham: T.MathUtils.lerp(0.62, 0.34, chay) - nhanh * 0.08, chay, nhanh };
+  }
+  /** Mỗi mét đường thì `phase` tăng bao nhiêu, để chân chạm đất không bị trượt. */
+  nhip(v: number) { const k = this.scale.y || 1, s = Person.sai(v / k); return (Math.PI * 2 * s.cham) / (s.dai * k); }
+
+  /** Dáng cũ gọi theo mức 0 tới 1; quy ra tốc độ rồi dùng chung dáng đi mới. */
   pose(phase: number, amount: number, airborne = false) {
-    const s = Math.sin(phase), c = Math.cos(phase), a = amount, step = this.robe ? 0.42 : 0.82, run = Math.max(0, a - 0.65) * 2.8;
-    this.shift(-(1 - Math.cos(s * a * step)) * 0.6 + (a ? Math.abs(c) * 0.035 * (1 + run) : 0));
-    this.turn('hong', 0, s * 0.12 * a, c * 0.05 * a);
-    this.turn('lung', a * 0.05 + run * 0.12, -s * 0.12 * a, -c * 0.05 * a);
-    this.turn('nguc', 0, -s * 0.16 * a);
+    if (airborne) return this.bay(0, phase);
+    const a = amount, v = a <= 0 ? 0 : a < 0.62 ? a * 2.6 : a < 0.68 ? 1.6 + (a - 0.62) * 50 : 4.6 + (a - 0.68) * 9.4;
+    this.di(phase, v * (this.scale.y || 1));
+  }
+
+  /**
+   * Đi, chạy: bàn chân bám đúng một chỗ trên đất lúc chạm, rồi mới nhấc lên đưa tới trước; gối và hông tính ngược từ chỗ đặt chân.
+   * phase 0 là chân 0 vừa chạm đất, π là chân 1.
+   */
+  di(phase: number, speed: number, o: Buoc = {}) {
+    const v = speed / (this.scale.y || 1), { dai, cham, chay, nhanh } = Person.sai(v), g = T.MathUtils.smoothstep(v, 0, 0.7), TAU = Math.PI * 2, nen = o.nen ?? 0, doc = o.doc ?? 0, lao = o.lao ?? 0, huong = o.huong ?? 0;
+    const L = dai * g * (this.robe ? 0.62 : 1), u0 = (((phase / TAU) % 1) + 1) % 1, giua = (u0 - cham / 2) * TAU, truoc = Math.cos(u0 * TAU - 0.35);
+    // Đi bộ thì người cao nhất lúc đứng một chân; chạy thì ngược lại, nhún xuống rồi bật lên.
+    const nhun = Math.cos(giua * 2) * T.MathUtils.lerp(0.016, -0.042 - nhanh * 0.012, chay) * g, ha = -g * T.MathUtils.lerp(0.035, 0.075, chay) - nen * 0.27 + nhun;
+    this.shift(ha, 0, -Math.cos(giua) * 0.022 * g * (1 - chay * 0.6));
+    this.turn('hong', 0, truoc * 0.15 * g + huong * 0.75, -Math.cos(giua) * 0.055 * g, 26);
+    this.turn('lung', 0.03 * g + chay * 0.1 + nhanh * 0.1 + nen * 0.42 + lao * 0.32 + doc * 0.35, -truoc * 0.17 * g - huong * 0.45, Math.cos(giua) * 0.05 * g, 20);
+    this.turn('nguc', chay * 0.03, -truoc * (0.13 + chay * 0.08) * g - huong * 0.3, 0, 20);
+    let xa = 0, gan = 0;
     for (const i of [0, 1] as const) {
-      const d = i ? -1 : 1, lift = Math.max(0, -c * d);
-      this.turn(`dui_${i}`, s * d * a * step - lift * a * 0.18 - run * 0.1, 0, 0, 30);
-      this.turn(`goi_${i}`, a ? 0.12 * a + lift * a * (this.robe ? 0.7 : 1.15) + run * lift * 0.5 : 0, 0, 0, 30);
-      this.turn(`chan_${i}`, a ? (s * d > 0 ? s * d * 0.35 : s * d * 0.1) * a : 0, 0, 0, 30);
-      const out = (i ? 1 : -1) * (this.robe ? 0.2 : 0.13);
-      if (airborne) { this.turn(`vai_${i}`, -0.5, 0, out * 7); this.turn(`khuyu_${i}`, -0.5); } else {
-        this.turn(`vai_${i}`, -s * d * a * (0.6 + run * 0.3), 0, out + Math.sin(Person.time * 1.9 + this.seed) * 0.012 * (i ? 1 : -1), 22);
-        this.turn(`khuyu_${i}`, -0.14 - a * 0.28 - run * 0.95 - Math.max(0, s * d) * 0.35 * a, 0, 0, 22);
+      const n = i ? 1 : -1, u = (u0 + i * 0.5) % 1; let z: number, y: number, ban: number;
+      if (u < cham) {
+        // Chân trụ: lùi đều đúng bằng tốc độ, cuối bước nhón gót.
+        const t = u / cham, got = Math.max(0, t - 0.55) / 0.45;
+        z = L * (0.5 - t); y = got * got * 0.085 * g; ban = (got * got * 0.62 - Math.max(0, 1 - t / 0.2) * 0.3 * (1 - chay * 0.7)) * g;
+      } else {
+        // Chân đưa: rời đất theo đà lùi, vung lên rồi hạ xuống đã có đà lùi sẵn nên chạm đất êm.
+        const t = (u - cham) / (1 - cham), m = (-L * (1 - cham)) / cham, t2 = t * t, t3 = t2 * t;
+        z = -L / 2 + m * (t3 - 2 * t2 + t) + L * (3 * t2 - 2 * t3) + m * (t3 - t2);
+        const nhac = T.MathUtils.lerp(0.1, 0.27 + nhanh * 0.09, chay) * (this.robe ? 0.55 : 1), dinh = T.MathUtils.lerp(1, 0.75, chay);
+        y = ((1 - t) ** 3 * 0.085 + Math.sin(Math.PI * t ** dinh) * nhac) * g; ban = ((1 - t) ** 2 * (0.62 + chay * 0.5) - t2 * 0.3 * (1 - chay * 0.7)) * g;
       }
+      y += doc * z;
+      // Từ chỗ đặt cổ chân tính ngược ra góc đùi và góc gối.
+      const dy = 0.72 + ha - y, d = Math.min(0.7199, Math.max(0.2, Math.hypot(z, dy))), goi = Math.acos(T.MathUtils.clamp((d * d - DUI * DUI - CANG * CANG) / (2 * DUI * CANG), -1, 1)), dui = Math.atan2(-z, dy) - Math.atan2(CANG * Math.sin(goi), DUI + CANG * Math.cos(goi));
+      this.turn(`dui_${i}`, dui, 0, n * nen * 0.12, 48); this.turn(`goi_${i}`, goi, 0, 0, 48); this.turn(`chan_${i}`, ban - dui - goi - doc * g, 0, 0, 40);
+      xa = Math.min(xa, dui); gan = Math.max(gan, dui);
+      // Tay vung ngược chân; chạy thì gập khuỷu, đánh tay gọn trước ngực.
+      const s = i ? -truoc : truoc, out = n * (this.robe ? 0.2 : 0.13);
+      this.turn(`vai_${i}`, s * g * (0.42 + chay * 0.3 + nhanh * 0.12) - chay * 0.05 + nen * 0.35, -n * chay * 0.18 * g, out + n * nen * 0.45 + Math.sin(Person.time * 1.9 + this.seed) * 0.012 * n, 24);
+      this.turn(`khuyu_${i}`, -0.14 - g * 0.16 - chay * 1.05 - nhanh * 0.15 + s * g * (0.16 + chay * 0.2), 0, 0, 24);
       this.turn(`tay_${i}`, -0.08);
     }
-    if (airborne) { this.turn('dui_0', -0.75); this.turn('goi_0', 1.1); this.turn('dui_1', 0.15); this.turn('goi_1', 0.7); }
-    // Tà trước và tà sau bật theo chân, vạt dưới trễ nhịp nên vải lượn.
-    const flow = Math.sin(phase * 2 + 0.8) * 0.12 * a, wind = Math.sin(Person.time * 1.4 + this.seed) * 0.025, open = Math.abs(s) * a * step, up = airborne ? 0.3 : 0;
-    this.turn('ta_truoc', -open * 0.82 - 0.02 + wind - up, 0, wind, 26);
-    this.turn('ta_truoc2', open * 0.35 + flow + run * 0.3, 0, 0, 12);
-    this.turn('ta_sau', open * 0.8 + 0.02 + wind + run * 0.25 + up, 0, wind, 26);
-    this.turn('ta_sau2', flow - open * 0.2 + run * 0.35 + up, 0, 0, 12);
-    this.alive(a ? 0.25 : 1, -a * 0.05 - run * 0.1, s * 0.1 * a);
+    // Tà trước và tà sau bật theo đùi, vạt dưới trễ nhịp nên vải lượn.
+    const wind = Math.sin(Person.time * 1.4 + this.seed) * 0.025, flow = Math.sin(phase * 2 + 0.8) * 0.09 * g;
+    this.turn('ta_truoc', xa * 0.88 - 0.02 + wind, 0, wind, 26); this.turn('ta_truoc2', -xa * 0.4 + flow + chay * 0.1, 0, 0, 12);
+    this.turn('ta_sau', gan * 0.85 + 0.02 + wind + chay * 0.12 + nhanh * 0.12, 0, wind, 26); this.turn('ta_sau2', flow - gan * 0.2 + chay * 0.14 + nhanh * 0.2, 0, 0, 12);
+    this.alive(1 - g * 0.75, -chay * 0.08 - nhanh * 0.08 - nen * 0.25 - lao * 0.2 - doc * 0.25, truoc * 0.12 * g - huong * 0.1);
+  }
+
+  /** Trên không: đang bật lên thì co một gối, vung tay; đang rơi thì duỗi chân tìm đất, dang tay giữ thăng bằng. */
+  bay(vy: number, phase = 0) {
+    const len = T.MathUtils.clamp(vy / 5, 0, 1), roi = T.MathUtils.clamp(-vy / 9, 0, 1), k = Math.cos(phase) >= 0 ? 0 : 1, quo = Math.sin(Person.time * 13) * 0.16 * roi;
+    this.shift(0); this.turn('hong', 0); this.turn('lung', 0.12 - len * 0.1 + roi * 0.16); this.turn('nguc', 0);
+    for (const i of [0, 1] as const) {
+      const n = i ? 1 : -1, co = i === k;
+      this.turn(`dui_${i}`, co ? -1.0 + roi * 0.55 : 0.28 - roi * 0.5, 0, n * roi * 0.1, 16); this.turn(`goi_${i}`, co ? 1.35 - roi * 0.75 : 0.55 - roi * 0.1, 0, 0, 16); this.turn(`chan_${i}`, 0.35 - roi * 0.35);
+      this.turn(`vai_${i}`, -0.35 - len * (co ? 0.5 : 1.0) - roi * 0.25, 0, n * (0.45 + roi * 0.95) + quo * n, 14); this.turn(`khuyu_${i}`, -0.75 + roi * 0.35, 0, 0, 14); this.turn(`tay_${i}`, -0.08);
+    }
+    this.turn('ta_truoc', -0.45 - roi * 0.3, 0, 0, 14); this.turn('ta_truoc2', 0.25 - roi * 0.3); this.turn('ta_sau', 0.35 + roi * 0.6, 0, 0, 14); this.turn('ta_sau2', 0.2 + roi * 0.5);
+    this.alive(0.2, roi * 0.2 - len * 0.12);
+  }
+
+  /** Loạng choạng sau cú va, chồng lên dáng đang đi: `k` giảm dần từ 1 về 0, `ngua` 1 là bật ngửa ra sau, -1 là chúi tới trước. */
+  vap(k: number, ngua: number) {
+    if (k <= 0) return;
+    const r = Math.sin(k * 15) * 0.35 * k;
+    this.add2('lung', -ngua * 0.55 * k, 0, r * 0.5); this.add2('dau', ngua * 0.4 * k, 0, -r * 0.4);
+    for (const i of [0, 1] as const) { const n = i ? 1 : -1; this.add2(`vai_${i}`, -0.75 * k, 0, n * (0.95 * k + r * n)); this.add2(`khuyu_${i}`, -0.35 * k); }
+  }
+  private add2(j: Joint, x = 0, y = 0, z = 0) { const g = (this.goal[j] ??= [0, 0, 0, 14]); g[0] += x; g[1] += y; g[2] += z; g[3] = Math.max(g[3], 22); }
+
+  /** Ủi vào tường: hai tay chống tới trước, `k` 0 tới 1 là tì mạnh cỡ nào. */
+  tua(k: number) {
+    this.add2('lung', 0.16 * k); this.add2('dau', -0.1 * k);
+    for (const i of [0, 1] as const) { const n = i ? 1 : -1, g = this.goal[`vai_${i}`]!, e = this.goal[`khuyu_${i}`]!; g[0] += (-1.3 - g[0]) * k; g[2] += (n * 0.05 - g[2]) * k; e[0] += (-0.62 - e[0]) * k; this.turn(`tay_${i}`, -0.75 * k); }
+  }
+
+  /** Té ngã rồi lồm cồm bò dậy; `t` tính bằng giây từ lúc ngã, xong ở `Person.NGA`. `ngua` 1 là té ngửa, -1 là té sấp. Trả về góc nghiêng cả người. */
+  static readonly NGA = 1.75;
+  nga(t: number, ngua: number): number {
+    const nga = T.MathUtils.smoothstep(t, 0, 0.3), day = T.MathUtils.smoothstep(t, 1.0, Person.NGA), nam = nga * (1 - day), nay = t > 0.28 && t < 0.6 ? Math.sin(((t - 0.28) / 0.32) * Math.PI) * 0.12 : 0, quo = Math.sin(t * 22) * 0.25 * (1 - nga);
+    this.di(0, 0, { nen: Math.sin(day * Math.PI) * 0.9 });
+    this.add2('dau', ngua * 0.35 * nam);
+    for (const i of [0, 1] as const) {
+      const n = i ? 1 : -1;
+      this.add2(`vai_${i}`, (ngua > 0 ? -0.5 : -2.0) * nam + quo * n, 0, n * 1.05 * nam); this.add2(`khuyu_${i}`, -0.45 * nam);
+      this.add2(`dui_${i}`, (ngua > 0 ? -0.55 - i * 0.3 : 0.05) * nam, 0, n * 0.16 * nam); this.add2(`goi_${i}`, (0.5 + i * 0.5) * nam);
+    }
+    return -ngua * (1.42 * nam - nay);
   }
 
   /** Ngồi ghế thấp; người gọi tự hạ thấp cả nhân vật. */

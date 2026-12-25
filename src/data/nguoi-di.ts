@@ -57,4 +57,6 @@ const LINES: Partial<Record<RegionId, string[]>> = {
   vinh: ['Đảo này nhỏ xíu mà có kho báu đó.', 'Cẩn thận đá ngầm nghen.', 'Tôm cá ở đây tươi rói.'],
 };
 export const linesFor = (r?: RegionId) => [...(LINES[r ?? 'pho-thi'] ?? []), ...common];
+/** Bị người chơi đi bộ xô trúng. */
+export const XO = ['Ơ kìa, đi đứng nhìn đường chứ!', 'Ui da!', 'Từ từ nào, chen gì dữ vậy!', 'Ấy, đụng trúng tui rồi!', 'Không sao, không sao.'];
 export const SCARED = ['Ối trời ơi!', 'Chạy gì ghê vậy!', 'Nhìn đường chứ!', 'Hú hồn!', 'Từ từ thôi!'];

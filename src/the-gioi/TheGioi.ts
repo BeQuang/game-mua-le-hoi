@@ -42,6 +42,7 @@ import { KhuVui } from './KhuVui';
 import { Gara } from './Gara';
 import { LamViec } from './LamViec';
 import { pick } from './chung';
+import { XO } from '../data/nguoi-di';
 import { TruyDuoi } from './TruyDuoi';
 import type { UI } from '../ui';
 import type { Thing } from '../village/Village';
@@ -102,9 +103,10 @@ export class TheGioi {
     this.ban = new BanDo(d.world.map);
     this.ban.onPin = (p) => { this.pin = p; this.routeWait = 0; d.sound.coin(); };
     this.xe.onHonk = (at) => { if (this.horn <= 0 && at.distanceTo(d.player.pos) < 60) { d.sound.horn(); this.horn = 0.8; } };
-    this.xe.onBump = (_, force) => { d.sound.crash(force); this.duoi.add(force > 12 ? 0.45 : 0.2, 'Quệt xe người ta rồi!'); this.viec.onEvent({ kind: 'va', force }); this.vui.lieu.va(force); };
+    this.xe.onBump = (at, force) => { this.vaXe(at.x, at.y, at.z, force); d.sound.crash(force); this.duoi.add(force > 12 ? 0.45 : 0.2, 'Quệt xe người ta rồi!'); this.viec.onEvent({ kind: 'va', force }); this.vui.lieu.va(force); };
     this.xe.onRam = (() => { let last = 0; return () => { if (performance.now() - last > 2500) { last = performance.now(); this.duoi.add(0.6, 'Húc cả xe công an!'); } }; })();
     this.nguoi.onScare = (w, hit) => { this.speak(w, this.nguoi.scared()); this.duoi.add(hit ? 0.5 : 0.12, 'Chạy ẩu làm bà con hoảng!'); };
+    this.nguoi.onBump = (w, luc) => { if (w.say <= 0) { w.say = 2; this.speak(w, luc > 6 ? this.nguoi.scared() : pick(XO)); } };
     this.beam = new T.Mesh(new T.CylinderGeometry(1.6, 1.6, 90, 20, 1, true).translate(0, 45, 0), new T.MeshBasicMaterial({ color: '#d75cff', transparent: true, opacity: 0.22, side: T.DoubleSide, depthWrite: false, fog: false }));
     this.beam.visible = false;
     this.viec = new LamViec(this); this.dua = new DuaXe(this); this.duoi = new TruyDuoi(this); this.gara = new Gara(this); this.truyen = new CotTruyen(this); this.vui = new KhuVui(this); this.bayDoc = new BayDoc(this); this.canh = new CanhVat(this); this.vo = new DoVo(this); this.anh = new ChupAnh(this); this.phone = new DienThoai(this);
@@ -115,6 +117,9 @@ export class TheGioi {
     this.group.add(this.xe.group, this.nguoi.group, this.beam, this.viec.group, this.dua.group, this.duoi.group, this.truyen.group, this.vui.group, this.vui.outer, this.canh.group, this.vo.group, this.troi.group, ...this.birds);
     $('picker').querySelector('button')!.onclick = () => this.closePicker();
   }
+  /** Xe va quẹt ở điểm này; `main.ts` gắn tia lửa và rung máy quay. */
+  vaXe = (_x: number, _y: number, _z: number, _luc: number) => {};
+  private vaCho = 0;
   /** Màn hình mở đầu và phim giới thiệu, do `main.ts` gắn vào. */
   moDau: MoDau | null = null;
   get busy() { return !!this.moDau?.on || this.ban.open || !$('picker').hidden || this.phone.open || this.anh.on || (this.vui?.chung.typing ?? false) || !!this.d.view.sky; }
@@ -276,7 +281,13 @@ export class TheGioi {
     if (!e) return;
     this.viec.onEvent(e);
     if (e.kind !== 'roi') this.vui.lieu.va(e.kind === 'va' ? e.force : 99);
-    if (e.kind === 'va') { sound.crash(e.force); this.luyen.tong(); return; }
+    if (e.kind === 'va') {
+      this.luyen.tong();
+      // Cạ dọc tường thì va liên tục từng khung hình: gom lại, chỉ kêu và toé lửa cách quãng.
+      if (this.now < this.vaCho) return;
+      this.vaCho = this.now + 0.16; sound.crash(e.force); x.lac = Math.max(x.lac, Math.min(1, e.force / 16));
+      const b = x.body, d = Math.sign(b.v || 1) * -x.spec.long, c = x.cho; this.vaXe(c?.x ?? b.x + Math.sin(b.heading) * -d, b.y + 0.6, c?.z ?? b.z + Math.cos(b.heading) * -d, e.force); return;
+    }
     if (e.kind === 'roi' && x.spec.way !== 'bay' && x.spec.way !== 'luon') { sound.crash(e.force * 0.7); return; }
     if (e.kind === 'chim' && x.spec.way === 'bo') {
       this.bayDoc.cancel();

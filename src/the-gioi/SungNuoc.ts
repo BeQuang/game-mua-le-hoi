@@ -44,7 +44,7 @@ export class SungNuoc implements TroNho {
     if (!on && this.w.vui.luon.on && input.hit('KeyX')) return;
     this.on = on; view.aim = on; input.free = on; this.gun.visible = on; this.firing = false;
     document.body.classList.toggle('aim', on);
-    if (on) { player.gesture = (p) => { const s = player.body.speed; p.pose(performance.now() * 0.001 * s * 2, s ? (s > 6 ? 1 : 0.68) : 0); p.aim(view.pitch); }; view.yaw = player.body.heading + Math.PI; view.pitch = 0.05; sound.door(); if (!this.game) ui.toast('Rê chuột để ngắm, giữ chuột để phun nước. Bấm X để cất súng.', 4); } else { player.gesture = null; view.pitch = 0.36; }
+    if (on) { player.gesture = (p) => { player.buoc(p); p.aim(view.pitch); }; view.yaw = player.body.heading + Math.PI; view.pitch = 0.05; sound.door(); if (!this.game) ui.toast('Rê chuột để ngắm, giữ chuột để phun nước. Bấm X để cất súng.', 4); } else { player.gesture = null; view.pitch = 0.36; }
   }
   things(): Thing[] {
     const p = this.w.d.player.pos, q = this.places[0];

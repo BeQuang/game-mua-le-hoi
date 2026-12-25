@@ -23,6 +23,7 @@ import { Effects } from './world/Effects';
 import { Sky } from './world/Sky';
 import { TetDecor } from './world/tet';
 import { World } from './world/World';
+import { DauChan } from './world/DauChan';
 import { chiaO, gonNhe } from './world/GonNhe';
 
 await loadModels();
@@ -50,7 +51,7 @@ const chicken = new Chicken(MAP.tet.chicken, world);
 
 const villagers = VILLAGERS.map((v) => {
   const look = lookOf(v.outfit), person = new Person({ ...look, top: v.top ?? look.top, beard: v.beard });
-  const circle = world.collision.addMover(v.x, v.z, 0.45);
+  const circle = world.collision.addMover(v.x, v.z, 0.45); circle.nguoi = true;
   const me = { ...v, person, circle, home: { x: v.x, z: v.z } };
   return me;
 });
@@ -84,9 +85,17 @@ if (state.rong.at) wide.warp(...state.rong.at);
 /** Có bảng nào đang mở, của mùa Tết, của phố làng hoặc của hội làng. */
 const busy = () => ui.busy || village.busy || festival.busy || wide.busy;
 
+// ----- Bước chân và va chạm -----
+const dauChan = new DauChan(world);
+player.onStep = (ben, v) => { const b = player.body; sound.step(dauChan.buoc(b.x, b.y, b.z, b.heading, ben, v), v > 6); };
+player.onLand = (luc) => { const b = player.body; dauChan.dap(b.x, b.y, b.z, luc); sound.land(luc); if (luc > 10) view.lac(Math.min(0.6, luc / 28)); };
+player.onSkid = () => { const b = player.body; dauChan.truot(b.x, b.y, b.z, b.vx ?? 0, b.vz ?? 0); };
+player.onBump = (va, nga) => { dauChan.cham(va.x, player.pos.y + 0.95, va.z, va.luc); sound.bump(va.luc); view.lac(nga ? 0.8 : va.vat?.nguoi ? 0.2 : 0.38); };
+wide.vaXe = (x, y, z, luc) => { dauChan.xe(x, y, z, luc); view.lac(Math.min(0.9, luc / 22)); };
+
 const debugLines = world.debugLines();
 debugLines.visible = false;
-scene.add(sky.group, world.group, decor.group, effects.group, village.group, festival.group, wide.group, player.root, chicken, arrow, debugLines, ...villagers.map((v) => v.person), ...kids, ...markers);
+scene.add(sky.group, world.group, decor.group, effects.group, village.group, festival.group, wide.group, dauChan.group, player.root, chicken, arrow, debugLines, ...villagers.map((v) => v.person), ...kids, ...markers);
 chiaO(scene);
 gonNhe(scene);
 
@@ -301,6 +310,7 @@ function update(dt: number) {
   Object.assign(sky, { gloom: wide.troi.level.may, haze: wide.troi.level.suong, flash: wide.troi.flash, deep: wide.vui.lan.deep, space: wide.vui.trang.space, hang: wide.vui.hang.trong || wide.vui.ma.trong, toi: wide.vui.ma.trong });
   sky.update(dt, player.pos);
   sky.syncFog(scene);
+  dauChan.update(dt, sky.light);
   decor.update(time, sky.night);
   const cooking = state.step === 'canh-lua', fire = cooking ? state.boil.fire / 100 : 0;
   effects.update(dt, time, player.pos, fire, cooking && boiling(state.boil), state.step === 'xong' && sky.night > 0.8, sky.night);

@@ -30,6 +30,8 @@ export class Xe {
   private chan: { dui: T.Group; cang: T.Group }[] = [];
   private tay: T.Mesh[] = [];
   private roll = 0;
+  /** Thân xe còn rung sau cú va, giảm dần về 0. */
+  lac = 0;
   private hull: T.Mesh;
   readonly home: { x: number; z: number; ry: number };
   constructor(readonly id: XeId, x: number, z: number, ry: number, private world: World, readonly tint: string = pick(XE[id].paint ?? ['#ffffff'])) {
@@ -43,19 +45,32 @@ export class Xe {
     const kh = s.khop ?? { x: 0.175, y: 1.08, truoc: 0.62, sau: -0.68, goi: 0.5 }; if (s.chan) for (const [x, z] of [[kh.x, kh.truoc], [-kh.x, kh.truoc], [kh.x, kh.sau], [-kh.x, kh.sau]]) { const dui = new T.Group(), cang = new T.Group(); dui.position.set(x, kh.y, z); cang.position.y = -kh.goi; dui.add(soloMesh(`${s.chan}-dui`), cang); cang.add(soloMesh(`${s.chan}-cang`)); this.chan.push({ dui, cang }); this.root.add(dui); }
     for (const z of s.cheo ?? []) for (const b of [-1, 1]) { const m = soloMesh(b < 0 ? 'gn-cheo-t' : 'gn-cheo-p', tint); m.position.set(b * 0.27, 0.34, z); this.tay.push(m); this.root.add(m); }
     if (s.spin) { this.rotor = soloMesh(s.spin.model); this.rotor.position.set(...s.spin.at); this.root.add(this.rotor); }
-    this.circle = world.collision.addMover(x, z, s.half + 0.3);
+    // Xe trên cạn chắn đúng theo chiều dài thân, khỏi đi xuyên qua đầu và đuôi xe; thuyền giữ vòng tròn để còn đứng được ở mép bến.
+    const dai = s.way === 'nuoc' ? 0 : Math.max(0, s.long - s.half);
+    this.circle = world.collision.addMover(x, z, s.half + (dai ? 0.08 : 0.3));
+    if (dai) this.circle.dai = { l: dai, sin: Math.sin(ry), cos: Math.cos(ry) };
     this.circle.top = this.body.y + 2.2;
     this.root.rotation.order = 'YXZ';
     this.draw(0, 0);
   }
   get spec() { return XE[this.id]; }
   /** Đang có người điều khiển nên không tự cản chính mình. */
-  solid(on: boolean) { this.circle.x = on ? this.body.x : 1e6; this.circle.z = on ? this.body.z : 1e6; this.circle.top = this.body.y + 2.2; }
+  solid(on: boolean) { this.circle.x = on ? this.body.x : 1e6; this.circle.z = on ? this.body.z : 1e6; this.circle.top = this.body.y + 2.2; const b = this.body, sin = Math.sin(b.heading), cos = Math.cos(b.heading); if (this.circle.dai) { this.circle.dai.sin = sin; this.circle.dai.cos = cos; } this.circle.vx = on ? sin * b.v : 0; this.circle.vz = on ? cos * b.v : 0; }
+  /** Khoảng hở giữa thân hai xe, âm là đang đè lên nhau. */
+  ho(o: Xe): number {
+    const a = this.body, b = o.body, la = Math.max(0, this.spec.long - this.spec.half), lb = Math.max(0, o.spec.long - o.spec.half); let k = 1e9;
+    const doan = (p: XeBody, l: number, x: number, z: number) => Math.hypot(...((t) => [x - p.x - Math.sin(p.heading) * t, z - p.z - Math.cos(p.heading) * t] as const)(Math.max(-l, Math.min(l, (x - p.x) * Math.sin(p.heading) + (z - p.z) * Math.cos(p.heading)))));
+    for (const t of [-1, 0, 1]) k = Math.min(k, doan(b, lb, a.x + Math.sin(a.heading) * la * t, a.z + Math.cos(a.heading) * la * t), doan(a, la, b.x + Math.sin(b.heading) * lb * t, b.z + Math.cos(b.heading) * lb * t));
+    return k - this.spec.half - o.spec.half;
+  }
+  /** Chỗ thân xe chạm vật cản gần đây nhất. */
+  get cho() { const c = this.world.collision.vaXe; return c && Math.hypot(c.x - this.body.x, c.z - this.body.z) < this.spec.long + 1.5 ? c : null; }
   step(i: XeInput, dt: number): XeEvent { return stepXe(this.body, i, dt, this.world.map, this.world.collision); }
   draw(dt: number, time: number, engine = 0) {
     const b = this.body, s = this.spec, bob = s.way === 'nuoc' ? Math.sin(time * 1.4 + b.x * 0.2) * 0.06 : 0;
     this.root.position.set(b.x, b.y + bob, b.z);
     this.root.rotation.set(b.pitch + bob * 0.3, b.heading, b.roll + bob * 0.4);
+    if (this.lac > 0.01) { this.lac *= Math.exp(-4.5 * dt); this.root.rotation.z += Math.sin(time * 34) * this.lac * 0.07; this.root.rotation.x += Math.cos(time * 27) * this.lac * 0.05; }
     this.roll += (b.v / 0.4) * dt;
     this.wheels.forEach((w, k) => { w.children[0].rotation.x = this.roll; w.rotation.y = k < 2 ? -b.steer * 0.5 : 0; });
     if (this.chan.length) { this.phi(dt, time); if (s.pose === 'cuoi') this.driver?.gallop(this.roll * 0.36, Math.min(1, Math.abs(b.v) / 9)); }
@@ -82,7 +97,7 @@ export class Xe {
 }
 
 /** Xe chạy theo làn: đang ở đường nào, chiều nào, được bao nhiêu mét; ở ngã rẽ thì đi theo đường cong. */
-interface Drive { xe: Xe; road: Road; dir: 1 | -1; at: number; bend: { p: T.Vector3[]; len: number; run: number; next: { road: Road; dir: 1 | -1 } } | null; v: number; stuck: number; rude: number; stun: number; push: T.Vector3; /** Đang phóng ẩu, bỏ chạy. */ flee?: boolean }
+interface Drive { xe: Xe; road: Road; dir: 1 | -1; at: number; bend: { p: T.Vector3[]; len: number; run: number; next: { road: Road; dir: 1 | -1 } } | null; v: number; stuck: number; rude: number; stun: number; push: T.Vector3; /** Đầu xe bị húc lệch, tự nắn thẳng lại. */ lech: number; /** Đang phóng ẩu, bỏ chạy. */ flee?: boolean }
 
 const V = new T.Vector3();
 /** Điểm trên làn bên phải theo chiều đi. */
@@ -149,7 +164,7 @@ export class XeCo {
       const id = TRAFFIC.find((q) => (roll -= q[1]) < 0)![0], xe = new Xe(id, V.x, V.z, 0, this.world);
       if (XE[id].seat) { xe.driver = new Person(pick(RIDERS)); xe.seat(xe.driver); xe.root.add(xe.driver); }
       this.group.add(xe.root);
-      this.traffic.push({ xe, road: r, dir, at: d, bend: null, v: ROAD[r.kind].speed * 0.7, stuck: 0, rude: 0, stun: 0, push: new T.Vector3() });
+      this.traffic.push({ xe, road: r, dir, at: d, bend: null, v: ROAD[r.kind].speed * 0.7, stuck: 0, rude: 0, stun: 0, push: new T.Vector3(), lech: 0 });
       return;
     }
   }
@@ -192,7 +207,7 @@ export class XeCo {
         d.bend = { p: [p0, p1, p2], len: Math.max(3, p0.distanceTo(p1) * 0.8 + p1.distanceTo(p2) * 0.8), run: 0, next: { road, dir } };
       }
     }
-    d.push.multiplyScalar(1 - Math.min(1, 0.8 * dt));
+    d.push.multiplyScalar(1 - Math.min(1, 0.8 * dt)); d.lech *= Math.exp(-1.3 * dt); face += d.lech;
     const y0 = b.y;
     b.x = V.x + d.push.x; b.z = V.z + d.push.z; b.y = V.y; b.v = d.v;
     const turn = angle(face - b.heading);
@@ -210,15 +225,18 @@ export class XeCo {
   private bump() {
     const me = this.driving;
     if (!me) return;
-    for (const p of this.parked) if (p.guard && Math.hypot(p.body.x - me.body.x, p.body.z - me.body.z) < me.spec.long + p.spec.long * 0.7 && Math.abs(me.body.v) > 7) this.onRam(p);
+    for (const p of this.parked) if (p.guard && Math.abs(p.body.x - me.body.x) + Math.abs(p.body.z - me.body.z) < 24 && me.ho(p) < 0.5 && Math.abs(me.body.v) > 7) this.onRam(p);
     for (const d of this.traffic) {
-      const b = d.xe.body, dx = b.x - me.body.x, dz = b.z - me.body.z, l = Math.hypot(dx, dz), min = me.spec.long * 0.8 + d.xe.spec.half + 0.5;
-      if (l > min || Math.abs(b.y - me.body.y) > 2 || d.stun > 1.5) continue;
+      const b = d.xe.body, dx = b.x - me.body.x, dz = b.z - me.body.z, l = Math.hypot(dx, dz) || 1;
+      if (l > 14 || me.ho(d.xe) > 0.45 || Math.abs(b.y - me.body.y) > 2 || d.stun > 1.5) continue;
       const force = Math.min(3, Math.abs(me.body.v) * 0.16);
       d.stun = 2.4;
       d.push.x += (dx / l) * force; d.push.z += (dz / l) * force;
+      // Húc vào đầu hay đuôi thì xe kia xoay đi, húc ngang hông thì chỉ dạt.
+      const sin = Math.sin(b.heading), cos = Math.cos(b.heading), doc = -(dx * sin + dz * cos) / l, ngang = (Math.sin(me.body.heading) * cos - Math.cos(me.body.heading) * sin) * Math.sign(me.body.v || 1);
+      d.lech = Math.max(-0.6, Math.min(0.6, d.lech + doc * ngang * force * 0.28)); d.xe.lac = Math.min(1, force * 0.4); me.lac = Math.max(me.lac, d.xe.lac * 0.7);
       this.onHonk(d.xe.root.position);
-      if (Math.abs(me.body.v) > 4) this.onBump(d.xe.root.position, Math.abs(me.body.v));
+      if (Math.abs(me.body.v) > 4) this.onBump(V.set((b.x + me.body.x) / 2, (b.y + me.body.y) / 2 + 0.6, (b.z + me.body.z) / 2), Math.abs(me.body.v));
     }
   }
 
