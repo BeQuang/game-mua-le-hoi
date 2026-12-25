@@ -231,7 +231,7 @@ export class DaiLuc {
     this.duong = buildRoads(collision); this.group.add(this.duong, this.lo.group);
     const by = new Map<string, Item[]>();
     for (const i of layout().items) by.set(i.m, [...(by.get(i.m) ?? []), i]);
-    for (const [name, items] of by) { const k = new Kind(name, items, !!items[0].plant); this.kinds.push(k); this.named.set(name, { k, items }); this.group.add(...k.tam); }
+    for (const [name, items] of by) { const k = new Kind(name, items, !!items[0].plant || name === 'cay-da-cuoi'); this.kinds.push(k); this.named.set(name, { k, items }); this.group.add(...k.tam); }
     this.sea = waterMaterial('#6fded0', '#1f86b0', 1);
     this.group.add(this.water());
     this.moving();
