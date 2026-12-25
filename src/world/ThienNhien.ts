@@ -1,3 +1,4 @@
+import { VAN_GLSL, soLop, vanChung } from './ChatLieu';
 import * as T from 'three';
 import { model, mergeParts } from '../core/models';
 import type { MapData } from '../data/map-thu-nghiem';
@@ -13,8 +14,11 @@ function plantMaterial(bend: number) {
   const m = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
   m.onBeforeCompile = (s) => {
     s.uniforms.uTime = wind.time;
-    s.uniforms.uReach = wind.reach;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('#include <begin_vertex>', `#include <begin_vertex>
+    Object.assign(s.uniforms, vanChung, { uReach: wind.reach });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; varying vec3 vCho, vHuong;').replace('#include <color_vertex>', `#include <color_vertex>
+      // Lá trong kho mô hình có màu thật rất sẫm, dưới nắng cần nâng lên cho khỏi đen.
+      vColor.rgb *= mix(vec3(2.9, 3.3, 2.7), vec3(1.0), smoothstep(0.0, 0.34, max(vColor.r, max(vColor.g, vColor.b))));`).replace('#include <begin_vertex>', `#include <begin_vertex>
+      vCho = position; vHuong = normal;
       vec3 root = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
       float high = max(position.y, 0.0), push = ${bend.toFixed(3)} * pow(high, 1.35);
       float wave = sin(uTime * 1.25 + root.x * 0.16 + root.z * 0.11) + 0.45 * sin(uTime * 2.7 + root.x * 0.7 + high * 0.6);
@@ -23,7 +27,10 @@ function plantMaterial(bend: number) {
       transformed.z += push * 0.6 * cos(uTime * 1.1 + root.z * 0.2) + shake;`);
     s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'))
       // Cành lá chắn giữa máy quay và người chơi thì tan dần thành chấm.
-      .replace('#include <common>', '#include <common>\nuniform float uReach;')
+      .replace('#include <common>', `#include <common>\nuniform float uReach; varying vec3 vCho, vHuong; ${VAN_GLSL}`)
+      // Đốm sáng tối của tán lá, mượn vân cỏ trong bộ ảnh chung.
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        ${bend < 0.1 ? `{ float xa = 1.0 - smoothstep(50.0, 130.0, length(vViewPosition)); if (xa > 0.0) { float la = texture(uVan, vec3(chieu(vCho, normalize(vHuong)) * 0.8, ${soLop('co') - 1}.0)).a; bool tan = vColor.g > vColor.r * 1.03 || vColor.r > vColor.g * 2.2; if (tan && la < 0.4 * xa) discard; diffuseColor.rgb *= mix(1.0, 0.3 + 1.35 * la, xa); } }` : ''}`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         float gap = length(vViewPosition) / max(uReach, 0.01);
         if (gap < 0.85 && fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) > smoothstep(0.5, 0.85, gap)) discard;`);
