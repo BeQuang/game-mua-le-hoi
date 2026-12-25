@@ -23,6 +23,7 @@ import { XE, type XeId } from '../data/xe.ts';
 import { applyXay, goi, mo, type XayCommand } from './xay.ts';
 import { XE_LOA_DIEM } from './ruoc-loa.ts';
 import { DIA_BAY_DIEM } from './tia-hut.ts';
+import { giaSua } from './hu-xe.ts';
 import { NHU, NHU_DU, NHU_XU } from './hang.ts';
 import { BAN_THAN, QUA_CHI_COT, TIM_DAY, TIM_NHO, banOf, timOf } from '../data/ban-than.ts';
 
@@ -35,6 +36,8 @@ export interface RongState {
   birds: number[];
   /** Xe riêng, cấp máy, xe đã gắn ni-tơ. */
   cars: XeId[]; tune: Partial<Record<XeId, number>>; nitro: XeId[]; paint: Partial<Record<XeId, string>>;
+  /** Xe riêng đang hư bao nhiêu phần trăm; 100 là chết máy hoặc nằm dưới nước. */
+  hong: Partial<Record<XeId, number>>;
   hero: string;
   seen: string[];
   fines: number; escapes: number;
@@ -97,6 +100,8 @@ export type RongCommand =
   | { type: 'xong-dua'; race: string; seconds: number; place: number }
   | { type: 'nhat-chim'; i: number }
   | { type: 'mua-xe'; xe: XeId } | { type: 'do-may'; xe: XeId } | { type: 'gan-ni-to'; xe: XeId } | { type: 'son-xe'; xe: XeId; color: string }
+  /** Sửa chiếc xe đang hư `hu` phần trăm; ghi lại xe riêng đang hư tới đâu. */
+  | { type: 'sua-xe'; xe: XeId; hu: number } | { type: 'xe-hong'; xe: XeId; hu: number }
   | { type: 'chon-nguoi'; id: string }
   | { type: 'toi-vung'; id: string }
   | { type: 'nop-phat'; stars: number } | { type: 'thoat-duoi' }
@@ -109,9 +114,9 @@ export type RongCommand =
   | { type: 'bay-doc'; i: number; metres: number }
   | { type: 'mua-nha'; id: string } | { type: 'lay-loi'; id: string } | { type: 'giup-nguoi'; id: SuKienId } | { type: 'chuyen-phu'; id: string } | { type: 'phi-vu'; id: string; cach: string; sao: number; ban: BanId } | { type: 'cau-ca'; id: string; kg: number } | { type: 'sang-ngay'; d: number } | { type: 'mo-ngoc'; i: number }
   | { type: 'go-nhu'; i: number } | { type: 'nhan-nuoi'; id: ThuId } | { type: 'dan-thu'; id: ThuId | '' } | { type: 'thu-tha' } | { type: 'dang-anh'; id: string } | { type: 'tai-tro' } | { type: 'mua-ve' } | { type: 'xong-canh'; id: CanhId; sao: number } | { type: 'mua-do'; ngan: Ngan; id: string } | { type: 'mac-do'; bo: BoDo | null } | { type: 'nhat-pha-le'; i: number };
-export const RONG_TYPES = new Set([...VUON_TYPES, 'ket-ban', 'tham-ban', 'di-choi', 'nho-ban', 'xay', 'pha', 'don-dat', 'nhay-chuong', 'giai-phong', 'go-nhu', 'moc', 'luyen', 'phi-vu', 'xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi', 'bay-doc', 'mua-nha', 'lay-loi', 'giup-nguoi', 'chuyen-phu', 'cau-ca', 'sang-ngay', 'mo-ngoc', 'nhan-nuoi', 'dan-thu', 'thu-tha', 'dang-anh', 'tai-tro', 'mua-do', 'mac-do', 'xong-canh', 'mua-ve', 'nhat-pha-le']);
+export const RONG_TYPES = new Set([...VUON_TYPES, 'ket-ban', 'tham-ban', 'di-choi', 'nho-ban', 'xay', 'pha', 'don-dat', 'nhay-chuong', 'giai-phong', 'go-nhu', 'moc', 'luyen', 'phi-vu', 'xong-chuyen', 'hong-chuyen', 'xong-dua', 'nhat-chim', 'mua-xe', 'do-may', 'gan-ni-to', 'son-xe', 'sua-xe', 'xe-hong', 'chon-nguoi', 'toi-vung', 'nop-phat', 'thoat-duoi', 'nho-cho', 'truyen', 'chup-anh', 'tro-choi', 'bay-doc', 'mua-nha', 'lay-loi', 'giup-nguoi', 'chuyen-phu', 'cau-ca', 'sang-ngay', 'mo-ngoc', 'nhan-nuoi', 'dan-thu', 'thu-tha', 'dang-anh', 'tai-tro', 'mua-do', 'mac-do', 'xong-canh', 'mua-ve', 'nhat-pha-le']);
 
-export const newRong = (): RongState => ({ than: {}, tham: {}, nho: {}, dat: '', vuon: newVuon(), pho: [], moc: [], nang: {}, vu: {}, trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null, story: [0, 0], photos: [], games: {}, jumps: [], leap: 0, time: 0, nha: [], loi: {}, helped: 0, phu: [], ngoc: [], phaLe: [], nhu: [], phim: {}, tu: { co: [], mac: null }, thu: [], theo: '', tha: 0, mang: newMang(), ca: {}, ngay: { d: 0, n: {}, xong: [] } });
+export const newRong = (): RongState => ({ than: {}, tham: {}, nho: {}, dat: '', vuon: newVuon(), pho: [], moc: [], nang: {}, vu: {}, trips: {}, streak: 0, best: {}, place: {}, birds: [], cars: [], tune: {}, nitro: [], paint: {}, hong: {}, hero: 'minh', seen: ['lang'], fines: 0, escapes: 0, at: null, story: [0, 0], photos: [], games: {}, jumps: [], leap: 0, time: 0, nha: [], loi: {}, helped: 0, phu: [], ngoc: [], phaLe: [], nhu: [], phim: {}, tu: { co: [], mac: null }, thu: [], theo: '', tha: 0, mang: newMang(), ca: {}, ngay: { d: 0, n: {}, xong: [] } });
 
 export const medalOf = (id: string, seconds: number | undefined) => { const r = raceOf(id); if (!r || !seconds) return 0; return seconds <= r.medal[0] ? 3 : seconds <= r.medal[1] ? 2 : seconds <= r.medal[2] ? 1 : 0; };
 /** Tiền lời đang nằm trong két của một tiệm. */
@@ -283,6 +288,8 @@ function run(r: RongState, c: RongCommand, money: { coins: number; spendable: nu
     case 'do-may': { const k = r.tune[c.xe] ?? 0; return r.cars.includes(c.xe) ? buy(GARA.tune[k], () => { r.tune[c.xe] = k + 1; }) : null; }
     case 'gan-ni-to': return !r.cars.includes(c.xe) || r.nitro.includes(c.xe) ? null : buy(GARA.nitro, () => r.nitro.push(c.xe));
     case 'son-xe': return /^#[0-9a-f]{6}$/i.test(c.color) && Object.hasOwn(XE, c.xe) ? buy(GARA.paint, () => { if (r.cars.includes(c.xe)) r.paint[c.xe] = c.color; }) : null;
+    case 'sua-xe': return Object.hasOwn(XE, c.xe) && c.hu > 0 && c.hu <= 100 ? buy(giaSua(c.xe, c.hu), () => { delete r.hong[c.xe]; }) : null;
+    case 'xe-hong': if (!r.cars.includes(c.xe) || !(c.hu >= 0 && c.hu <= 100)) return null; if (c.hu < 1) delete r.hong[c.xe]; else r.hong[c.xe] = Math.round(c.hu); return 0;
     case 'chon-nguoi': if (!HEROES.some((h) => h.id === c.id) || !heroOpen(r, c.id) || r.hero === c.id) return null; r.hero = c.id; return 0;
     case 'toi-vung': if (!REGIONS.some((q) => q.id === c.id) || r.seen.includes(c.id)) return null; r.seen.push(c.id); return REGION_PAY;
     case 'nop-phat': if (!(c.stars >= 1 && c.stars <= 5)) return null; r.fines++; return -Math.min(money.coins, Math.ceil(c.stars) * FINE);
@@ -381,6 +388,7 @@ export function restoreRong(raw: unknown): RongState {
   base.best = nums(r.best, isRace); base.place = nums(r.place, isRace);
   base.birds = list<number>(r.birds, (i) => Number.isInteger(i) && i >= 0 && i < BIRDS.length);
   base.cars = list<XeId>(r.cars, isXe); base.nitro = list<XeId>(r.nitro, (x) => base.cars.includes(x));
+  base.hong = nums(r.hong, (k) => base.cars.includes(k as XeId)); for (const k of Object.keys(base.hong) as XeId[]) base.hong[k] = Math.min(100, base.hong[k]!);
   base.tune = nums(r.tune, isXe); for (const k of Object.keys(base.tune) as XeId[]) base.tune[k] = Math.min(GARA.tune.length, Math.floor(base.tune[k]!));
   if (r.paint && typeof r.paint === 'object') for (const [k, v] of Object.entries(r.paint)) if (isXe(k) && /^#[0-9a-f]{6}$/i.test(String(v))) base.paint[k as XeId] = v;
   base.seen = [...new Set(['lang', ...list<string>(r.seen, (id) => REGIONS.some((q) => q.id === id))])];

@@ -18,6 +18,7 @@
     <div id="top">
       <p id="clock"></p>
       <p id="coins"></p>
+      <button id="phimnut" class="small">Phím tắt (K)</button>
       <button id="book" class="small">Sổ tay (B)</button>
       <button id="mute" class="small"></button>
     </div>
@@ -54,9 +55,14 @@
     <section id="modau" hidden aria-label="Màn hình mở đầu">
       <h1>Làng Mùa Hội</h1>
       <p id="modaunote"></p>
-      <div><button id="vaochoi">Bắt đầu chơi</button><button id="xemphim">Bay một vòng thế giới</button><button id="modautro">Chọn trò chơi</button><button id="choiban">Chơi với bạn bè</button></div>
+      <div><button id="vaochoi">Bắt đầu chơi</button><button id="xemphim">Bay một vòng thế giới</button><button id="modautro">Chọn trò chơi</button><button id="modauphim">Xem phím tắt</button><button id="choiban">Chơi với bạn bè</button></div>
     </section>
     <section id="phim" hidden aria-label="Phim giới thiệu"><div id="phimchu"><b id="phimten"></b><span id="phimnote"></span></div><button id="boquaphim" class="small">Bỏ qua (Enter)</button><i id="phimden"></i></section>
+    <section id="phimtat" class="panel" hidden aria-label="Phím tắt và cách chơi">
+      <header><h2>Phím tắt và cách chơi</h2><button id="phimdong" class="small">Đóng (K)</button></header>
+      <div id="phimnhom"></div>
+      <button id="phimnhac" class="small"></button>
+    </section>
     <section id="phone" hidden aria-label="Điện thoại">
       <header><b id="phonetime"></b><span id="phonenote"></span></header>
       <p id="phonetask"></p>
@@ -72,12 +78,13 @@
     <div id="chapter" hidden><small></small><b></b><span></span></div>
     <i id="cross"></i>
     <canvas id="dance" width="300" height="440" hidden></canvas>
-    <p id="wanted" aria-label="Mức truy đuổi" hidden></p>
+    <div id="wanted" aria-label="Mức truy nã" hidden><b></b><span role="status"></span><i></i></div>
     <p id="trip" hidden></p>
     <p id="speed" hidden><b></b> <span></span></p>
     <div id="blindfold"><p id="blindtell"></p></div>
     <div id="reel" hidden><i>Căng dây</i><b></b><i>Kéo cá vào</i><s></s></div>
     <p id="nitro" hidden>Ni-tơ</p>
+    <p id="ben" hidden>Độ bền</p>
     <p id="hoi" hidden>Hơi thở</p>
     <div id="region" hidden><b></b><span></span></div>
     <section id="picker" class="panel" hidden><h2></h2><p></p><ul class="goods"></ul><button>Đóng (Esc)</button></section>

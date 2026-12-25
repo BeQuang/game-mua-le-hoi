@@ -37,6 +37,8 @@ export class CotTruyen {
   private hosts: { q: ChuyenPhu; person: Person | null; x: number; z: number }[] = [];
   /** Xe đang chở khách của bước 'cho'. */
   private cab: Xe | null = null;
+  /** Chiếc xe cốt truyện đang cần tới. */
+  giuXe(x: Xe) { return x === this.cab || x === this.loan; }
   private car: Xe | null = null;
   private loan: Xe | null = null;
   private road: Trail | null = null;

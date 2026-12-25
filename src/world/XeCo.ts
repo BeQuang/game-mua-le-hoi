@@ -4,7 +4,8 @@ import { CROSS, ROAD, SEA } from '../data/the-gioi';
 import { Person, type Look } from '../entities/Person';
 import type { Circle } from '../shared/Collision';
 import { field, inVillage, ROAD_LIFT, type Road } from '../shared/dia-hinh';
-import { dang } from '../shared/lut';
+import { dang, matNuoc } from '../shared/lut';
+import { bietHu, buocChim, conSuc, giayNoi, satThuong, type Chim } from '../shared/hu-xe';
 import { angle, newXe, stepXe, type XeBody, type XeEvent, type XeInput } from '../shared/xe';
 import { soloMesh } from './DaiLuc';
 import type { World } from './World';
@@ -32,9 +33,19 @@ export class Xe {
   private roll = 0;
   /** Thân xe còn rung sau cú va, giảm dần về 0. */
   lac = 0;
+  /** Độ bền: 100 là mới, 0 là chết máy. */
+  ben = 100;
+  /** Số giây từ lúc rớt xuống nước, dưới 0 là đang trên cạn. */
+  chim = -1;
+  /** Đang nổi, đang chìm hay đã nằm dưới đáy. */
+  nuoc: Chim = 'noi';
+  /** Đà còn lại sau khi bị xe khác húc. */
+  private xo = { x: 0, z: 0, w: 0 };
+  /** Hình gốc của thân xe trước khi móp, để sửa lại như mới. */
+  private goc: { position: Float32Array; normal: Float32Array; color: Float32Array } | null = null;
   private hull: T.Mesh;
   readonly home: { x: number; z: number; ry: number };
-  constructor(readonly id: XeId, x: number, z: number, ry: number, private world: World, readonly tint: string = pick(XE[id].paint ?? ['#ffffff'])) {
+  constructor(readonly id: XeId, x: number, z: number, ry: number, private world: World, public tint: string = pick(XE[id].paint ?? ['#ffffff'])) {
     const s = XE[id];
     this.home = { x, z, ry };
     this.body = newXe(id, x, z, ry, world.map);
@@ -65,14 +76,75 @@ export class Xe {
   }
   /** Chỗ thân xe chạm vật cản gần đây nhất. */
   get cho() { const c = this.world.collision.vaXe; return c && Math.hypot(c.x - this.body.x, c.z - this.body.z) < this.spec.long + 1.5 ? c : null; }
-  step(i: XeInput, dt: number): XeEvent { return stepXe(this.body, i, dt, this.world.map, this.world.collision); }
+  /** Loại và màu xe: thứ công an ghi lại khi truy tìm. */
+  get dang() { return `${this.id} ${this.tint}`; }
+  get bietHu() { return bietHu(this.id); }
+  /** Xe hư nặng thì ì ra và lệch lái, chết máy thì chỉ còn trôi theo đà. */
+  get suc() { return this.bietHu ? conSuc(this.ben) : 1; }
+  get lechLai() { return this.bietHu && this.ben < 35 && Math.abs(this.body.v) > 5 ? (35 - this.ben) * 0.006 : 0; }
+
+  /** Bị va ở điểm (x, z) với lực `luc`: mất độ bền và móp đúng chỗ đó. `san` là mức bền thấp nhất được phép tụt tới. */
+  hu(x: number, z: number, luc: number, san = 0): number {
+    const mat = Math.min(satThuong(this.id, luc), Math.max(0, this.ben - san));
+    this.ben -= mat;
+    if (this.bietHu && luc > 5) this.mop(x, z, luc);
+    return mat;
+  }
+  /** Đẩy lõm vỏ xe quanh chỗ va, xước sơn. */
+  private mop(x: number, z: number, luc: number) {
+    const g = this.hull.geometry, b = this.body, s = this.spec, sin = Math.sin(b.heading), cos = Math.cos(b.heading), dx = x - b.x, dz = z - b.z;
+    if (!this.goc) {
+      const giu = (n: string) => { const a = g.getAttribute(n), v = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { v[i * 3] = a.getX(i); v[i * 3 + 1] = a.getY(i); v[i * 3 + 2] = a.getZ(i); } g.setAttribute(n, new T.BufferAttribute(v.slice(), 3)); return v; };
+      this.goc = { position: giu('position'), normal: giu('normal'), color: giu('color') };
+    }
+    const lx = Math.max(-s.half, Math.min(s.half, dx * cos - dz * sin)), lz = Math.max(-s.long, Math.min(s.long, dx * sin + dz * cos)), nl = Math.hypot(lx / s.half, lz / s.long) || 1, nx = -lx / s.half / nl, nz = -lz / s.long / nl;
+    const P = g.getAttribute('position') as T.BufferAttribute, N = g.getAttribute('normal') as T.BufferAttribute, C = g.getAttribute('color') as T.BufferAttribute, o = this.goc.position, R = Math.min(1.5, 0.6 + luc * 0.035) * (s.half < 0.7 ? 0.6 : 1), sau = Math.min(0.5, 0.06 + luc * 0.022) * (s.half < 0.7 ? 0.5 : 1);
+    for (let i = 0; i < P.count; i++) {
+      const ox = o[i * 3], oy = o[i * 3 + 1], oz = o[i * 3 + 2], d = Math.hypot(ox - lx, (oy - 0.75) * 0.6, oz - lz);
+      if (d > R) continue;
+      // Các đỉnh trùng chỗ phải dời như nhau, nên độ nhăn tính từ toạ độ gốc.
+      const nhan = 0.65 + 0.35 * Math.sin(ox * 23.1 + oy * 31.7 + oz * 17.3), k = (1 - d / R) * sau * nhan, gioi = 0.55 * (s.half < 0.7 ? 0.5 : 1);
+      let mx = P.getX(i) - ox + nx * k, my = P.getY(i) - oy - k * 0.22, mz = P.getZ(i) - oz + nz * k; const l = Math.hypot(mx, my, mz);
+      if (l > gioi) { mx *= gioi / l; my *= gioi / l; mz *= gioi / l; }
+      P.setXYZ(i, ox + mx, oy + my, oz + mz);
+      const xuoc = 1 - (1 - d / R) * Math.min(0.55, luc * 0.03) * nhan; C.setXYZ(i, C.getX(i) * xuoc, C.getY(i) * xuoc, C.getZ(i) * xuoc);
+      const vx = N.getX(i) + Math.sin(ox * 19 + oy * 27) * k * 1.6, vy = N.getY(i) + Math.sin(oz * 21 + ox * 13) * k * 1.6, vz = N.getZ(i) + Math.sin(oy * 25 + oz * 15) * k * 1.6, n = Math.hypot(vx, vy, vz) || 1; N.setXYZ(i, vx / n, vy / n, vz / n);
+    }
+    P.needsUpdate = N.needsUpdate = C.needsUpdate = true;
+  }
+  /** Sửa lại; đủ 100 thì nắn vỏ và sơn như mới. */
+  sua(ben = 100) {
+    this.ben = Math.max(this.ben, ben);
+    if (this.ben < 100 || !this.goc) return;
+    const g = this.hull.geometry; for (const [n, v] of Object.entries(this.goc)) { const a = g.getAttribute(n) as T.BufferAttribute; (a.array as Float32Array).set(v); a.needsUpdate = true; }
+    this.goc = null;
+  }
+  /** Bị xe khác húc: trượt đi và xoay. */
+  bixo(nx: number, nz: number, luc: number, xoay = 0) { const k = Math.min(9, luc * 0.42) * (this.spec.long >= 3 ? 0.5 : 1); this.xo.x += nx * k; this.xo.z += nz * k; this.xo.w = Math.max(-2, Math.min(2, this.xo.w + xoay * k * 0.35)); }
+  /** Trượt nốt đà bị húc, không xuyên qua nhà cửa. */
+  truot(dt: number) {
+    const o = this.xo, b = this.body; if (Math.abs(o.x) + Math.abs(o.z) + Math.abs(o.w) < 0.05) return;
+    this.solid(false);
+    [b.x, b.z] = this.world.collision.resolve(b.x + o.x * dt, b.z + o.z * dt, this.spec.half, b.y + 0.4); b.heading += o.w * dt;
+    const f = this.world.floor(b.x, b.z, b.y + 0.9); b.y = f < b.y - 0.4 ? Math.max(f, b.y - 7 * dt) : f;
+    const k = Math.exp(-2.6 * dt); o.x *= k; o.z *= k; o.w *= k; this.solid(true);
+  }
+  /** Rớt xuống nước: từ đây luật chìm lo hết. */
+  rotNuoc() { if (this.chim >= 0) return; this.chim = 0; this.nuoc = 'noi'; this.xo.x = this.xo.z = this.xo.w = 0; }
+  buocNuoc(dt: number, time: number) {
+    this.chim += dt; const w = this.world, b = this.body;
+    this.nuoc = buocChim(b, this.chim, dt, matNuoc(b.x, b.z), (x, z) => w.floor(x, z, b.y + 0.9));
+    if (this.chim > giayNoi(this.id)) this.ben = 0;
+    this.draw(dt, time);
+  }
+  step(i: XeInput, dt: number): XeEvent { if (this.lechLai) i = { ...i, steer: i.steer + this.lechLai }; if (this.ben <= 0) i = { ...i, gas: Math.min(0, i.gas) && this.body.v > 0.5 ? -1 : 0 }; return stepXe(this.body, i, dt, this.world.map, this.world.collision); }
   draw(dt: number, time: number, engine = 0) {
     const b = this.body, s = this.spec, bob = s.way === 'nuoc' ? Math.sin(time * 1.4 + b.x * 0.2) * 0.06 : 0;
     this.root.position.set(b.x, b.y + bob, b.z);
     this.root.rotation.set(b.pitch + bob * 0.3, b.heading, b.roll + bob * 0.4);
     if (this.lac > 0.01) { this.lac *= Math.exp(-4.5 * dt); this.root.rotation.z += Math.sin(time * 34) * this.lac * 0.07; this.root.rotation.x += Math.cos(time * 27) * this.lac * 0.05; }
     this.roll += (b.v / 0.4) * dt;
-    this.wheels.forEach((w, k) => { w.children[0].rotation.x = this.roll; w.rotation.y = k < 2 ? -b.steer * 0.5 : 0; });
+    this.wheels.forEach((w, k) => { w.children[0].rotation.x = this.roll; w.rotation.y = k < 2 ? -b.steer * 0.5 : 0; w.rotation.z = this.ben < 45 && k === 0 ? (45 - this.ben) * 0.007 : 0; });
     if (this.chan.length) { this.phi(dt, time); if (s.pose === 'cuoi') this.driver?.gallop(this.roll * 0.36, Math.min(1, Math.abs(b.v) / 9)); }
     const da = Math.min(1, Math.abs(b.v) / 6), nhip = this.roll * 0.17; this.tay.forEach((m, k) => m.rotation.set(da * (0.26 + Math.sin(nhip) * 0.42), 0, da * (k % 2 ? -0.1 : 0.1) * Math.cos(nhip)));
     if (this.rotor) this.rotor.rotation[s.spin!.axis] += Math.max(engine * 26, s.way === 'bay' ? Math.abs(b.v) * 0.8 : 0) * dt;
@@ -83,7 +155,7 @@ export class Xe {
     this.chan.forEach((c, i) => { const p = a + (i === 0 || i === 3 ? 0 : Math.PI) * (1 - g) + [0.5, 0, Math.PI + 0.4, Math.PI][i] * g, s = Math.sin(p); c.dui.rotation.x = s * (0.42 + g * 0.42) * k; c.cang.rotation.x = Math.max(0, Math.cos(p)) * (0.7 + g * 0.7) * k; });
     this.hull.rotation.x = g ? Math.sin(a + 0.6) * 0.07 * g : Math.sin(time * 1.1 + this.home.x) * 0.012 * (1 - k); this.hull.position.y = Math.abs(Math.sin(a)) * 0.07 * k; void dt;
   }
-  repaint(color: string) { const c = new T.Color(color), a = this.hull.geometry.getAttribute('iTint') as T.BufferAttribute; for (let i = 0; i < a.count; i++) a.setXYZ(i, c.r, c.g, c.b); a.needsUpdate = true; }
+  repaint(color: string) { const c = new T.Color(color), a = this.hull.geometry.getAttribute('iTint') as T.BufferAttribute; for (let i = 0; i < a.count; i++) a.setXYZ(i, c.r, c.g, c.b); a.needsUpdate = true; this.tint = color; }
   /** Đèn chớp xanh đỏ trên nóc xe tuần tra. */
   blink(time: number) {
     const at = this.id === 'xe-cuu-thuong' ? [2.42, 0.9] : this.id === 'xe-cuu-hoa' ? [2.6, 2.2] : [1.74, -0.2];
@@ -121,7 +193,9 @@ export class XeCo {
   onHonk = (_: T.Vector3) => {};
   /** Xe người chơi quệt trúng: xe tuần tra thì nặng hơn. */
   onRam = (_: Xe) => {};
-  onBump = (_: T.Vector3, _force: number) => {};
+  onBump = (_: T.Vector3, _force: number, _xe: Xe) => {};
+  /** Xe đậu bên đường tự trôi hoặc bị húc xuống nước. */
+  onRot = (_: Xe) => {};
   private byNode = new Map<string, Road[]>();
   private roads: Road[];
   private wait = 0;
@@ -137,7 +211,7 @@ export class XeCo {
   /** Xe gần nhất trong tầm với, kể cả xe đang chạy chậm ngoài đường. */
   nearest(at: T.Vector3, reach = 3.4): Xe | null {
     let best: Xe | null = null, k = reach;
-    for (const x of [...this.parked, ...this.traffic.map((d) => d.xe)]) { if (x.guard) continue; const b = x.body, d = Math.hypot(b.x - at.x, b.z - at.z) - x.spec.long * 0.6; if (d < k && Math.abs(b.y - at.y) < 3.2 && Math.abs(b.v) < 7) { k = d; best = x; } }
+    for (const x of [...this.parked, ...this.traffic.map((d) => d.xe)]) { if (x.guard || x.chim >= 0) continue; const b = x.body, d = Math.hypot(b.x - at.x, b.z - at.z) - x.spec.long * 0.6; if (d < k && Math.abs(b.y - at.y) < 3.2 && Math.abs(b.v) < 7) { k = d; best = x; } }
     return best;
   }
   /** Lấy xe đang chạy ngoài đường: người lái nhường xe. Trả về true nếu xe có chủ. */
@@ -152,6 +226,14 @@ export class XeCo {
     return true;
   }
   leave() { this.driving?.solid(true); this.driving = null; }
+
+  /** Xe nằm dưới đáy hoặc chết máy, người chơi đi xa rồi thì dọn: xe đậu sẵn của thế giới về chỗ cũ, xe khác thì bỏ. */
+  don(at: T.Vector3, giu: (x: Xe) => boolean) {
+    for (const x of [...this.parked]) {
+      if (x === this.driving || x.guard || x.driver || giu(x) || (x.chim < 0 && x.ben > 0) || Math.hypot(x.body.x - at.x, x.body.z - at.z) < 230) continue;
+      if (PARKED.some(([id, X, Z]) => id === x.id && X === x.home.x && Z === x.home.z)) this.recall(x); else this.remove(x);
+    }
+  }
 
   private spawn(at: T.Vector3) {
     for (let tries = 0; tries < 24; tries++) {
@@ -236,7 +318,8 @@ export class XeCo {
       const sin = Math.sin(b.heading), cos = Math.cos(b.heading), doc = -(dx * sin + dz * cos) / l, ngang = (Math.sin(me.body.heading) * cos - Math.cos(me.body.heading) * sin) * Math.sign(me.body.v || 1);
       d.lech = Math.max(-0.6, Math.min(0.6, d.lech + doc * ngang * force * 0.28)); d.xe.lac = Math.min(1, force * 0.4); me.lac = Math.max(me.lac, d.xe.lac * 0.7);
       this.onHonk(d.xe.root.position);
-      if (Math.abs(me.body.v) > 4) this.onBump(V.set((b.x + me.body.x) / 2, (b.y + me.body.y) / 2 + 0.6, (b.z + me.body.z) / 2), Math.abs(me.body.v));
+      const force2 = Math.abs(me.body.v); if (force2 > 5) d.xe.hu(me.body.x, me.body.z, force2); if (d.xe.ben <= 0) d.stun = 40;
+      if (Math.abs(me.body.v) > 4) this.onBump(V.set((b.x + me.body.x) / 2, (b.y + me.body.y) / 2 + 0.6, (b.z + me.body.z) / 2), Math.abs(me.body.v), d.xe);
     }
   }
 
@@ -253,14 +336,17 @@ export class XeCo {
     for (const p of this.parked) {
       const d = p.root.position.distanceTo(eye);
       p.sight(d);
-      if (p === this.driving || p.guard || p.driver) continue;
+      if (p.chim >= 0) { if (d < 260 || p.nuoc !== 'day') p.buocNuoc(dt, time); if (p !== this.driving) p.solid(true); continue; }
+      if (p === this.driving) continue;
+      if (!p.driver) { p.truot(dt); if (p.spec.way === 'bo' && p.body.y < matNuoc(p.body.x, p.body.z) - 1 && !p.spec.chan) { p.rotNuoc(); this.onRot(p); continue; } }
+      if (p.guard || p.driver) continue;
       // Xe bỏ lại giữa chừng thì lăn thêm một đoạn rồi dừng.
-      if (Math.abs(p.body.v) > 0.3 && p.spec.way !== 'bay') { p.solid(false); p.step({ gas: 0, steer: 0, up: true, down: false }, dt); p.solid(true); }
+      if (Math.abs(p.body.v) > 0.3 && p.spec.way !== 'bay') { p.solid(false); const e = p.step({ gas: 0, steer: 0, up: true, down: false }, dt); p.solid(true); if (e?.kind === 'chim') { p.rotNuoc(); this.onRot(p); } }
       if (d < 260) p.draw(dt, time);
     }
   }
   /** Đưa xe về chỗ đậu ban đầu, dùng khi xe chìm hoặc rơi. */
-  recall(x: Xe) { Object.assign(x.body, newXe(x.id, x.home.x, x.home.z, x.home.ry, this.world.map)); x.solid(x !== this.driving); }
+  recall(x: Xe) { x.chim = -1; x.sua(); Object.assign(x.body, newXe(x.id, x.home.x, x.home.z, x.home.ry, this.world.map)); x.solid(x !== this.driving); }
   /** Chỗ mặt đường gần nhất, để đặt lại xe khi lỡ xuống nước. */
   roadside(x: number, z: number) {
     let best = { x: 0, z: 40, heading: 0 }, k = 1e9;

@@ -38,10 +38,11 @@ export class MoDau {
     $('xemphim').onclick = () => this.chieu();
     $('choiban').onclick = () => { this.vao(); w.vui.chung.open(); };
     $('modautro').onclick = () => { this.vao(); w.phone.games(); };
+    $('modauphim').onclick = () => w.phim.toggle(true);
     $('boquaphim').onclick = () => this.het();
     addEventListener('keydown', (e) => {
       if (this.phim && ['Escape', 'Enter', 'Space', 'KeyE'].includes(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); this.het(); }
-      else if (this.on && !this.phim && ['Enter', 'Space'].includes(e.code) && !(document.activeElement instanceof HTMLButtonElement)) { e.preventDefault(); this.vao(); }
+      else if (this.on && !this.phim && w.phim.open && ['Escape', 'KeyK'].includes(e.code)) { e.stopImmediatePropagation(); w.phim.toggle(false); } else if (this.on && !this.phim && ['Enter', 'Space'].includes(e.code) && !(document.activeElement instanceof HTMLButtonElement)) { e.preventDefault(); this.vao(); }
     }, true);
   }
   get on() { return !$('modau').hidden || this.phim; }

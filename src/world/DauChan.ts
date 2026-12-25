@@ -105,6 +105,13 @@ export class DauChan {
     this.phun(3 + Math.round(k * 9), x, y, z, '#b9b3a8', { toa: 1.2 + k, len: 1.3, to: 0.8 + k * 0.6, dai: 0.9, nang: -0.4, mo: 0.35 });
   }
 
+  /** Khói từ nắp máy: `k` càng lớn khói càng đen và dày. */
+  khoi(x: number, y: number, z: number, k: number, vx = 0, vz = 0) { this.phun(k > 0.9 ? 2 : 1, x, y, z, k > 0.7 ? '#2a2826' : k > 0.35 ? '#6b6864' : '#d6d3cc', { toa: 0.35, len: 1.9, to: 0.9 + k * 1.1, dai: 1.5 + k * 0.6, nang: -0.9, mo: 0.3 + k * 0.25, vx, vz }); }
+  /** Xe lao xuống nước: cột nước bắn cao rồi rơi xuống. */
+  toe(x: number, y: number, z: number, co: number) { for (const [n, toa, len, to] of [[26, 2 + co, 8, 0.42], [22, 4 + co, 4.5, 0.3], [14, 1.4 + co, 2, 1.1]] as const) this.phun(n, x, y + 0.1, z, MAU.nuoc, { toa, len, to, dai: 1.1, nang: 9, mo: 0.85 }); }
+  /** Bọt khí nổi lên chỗ xe chìm. */
+  bot(x: number, y: number, z: number) { this.phun(2, x, y, z, MAU.nuoc, { toa: 0.5, len: 0.5, to: 0.3, dai: 0.8, nang: 0.6, mo: 0.7 }); }
+
   /** `light` là màu ánh sáng chung, để bụi ban đêm không tự phát sáng. */
   update(dt: number, light: T.Color) {
     this.bui.ve.material.color.copy(light); this.bui.update(dt); this.lua.update(dt);

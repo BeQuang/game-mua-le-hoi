@@ -91,6 +91,7 @@ player.onStep = (ben, v) => { const b = player.body; sound.step(dauChan.buoc(b.x
 player.onLand = (luc) => { const b = player.body; dauChan.dap(b.x, b.y, b.z, luc); sound.land(luc); if (luc > 10) view.lac(Math.min(0.6, luc / 28)); };
 player.onSkid = () => { const b = player.body; dauChan.truot(b.x, b.y, b.z, b.vx ?? 0, b.vz ?? 0); };
 player.onBump = (va, nga) => { dauChan.cham(va.x, player.pos.y + 0.95, va.z, va.luc); sound.bump(va.luc); view.lac(nga ? 0.8 : va.vat?.nguoi ? 0.2 : 0.38); };
+wide.hu.hat = dauChan;
 wide.vaXe = (x, y, z, luc) => { dauChan.xe(x, y, z, luc); view.lac(Math.min(0.9, luc / 22)); };
 
 const debugLines = world.debugLines();
@@ -136,11 +137,12 @@ function changed() {
   }
 }
 changed();
-const moDau = new MoDau(wide, { gio: (h) => { state.village.clock = h; sky.night = sky.target = darkness(h); }, sound: () => { sound.unlock(); sound.coin(); }, vao: () => { if (state.step === 'gap-ong' && !state.village.stamps.length) ui.toast('Muốn có xu thì giúp người có dấu ! trên đầu. Bấm N xem bản đồ, bấm T mở điện thoại.', 7); } });
+const moDau = new MoDau(wide, { gio: (h) => { state.village.clock = h; sky.night = sky.target = darkness(h); }, sound: () => { sound.unlock(); sound.coin(); }, vao: () => { if (state.step === 'gap-ong' && !state.village.stamps.length) ui.toast('Muốn có xu thì giúp người có dấu ! trên đầu. Bấm K xem phím tắt, N xem bản đồ, T mở điện thoại.', 7); } });
 wide.moDau = moDau;
-if (!new URLSearchParams(location.search).has('tho')) moDau.mo(); else if (state.step === 'gap-ong' && !state.village.stamps.length) ui.toast('Muốn có xu thì giúp người có dấu ! trên đầu. Bấm N xem bản đồ, bấm T mở điện thoại.', 7);
+if (!new URLSearchParams(location.search).has('tho')) moDau.mo(); else if (state.step === 'gap-ong' && !state.village.stamps.length) ui.toast('Muốn có xu thì giúp người có dấu ! trên đầu. Bấm K xem phím tắt, N xem bản đồ, T mở điện thoại.', 7);
 sky.night = darkness(state.village.clock);
 
+document.getElementById('phimnut')!.onclick = () => { if (wide.phim.open || (!busy() && midnight === null)) wide.phim.toggle(); };
 function toggleSound() { sound.toggle(); ui.muted(sound.muted); }
 ui.muted(sound.muted);
 ui.onTalkLine = () => sound.talk();
@@ -288,6 +290,7 @@ function update(dt: number) {
   if (input.hit('KeyM')) toggleSound();
   if (input.hit('KeyF') && !busy() && !wide.vui.dat.busy && midnight === null && !wide.toggle()) village.toggleBike();
   if (input.hit('KeyB') && (village.ui.reading || !busy()) && midnight === null) village.toggleBook();
+  if (input.hit('KeyK') && midnight === null && (wide.phim.open || !busy()) && !wide.vui.busy) wide.phim.toggle();
   if (input.hit('KeyN') && !ui.busy && !village.busy && !festival.busy) wide.ban.toggle();
   if (input.hit('Escape')) { ui.escape(); village.ui.escape(); festival.escape(); wide.escape(); }
   if (wide.anh.on && (input.hit('Enter') || input.hit('Space'))) wide.anh.take();
@@ -367,10 +370,11 @@ function update(dt: number) {
   const thing = locked ? undefined : nearest();
   const lift = locked ? null : wide.hint();
   ui.hint(village.hint() ?? (thing && !(thing.chat && lift) ? `E · ${thing.label}` : lift));
+  wide.phim.dong(locked || wide.vui.busy || festival.busy || wide.moDau?.on === true);
   ui.frame(dt, state);
   village.ui.frame(dt, state, festival.hud() ?? village.quests.hud());
   const calls = [...village.callers(), ...festival.callers()];
-  wide.ban.update({ x: player.pos.x, z: player.pos.z, heading: player.body.heading, yaw: view.yaw, speed: wide.driving ? Math.abs(wide.driving.body.v) : 0, route: wide.route?.line ?? null, pin: wide.pin, time, marks: [...wide.marks(), ...calls.map((c) => ({ x: c.x, z: c.z, kind: 'viec' as const })), ...goals.map((g) => ({ x: g.x, z: g.z, kind: 'dich' as const }))] });
+  wide.ban.update({ x: player.pos.x, z: player.pos.z, heading: player.body.heading, yaw: view.yaw, speed: wide.driving ? Math.abs(wide.driving.body.v) : 0, route: wide.route?.line ?? null, vung: wide.duoi.vung, pin: wide.pin, time, marks: [...wide.marks(), ...calls.map((c) => ({ x: c.x, z: c.z, kind: 'viec' as const })), ...goals.map((g) => ({ x: g.x, z: g.z, kind: 'dich' as const }))] });
   if (showDebug) {
     const p = player.pos, i = renderer.info.render;
     ui.debug(`FPS        ${fps.toFixed(0)}\nVị trí     ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}\nTốc độ     ${player.body.speed.toFixed(1)} m/s\nLần vẽ     ${i.calls}\nTam giác   ${i.triangles.toLocaleString('vi-VN')}`);

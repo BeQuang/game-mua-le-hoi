@@ -5,10 +5,11 @@ import { field, inVillage, N, noise } from './shared/dia-hinh';
 import { HOUSE_SIZE, ROOM } from './shared/layout';
 import { layout, paddy } from './shared/xay-dung';
 import type { Line } from './shared/chi-duong';
+import { TAM } from './shared/truy-na';
 
 const $ = <E extends HTMLElement>(id: string) => document.getElementById(id) as E;
-export interface Mark { x: number; z: number; kind: 'viec' | 'dich' | 'xe' | 'dua' | 'sao' | 'chim' | 'cong-an' | 'doc' | 'nha' | 'ban' | 'ban-be' | 'chuyen' | 'vit'; color?: string; name?: string }
-export interface MapView { x: number; z: number; heading: number; yaw: number; speed: number; route: Line | null; pin: Spot | null; marks: Mark[]; time: number }
+export interface Mark { x: number; z: number; kind: 'viec' | 'dich' | 'xe' | 'dua' | 'sao' | 'chim' | 'cong-an' | 'doc' | 'nha' | 'ban' | 'ban-be' | 'chuyen' | 'vit' | 'sua'; color?: string; name?: string; /** Hướng nhìn, để vẽ tầm mắt công an. */ ry?: number }
+export interface MapView { x: number; z: number; heading: number; yaw: number; speed: number; route: Line | null; pin: Spot | null; marks: Mark[]; time: number; /** Vòng công an đang tìm. */ vung?: { x: number; z: number; r: number; thay: boolean } | null }
 
 const ICON: Record<PlaceIcon, [string, string]> = {
   dinh: ['#b5352a', 'M-5 5H5V0L0 -6L-5 0Z'], buyt: ['#2f7fd6', 'M-5 -5H5V4H-5Z'], gara: ['#7a5bd0', 'M-6 5V-2L0 -6L6 -2V5H3V0H-3V5Z'], sung: ['#555', ''], 'benh-vien': ['#e8485a', 'M-2 -6H2V-2H6V2H2V6H-2V2H-6V-2H-2Z'], 'cong-an': ['#2f8f4a', 'M0 -6L2 -2L6 -2L3 1L4 6L0 3L-4 6L-3 1L-6 -2L-2 -2Z'],
@@ -138,6 +139,12 @@ export class BanDo {
     const R = this.data.radius + 6, c = this.data.center;
     if (Math.hypot(c.x - x, c.z - z) < R + r * 1.42) g.drawImage(this.home, c.x - R, c.z - R, R * 2, R * 2);
   }
+  /** Vòng tìm kiếm và tầm mắt công an, vẽ theo toạ độ thế giới. */
+  private truyNa(g: CanvasRenderingContext2D, v: MapView, px: number) {
+    const c = v.vung;
+    if (c && !c.thay) { const k = 0.2 + Math.sin(v.time * 4) * 0.06; g.fillStyle = `rgba(255,50,40,${k})`; g.strokeStyle = '#ff4a3a'; g.lineWidth = 3 / px; g.beginPath(); g.arc(c.x, c.z, c.r, 0, 7); g.fill(); g.stroke(); }
+    if (c) for (const m of v.marks) if (m.kind === 'cong-an' && m.ry !== undefined) { const a = Math.PI / 2 - m.ry; g.fillStyle = 'rgba(90,170,255,.42)'; g.beginPath(); g.moveTo(m.x, m.z); g.arc(m.x, m.z, TAM.truoc, a - TAM.goc, a + TAM.goc); g.fill(); }
+  }
   private line(g: CanvasRenderingContext2D, l: Line, w: number) {
     for (const [c, k] of [['#3b1560', 1.7], ['#d75cff', 1]] as const) { g.strokeStyle = c; g.lineWidth = w * k; g.lineCap = g.lineJoin = 'round'; g.beginPath(); l.forEach(([x, z], i) => g[i ? 'lineTo' : 'moveTo'](x, z)); g.stroke(); }
   }
@@ -151,7 +158,7 @@ export class BanDo {
     g.fillStyle = '#fff'; g.fill(p); g.restore();
   }
   private mark(g: CanvasRenderingContext2D, m: Mark, x: number, y: number, s: number, time: number) {
-    const color = { viec: '#ffd23f', dich: '#ff4d3d', xe: '#54c7f2', dua: '#ff9f2e', sao: '#ff5a5a', chim: '#ffe28a', doc: '#e0763a', nha: '#1f9f6a', ban: '#7c8fa6', chuyen: '#5a3fd0', 'ban-be': m.color ?? '#ff8a3d', vit: m.color ?? '#ffb800', 'cong-an': Math.sin(time * 9) > 0 ? '#ff3b30' : '#2f6fff' }[m.kind];
+    const color = { viec: '#ffd23f', dich: '#ff4d3d', xe: '#54c7f2', dua: '#ff9f2e', sao: '#ff5a5a', chim: '#ffe28a', doc: '#e0763a', sua: '#e8662e', nha: '#1f9f6a', ban: '#7c8fa6', chuyen: '#5a3fd0', 'ban-be': m.color ?? '#ff8a3d', vit: m.color ?? '#ffb800', 'cong-an': Math.sin(time * 9) > 0 ? '#ff3b30' : '#2f6fff' }[m.kind];
     g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = color; g.strokeStyle = m.kind === 'viec' ? '#4a0c0e' : '#fff'; g.lineWidth = 2;
     g.beginPath();
     if (m.kind === 'xe' || m.kind === 'chim' || m.kind === 'doc' || m.kind === 'cong-an') g.arc(0, 0, m.kind === 'cong-an' ? 6 : 4.5, 0, 7); else g.arc(0, 0, m.kind === 'dich' ? 8 + Math.sin(time * 5) * 1.5 : 9, 0, 7);
@@ -161,6 +168,7 @@ export class BanDo {
     if (m.kind === 'vit') { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(-1, 2, 5, 3.4, 0, 0, 7); g.fill(); g.beginPath(); g.arc(2.6, -2.4, 2.9, 0, 7); g.fill(); g.fillRect(4.5, -3, 3.4, 1.7); }
     if (m.kind === 'ban-be') { g.fillStyle = '#fff'; g.beginPath(); g.arc(0, -2, 2.6, 0, 7); g.arc(0, 5, 4.4, Math.PI, 0); g.fill(); }
     if (m.kind === 'nha' || m.kind === 'ban') { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-5.5, 0); g.lineTo(0, -5.5); g.lineTo(5.5, 0); g.lineTo(3.8, 0); g.lineTo(3.8, 4.5); g.lineTo(-3.8, 4.5); g.lineTo(-3.8, 0); g.fill(); }
+    if (m.kind === 'sua') { g.strokeStyle = '#fff'; g.lineWidth = 2.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(-3.8, 4.2); g.lineTo(1.4, -1.2); g.stroke(); g.lineWidth = 2.2; g.beginPath(); g.arc(3, -3, 2.9, -0.2, 4.9); g.stroke(); }
     if (m.kind === 'dua') { g.fillStyle = '#3a1800'; g.fillRect(-4, -4, 4, 4); g.fillRect(0, 0, 4, 4); }
     g.restore();
   }
@@ -182,6 +190,7 @@ export class BanDo {
     const put = () => { g.setTransform(1, 0, 0, 1, mid, low); g.scale(s, s); g.rotate(a); g.translate(-v.x, -v.z); };
     put();
     this.paint(g, v.x, v.z, (W * 0.8) / s);
+    this.truyNa(g, v, s);
     if (v.route) this.line(g, v.route, 5 / s * 1.6);
     g.setTransform(1, 0, 0, 1, 0, 0);
     const to = (x: number, z: number, stick: boolean): [number, number] | null => {
@@ -191,7 +200,7 @@ export class BanDo {
     };
     for (const p of POIS) { const q = to(p.x, p.z, false); if (q) this.icon(g, p.icon, q[0], q[1], 1.5); }
     for (const p of duongSat().ga) { const q = to(p.x, p.z, false); if (q) this.icon(g, 'tau', q[0], q[1], 1.5); }
-    for (const m of v.marks) { const q = to(m.x, m.z, m.kind === 'dich' || m.kind === 'dua' || m.kind === 'ban-be' || (m.kind === 'viec' && inVillage(v.x, v.z))); if (q) this.mark(g, m, q[0], q[1], 1.7, v.time); }
+    for (const m of v.marks) { const q = to(m.x, m.z, m.kind === 'dich' || m.kind === 'dua' || m.kind === 'ban-be' || (m.kind === 'sua' && Math.hypot(m.x - v.x, m.z - v.z) > 130) || (m.kind === 'viec' && inVillage(v.x, v.z))); if (q) this.mark(g, m, q[0], q[1], 1.7, v.time); }
     if (v.pin) { const q = to(v.pin.x, v.pin.z, true)!; this.mark(g, { ...v.pin, kind: 'dich' }, q[0], q[1], 1.8, v.time); }
     this.arrow(g, mid, low, a + Math.PI - v.heading, 1.9);
     const n = to(v.x, v.z - 1e4, true)!;
@@ -206,6 +215,7 @@ export class BanDo {
     g.fillStyle = '#2284a4'; g.fillRect(0, 0, W, H);
     g.setTransform(s, 0, 0, s, W / 2 - this.cx * s, H / 2 - this.cz * s);
     this.paint(g, this.cx, this.cz, Math.max(W, H) / 2 / s);
+    this.truyNa(g, v, s);
     if (v.route) this.line(g, v.route, 4 / this.zoom);
     g.setTransform(1, 0, 0, 1, 0, 0);
     const u = d * Math.min(1.5, 0.75 + this.zoom * 0.35);

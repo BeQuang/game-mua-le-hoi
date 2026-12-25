@@ -5,7 +5,7 @@ import { NGAY_DU, NGAY_XU, VIEC_NGAY, viecNgay } from '../data/viec-ngay';
 import { CHUYEN_PHU } from '../data/chuyen-phu';
 import { PHAN, phanOf, TRUYEN } from '../data/cot-truyen';
 import { regionAt } from '../data/the-gioi';
-import { ANH, BIRDS, DOC, RACES } from '../data/rong';
+import { ANH, RACES } from '../data/rong';
 import { THOI_TIET } from '../data/thoi-tiet';
 import { medalOf, phanTram, tienDo } from '../shared/rong';
 import { ANH_CHO, MOC } from '../data/mang';
@@ -80,7 +80,7 @@ export class DienThoai {
     app('dai', 'Đài', '#2a9d95', () => this.radio());
     app('mua', 'Thời tiết', '#4b86c2', () => this.weather());
     app('cai', 'Cài đặt', '#6b7280', () => { this.close(); this.w.picker('Cài đặt', 'Máy chạy giật thì giảm bớt ở đây.', this.settings()); });
-    app('giup', 'Phím tắt', '#5a6b3a', () => this.keys());
+    app('giup', 'Phím tắt', '#5a6b3a', () => { this.close(); w.phim.toggle(true); });
     $('closephone').onclick = () => this.close();
   }
   get open() { return !$('phone').hidden; }
@@ -227,10 +227,5 @@ export class DienThoai {
       ...THOI_TIET.map((q) => ({ text: q.name, tag: t.hold === q.id ? 'Đang giữ' : 'Giữ', off: t.hold === q.id, act: () => { t.hold = q.id; this.weather(); } })),
       { text: 'Mùa nước nổi ở Miền Tây', note: 'Nước dâng tới nửa vách nhà, chèo thuyền được cả trên ruộng', tag: this.w.vui.lut.noi ? 'Rút nước' : 'Dâng nước', act: () => { this.w.vui.lut.bat(!this.w.vui.lut.noi); this.weather(); } },
     ]);
-  }
-  private keys() {
-    this.close();
-    const rows: [string, string][] = [['WASD', 'Đi, lái xe'], ['Shift · Space', 'Chạy · Nhảy, phanh tay'], ['E', 'Nói chuyện, tương tác'], ['F', 'Lên xuống xe; đang bay thì nhảy dù'], ['J', 'Nhận việc theo xe, bỏ việc, bỏ cuộc đua'], ['G', 'Gọi xe riêng'], ['P', 'Đổi nhân vật'], ['T', 'Điện thoại'], ['N', 'Bản đồ lớn'], ['B', 'Sổ tay làng'], ['C', 'Máy ảnh'], ['Q', 'Đổi đài khi lái xe'], ['H', 'Bấm còi'], ['V', 'Vuốt ve thú cưng'], ['M', 'Tắt, bật tiếng'], ['X', 'Rút, cất súng nước; đang bơi thì lặn xuống'], ['Y', 'Đổi nhân vật khi cốt truyện báo'], ['1 2 3 4', 'Vẫy tay, nhảy, múa'], ['Enter', 'Nhắn tin khi chơi chung']];
-    this.w.picker('Phím tắt', `Chim Lạc vàng: ${this.w.state.rong.birds.length}/${BIRDS.length}. Dốc bay xe: ${this.w.state.rong.jumps.length}/${DOC.length}.`, rows.map(([tag, text]) => ({ text, tag, off: true, act: () => {} })));
   }
 }
