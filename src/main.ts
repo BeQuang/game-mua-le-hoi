@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { FollowCamera } from './core/FollowCamera';
 import { Input } from './core/Input';
+import { lamNong } from './core/LamNong';
 import { loadModels } from './core/models';
 import { Sound } from './core/Sound';
 import { FESTIVALS } from './data/festivals';
@@ -97,6 +98,10 @@ wide.vaXe = (x, y, z, luc) => { dauChan.xe(x, y, z, luc); view.lac(Math.min(0.9,
 const debugLines = world.debugLines();
 debugLines.visible = false;
 scene.add(sky.group, world.group, decor.group, effects.group, village.group, festival.group, wide.group, dauChan.group, player.root, chicken, arrow, debugLines, ...villagers.map((v) => v.person), ...kids, ...markers);
+// Đèn điểm luôn nằm thẳng trong cảnh: cất cả nhóm có đèn đi là số đèn đổi, card phải dịch lại mọi vật liệu và khựng.
+const denDiem: T.PointLight[] = []; scene.traverse((o) => { if ((o as T.PointLight).isPointLight && o !== village.denTay) denDiem.push(o as T.PointLight); });
+for (const d of denDiem) scene.attach(d);
+scene.add(village.denTay);
 chiaO(scene);
 gonNhe(scene);
 
@@ -436,7 +441,7 @@ wide.phone.settings = () => {
   ];
 };
 
-let last = performance.now(), khung = 0;
+let last = performance.now(), khung = 0, nong = false;
 renderer.setAnimationLoop((now) => {
   const real = Math.max(0.001, (now - last) / 1000);
   last = now;
@@ -445,9 +450,10 @@ renderer.setAnimationLoop((now) => {
   adapt(Math.min(0.1, real)); doMay(real);
   // Bóng đổ vẽ lại cả làng thêm một lần nữa, nên chỉ làm ở khung hình lẻ, mắt không nhận ra.
   renderer.shadowMap.needsUpdate ||= (khung++ & 1) === 0;
+  if (nong) { nong = false; lamNong(renderer, scene, view.camera); last = performance.now(); }
   renderer.render(scene, view.camera);
-  // Dịch sẵn mọi vật liệu ở luồng phụ, để lần đầu quay sang chỗ mới không bị khựng.
-  if (khung === 3) void renderer.compileAsync(scene, view.camera);
+  // Lúc màn hình mở đầu còn che: dịch sẵn vật liệu ở luồng phụ, xong thì vẽ thử mọi vật một lần.
+  if (khung === 3) void renderer.compileAsync(scene, view.camera).then(() => { nong = true; });
 });
 
 // Chỉ có khi phát triển: gõ `game` trong Console để thử nhanh.

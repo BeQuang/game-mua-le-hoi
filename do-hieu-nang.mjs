@@ -1,5 +1,5 @@
 // Đo tốc độ khung hình trên máy đang dùng: node do-hieu-nang.mjs [mức 0-2] [rộng] [cao]
-// Mở Chrome ẩn với hồ sơ tạm, đứng ở từng vùng, xoay góc nhìn một vòng trong 6 giây, in số hình/giây và bộ nhớ. Không đụng tới Chrome đang mở.
+// Mở Chrome ẩn với hồ sơ tạm, đứng ở từng vùng, vừa chạy vừa xoay góc nhìn một vòng trong 6 giây, in số hình/giây và bộ nhớ. Không đụng tới Chrome đang mở.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -32,14 +32,14 @@ try {
   while (!(await chay('!!window.game').catch(() => false))) { if (Date.now() - dau > 240000) throw new Error('Game không mở được sau 4 phút'); await nghi(500); }
   console.log('Mở game:', ((Date.now() - dau) / 1000).toFixed(1), 'giây');
   console.log('Card đồ hoạ:', await chay("(() => { const g = game.renderer.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER); })()"));
-  await chay(`game.muc(${muc})`);
+  await chay(`game.muc(${muc})`); await nghi(6000); // chờ game nạp xong phần chạy nền
   const bang = [];
   for (const [ten, [x, z]] of Object.entries(NOI)) {
     bang.push({ noi: ten, ...await chay(`(async () => {
       game.wide.warp(${x}, ${z}); const cho = (ms) => new Promise((r) => setTimeout(r, ms)); await cho(4000);
-      const t = [], goc = game.view.yaw; let chay = true; const nhip = (n) => { t.push(n); game.view.yaw = goc + (n - t[0]) / 6000 * Math.PI * 2; if (chay) requestAnimationFrame(nhip); }; requestAnimationFrame(nhip); await cho(6000); chay = false;
+      const t = [], goc = game.view.yaw; let chay = true; const nhip = (n) => { t.push(n); game.view.yaw = goc + (n - t[0]) / 6000 * Math.PI * 2; if (chay) requestAnimationFrame(nhip); }; const phim = (k) => ['KeyW', 'ShiftLeft'].forEach((code) => window.dispatchEvent(new KeyboardEvent(k, { code, bubbles: true }))); phim('keydown'); requestAnimationFrame(nhip); await cho(6000); chay = false; phim('keyup');
       const d = t.slice(1).map((v, i) => v - t[i]).sort((a, b) => a - b), tb = d.reduce((a, b) => a + b, 0) / d.length;
-      return { 'hình/giây': Math.round(1000 / tb), 'chậm nhất 1% (ms)': +d[Math.floor(d.length * 0.99)].toFixed(1), 'lần vẽ': game.info.render.calls, 'tam giác': game.info.render.triangles, 'JS (MB)': Math.round(performance.memory.usedJSHeapSize / 1e6) }; })()`) });
+      return { 'hình/giây': Math.round(1000 / tb), 'chậm nhất 1% (ms)': +d[Math.floor(d.length * 0.99)].toFixed(1), 'khung lâu nhất (ms)': +d.at(-1).toFixed(1), 'khung trên 33 ms': d.filter((v) => v > 33).length, 'lần vẽ': game.info.render.calls, 'tam giác': game.info.render.triangles, 'JS (MB)': Math.round(performance.memory.usedJSHeapSize / 1e6) }; })()`) });
     if (process.env.ANH) writeFileSync(join(process.env.ANH, `${bang.length}.png`), Buffer.from((await goi('Page.captureScreenshot')).result.data, 'base64'));
   }
   console.table(bang);

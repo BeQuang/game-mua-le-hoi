@@ -43,7 +43,8 @@ export class Village {
   private steam = points(24, 0.7, T.NormalBlending);
   private kettles: T.Vector3[];
   private held = { bike: new T.Group(), motor: new T.Group(), rod: new T.Group(), lantern: new T.Group(), bowl: new T.Group() };
-  private glow = new T.PointLight('#ff9a4a', 0, 11, 1.4);
+  /** Đèn lồng cầm tay, nằm thẳng trong cảnh và đi theo người chơi. */
+  readonly denTay = new T.PointLight('#ff9a4a', 0, 11, 1.4);
   private lanternSkin = new T.MeshLambertMaterial({ vertexColors: true, emissive: '#ff5a1f', emissiveIntensity: 0.1 });
   private bobber: T.Mesh;
   /** Đang câu: còn bao lâu cá cắn, và bao lâu nữa thì sổng. */
@@ -101,11 +102,10 @@ export class Village {
     lantern.material = this.lanternSkin;
     h.lantern.add(lantern);
     h.lantern.position.set(0.5, 0.95, 0.5);
-    this.glow.position.set(0.5, 1.6, 0.9);
     wb.tube('#f7f7f2', 0, 0, 0, 0.2, 0.11, 0.15, 10).tube('#d9a05a', 0, 0.075, 0, 0.17, 0.17, 0.02, 10).box('#a8713d', 0, -0.1, 0, 0.6, 0.04, 0.4);
     h.bowl.add(wb.build());
     h.bowl.position.set(0, 1.05, 0.48);
-    player.root.add(h.bike, h.motor, h.rod, h.lantern, h.bowl, this.glow);
+    player.root.add(h.bike, h.motor, h.rod, h.lantern, h.bowl);
     this.bobber = new Builder().ball('#e8302a', 0, 0, 0, 0.13).ball('#ffffff', 0, -0.08, 0, 0.11).build();
     this.bobber.visible = false;
     this.quests = new Quests({ world, state, player, ui: d.ui, panel: this.ui, sound: d.sound, run: (c) => this.run(c), where: (who) => this.where(who) });
@@ -284,7 +284,8 @@ export class Village {
     h.bowl.visible = !!v.job;
     h.lantern.visible = v.items.includes('den-long') && night > 0.4 && !this.fishing && !v.job;
     this.lanternSkin.emissiveIntensity = night * 0.9;
-    this.glow.intensity = h.lantern.visible ? night * 9 : 0;
+    player.root.localToWorld(this.denTay.position.set(0.5, 1.6, 0.9));
+    this.denTay.intensity = h.lantern.visible && player.root.visible ? night * 9 : 0;
 
     this.town.update(time, night, pos, room);
     for (const r of this.residents) r.update(dt, time, v.clock, pos, r === this.speaking);
