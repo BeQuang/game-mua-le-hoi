@@ -56,19 +56,25 @@ vec2 chieu(vec3 p, vec3 n) { vec3 a = abs(n); if (a.y > 0.93) return p.xz; vec2 
 vec3 goGhe(vec3 nor, vec3 pos, float cao) { vec3 sx = dFdx(pos), sy = dFdy(pos), r1 = cross(sy, nor), r2 = cross(nor, sx); float det = dot(sx, r1); vec3 g = sign(det) * (dFdx(cao) * r1 + dFdy(cao) * r2); return normalize(abs(det) * nor - g); }
 `;
 
+/** Nơi có đèn hắt từ chân công trình lên vào ban đêm: x, z, bán kính. */
+const DEN_HAT = [[812, -765, 175], [-245, -275, 62]];
+
 /** Gắn chất liệu vào một vật liệu Lambert có thuộc tính đỉnh `aMark` (nhuộm, sáng đêm, số chất liệu). `night` là độ tối của trời. */
 export function vanNha(m: T.MeshLambertMaterial, night: { value: number }) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, vanChung, { uNight: night });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec4 aMark; attribute vec3 iTint; varying float vGlow; varying vec3 vCho, vHuong; flat varying float vLop;`)
+      attribute vec4 aMark; attribute vec3 iTint; varying float vGlow; varying vec3 vCho, vHuong; flat varying float vLop, vHat;`)
       .replace('#include <color_vertex>', `#include <color_vertex>
       vColor.rgb *= mix(vec3(1.0), iTint, aMark.x); vGlow = aMark.y * 0.2; vLop = aMark.z; vHuong = normal; vCho = position;
       #ifdef USE_INSTANCING
         vCho *= vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+        vec2 goc = (modelMatrix * instanceMatrix[3]).xz; vHat = ${DEN_HAT.map(([x, z, r]) => `step(distance(goc, vec2(${x}.0, ${z}.0)), ${r}.0)`).join(' + ')};
+      #else
+        vHat = 0.0;
       #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      uniform float uNight, uCo[${KINH + 1}], uBong[${KINH + 1}]; uniform vec3 uTroi, uNang; varying float vGlow; varying vec3 vCho, vHuong; flat varying float vLop; ${VAN_GLSL}`)
+      uniform float uNight, uCo[${KINH + 1}], uBong[${KINH + 1}]; uniform vec3 uTroi, uNang; varying float vGlow; varying vec3 vCho, vHuong; flat varying float vLop, vHat; ${VAN_GLSL}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       int lop = int(vLop + 0.5); float gan = 1.0 - smoothstep(70.0, 170.0, length(vViewPosition)), caoVan = 0.5; bool coVan = lop > 0 && lop < ${KINH};
       if (coVan) { vec4 van = texture(uVan, vec3(chieu(vCho, normalize(vHuong)) * uCo[lop], float(lop - 1))); diffuseColor.rgb *= mix(vec3(1.0), van.rgb * 2.0, (0.35 + 0.65 * gan) * (lop == 1 ? 0.35 : 1.0)); caoVan = van.a; }`)
@@ -78,7 +84,8 @@ export function vanNha(m: T.MeshLambertMaterial, night: { value: number }) {
       float den = 1.25;
       // Ô kính ban đêm: mỗi ô sáng một kiểu, có ô kéo rèm, dưới sáng hơn trên.
       if (lop == ${KINH} && vGlow * uNight > 0.0) { vec2 oKinh = chieu(vCho, normalize(vHuong)) / vec2(2.3, 3.1), so = floor(oKinh), le = fract(oKinh); float rieng = fract(sin(dot(so, vec2(12.9, 78.2))) * 43758.5); den = (0.22 + 0.75 * rieng) * mix(1.1, 0.7, le.y); }
-      totalEmissiveRadiance += vGlow * uNight * mix(diffuseColor.rgb, vec3(1.0, 0.72, 0.36), diffuseColor.r > diffuseColor.g * 3.0 ? 0.0 : 0.6) * den;`)
+      totalEmissiveRadiance += vGlow * uNight * mix(diffuseColor.rgb, vec3(1.0, 0.72, 0.36), diffuseColor.r > diffuseColor.g * 3.0 ? 0.0 : 0.6) * den;
+      if (vHat * uNight > 0.0) { float dung = 1.0 - abs(normalize(vHuong).y); totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.7, 0.4) * uNight * (0.25 + 0.75 * dung) * (0.12 + 0.75 * exp(-max(0.0, vCho.y) / 7.0)); }`)
       .replace('#include <opaque_fragment>', `
       { vec3 mat = normalize(vViewPosition); float bong = uBong[lop];
         if (bong > 0.0) {
@@ -92,7 +99,7 @@ export function vanNha(m: T.MeshLambertMaterial, night: { value: number }) {
         } }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'pho-van';
+  m.customProgramCacheKey = () => 'pho-van-hat';
   return m;
 }
 
