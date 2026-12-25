@@ -1,1 +1,2 @@
 Thả file .glb vào đây rồi ghi tên vào src/data/quy-hoach.ts (xem README, mục "Đặt mô hình mới vào map").
+Lấy mô hình từ kho BlenderAI thì chép thêm thư mục chat-lieu/ của kho vào đây.

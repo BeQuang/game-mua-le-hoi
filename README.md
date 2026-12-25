@@ -97,7 +97,13 @@ Trên map có 30 lô đất phẳng để trống (12 lô lớn ở khu Thủ Th
 1. Chép file `.glb` vào `public/mo-hinh/`. Mô hình có ảnh bề mặt cũng được.
 2. Mở `src/data/quy-hoach.ts`, thêm `mau: 'ten-file.glb'` vào lô muốn đặt, thêm `cao` nếu công trình cao hơn 8 m.
 
+Mô hình lấy từ kho BlenderAI trỏ tới ảnh dùng chung, nên chép thêm (một lần) thư mục `chat-lieu/` của kho vào `public/mo-hinh/chat-lieu/`. Mẫu thương hiệu cần thêm `mo-hinh/thuong-hieu/khuon/` chép thành `public/mo-hinh/khuon/` và `thuong-hieu/` chép thành `public/mo-hinh/thuong-hieu/`. Các mô hình dùng chung ảnh thì chỉ tốn bộ nhớ một lần.
+
 Game chỉ tải khi người chơi tới gần và bỏ khỏi bộ nhớ khi đi xa. Để máy card GTX 1650 chạy mượt, mỗi mô hình nên dưới 30.000 tam giác, 15 vật liệu, ảnh cỡ 1024 trở xuống. Mô hình nạp kiểu này cần chạy game bằng file .bat, mở file HTML rời thì trình duyệt không cho tải.
+
+## Đo tốc độ trên máy
+
+`node do-hieu-nang.mjs` mở một Chrome ẩn, đứng ở tám vùng và in số hình/giây, số lần vẽ, bộ nhớ. Thêm `1` hoặc `0` ở cuối để đo mức đồ hoạ vừa hoặc nhẹ.
 
 ## Địa danh và chất liệu
 

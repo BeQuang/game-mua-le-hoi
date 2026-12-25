@@ -12,9 +12,14 @@ export class LoDat {
   private co = new Map<Lo, T.Object3D | 'dang-tai' | 'hong'>();
   private bang?: T.MeshBasicMaterial;
   private nghi = 0;
-  private tai = new GLTFLoader();
+  private tai: GLTFLoader;
+  /** Ảnh bề mặt dùng chung giữa các mô hình trong kho, đếm số nơi đang dùng. */
+  private anh = new Map<string, { t: T.Texture; so: number }>();
 
   constructor() {
+    // Mô hình trong kho BlenderAI trỏ ảnh kiểu ../../../chat-lieu/go-mau.jpg: tìm ảnh đó ngay trong public/mo-hinh/.
+    const noi = new T.LoadingManager(); noi.setURLModifier((u) => u.replace(/^(?!blob:|data:).*\/(?:\.\.\/)+/, `${import.meta.env.BASE_URL}mo-hinh/`));
+    this.tai = new GLTFLoader(noi);
     const trong = QUY_HOACH.filter((l) => !l.mau), p: number[] = [], c: number[] = [];
     const hop = (l: Lo, u: number, v: number, w: number, d: number, y0: number, y1: number, mau: string) => {
       const g = new T.BoxGeometry(w, y1 - y0, d).toNonIndexed(), a = g.getAttribute('position'), co = Math.cos(l.ry), si = Math.sin(l.ry), nen = bigHeight(l.x, l.z), k = new T.Color(mau);
@@ -58,24 +63,42 @@ export class LoDat {
       if (!l.mau) continue;
       const d = Math.hypot(at.x - l.x, at.z - l.z), o = this.co.get(l);
       if (!o && d < GAN) { this.co.set(l, 'dang-tai'); this.tai.loadAsync(`${import.meta.env.BASE_URL}mo-hinh/${l.mau}`).then((g) => this.dat(l, g.scene), (e) => { console.warn(`Không tải được mô hình ${l.mau}`, e); this.co.set(l, 'hong'); }); }
-      if (o instanceof T.Object3D && d > XA) { this.co.delete(l); boDi(o); }
+      if (o instanceof T.Object3D && d > XA) { this.co.delete(l); this.boDi(o); }
     }
   }
   /** Đặt giữa lô, chân chạm đất, to quá thì thu cho vừa. */
   private dat(l: Lo, o: T.Object3D) {
     const h = new T.Box3().setFromObject(o), s = h.getSize(new T.Vector3()), k = Math.min(1, l.w / Math.max(s.x, 0.01), l.d / Math.max(s.z, 0.01)), g = new T.Group();
     o.position.sub(new T.Vector3((h.min.x + h.max.x) / 2, h.min.y, (h.min.z + h.max.z) / 2)); g.add(o); g.scale.setScalar(k); g.rotation.y = l.ry; g.position.set(l.x, bigHeight(l.x, l.z) + 0.02, l.z);
-    g.traverse((m) => { if (m instanceof T.Mesh) { m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); } });
+    g.traverse((m) => { if (m instanceof T.Mesh) { m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); for (const v of [m.material].flat()) this.sua(v); } });
     this.group.add(g); this.co.set(l, g);
   }
-}
 
-/** Gỡ khỏi cảnh và trả lại bộ nhớ đồ hoạ. */
-function boDi(o: T.Object3D) {
-  o.removeFromParent();
-  o.traverse((m) => {
-    if (!(m instanceof T.Mesh)) return;
-    m.geometry.dispose();
-    for (const v of [m.material].flat() as T.Material[]) { for (const t of Object.values(v)) if (t instanceof T.Texture) t.dispose(); v.dispose(); }
-  });
+  /** Game không có ảnh phản chiếu nên kim loại thuần sẽ đen: hạ bớt; ảnh trùng tên thì dùng chung một bản. */
+  private sua(v: T.Material) {
+    if (v.userData.xong) return;
+    v.userData.xong = true;
+    if (v instanceof T.MeshStandardMaterial) v.metalness = Math.min(v.metalness, 0.25);
+    for (const [k, t] of Object.entries(v)) {
+      if (!(t instanceof T.Texture) || !t.name.includes('/')) continue;
+      const ma = `${t.name}|${t.colorSpace}|${t.repeat.x}|${t.repeat.y}`, a = this.anh.get(ma) ?? { t, so: 0 };
+      a.so++; this.anh.set(ma, a); t.userData.ma = ma;
+      if (a.t !== t) Object.assign(v, { [k]: a.t });
+    }
+  }
+
+  /** Gỡ khỏi cảnh và trả lại bộ nhớ đồ hoạ. */
+  private boDi(o: T.Object3D) {
+    o.removeFromParent();
+    const vl = new Set<T.Material>();
+    o.traverse((m) => { if (m instanceof T.Mesh) { m.geometry.dispose(); for (const v of [m.material].flat()) vl.add(v); } });
+    for (const v of vl) {
+      for (const t of Object.values(v)) {
+        if (!(t instanceof T.Texture)) continue;
+        const a = this.anh.get(t.userData.ma);
+        if (!a) t.dispose(); else if (--a.so <= 0) { a.t.dispose(); this.anh.delete(t.userData.ma); }
+      }
+      v.dispose();
+    }
+  }
 }
