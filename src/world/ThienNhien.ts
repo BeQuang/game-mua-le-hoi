@@ -1,3 +1,4 @@
+import { tanLa } from './TanLa';
 import { VAN_GLSL, soLop, vanChung } from './ChatLieu';
 import * as T from 'three';
 import { model, mergeParts } from '../core/models';
@@ -30,7 +31,7 @@ function plantMaterial(bend: number) {
       .replace('#include <common>', `#include <common>\nuniform float uReach; varying vec3 vCho, vHuong; ${VAN_GLSL}`)
       // Đốm sáng tối của tán lá, mượn vân cỏ trong bộ ảnh chung.
       .replace('#include <color_fragment>', `#include <color_fragment>
-        ${bend < 0.1 ? `{ float xa = 1.0 - smoothstep(50.0, 130.0, length(vViewPosition)); if (xa > 0.0) { float la = texture(uVan, vec3(chieu(vCho, normalize(vHuong)) * 0.8, ${soLop('co') - 1}.0)).a; bool tan = vColor.g > vColor.r * 1.03 || vColor.r > vColor.g * 2.2; if (tan && la < 0.4 * xa) discard; diffuseColor.rgb *= mix(1.0, 0.3 + 1.35 * la, xa); } }` : ''}`)
+        ${bend < 0.1 ? `{ float xa = 1.0 - smoothstep(50.0, 130.0, length(vViewPosition)); if (xa > 0.0) { float la = texture(uVan, vec3(chieu(vCho, normalize(vHuong)) * 0.8, ${soLop('co') - 1}.0)).a; diffuseColor.rgb *= mix(1.0, 0.4 + 1.2 * la, xa); } }` : ''}`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         float gap = length(vViewPosition) / max(uReach, 0.01);
         if (gap < 0.85 && fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) > smoothstep(0.5, 0.85, gap)) discard;`);
@@ -44,7 +45,7 @@ export interface Planted { x: number; y: number; z: number; ry: number; s: numbe
 
 /** Vẽ nhiều bản của một mô hình trong một lần vẽ. */
 export function plant(name: string, spots: Planted[], opts: { grass?: boolean; shadow?: boolean; vary?: number } = {}): T.InstancedMesh {
-  const g = mergeParts(model(name).map((part) => ({ part }))), mesh = new T.InstancedMesh(g, opts.grass ? GRASS : TREE, spots.length);
+  const goc = model(name), la = opts.grass ? null : tanLa(name, goc), g = mergeParts([...goc, ...(la ? [la] : [])].map((part) => ({ part }))), mesh = new T.InstancedMesh(g, opts.grass ? GRASS : TREE, spots.length);
   const m = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), c = new T.Color();
   spots.forEach((s, i) => {
     mesh.setMatrixAt(i, m.compose(new T.Vector3(s.x, s.y, s.z), q.setFromAxisAngle(up, s.ry), new T.Vector3(s.s, s.s, s.s)));

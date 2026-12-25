@@ -23,6 +23,7 @@ import { VUC } from '../data/lan-bien';
 import { LoDat } from './LoDat';
 import { vanChung, vanDat, vanNha } from './ChatLieu';
 import { detailTexture, waterMaterial } from './MatDat';
+import { tanLa } from './TanLa';
 import { GRASS, TREE } from './ThienNhien';
 
 const M2 = new T.Matrix4();
@@ -99,10 +100,10 @@ export const townMaterial = () => vanNha(new T.MeshLambertMaterial({ vertexColor
 const TOWN = townMaterial();
 /** Hình của một mô hình, đánh dấu chỗ nhuộm màu (x) và chỗ phát sáng (y). */
 const shapes = new Map<string, T.BufferGeometry>();
-export function markedGeometry(name: string): T.BufferGeometry {
-  const old = shapes.get(name);
+export function markedGeometry(name: string, la = false): T.BufferGeometry {
+  const ma = la ? `${name}+la` : name, old = shapes.get(ma);
   if (old) return old;
-  const parts = model(name), nv = parts.reduce((s, p) => s + p.position.length / 3, 0), ni = parts.reduce((s, p) => s + p.index.length, 0);
+  const goc = model(name), tan = la && tanLa(name, goc), parts = tan ? [...goc, tan] : goc, nv = parts.reduce((s, p) => s + p.position.length / 3, 0), ni = parts.reduce((s, p) => s + p.index.length, 0);
   // Pháp tuyến 8 bit, màu 16 bit, dấu 8 bit: mỗi đỉnh 26 byte thay vì 48, nhẹ bộ nhớ đồ hoạ gần một nửa.
   const p = new Float32Array(nv * 3), n = new Int8Array(nv * 4), c = new Uint16Array(nv * 3), k = new Uint8Array(nv * 4), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
   let v = 0, i = 0;
@@ -121,7 +122,7 @@ export function markedGeometry(name: string): T.BufferGeometry {
   g.setAttribute('color', new T.BufferAttribute(c, 3, true)); g.setAttribute('aMark', new T.BufferAttribute(k, 4));
   g.setIndex(new T.BufferAttribute(idx, 1));
   g.computeBoundingSphere();
-  shapes.set(name, g);
+  shapes.set(ma, g);
   return g;
 }
 
@@ -134,7 +135,7 @@ class Kind {
   private bong = [0, 0];
   private xa: number;
   constructor(name: string, items: Item[], private plant: boolean) {
-    const base = markedGeometry(name), g = new T.BufferGeometry();
+    const coLa = plant && !!tanLa(name, model(name)), base = markedGeometry(name, coLa), g = new T.BufferGeometry();
     for (const [k, a] of Object.entries(base.attributes)) g.setAttribute(k, a);
     g.setIndex(base.index);
     const ball = base.boundingSphere!, q = new T.Quaternion(), tilt = new T.Quaternion(), up = new T.Vector3(0, 1, 0), nor = new T.Vector3();
@@ -146,8 +147,8 @@ class Kind {
       return { m, at: ball.center.clone().applyMatrix4(m), r, far: i.small ? 75 : Math.min(560, 70 + r * (plant ? 52 : 46)), tint };
     });
     // Công trình lớn có mô hình nhìn xa riêng, tên thêm đuôi `-xa`; đồ nhỏ thì tự gom đỉnh.
-    const nhinXa = coMau(`${name}-xa`) ? markedGeometry(`${name}-xa`) : null, gon = nhinXa ? null : banGon(g, GON), hinh = [g];
-    this.xa = nhinXa ? Math.max(XA_GON, 26 + ball.radius * 1.1) : XA_GON;
+    const nhinXa = coMau(`${name}-xa`) ? markedGeometry(`${name}-xa`) : coLa ? markedGeometry(name) : null, gon = nhinXa ? null : banGon(g, GON), hinh = [g];
+    this.xa = coLa ? 40 : nhinXa ? Math.max(XA_GON, 26 + ball.radius * 1.1) : XA_GON;
     if (nhinXa) { const h = new T.BufferGeometry(); for (const [k, a] of Object.entries(nhinXa.attributes)) h.setAttribute(k, a); h.setIndex(nhinXa.index); hinh.push(h); }
     if (gon) { const h = new T.BufferGeometry(); for (const [k, a] of Object.entries(base.attributes)) h.setAttribute(k, a); h.setIndex(g.index); h.setDrawRange(...gon.gon); hinh.push(h); }
     this.tam = hinh.map((h, xa) => {
