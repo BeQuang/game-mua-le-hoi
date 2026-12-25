@@ -31,7 +31,7 @@ await loadModels();
 // ----- Khung cảnh -----
 const sound = new Sound();
 const ui = new UI({ interact: () => interact(), mute: () => toggleSound() });
-const renderer = new T.WebGLRenderer({ canvas: ui.canvas, antialias: true });
+const renderer = new T.WebGLRenderer({ canvas: ui.canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.autoUpdate = false; // vòng lặp vẽ tự ra lệnh, hai khung hình một lần
 renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -449,4 +449,4 @@ renderer.setAnimationLoop((now) => {
 });
 
 // Chỉ có khi phát triển: gõ `game` trong Console để thử nhanh.
-if (import.meta.env.DEV) Object.assign(window, { game: { wide, input, village, festival, sky, ui, player, view, renderer, world, state, send, chicken, update, things, targets, stop: () => renderer.setAnimationLoop(null), draw: () => (renderer.shadowMap.needsUpdate = true, renderer.render(scene, view.camera)), info: renderer.info } });
+if (import.meta.env.DEV) Object.assign(window, { game: { muc: (q: number) => { auto = false; setQuality(q); }, wide, input, village, festival, sky, ui, player, view, renderer, world, state, send, chicken, update, things, targets, stop: () => renderer.setAnimationLoop(null), draw: () => (renderer.shadowMap.needsUpdate = true, renderer.render(scene, view.camera)), info: renderer.info } });
