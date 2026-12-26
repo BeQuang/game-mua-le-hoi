@@ -3,7 +3,7 @@ import { AnhNho } from './core/AnhNho';
 import { boQuaAn } from './core/BoQuaAn';
 import { FollowCamera } from './core/FollowCamera';
 import { Input } from './core/Input';
-import { dichXong, lamNong } from './core/LamNong';
+import { dichXong, lamNong, lamNongNen } from './core/LamNong';
 import { loadModels } from './core/models';
 import { Sound } from './core/Sound';
 import { FESTIVALS } from './data/festivals';
@@ -37,8 +37,6 @@ await loadModels();
 const sound = new Sound();
 const ui = new UI({ interact: () => interact(), mute: () => toggleSound() });
 const renderer = new T.WebGLRenderer({ canvas: ui.canvas, antialias: true, powerPreference: 'high-performance' });
-// Bản phát hành khỏi hỏi card về lỗi dịch: câu hỏi đó bắt trò chơi đứng chờ ở lần vẽ đầu của mỗi vật liệu.
-renderer.debug.checkShaderErrors = import.meta.env.DEV;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.autoUpdate = false; // vòng lặp vẽ tự ra lệnh, hai khung hình một lần
 renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -470,7 +468,7 @@ renderer.setAnimationLoop((now) => {
   if (nong) { nong = false; lamNong(renderer, scene, view.camera); void anhNho.xin().then((a) => URL.revokeObjectURL(a)); last = performance.now(); }
   renderer.render(scene, view.camera); anhNho.sauKhung(renderer);
   // Lúc màn hình mở đầu còn che: dịch sẵn vật liệu ở luồng phụ, xong thì vẽ thử mọi vật một lần.
-  if (khung === 3) void dichXong(renderer, scene, view.camera, scene).then(() => { nong = true; });
+  if (khung === 3) { lamNongNen(); void dichXong(renderer, scene, view.camera, scene).then(() => { nong = true; }); }
 });
 
 // Chỉ có khi phát triển: gõ `game` trong Console để thử nhanh.

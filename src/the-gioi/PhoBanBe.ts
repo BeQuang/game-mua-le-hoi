@@ -48,7 +48,7 @@ export class PhoBanBe implements TroNho {
     w.fade('Lên Phố Bạn Bè', () => { this.dung(); this.kho.lai(); w.warp(BAN_BE.x, BAN_BE.z + 20.5, Math.PI, Y + 1); player.pos.copy(player.body); ui.toast('Bạn bè đang tới từng người một. Lại gần để chào, tới cổng để về.', 5); return this.nguoiDau(); });
   }
   /** Chờ người đầu tiên vẽ xong sau màn đen: lần đầu card phải dịch chương trình vẽ da, tóc, vải nên khựng một nhịp. */
-  private nguoiDau() { return new Promise<void>((r) => { const xem = () => { const n = this.kho.co.values().next().value; if (this.kho.loi || !this.dangO || (n && n.moi <= 0)) r(); else setTimeout(xem, 50); }; setTimeout(xem, 100); }); }
+  private nguoiDau() { return new Promise<void>((r) => { const xem = () => { const n = this.kho.co.values().next().value; if (this.kho.loi || !this.dangO || (n && n.moi <= 0)) setTimeout(r, 250); else setTimeout(xem, 50); }; setTimeout(xem, 100); }); }
   /** Dựng sẵn lúc mở game để card làm nóng chung một lượt. */
   chuan() { if (this.bat) this.dung(); }
   ra() { const w = this.w, v = this.ve ?? { x: 0, z: 22, h: Math.PI }; w.fade('Về lại mặt đất', () => { w.warp(v.x, v.z, v.h); if (!this.bat) this.kho.don(); }); }
