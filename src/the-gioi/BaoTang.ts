@@ -38,6 +38,7 @@ export class BaoTang implements TroNho {
     this.lan.position.set(N.x + 5.6, N.san, N.z + 6.6); this.group.add(this.lan); collision.addCircle(N.x + 5.6, N.z + 6.6, 0.4, N.san + 2);
     // Mái: chỉ cản máy quay, người đi dưới không vướng.
     for (const [x, z, a, b] of [[0, -7.4, 33, 8.2], [0, 7.4, 33, 8.2], [-10.5, 0, 12, 7], [10.5, 0, 12, 7]]) collision.addBox(N.x + x, N.z + z, a, b, 0, N.san + 9, false, N.san + 6.2);
+    this.bay();
   }
   get busy() { return !!this.g; }
   hook() { return false; }
@@ -97,6 +98,11 @@ export class BaoTang implements TroNho {
     this.lan.pose(0, 0); if (xa < 24) this.lan.rotation.y = Math.atan2(p.x - this.lan.position.x, p.z - this.lan.position.z);
     this.be.forEach((b, i) => { b.goc.rotation.y = b.tang === 2 ? time * 0.6 : b.tang === 1 ? Math.sin(time * 0.5 + i) * 0.35 : 0; });
     if ((this.cho -= dt) > 0) return; this.cho = 1.5;
+    this.bay();
+  }
+  /** Bày hiện vật theo tiến độ và dựng tượng theo nhân vật đang chơi. Gọi ngay lúc dựng nhà để vật liệu nằm sẵn trên card. */
+  private bay() {
+    const w = this.w;
     tienDo(w.state.rong).forEach((q, i) => { const b = this.be[i], t = q.have >= q.all ? 2 : q.have ? 1 : 0; if (!b || b.tang === t) return; b.tang = t; b.vat.material = t ? b.that : this.bong; b.vat.castShadow = !!t; b.vien.visible = t === 2; });
     if (this.vai !== w.state.rong.hero) {
       this.vai = w.state.rong.hero; this.tuong?.removeFromParent(); const q = (this.tuong = new Person(heroOf(this.vai).look ?? w.look)); q.traverse((o) => { if ((o as T.Mesh).isMesh) (o as T.Mesh).material = this.vang; });

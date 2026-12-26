@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { AnhNho } from './core/AnhNho';
 import { boQuaAn } from './core/BoQuaAn';
 import { FollowCamera } from './core/FollowCamera';
 import { Input } from './core/Input';
@@ -80,8 +81,7 @@ const wide = new TheGioi({ state, send: (c) => send(c), world, player, ui, sound
 village.outside = () => wide.bubble();
 wide.fade = (text, half) => village.ui.fade(text, half);
 wide.reward = (title, coins, note) => { sound.win(); village.ui.pass(title, coins, true, note); };
-const anhNho = document.createElement('canvas'); anhNho.width = 480; anhNho.height = 270;
-wide.anh.nho = () => { renderer.render(scene, view.camera); const c = renderer.domElement, k = Math.min(c.width / 16, c.height / 9), w = k * 16, h = k * 9; anhNho.getContext('2d')!.drawImage(c, (c.width - w) / 2, (c.height - h) / 2, w, h, 0, 0, 480, 270); return anhNho.toDataURL('image/jpeg', 0.8); };
+const anhNho = new AnhNho(); wide.anh.nho = () => anhNho.xin();
 wide.anh.shoot = () => { renderer.render(scene, view.camera); return renderer.domElement.toDataURL('image/jpeg', 0.9); };
 wide.celebrate = () => effects.fireworks(24);
 // Mở game là đứng lại đúng chỗ lần trước.
@@ -466,7 +466,7 @@ renderer.setAnimationLoop((now) => {
   // Đếm khung phải tách riêng: tắt bóng đổ thì `needsUpdate` cứ là true, gộp vào `||=` là bộ đếm đứng yên.
   khung++; if (khung & 1) renderer.shadowMap.needsUpdate = true;
   if (nong) { nong = false; lamNong(renderer, scene, view.camera); last = performance.now(); }
-  renderer.render(scene, view.camera);
+  renderer.render(scene, view.camera); anhNho.sauKhung(renderer);
   // Lúc màn hình mở đầu còn che: dịch sẵn vật liệu ở luồng phụ, xong thì vẽ thử mọi vật một lần.
   if (khung === 3) void renderer.compileAsync(scene, view.camera).then(() => { nong = true; });
 });

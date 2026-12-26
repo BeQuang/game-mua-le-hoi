@@ -151,7 +151,8 @@ export class DienThoai {
   private baiCuoi = -1;
   chupBai() {
     const b = this.w.state.rong.mang.bai[0], t = b?.t ?? 0; if (this.baiCuoi < 0) { this.baiCuoi = t; return; } if (!b || t === this.baiCuoi) return;
-    this.baiCuoi = t; if (b.k === 'anh' || this.posted.has(t)) return; this.posted.set(t, this.w.anh.nho()); if (this.posted.size > 16) this.posted.delete(this.posted.keys().next().value!);
+    this.baiCuoi = t; if (b.k === 'anh' || this.posted.has(t)) return; this.posted.set(t, ''); void this.w.anh.nho().then((a) => { this.posted.set(t, a); });
+    if (this.posted.size > 16) { const [cu, a] = this.posted.entries().next().value!; if (a) URL.revokeObjectURL(a); this.posted.delete(cu); }
   }
   /** Mạng xã hội Buôn Làng: bài của mình xen với bài của bà con. */
   private social() {
