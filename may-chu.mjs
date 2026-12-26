@@ -4,14 +4,19 @@ import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { networkInterfaces } from 'node:os';
+import { Readable } from 'node:stream';
 import { extname, join, normalize, sep } from 'node:path';
 
 const PORT = Number(process.argv[2]) || 8080, ROOT = join(import.meta.dirname, 'dist'), MAX = 16, LIMIT = 8192;
-const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.bin': 'application/octet-stream', '.png': 'image/png', '.woff2': 'font/woff2' };
+const KHO_NGUOI = 'https://pub-d199a8e463fb4e8d94cffe11ce76c03b.r2.dev/game-nguoi-that/v1/';
+const TYPE = { '.webp': 'image/webp', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.bin': 'application/octet-stream', '.png': 'image/png', '.woff2': 'font/woff2' };
 if (!existsSync(join(ROOT, 'index.html'))) { console.log('Chưa có bản dựng. Chạy "npm run build" trước đã.'); process.exit(1); }
 
 const server = createServer((req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)), file = join(ROOT, path === sep ? 'index.html' : path);
+  // Nhân vật thật nằm trên R2, kho chỉ mở cho vài địa chỉ: máy chủ lấy hộ để máy khác trong nhà cũng xem được.
+  const nguoi = /^\/nguoi-that\/(n\d\d\.glb)$/.exec(path.replaceAll(sep, '/'));
+  if (nguoi) { fetch(KHO_NGUOI + nguoi[1]).then((r) => { if (!r.ok || !r.body) throw new Error(String(r.status)); res.writeHead(200, { 'content-type': 'model/gltf-binary', 'cache-control': 'public, max-age=31536000, immutable' }); Readable.fromWeb(r.body).on('error', () => res.destroy()).pipe(res); }).catch(() => { if (!res.headersSent) res.writeHead(502); res.end('Chưa lấy được nhân vật'); }); return; }
   if (!file.startsWith(ROOT + sep) || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404).end('Không có'); return; }
   res.setHeader('content-type', TYPE[extname(file)] ?? 'application/octet-stream');
   if (file.endsWith('index.html')) res.end(readFileSync(file, 'utf8').replace('<head>', '<head><script>window.CHOI_CHUNG=true</script>')); else createReadStream(file).pipe(res);
@@ -64,7 +69,7 @@ server.on('upgrade', (req, socket) => {
 });
 server.listen(PORT, () => {
   const ips = Object.values(networkInterfaces()).flat().filter((i) => i.family === 'IPv4' && !i.internal).map((i) => i.address);
-  console.log(`\nLàng Mùa Hội đã mở cửa. Máy này vào: http://localhost:${PORT}`);
+  console.log(`\nRong Ruổi đã mở cửa. Máy này vào: http://localhost:${PORT}`);
   for (const ip of ips) console.log(`Bạn bè cùng mạng nhà vào: http://${ip}:${PORT}`);
   console.log('\nVào game, bấm T mở điện thoại, chọn "Chơi chung" rồi đặt cùng một tên phòng. Tắt cửa sổ này là đóng phòng.\n');
 });

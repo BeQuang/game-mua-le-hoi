@@ -116,6 +116,8 @@ const tet = FESTIVALS.find((f) => f.id === 'tet')!.next(today), daysToTet = days
 const soon = FESTIVALS.map((f) => ({ name: f.name, left: daysBetween(today, f.next(today)) })).sort((a, b) => a.left - b.left)[0];
 ui.season(`${daysToTet ? `Tết: còn ${daysToTet} ngày` : 'Mùng 1 Tết'}${soon.name.startsWith('Tết Ng') ? '' : ` · ${soon.name}: ${soon.left ? `còn ${soon.left} ngày` : 'hôm nay'}`}`);
 
+wide.vui.banBe.may = () => ({ renderer, scene, camera: view.camera });
+
 const TASK: Record<PlayerState['step'], string> = {
   'gap-ong': 'Nói chuyện với trưởng làng',
   'nguyen-lieu': 'Xin nguyên liệu gói bánh chưng',
@@ -418,7 +420,7 @@ function batBong(bat: boolean) {
 /** Mức đồ hoạ 0 đến 2; `auto` là để máy tự giảm khi giật. */
 let auto = true;
 function setQuality(q: number) {
-  quality = q; slow = 0;
+  quality = q; slow = 0; wide.vui.banBe.muc = q;
   world.nature.density([0.2, 0.55, 1][q]);
   world.land.reach = [0.45, 0.7, 1][q];
   sky.sun.shadow.mapSize.setScalar(q === 2 ? 2048 : 1536);
@@ -445,6 +447,7 @@ wide.phone.settings = () => {
   const again = () => wide.picker('Cài đặt', 'Máy chạy giật thì giảm bớt ở đây.', wide.phone.settings());
   return [
     ...['Đồ hoạ nhẹ', 'Đồ hoạ vừa', 'Đồ hoạ đẹp'].map((text, q) => ({ text, note: ['Tắt bóng đổ, bớt cỏ, chạy nhẹ nhất', 'Bóng đổ vừa, cây cỏ vừa', 'Đủ bóng đổ, cỏ dày, nhìn xa'][q], tag: quality === q ? 'Đang dùng' : 'Chọn', off: quality === q, act: () => { auto = false; setQuality(q); again(); } })),
+    { text: 'Phố Bạn Bè', note: 'Đảo mây có nhân vật người thật. Tắt thì không vào được và không tải gì', tag: wide.vui.banBe.bat ? 'Đang bật' : 'Đang tắt', act: () => { wide.vui.banBe.bat = !wide.vui.banBe.bat; again(); } },
     { text: 'Bay một vòng thế giới', note: 'Phim giới thiệu các vùng, chừng một phút rưỡi', tag: 'Xem', act: () => { wide.closePicker(); if (wide.busyNow) ui.toast('Đang dở việc, xong rồi hãy xem.'); else moDau.chieu(); } },
     { text: 'Đo tốc độ máy', note: 'Nhìn quanh chỗ đang đứng tám giây rồi báo kết quả', tag: 'Đo', act: () => { wide.closePicker(); phepDo = { ms: [], t: 0 }; } },
     { text: 'Tự giảm khi máy chậm', note: `Đang chạy khoảng ${fps.toFixed(0)} hình một giây`, tag: auto ? 'Đang bật' : 'Đang tắt', act: () => { auto = !auto; again(); } },

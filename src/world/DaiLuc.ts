@@ -130,7 +130,7 @@ export function markedGeometry(name: string, la = false): T.BufferGeometry {
 }
 
 /** Một loại vật được vẽ nhiều bản; mỗi khung hình chỉ gửi những bản đang thấy. */
-class Kind {
+export class Kind {
   /** Bản đủ nét cho vật ở gần, bản gọn cho vật ở xa. */
   readonly tam: T.InstancedMesh[];
   private all: { m: T.Matrix4; at: T.Vector3; r: number; far: number; tint: T.Color }[];

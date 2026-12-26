@@ -21,6 +21,7 @@ import { boThanhLook } from '../data/tu-do';
 import { NHA_DAT } from '../data/nha';
 import { MOC, NOI_TIENG } from '../data/mang';
 import { thuOf } from '../data/thu-cung';
+import { oBanBe } from '../shared/ban-be';
 import { CAO_HANG } from '../shared/hang';
 import { CAO_MA, NHA_NM } from '../shared/nha-ma';
 import { CAO_VU_TRU } from '../shared/mat-trang';
@@ -242,6 +243,7 @@ export class TheGioi {
     if (this.dua.active) return this.dua.quit('Bỏ cuộc đua rồi. Lần sau phục thù!');
     if (this.viec.job) return this.viec.quit('Bỏ chuyến này. Bấm J để nhận chuyến khác.');
     if (this.d.player.pos.y > CAO_HANG) return this.d.ui.toast('Trong hang chỉ có dơi, mà dơi thì tự bay được.');
+    if (oBanBe(this.d.player.pos.y)) return this.d.ui.toast('Ở Phố Bạn Bè chỉ có đi dạo thôi, khỏi làm việc.');
     if (this.d.player.pos.y > CAO_VU_TRU) return this.d.ui.toast('Trên Mặt Trăng chưa ai thuê chở gì đâu.');
     if (!this.xe.driving) return this.d.ui.toast('Lên một chiếc xe, thuyền hay máy bay rồi bấm J để nhận việc.');
     if (!this.viec.start(this.xe.driving) && !viecOfXe(this.xe.driving.id)) this.d.ui.toast('Chiếc này chưa có việc gì để làm.');
@@ -424,7 +426,7 @@ export class TheGioi {
     this.boxes = this.boxes.filter((b) => b.left > 0);
     if ((this.saveAt -= dt) > 0) return;
     this.saveAt = 6;
-    if (!this.dua.active && this.d.player.body.grounded && !this.d.player.body.swim) this.state.rong.at = inVillage(p.x, p.z) || isWater(p.x, p.z) ? null : [Math.round(p.x), Math.round(p.z)];
+    if (!this.dua.active && !oBanBe(p.y) && this.d.player.body.grounded && !this.d.player.body.swim) this.state.rong.at = inVillage(p.x, p.z) || isWater(p.x, p.z) ? null : [Math.round(p.x), Math.round(p.z)];
     for (const h of HEROES) if (!this.opened.has(h.id) && heroOpen(this.state.rong, h.id)) { this.opened.add(h.id); this.d.sound.win(); this.d.ui.toast(`Mở được nhân vật mới: ${h.name}! Bấm P để đổi.`, 5); }
   }
   /** Bóng nói của người đi đường, vẽ chung ô với dân làng. */
@@ -441,7 +443,7 @@ export class TheGioi {
   private titles(dt: number) {
     if ((this.regionWait -= dt) > 0) return;
     this.regionWait = 0.5;
-    const p = this.d.player.pos, r = p.y > CAO_MA ? regionAt(NHA_NM.x, NHA_NM.z) : p.y > CAO_HANG ? REGIONS.find((q) => q.id === 'hang') : p.y > CAO_VU_TRU ? REGIONS.find((q) => q.id === 'mat-trang') : regionAt(p.x, p.z), id = r?.id ?? 'khoi';
+    const p = this.d.player.pos, r = p.y > CAO_MA ? regionAt(NHA_NM.x, NHA_NM.z) : p.y > CAO_HANG ? REGIONS.find((q) => q.id === 'hang') : p.y > CAO_VU_TRU ? REGIONS.find((q) => q.id === 'mat-trang') : oBanBe(p.y) ? undefined : regionAt(p.x, p.z), id = r?.id ?? 'khoi';
     if (id === this.region) return;
     const first = this.region === '';
     this.region = id;

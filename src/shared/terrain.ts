@@ -1,5 +1,6 @@
 import type { MapData } from '../data/map-thu-nghiem.ts';
 import { bigHeight, deckHeight, inVillage, roadGap, ROAD_LIFT } from './dia-hinh.ts';
+import { caoBanBe, oBanBe } from './ban-be.ts';
 import { CAO_HANG, nenHang } from './hang.ts';
 import { CAO_MA, NM } from './nha-ma.ts';
 import { CAO_VU_TRU, caoTrang } from './mat-trang.ts';
@@ -32,6 +33,7 @@ export function floorHeight(m: MapData, x: number, z: number, from = Infinity): 
   if (from > CAO_MA && from < 1e6) return NM.y;
   if (from > CAO_HANG && from < 1e6) { const nen = nenHang(x, z); if (nen !== null) return nen; }
   if (from > CAO_VU_TRU && from < 1e6) { const moon = caoTrang(x, z); if (moon !== null) return moon; }
+  if (oBanBe(from)) { const dao = caoBanBe(x, z); if (dao !== null) return dao; }
   let y = groundHeight(m, x, z);
   const deck = deckAt(m, x, z), bridge = deckHeight(x, z), stage = platformAt(x, z, from);
   if (!inVillage(x, z) && roadGap(x, z) < -1.2) y += ROAD_LIFT;

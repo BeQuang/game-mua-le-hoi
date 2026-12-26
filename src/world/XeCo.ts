@@ -10,6 +10,9 @@ import { bietHu, buocChim, conSuc, giayNoi, satThuong, type Chim } from '../shar
 import { angle, newXe, stepXe, type XeBody, type XeEvent, type XeInput } from '../shared/xe';
 import { soloMesh } from './DaiLuc';
 import type { World } from './World';
+import { MonHang } from './ThuongHieu';
+import { HANG } from '../data/thuong-hieu';
+import { hangXe } from '../shared/pho-hang';
 
 const pick = <X>(a: readonly X[]) => a[Math.floor(Math.random() * a.length)];
 export const RIDERS: Look[] = [
@@ -43,17 +46,24 @@ export class Xe {
   /** Đà còn lại sau khi bị xe khác húc. */
   private xo = { x: 0, z: 0, w: 0 };
   /** Hình gốc của thân xe trước khi móp, để sửa lại như mới. */
-  private goc: { position: Float32Array; normal: Float32Array; color: Float32Array } | null = null;
+  private goc: { position: Float32Array; [ten: string]: T.TypedArray } | null = null;
+  private get mau() { return this.mon ? 'aMau' : 'color'; }
   private hull: T.Mesh;
+  /** Xe thương hiệu: thân, bánh, mức gần xa. Bỏ trống là xe của riêng game (xe lam, xích lô, thuyền...). */
+  private mon?: MonHang;
   readonly home: { x: number; z: number; ry: number };
-  constructor(readonly id: XeId, x: number, z: number, ry: number, private world: World, public tint: string = pick(XE[id].paint ?? ['#ffffff'])) {
+  constructor(readonly id: XeId, x: number, z: number, ry: number, private world: World, public tint: string = pick(hangXe(id)?.map((k) => HANG[k].mau[0]) ?? XE[id].paint ?? ['#ffffff'])) {
     const s = XE[id];
     this.home = { x, z, ry };
     this.body = newXe(id, x, z, ry, world.map);
-    this.hull = soloMesh(s.model, tint);
-    this.root.add(this.hull);
-    if (id === 'taxi') this.root.add(soloMesh('bien-taxi'));
-    for (const [wx, wy, wz] of s.wheels?.at ?? []) { const g = new T.Group(), w = soloMesh(s.wheels!.model); g.position.set(wx, wy, wz); g.add(w); this.wheels.push(g); this.root.add(g); }
+    const ds = hangXe(id);
+    if (ds) {
+      // Màu trùng màu hãng nào thì ra xe hãng đó; màu khác thì chọn hãng theo màu, để máy nào nhìn cũng ra cùng một chiếc.
+      const dung = ds.find((k) => HANG[k].mau[0] === tint), so = [...tint].reduce((a, c) => a + c.charCodeAt(0), 0);
+      this.mon = new MonHang(dung ?? ds[so % ds.length], dung === undefined ? tint : undefined); this.hull = this.mon.than; this.root.add(this.hull);
+      for (const b of this.mon.banh) { const g = new T.Group(); g.position.set(...b.cho); g.add(b.m); this.wheels.push(g); this.root.add(g); }
+    } else { this.hull = soloMesh(s.model, tint); this.root.add(this.hull); }
+    if (!ds) for (const [wx, wy, wz] of s.wheels?.at ?? []) { const g = new T.Group(), w = soloMesh(s.wheels!.model); g.position.set(wx, wy, wz); g.add(w); this.wheels.push(g); this.root.add(g); }
     const kh = s.khop ?? { x: 0.175, y: 1.08, truoc: 0.62, sau: -0.68, goi: 0.5 }; if (s.chan) for (const [x, z] of [[kh.x, kh.truoc], [-kh.x, kh.truoc], [kh.x, kh.sau], [-kh.x, kh.sau]]) { const dui = new T.Group(), cang = new T.Group(); dui.position.set(x, kh.y, z); cang.position.y = -kh.goi; const sau = z < 0 && coMau(`${s.chan}-cang-sau`) ? '-sau' : ''; dui.add(soloMesh(`${s.chan}-dui${sau}`), cang); cang.add(soloMesh(`${s.chan}-cang${sau}`)); /* Khuỷu nhượng ở chân sau gập ngược chiều đầu gối chân trước. */ this.chan.push({ dui, cang, gap: sau ? -0.75 : 1 }); this.root.add(dui); }
     for (const z of s.cheo ?? []) for (const b of [-1, 1]) { const m = soloMesh(b < 0 ? 'gn-cheo-t' : 'gn-cheo-p', tint); m.position.set(b * 0.27, 0.34, z); this.tay.push(m); this.root.add(m); }
     if (s.spin) { this.rotor = soloMesh(s.spin.model); this.rotor.position.set(...s.spin.at); this.root.add(this.rotor); }
@@ -95,11 +105,12 @@ export class Xe {
   private mop(x: number, z: number, luc: number) {
     const g = this.hull.geometry, b = this.body, s = this.spec, sin = Math.sin(b.heading), cos = Math.cos(b.heading), dx = x - b.x, dz = z - b.z;
     if (!this.goc) {
-      const giu = (n: string) => { const a = g.getAttribute(n), v = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { v[i * 3] = a.getX(i); v[i * 3 + 1] = a.getY(i); v[i * 3 + 2] = a.getZ(i); } g.setAttribute(n, new T.BufferAttribute(v.slice(), 3)); return v; };
-      this.goc = { position: giu('position'), normal: giu('normal'), color: giu('color') };
+      // Tách riêng một bản đỉnh cho chiếc này, giữ nguyên kiểu số nhỏ gọn để chép và gửi lên card cho nhanh.
+      const giu = (n: string) => { const a = g.getAttribute(n) as T.BufferAttribute, c = new T.BufferAttribute(a.array.slice() as T.TypedArray, a.itemSize, a.normalized); g.setAttribute(n, c); return a.array; };
+      this.goc = { position: giu('position') as Float32Array, normal: giu('normal'), [this.mau]: giu(this.mau) };
     }
     const lx = Math.max(-s.half, Math.min(s.half, dx * cos - dz * sin)), lz = Math.max(-s.long, Math.min(s.long, dx * sin + dz * cos)), nl = Math.hypot(lx / s.half, lz / s.long) || 1, nx = -lx / s.half / nl, nz = -lz / s.long / nl;
-    const P = g.getAttribute('position') as T.BufferAttribute, N = g.getAttribute('normal') as T.BufferAttribute, C = g.getAttribute('color') as T.BufferAttribute, o = this.goc.position, R = Math.min(1.5, 0.6 + luc * 0.035) * (s.half < 0.7 ? 0.6 : 1), sau = Math.min(0.5, 0.06 + luc * 0.022) * (s.half < 0.7 ? 0.5 : 1);
+    const P = g.getAttribute('position') as T.BufferAttribute, N = g.getAttribute('normal') as T.BufferAttribute, C = g.getAttribute(this.mau) as T.BufferAttribute, o = this.goc.position, R = Math.min(1.5, 0.6 + luc * 0.035) * (s.half < 0.7 ? 0.6 : 1), sau = Math.min(0.5, 0.06 + luc * 0.022) * (s.half < 0.7 ? 0.5 : 1);
     for (let i = 0; i < P.count; i++) {
       const ox = o[i * 3], oy = o[i * 3 + 1], oz = o[i * 3 + 2], ex = ox - lx, ey = (oy - 0.75) * 0.6, ez = oz - lz, d2 = ex * ex + ey * ey + ez * ez;
       if (d2 > R * R) continue; // so bình phương trước: phần lớn đỉnh nằm ngoài chỗ móp
@@ -118,7 +129,7 @@ export class Xe {
   sua(ben = 100) {
     this.ben = Math.max(this.ben, ben);
     if (this.ben < 100 || !this.goc) return;
-    const g = this.hull.geometry; for (const [n, v] of Object.entries(this.goc)) { const a = g.getAttribute(n) as T.BufferAttribute; (a.array as Float32Array).set(v); a.needsUpdate = true; }
+    const g = this.hull.geometry; for (const [n, v] of Object.entries(this.goc)) { const a = g.getAttribute(n) as T.BufferAttribute; (a.array as Float32Array).set(v as Float32Array); a.needsUpdate = true; }
     this.goc = null;
   }
   /** Bị xe khác húc: trượt đi và xoay. */
@@ -145,8 +156,9 @@ export class Xe {
     this.root.position.set(b.x, b.y + bob, b.z);
     this.root.rotation.set(b.pitch + bob * 0.3, b.heading, b.roll + bob * 0.4);
     if (this.lac > 0.01) { this.lac *= Math.exp(-4.5 * dt); this.root.rotation.z += Math.sin(time * 34) * this.lac * 0.07; this.root.rotation.x += Math.cos(time * 27) * this.lac * 0.05; }
-    this.roll += (b.v / 0.4) * dt;
-    this.wheels.forEach((w, k) => { w.children[0].rotation.x = this.roll; w.rotation.y = k < 2 ? -b.steer * 0.5 : 0; w.rotation.z = this.ben < 45 && k === 0 ? (45 - this.ben) * 0.007 : 0; });
+    this.roll += (b.v / (this.mon?.banh[0].r ?? 0.4)) * dt;
+    const hai = this.wheels.length === 2; // xe hai bánh chỉ bẻ lái một bánh trước, càng xe không quay theo nên bẻ ít thôi
+    this.wheels.forEach((w, k) => { w.children[0].rotation.x = this.roll; w.rotation.y = hai ? (k ? 0 : -b.steer * 0.12) : k < 2 ? -b.steer * 0.5 : 0; w.rotation.z = this.ben < 45 && k === 0 ? (45 - this.ben) * 0.007 : 0; });
     if (this.chan.length) { this.phi(dt, time); if (s.pose === 'cuoi') this.driver?.gallop(this.roll * 0.36, Math.min(1, Math.abs(b.v) / 9)); }
     const da = Math.min(1, Math.abs(b.v) / 6), nhip = this.roll * 0.17; this.tay.forEach((m, k) => m.rotation.set(da * (0.26 + Math.sin(nhip) * 0.42), 0, da * (k % 2 ? -0.1 : 0.1) * Math.cos(nhip)));
     if (this.rotor) this.rotor.rotation[s.spin!.axis] += Math.max(engine * 26, s.way === 'bay' ? Math.abs(b.v) * 0.8 : 0) * dt;
@@ -157,15 +169,15 @@ export class Xe {
     this.chan.forEach((c, i) => { const p = a + (i === 0 || i === 3 ? 0 : Math.PI) * (1 - g) + [0.5, 0, Math.PI + 0.4, Math.PI][i] * g, s = Math.sin(p); c.dui.rotation.x = s * (0.42 + g * 0.42) * k; c.cang.rotation.x = Math.max(0, Math.cos(p)) * (0.7 + g * 0.7) * k * c.gap; });
     this.hull.rotation.x = g ? Math.sin(a + 0.6) * 0.07 * g : Math.sin(time * 1.1 + this.home.x) * 0.012 * (1 - k); this.hull.position.y = Math.abs(Math.sin(a)) * 0.07 * k; void dt;
   }
-  repaint(color: string) { const c = new T.Color(color), a = this.hull.geometry.getAttribute('iTint') as T.BufferAttribute; for (let i = 0; i < a.count; i++) a.setXYZ(i, c.r, c.g, c.b); a.needsUpdate = true; this.tint = color; }
+  repaint(color: string) { if (this.mon) { this.mon.sonLai(color); this.tint = color; return; } const c = new T.Color(color), a = this.hull.geometry.getAttribute('iTint') as T.BufferAttribute; for (let i = 0; i < a.count; i++) a.setXYZ(i, c.r, c.g, c.b); a.needsUpdate = true; this.tint = color; }
   /** Đèn chớp xanh đỏ trên nóc xe tuần tra. */
   blink(time: number) {
-    const at = this.id === 'xe-cuu-thuong' ? [2.42, 0.9] : this.id === 'xe-cuu-hoa' ? [2.6, 2.2] : [1.74, -0.2];
+    const at = this.mon ? [this.hull.geometry.boundingBox!.max.y + 0.06, -0.1] : this.id === 'xe-cuu-thuong' ? [2.42, 0.9] : this.id === 'xe-cuu-hoa' ? [2.6, 2.2] : [1.74, -0.2];
     if (!this.lamps.length) for (const [s, c] of [[1, '#2f6fff'], [-1, '#ff3b30']] as const) { const m = new T.Mesh(new T.BoxGeometry(0.5, 0.2, 0.28), new T.MeshBasicMaterial({ color: c, fog: false })); m.position.set(s * (at[0] > 2 ? 0.45 : 0.3), at[0], at[1]); this.lamps.push(m); this.root.add(m); }
     this.lamps.forEach((m, k) => { m.scale.setScalar(Math.sin(time * 14) * (k ? 1 : -1) > 0 ? 1.25 : 0.4); });
   }
   calm() { for (const m of this.lamps) m.removeFromParent(); this.lamps = []; }
-  sight(d: number) { this.root.visible = d < 260; const near = d < 70; for (const w of this.wheels) w.visible = near; for (const m of this.tay) m.visible = d < 130; for (const c of this.chan) c.dui.visible = d < 130; this.hull.castShadow = d < 90; }
+  sight(d: number) { this.root.visible = d < 260; if (this.root.visible) this.mon?.xa(d); const near = d < (this.mon ? 130 : 70); for (const w of this.wheels) w.visible = near; for (const m of this.tay) m.visible = d < 130; for (const c of this.chan) c.dui.visible = d < 130; this.hull.castShadow = d < 90; }
   seat(p: Person) { const [x, y, z] = this.spec.seat ?? [0, 0.35, 0]; p.position.set(x, y, z); p.rotation.set(0, 0, 0); }
   dispose() { this.root.removeFromParent(); this.world.collision.removeMover(this.circle); this.driver?.dispose(); }
 }

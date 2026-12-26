@@ -293,7 +293,7 @@ function build(): Layout {
   for (let i = 0; i < 5; i++) put('co-trang', 641 + i * 5.5, 744, 0, { s: 1.5, round: 0.2 });
   // ===== PHIM TRƯỜNG SAO KHUYA =====
   put('duong-dien', PHIM.x, PHIM.z, HALF_PI); put('doc-nhay', BAY.x, BAY.z, HALF_PI); addPlatform({ x: BAY.x, z: BAY.z, w: 4.4, d: 9, ry: HALF_PI, y: bigHeight(BAY.x, BAY.z), rise: 2.3 });
-  BAY.cars.forEach((x, i) => put('xe-con', x, BAY.z, 0, { tint: ['#d92b3a', '#ffcf3f', '#2f6fd0', '#3f9f5a', '#f5f1e6'][i], y: bigHeight(x, BAY.z) + 0.12, box: [1.9, 4.2, 1.35] })); put('vong-lua', BAY.ring, BAY.z, HALF_PI, { y: bigHeight(BAY.ring, BAY.z) - 1.5 });
+  BAY.cars.forEach((x, i) => put(`hang:o-to-pho-thong/${['ca-com', 'trau-vang', 'canh-dieu', 'la-co', 'nep-nha'][i]}`, x, BAY.z, 0, { y: bigHeight(x, BAY.z) + 0.12, box: [1.9, 4.2, 1.35] })); put('vong-lua', BAY.ring, BAY.z, HALF_PI, { y: bigHeight(BAY.ring, BAY.z) - 1.5 });
   big('truong-quay', -532, -704, 0, 26, 18, 11, { tint: '#e8dcc0' }); big('truong-quay', -480, -822, Math.PI, 26, 14, 11, { tint: '#cfd9e0', s: 0.8 }); put('cong-phim', -480, -672, 0); for (const s of [-1, 1]) put('thung-rac', -480 + s * 6.5, -672, 0, { s: 0.01, box: [1.4, 1.4, 7] });
   for (const [m, x] of [['phong-nen-pho', -532], ['phong-nen-pho', -512], ['phong-nen-cung', -488], ['phong-nen-pho', -462], ['phong-nen-cung', -438]] as const) big(m, x, -767, Math.PI, 16, 0.6, 7);
   put('dem-hoi', DEM.x, DEM.z, 0); addPlatform({ x: DEM.x, z: DEM.z, w: DEM.r * 2, d: DEM.r * 2, ry: 0, y: bigHeight(DEM.x, DEM.z) + DEM.y, round: true });

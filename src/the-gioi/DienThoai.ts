@@ -79,6 +79,7 @@ export class DienThoai {
     app('nha', 'Nhà đất', '#1f7f5a', () => { this.close(); w.vui.nha.list(); });
     app('dai', 'Đài', '#2a9d95', () => this.radio());
     app('mua', 'Thời tiết', '#4b86c2', () => this.weather());
+    app('ban', 'Phố Bạn Bè', '#2f9e8f', () => { this.close(); w.vui.banBe.vao(); });
     app('cai', 'Cài đặt', '#6b7280', () => { this.close(); this.w.picker('Cài đặt', 'Máy chạy giật thì giảm bớt ở đây.', this.settings()); });
     app('giup', 'Phím tắt', '#5a6b3a', () => { this.close(); w.phim.toggle(true); });
     $('closephone').onclick = () => this.close();
@@ -134,7 +135,7 @@ export class DienThoai {
   private progress() {
     this.close();
     const r = this.w.state.rong, p = phanTram(r);
-    this.w.picker(`Đã khám phá ${p}%`, p >= 100 ? 'Trọn vẹn cả thế giới! Bạn là huyền thoại của Làng Mùa Hội.' : 'Mỗi mục góp một phần bằng nhau. Tới Nhà Truyền Thống ở Sài Gòn để lãnh thưởng theo mốc.', tienDo(r).map((q) => ({ text: q.name, note: `${'▰'.repeat(Math.round((q.have / q.all) * 12))}${'▱'.repeat(12 - Math.round((q.have / q.all) * 12))}`, tag: `${q.have}/${q.all}`, off: true, act: () => {} })));
+    this.w.picker(`Đã khám phá ${p}%`, p >= 100 ? 'Trọn vẹn cả thế giới! Bạn là huyền thoại của Rong Ruổi.' : 'Mỗi mục góp một phần bằng nhau. Tới Nhà Truyền Thống ở Sài Gòn để lãnh thưởng theo mốc.', tienDo(r).map((q) => ({ text: q.name, note: `${'▰'.repeat(Math.round((q.have / q.all) * 12))}${'▱'.repeat(12 - Math.round((q.have / q.all) * 12))}`, tag: `${q.have}/${q.all}`, off: true, act: () => {} })));
   }
   private skills() {
     this.close();

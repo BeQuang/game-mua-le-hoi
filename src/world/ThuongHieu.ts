@@ -31,7 +31,11 @@ const dung = {
   })() },
 };
 
-const tai = async (url: string) => (await fetch(url)).blob();
+const tai = async (url: string) => {
+  // Bản một file nhúng sẵn dữ liệu trong mã: tự giải ra, vì có trang chặn `fetch` địa chỉ `data:`.
+  if (url.startsWith('data:')) return new Blob([Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), (c) => c.charCodeAt(0))]);
+  const r = await fetch(url); if (!r.ok) throw new Error(`Không tải được ${url}: ${r.status}`); return r.blob();
+};
 /** Cắt một ảnh lớn thành nhiều lớp. */
 async function lop(url: string, w: number, h: number, cot: number, n: number, co: number) {
   const a = await createImageBitmap(await tai(url), { premultiplyAlpha: 'none' }), v = document.createElement('canvas'), W = w * co, H = h * co, ra = new Uint8Array(W * H * 4 * n);
@@ -159,16 +163,21 @@ export class MonHang {
 }
 export const monLe = (m: string) => { const q = new MonHang(soHang(m)); return q.than; };
 
+/** Một nấc gần xa: tới bao nhiêu mét, dùng hình mức mấy, kính có nhìn xuyên được không. */
+type Tang = [number, number, boolean];
+const TANG = (ten: string): Tang[] => (ten.startsWith('nha-') ? [[11, 0, true], [27, 1, true], [58, 1, false], [420, 2, false]] : ten.startsWith('ruot-') ? [[6, 0, true], [27, 1, true]] : ten.startsWith('do-') ? [[8, 0, true], [32, 1, false]] : [[10, 0, true], [38, 1, false], [170, 2, false]]);
 interface Cho { m: T.Matrix4; at: T.Vector3; r: number; hang: number; off: boolean; item: Item }
-/** Một khuôn đứng ở nhiều nơi: ba mức gần xa, mỗi mức một lần vẽ. */
+/** Một khuôn đứng ở nhiều nơi: ba mức gần xa, mỗi nấc một lần vẽ. */
 class KhuonPho {
   readonly tam: T.InstancedMesh[] = [];
   private iHang: T.InstancedBufferAttribute[] = [];
   private cu = '';
-  private bong = [0, 0, 0];
-  constructor(q: Manh, private den: number, private cho: Cho[], private moc: number[]) {
+  private bong: number[];
+  private moc: number[];
+  constructor(q: Manh, private den: number, private cho: Cho[], tang: Tang[]) {
+    const moc = (this.moc = tang.map((t) => t[0])); this.bong = moc.map(() => 0);
     for (let k = 0; k < moc.length; k++) {
-      const h = new T.InstancedBufferAttribute(new Float32Array(cho.length * 3), 3), g = ban(q, h); chonMuc(g, q, k, k === 0);
+      const h = new T.InstancedBufferAttribute(new Float32Array(cho.length * 3), 3), g = ban(q, h); chonMuc(g, q, tang[k][1], tang[k][2]);
       const m = new T.InstancedMesh(g, HAI as unknown as T.Material, cho.length); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.count = 0; m.visible = false; this.tam.push(m); this.iHang.push(h);
       let n = 0; m.onBeforeShadow = (_r, _o, _c, _s, _g, _m, nhom) => { n = m.count; m.count = (nhom as unknown as { materialIndex?: number })?.materialIndex ? 0 : this.bong[k]; }; m.onAfterShadow = () => { m.count = n; };
     }
@@ -198,12 +207,12 @@ export class PhoHang {
     const nhom = new Map<string, Cho[]>(), v = new T.Vector3(), q = new T.Quaternion(), truc = new T.Vector3(0, 1, 0), mot = new T.Vector3(1, 1, 1);
     for (const i of items) {
       const hang = soHang(i.m); q.setFromAxisAngle(truc, i.ry);
-      for (const [ten, x, y, z] of HANG[hang].phan) {
-        const b = manh(ten).manh[0], s = goc(b).boundingSphere!, m = new T.Matrix4().compose(v.set(x, y, z).applyQuaternion(q).add(new T.Vector3(i.x, i.y, i.z)), q, mot);
-        const c: Cho = { m, at: s.center.clone().applyMatrix4(m), r: s.radius, hang, off: false, item: i }; nhom.set(ten, [...(nhom.get(ten) ?? []), c]); this.theo.set(i, [...(this.theo.get(i) ?? []), c]);
+      for (const [ten, x0, y0, z0] of HANG[hang].phan) for (const [k, b] of manh(ten).manh.entries()) for (const [bx, by, bz] of b.cho) {
+        const x = x0 + bx, y = y0 + by, z = z0 + bz, s = goc(b).boundingSphere!, m = new T.Matrix4().compose(v.set(x, y, z).applyQuaternion(q).add(new T.Vector3(i.x, i.y, i.z)), q, mot);
+        const c: Cho = { m, at: s.center.clone().applyMatrix4(m), r: s.radius, hang, off: false, item: i }; nhom.set(`${ten}/${k}`, [...(nhom.get(`${ten}/${k}`) ?? []), c]); this.theo.set(i, [...(this.theo.get(i) ?? []), c]);
       }
     }
-    for (const [ten, cho] of nhom) for (const b of manh(ten).manh) { const moc = ten.startsWith('nha-') ? [26, 62, 420] : ten.startsWith('ruot-') ? [7, 26] : ten.startsWith('do-') ? [10, 34] : [12, 40, 170]; const k = new KhuonPho(b, manh(ten).den, cho, moc); this.ds.push(k); this.group.add(...k.tam); }
+    for (const [ma, cho] of nhom) { const [ten, so] = ma.split('/'), b = manh(ten).manh[+so]; const k = new KhuonPho(b, manh(ten).den, cho, TANG(ten)); this.ds.push(k); this.group.add(...k.tam); }
   }
   hide(i: Item, off: boolean) { for (const c of this.theo.get(i) ?? []) c.off = off; for (const k of this.ds) k.doi(); }
   update(eye: T.Vector3, view: T.Frustum, reach: number, ball: T.Sphere) { for (const k of this.ds) k.update(eye, view, reach, ball); }

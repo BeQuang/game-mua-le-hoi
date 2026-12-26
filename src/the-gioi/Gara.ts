@@ -1,3 +1,4 @@
+import { oBanBe } from '../shared/ban-be';
 import { CAO_HANG } from '../shared/hang';
 import { CAO_VU_TRU } from '../shared/mat-trang';
 import { GARA, HEROES, heroOf } from '../data/rong';
@@ -47,6 +48,7 @@ export class Gara {
     if (!cars.length) return ui.toast('Chưa có xe riêng. Gara Tám Tốc Độ ở Sài Gòn có bán.');
     if (w.driving) return ui.toast('Đang ngồi trên xe rồi mà.');
     if (player.pos.y > CAO_HANG) return ui.toast('Xe không chui lọt miệng hang đâu.');
+    if (oBanBe(player.pos.y)) return ui.toast('Phố Bạn Bè là phố đi bộ, không có xe.');
     if (player.pos.y > CAO_VU_TRU) return ui.toast('Thợ gara chưa có tên lửa để giao xe lên đây.');
     w.picker('Gọi xe', 'Thợ của gara sẽ mang xe tới lề đường gần bạn.', cars.map((id) => { const hu = w.state.rong.hong[id] ?? 0, chim = hu >= 100, gia = giaSua(id, hu); return { text: XE[id].name, note: chim ? 'Hư nặng hoặc đang nằm dưới nước. Trả tiền thợ vớt lên và sửa' : hu >= 1 ? `Đang hư ${hu}%, sửa ở gara hoặc tiệm ven đường` : undefined, tag: chim ? `Vớt · ${gia} xu` : 'Gọi', act: () => {
       if (chim && !w.send({ type: 'sua-xe', xe: id, hu: 100 })) { sound.bad(); return ui.toast(`Cần ${gia} xu để vớt và sửa chiếc này.`); }
