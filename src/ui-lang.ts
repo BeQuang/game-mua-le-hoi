@@ -142,14 +142,18 @@ export class VillageUI {
     e.style.transform = `translate(-50%, -100%) translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
   /** Màn hình tối lại rồi sáng lên khi ngủ. */
-  fade(text: string, half: () => void) {
+  private luotMan = 0;
+  /** Màn đen chuyển cảnh. `half` trả về lời hứa thì màn đen chờ tới lúc xong, nhưng không quá 8 giây. */
+  fade(text: string, half: () => unknown) {
     const e = $('fade');
     e.textContent = text;
     e.hidden = false;
     e.classList.remove('off');
-    setTimeout(half, 700);
-    setTimeout(() => e.classList.add('off'), 1500);
-    setTimeout(() => { e.hidden = true; }, 2200);
+    const luot = ++this.luotMan, nghi = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    void nghi(700).then(() => Promise.all([nghi(800), Promise.race([half(), nghi(8000)])])).then(() => {
+      if (luot !== this.luotMan) return;
+      e.classList.add('off'); setTimeout(() => { if (luot === this.luotMan) e.hidden = true; }, 700);
+    });
   }
 
   frame(dt: number, s: PlayerState, job: string | null) {

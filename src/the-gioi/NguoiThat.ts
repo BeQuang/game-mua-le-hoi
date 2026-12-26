@@ -14,7 +14,9 @@ const docDXT = (nghieng: number) => (p: GLTFParser) => {
     let h = v.getUint32(12, true), w = v.getUint32(16, true); const W = w, H = h;
     for (let l = 0, o = 128; l < n; l++) { const s = Math.ceil(w / 4) * Math.ceil(h / 4) * k; m.push({ data: new Uint8Array(d, o, s), width: w, height: h }); o += s; w = Math.max(1, w >> 1); h = Math.max(1, h >> 1); }
     const t = new T.CompressedTexture(m, W, H, nam ? T.RGBA_S3TC_DXT5_Format : T.RGB_S3TC_DXT1_Format);
-    t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = nghieng; t.needsUpdate = true; return t as T.Texture;
+    t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = nghieng; t.needsUpdate = true;
+    // Lên card rồi thì bỏ bản trong bộ nhớ máy: 29 người là gần nửa GB.
+    t.onUpdate = () => { for (const q of m) q.data = new Uint8Array(0); }; return t as T.Texture;
   };
   return { name: 'BLENDERAI_dds', loadTexture: (i: number) => { const s = j.textures[i].source; if (!kho.has(s)) kho.set(s, doc(s)); return kho.get(s)!.then((t) => { p.associations.set(t, { textures: i } as never); return t; }); } };
 };
@@ -43,6 +45,8 @@ export class NguoiThat {
   private don = 0; private t: number; private chop = 1 + Math.random() * 3; private liec = 0; private mieng = 0; private cuoi = 0; private gan = 0; private nhip = 7 + Math.random() * 7;
   /** Vị trí hiện tại, góc trên vòng dạo. */
   goc: number; huong: number; v = 0; vayLuc = 0;
+  /** Mấy khung đầu vẽ đủ nét dù đứng xa, để hình nằm sẵn trên card trước khi khách lại gần. */
+  moi = 4;
   constructor(readonly i: number, readonly goi: T.Group, clips: T.AnimationClip[]) {
     const c = choNguoi(i); this.goc = c.goc; this.huong = c.huong; this.t = i * 3.7; this.o.add(goi);
     let khung: T.Skeleton | undefined, dinh = 0;
@@ -124,7 +128,7 @@ export class KhoNguoi {
     const { renderer, scene, camera } = this.ve();
     if (!this.tai) {
       if (!renderer.extensions.has('WEBGL_compressed_texture_s3tc')) { this.loi = 'Card đồ hoạ này không đọc được ảnh của nhân vật thật.'; return; }
-      this.tai = new GLTFLoader(); this.tai.register(docDXT(Math.min(4, renderer.capabilities.getMaxAnisotropy())));
+      this.tai = new GLTFLoader(); renderer.domElement.addEventListener('webglcontextrestored', () => this.don()); this.tai.register(docDXT(Math.min(4, renderer.capabilities.getMaxAnisotropy())));
     }
     this.dang = true; const luot = this.luot;
     void this.lay(tepNguoi(i)).then(async (g) => {
@@ -133,7 +137,7 @@ export class KhoNguoi {
       // Đưa ảnh lên card mỗi khung một tấm và dịch chương trình vẽ ở luồng phụ, để người mới tới không làm khựng.
       g.scene.traverse((h) => { if (h instanceof T.Mesh) for (const t of Object.values(h.material as T.Material)) if (t instanceof T.Texture) anh.add(t); });
       for (const t of anh) { renderer.initTexture(t); await new Promise((r) => setTimeout(r, 20)); }
-      n.net(true, true); await renderer.compileAsync(n.o, camera, scene); n.net(false, false);
+      for (const ro of [true, false]) { n.net(ro, true); await renderer.compileAsync(n.o, camera, scene); }
       if (luot !== this.luot) return n.bo();
       this.co.set(i, n); them(n);
     }).catch((e) => { console.warn('Không tải được nhân vật', e); const h = (this.hut.get(i) ?? 0) + 1; this.hut.set(i, h); this.cho = performance.now() + 1500 * h; if (h > 2) this.loi = 'Chưa tải được đủ nhân vật, kiểm tra mạng rồi vào lại nha.'; }).finally(() => { this.dang = false; });

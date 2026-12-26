@@ -266,7 +266,7 @@ export class TheGioi {
       text: p.name, note: `${regionAt(p.x, p.z)?.name ?? ''} · cách ${Math.round(Math.hypot(p.x - player.pos.x, p.z - player.pos.z))} m`, tag: 'Đi', act: () => { this.closePicker(); this.fade(`Tới ${p.name}`, () => this.warp(p.bus![0], p.bus![1] + 2.2)); },
     })));
   }
-  fade = (_text: string, half: () => void) => half();
+  fade = (_text: string, half: () => unknown) => { half(); };
 
   speak(who: Walker, text: string) { this.bubbles = this.bubbles.filter((b) => b.who !== who).slice(-2); this.bubbles.push({ who, text, left: 2.6 }); }
 

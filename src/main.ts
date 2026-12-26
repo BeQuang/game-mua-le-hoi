@@ -116,7 +116,7 @@ const tet = FESTIVALS.find((f) => f.id === 'tet')!.next(today), daysToTet = days
 const soon = FESTIVALS.map((f) => ({ name: f.name, left: daysBetween(today, f.next(today)) })).sort((a, b) => a.left - b.left)[0];
 ui.season(`${daysToTet ? `Tết: còn ${daysToTet} ngày` : 'Mùng 1 Tết'}${soon.name.startsWith('Tết Ng') ? '' : ` · ${soon.name}: ${soon.left ? `còn ${soon.left} ngày` : 'hôm nay'}`}`);
 
-wide.vui.banBe.may = () => ({ renderer, scene, camera: view.camera });
+wide.vui.banBe.may = () => ({ renderer, scene, camera: view.camera }); wide.vui.banBe.chuan();
 
 const TASK: Record<PlayerState['step'], string> = {
   'gap-ong': 'Nói chuyện với trưởng làng',

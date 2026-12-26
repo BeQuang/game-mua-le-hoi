@@ -45,8 +45,12 @@ export class PhoBanBe implements TroNho {
     if (w.busyNow) return ui.toast('Đang dở việc, xong rồi hãy đi.');
     if (w.duoi.stars > 0) return ui.toast('Công an đang đuổi, chưa đi được đâu.');
     const p = player.pos; this.ve = p.y < 200 ? { x: p.x, z: p.z, h: player.body.heading } : null;
-    w.fade('Lên Phố Bạn Bè', () => { this.dung(); this.kho.lai(); w.warp(BAN_BE.x, BAN_BE.z + 20.5, Math.PI, Y + 1); player.pos.copy(player.body); ui.toast('Bạn bè đang tới từng người một. Lại gần để chào, tới cổng để về.', 5); });
+    w.fade('Lên Phố Bạn Bè', () => { this.dung(); this.kho.lai(); w.warp(BAN_BE.x, BAN_BE.z + 20.5, Math.PI, Y + 1); player.pos.copy(player.body); ui.toast('Bạn bè đang tới từng người một. Lại gần để chào, tới cổng để về.', 5); return this.nguoiDau(); });
   }
+  /** Chờ người đầu tiên vẽ xong sau màn đen: lần đầu card phải dịch chương trình vẽ da, tóc, vải nên khựng một nhịp. */
+  private nguoiDau() { return new Promise<void>((r) => { const xem = () => { const n = this.kho.co.values().next().value; if (this.kho.loi || !this.dangO || (n && n.moi <= 0)) r(); else setTimeout(xem, 50); }; setTimeout(xem, 100); }); }
+  /** Dựng sẵn lúc mở game để card làm nóng chung một lượt. */
+  chuan() { if (this.bat) this.dung(); }
   ra() { const w = this.w, v = this.ve ?? { x: 0, z: 22, h: Math.PI }; w.fade('Về lại mặt đất', () => { w.warp(v.x, v.z, v.h); if (!this.bat) this.kho.don(); }); }
 
   /** Dựng đảo khi có khách lần đầu. */
@@ -110,8 +114,8 @@ export class PhoBanBe implements TroNho {
       } else n.quay(gan < 3.4 ? Math.atan2(kx, kz) : c.huong, dt);
       if (gan < 3 && n.vayLuc < -14) n.vayLuc = 3.04;
       // Đủ nét chỉ cho vài người gần nhất; ra xa thêm một đoạn mới đổi lại, khỏi nhấp nháy.
-      const net = ro < toiDa && xa < (this.ro.has(n) ? 11.5 : 10); if (net) { ro++; this.ro.add(n); } else this.ro.delete(n);
-      const thay = this.frustum.intersectsSphere(this.ball.set(V.set(v.x, Y + 0.9, v.z), 1.4)); n.net(net, xa < 18); n.dem(night.value); n.o.visible = thay || xa < 18; if (n.o.visible) n.chay(dt, xa, net, cam.position);
+      const moi = n.moi-- > 0, net = moi || (ro < toiDa && xa < (this.ro.has(n) ? 11.5 : 10)); if (net) { ro++; this.ro.add(n); } else this.ro.delete(n);
+      const thay = this.frustum.intersectsSphere(this.ball.set(V.set(v.x, Y + 0.9, v.z), 1.4)); n.net(net, moi || xa < 18); n.dem(night.value); n.o.visible = moi || thay || xa < 18; if (n.o.visible) n.chay(dt, xa, net, cam.position);
     }
     void time;
   }
