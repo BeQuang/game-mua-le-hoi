@@ -98,9 +98,9 @@ player.onBump = (va, nga) => { dauChan.cham(va.x, player.pos.y + 0.95, va.z, va.
 wide.hu.hat = dauChan;
 wide.vaXe = (x, y, z, luc) => { dauChan.xe(x, y, z, luc); view.lac(Math.min(0.9, luc / 22)); };
 
-const debugLines = world.debugLines();
-debugLines.visible = false;
-scene.add(sky.group, world.group, decor.group, effects.group, village.group, festival.group, wide.group, dauChan.group, player.root, chicken, arrow, debugLines, ...villagers.map((v) => v.person), ...kids, ...markers);
+/** Khung dây va chạm, hơn bảy nghìn vật: chỉ dựng khi có người bấm F3. */
+let debugLines: T.Group | null = null;
+scene.add(sky.group, world.group, decor.group, effects.group, village.group, festival.group, wide.group, dauChan.group, player.root, chicken, arrow, ...villagers.map((v) => v.person), ...kids, ...markers);
 // Đèn điểm luôn nằm thẳng trong cảnh: cất cả nhóm có đèn đi là số đèn đổi, card phải dịch lại mọi vật liệu và khựng.
 const denDiem: T.PointLight[] = []; scene.traverse((o) => { if ((o as T.PointLight).isPointLight && o !== village.denTay) denDiem.push(o as T.PointLight); });
 for (const d of denDiem) scene.attach(d);
@@ -307,7 +307,7 @@ function update(dt: number) {
   if (input.hit('KeyT') && midnight === null && (wide.phone.open || !busy()) && !wide.vui.busy) wide.phone.toggle();
   if (!busy() && !wide.vui.busy && midnight === null) { if (input.hit('KeyJ')) wide.jobKey(); if (input.hit('KeyG')) wide.gara.call(); if (input.hit('KeyP')) wide.gara.heroes(); }
   if (input.hit('KeyR') && !busy() && !wide.vui.dat.busy && midnight === null) { if (wide.driving) wide.leave(); player.reset(); }
-  if (input.hit('F3')) { showDebug = !showDebug; debugLines.visible = showDebug; ui.debug(showDebug ? '' : null); }
+  if (input.hit('F3')) { showDebug = !showDebug; if (showDebug) scene.add(debugLines ??= world.debugLines()); if (debugLines) debugLines.visible = showDebug; ui.debug(showDebug ? '' : null); }
   for (let n = 1; n <= 7; n++) if (input.hit(`Digit${n}`)) ui.digit(n);
   playMidnight(dt);
 
@@ -408,6 +408,13 @@ function adapt(dt: number) {
   setQuality(quality - 1);
 }
 
+/** Bật tắt bóng đổ. Vật liệu có bóng và không bóng là hai chương trình khác nhau, nên lúc đang chơi thì dịch sẵn ở luồng phụ, xong mới đổi. */
+function batBong(bat: boolean) {
+  const den = sky.sun; if (den.castShadow === bat) return;
+  den.castShadow = bat; if (khung < 3) return;
+  const xong = renderer.compileAsync(scene, view.camera); den.castShadow = !bat;
+  void xong.then(() => { den.castShadow = quality > 0; nong = true; });
+}
 /** Mức đồ hoạ 0 đến 2; `auto` là để máy tự giảm khi giật. */
 let auto = true;
 function setQuality(q: number) {
@@ -415,7 +422,7 @@ function setQuality(q: number) {
   world.nature.density([0.2, 0.55, 1][q]);
   world.land.reach = [0.45, 0.7, 1][q];
   sky.sun.shadow.mapSize.setScalar(q === 2 ? 2048 : 1536);
-  sky.sun.castShadow = q > 0;
+  batBong(q > 0);
   sky.sun.shadow.map?.dispose();
   sky.sun.shadow.map = null; renderer.shadowMap.needsUpdate = true;
   resize();
