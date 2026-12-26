@@ -14,6 +14,9 @@ export function cayNoel() {
     if (canh > 0.45 || diem[0]!.y < 1.4) giu.push(cu[i]!, cu[i + 1]!, cu[i + 2]!);
   }
   g.setIndex(giu);
+  // Tán lá trong kho tối, đứng giữa sân nắng thành mảng đen: nâng phần xanh lên.
+  const mauDinh = g.getAttribute('color').clone(); g.setAttribute('color', mauDinh);
+  for (let i = 0; i < p.count; i++) { const [r, l, b] = [mauDinh.getX(i), mauDinh.getY(i), mauDinh.getZ(i)]; if (l > r && l > b) mauDinh.setXYZ(i, Math.min(1, r * 2.4), Math.min(1, l * 2.4), Math.min(1, b * 2.2)); }
   const tan = new T.Mesh(g, new T.MeshBasicMaterial({ side: T.DoubleSide })), tia = new T.Raycaster(), dau = new T.Object3D(), mau = new T.Color();
   const treo = (n: number, vong: number, y0: number, y1: number, khuon: T.BufferGeometry, chat: T.Material, bang: string[], co: number, ra: number) => {
     const m = new T.InstancedMesh(khuon, chat, n);
