@@ -22,10 +22,18 @@ if (!chrome) throw new Error('Không thấy Chrome hay Edge. Đặt biến CHROM
 function soi(ten, suKien, t) {
   const moc = suKien.find((e) => e.name === 'moc-do'); if (!moc) return console.log('Không thấy mốc', suKien.length, [...new Set(suKien.filter((e) => /user/.test(e.cat)).map((e) => e.name + e.cat))].slice(0, 5));
   const lech = moc.ts - (moc.args?.data?.startTime ?? moc.args?.startTime) * 1000, tenTT = new Map(suKien.filter((e) => e.name === 'process_name').map((e) => [e.pid, e.args.name])), tenLuong = new Map(suKien.filter((e) => e.name === 'thread_name').map((e) => [`${e.pid}/${e.tid}`, e.args.name]));
+  // Mẫu hàm JavaScript lấy trong lúc chạy: từng nút là một hàm, có nút cha.
+  const nut = new Map(), mau = []; let luc = 0, luong = '';
+  for (const e of suKien) { const d = e.args?.data; if (e.name === 'Profile' && tenLuong.get(`${e.pid}/${e.tid}`) === 'CrRendererMain') { luc = d.startTime; luong = `${e.pid}/${e.id}`; }
+    if (e.name === 'ProfileChunk' && `${e.pid}/${e.id}` === luong) { for (const n of d.cpuProfile?.nodes ?? []) nut.set(n.id, n); (d.cpuProfile?.samples ?? []).forEach((id, k) => { luc += d.timeDeltas[k]; mau.push([luc, id, d.timeDeltas[k]]); }); } }
+  const ham = (n) => `${n.callFrame.functionName || '(vô danh)'} ${(n.callFrame.url ?? '').split('/').at(-1).split('?')[0]}:${(n.callFrame.lineNumber ?? 0) + 1}`;
   for (let i = 1; i < t.length; i++) if (t[i] - t[i - 1] > 33) {
     const tu = t[i - 1] * 1000 + lech - 8000, den = t[i] * 1000 + lech + 8000;
     console.log(`${ten}: khung ${i}, giây ${((t[i] - t[0]) / 1000).toFixed(2)}, dài ${(t[i] - t[i - 1]).toFixed(0)} ms`);
-    for (const e of suKien.filter((e) => e.ph === 'X' && e.dur > 3000 && e.ts < den && e.ts + e.dur > tu).sort((a, b) => b.dur - a.dur).slice(0, 26))
+    const gop = new Map(), rieng = new Map(); for (const [l, id, d] of mau) if (l > tu + 8000 && l < den) { const da = new Set(); for (let n = nut.get(id), dau = true; n; n = nut.get(n.parent), dau = false) { const h = ham(n); if (dau) rieng.set(h, (rieng.get(h) ?? 0) + d / 1000); if (!da.has(h)) { da.add(h); gop.set(h, (gop.get(h) ?? 0) + d / 1000); } } }
+    const nhat = (m, k) => [...m].sort((a, b) => b[1] - a[1]).slice(0, k).map(([h, v]) => `${v.toFixed(0)} ${h}`).join(' | ');
+    console.log(`   gộp cả hàm con: ${nhat(gop, 22)}\n   riêng từng hàm: ${nhat(rieng, 10)}`);
+    for (const e of suKien.filter((e) => e.ph === 'X' && e.dur > 3000 && e.ts < den && e.ts + e.dur > tu).sort((a, b) => b.dur - a.dur).slice(0, 12))
       console.log(`   ${((e.ts - lech) / 1000 - t[i - 1]).toFixed(0).padStart(5)} +${(e.dur / 1000).toFixed(1).padStart(6)} ms  ${tenTT.get(e.pid)}/${tenLuong.get(`${e.pid}/${e.tid}`)}  ${e.name}  ${JSON.stringify(e.args ?? {}).slice(0, 110)}`);
   }
 }
@@ -48,7 +56,7 @@ try {
   const ghi = { ws: null, sk: [], xong: () => {},
     async bat() { const [c, duong] = readFileSync(f, 'utf8').split('\n'); this.sk = []; this.ws = new WebSocket(`ws://127.0.0.1:${c}${duong}`); await new Promise((r) => { this.ws.onopen = r; });
       this.ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.method === 'Tracing.dataCollected') for (const x of m.params.value) if (x.dur > 3000 || x.ph !== 'X') this.sk.push(x); if (m.method === 'Tracing.tracingComplete') this.xong(); };
-      this.ws.send(JSON.stringify({ id: 1, method: 'Tracing.start', params: { transferMode: 'ReportEvents', bufferUsageReportingInterval: 0, traceConfig: { recordMode: 'recordAsMuchAsPossible', includedCategories: ['blink.user_timing', 'v8', 'devtools.timeline', 'disabled-by-default-v8.gc', 'gpu', 'gpu.angle', 'toplevel'] } } })); await nghi(500); },
+      this.ws.send(JSON.stringify({ id: 1, method: 'Tracing.start', params: { transferMode: 'ReportEvents', bufferUsageReportingInterval: 0, traceConfig: { recordMode: 'recordAsMuchAsPossible', includedCategories: ['blink.user_timing', 'v8', 'devtools.timeline', 'disabled-by-default-v8.gc', 'disabled-by-default-v8.cpu_profiler', 'gpu', 'gpu.angle', 'toplevel'] } } })); await nghi(500); },
     async tat() { const p = new Promise((r) => { this.xong = r; }); this.ws.send(JSON.stringify({ id: 2, method: 'Tracing.end' })); await p; this.ws.close(); return this.sk; } };
   await goi('Emulation.setDeviceMetricsOverride', { width: rong, height: cao, deviceScaleFactor: 1, mobile: false });
   await goi('Page.navigate', { url: `http://localhost:5199/?tho${kieu === 'chung' ? '&chung' : ''}` });

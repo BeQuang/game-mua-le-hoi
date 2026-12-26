@@ -53,7 +53,7 @@ export class DauChan {
   constructor(private world: World) {
     const g = new T.CircleGeometry(0.5, 12).rotateX(-Math.PI / 2).scale(0.15, 1, 0.29);
     this.dau = new T.InstancedMesh(g, new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.34, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), DAU);
-    this.dau.frustumCulled = false; this.dau.count = 0;
+    this.dau.frustumCulled = false; this.dau.count = 0; this.dau.setColorAt(0, this.c.set('#ffffff')); // có sẵn màu từ đầu, kẻo dấu chân đầu tiên bắt card dịch lại vật liệu
     this.group.add(this.bui.ve, this.lua.ve, this.dau);
   }
 

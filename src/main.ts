@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { boQuaAn } from './core/BoQuaAn';
 import { FollowCamera } from './core/FollowCamera';
 import { Input } from './core/Input';
 import { lamNong } from './core/LamNong';
@@ -26,6 +27,8 @@ import { TetDecor } from './world/tet';
 import { World } from './world/World';
 import { DauChan } from './world/DauChan';
 import { chiaO, gonNhe } from './world/GonNhe';
+
+boQuaAn();
 
 await loadModels();
 
@@ -450,7 +453,8 @@ renderer.setAnimationLoop((now) => {
   update(Math.min(0.05, real));
   adapt(Math.min(0.1, real)); doMay(real);
   // Bóng đổ vẽ lại cả làng thêm một lần nữa, nên chỉ làm ở khung hình lẻ, mắt không nhận ra.
-  renderer.shadowMap.needsUpdate ||= (khung++ & 1) === 0;
+  // Đếm khung phải tách riêng: tắt bóng đổ thì `needsUpdate` cứ là true, gộp vào `||=` là bộ đếm đứng yên.
+  khung++; if (khung & 1) renderer.shadowMap.needsUpdate = true;
   if (nong) { nong = false; lamNong(renderer, scene, view.camera); last = performance.now(); }
   renderer.render(scene, view.camera);
   // Lúc màn hình mở đầu còn che: dịch sẵn vật liệu ở luồng phụ, xong thì vẽ thử mọi vật một lần.

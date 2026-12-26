@@ -10,6 +10,7 @@ export function lamNong(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Cam
     if ((o as T.Light).isLight) { if (!thay) den.push(o as T.Light); } else if (!o.visible) { o.visible = true; tra.push(() => { o.visible = false; }); }
     if ((o as T.Mesh).isMesh) {
       const m = o as T.InstancedMesh, cat = m.frustumCulled;
+      if (!m.castShadow && !(m.material as T.Material).transparent) { m.castShadow = true; tra.push(() => { m.castShadow = false; }); }
       m.frustumCulled = false; tra.push(() => { m.frustumCulled = cat; });
       if (m.isInstancedMesh && !m.count && m.instanceMatrix.count) { m.count = 1; tra.push(() => { m.count = 0; }); }
     }
