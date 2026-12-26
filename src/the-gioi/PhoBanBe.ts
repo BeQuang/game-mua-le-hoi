@@ -75,11 +75,25 @@ export class PhoBanBe implements TroNho {
       const k = new Kind(m, ds, !!o.plant); this.do.push(k); g.add(...k.tam);
     };
     vong('cay-nhe-2', 9, 18.6, 0.75, { plant: true, s: 0.85 }, 0.35); vong('den-pho', 6, 17.6, 0.5, {}, 0.25, Math.PI); vong('ban-ghe-nhua', 9, 18.4, 0.3, { small: true }, 0.6); vong('phuong-nhe', 14, R + 9.6, 0.5, { plant: true, s: 1.15 });
-    dat('cong-vui', 0, 24.5);
+    this.cong(24.5);
     // Mây bồng bềnh quanh chân đảo.
     const may = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), new T.MeshLambertMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, fog: false }), 90);
     for (let i = 0; i < 90; i++) { const a = i * 2.39996, r = R + 24 + (i % 9) * 9, s = 7 + ((i * 7) % 5) * 2.4; may.setMatrixAt(i, M.compose(V.set(BAN_BE.x + Math.sin(a) * r, Y - 12 - ((i * 13) % 7) * 2.2, BAN_BE.z + Math.cos(a) * r), Q.identity(), S.set(s * 1.5, s * 0.55, s))); }
     may.frustumCulled = false; g.add(may);
+  }
+
+  /** Cổng phố: hai trụ, hai lớp mái và tấm biển tên đọc được từ cả hai phía. */
+  private cong(z: number) {
+    const go = new T.MeshLambertMaterial({ color: '#8c2f24' }), mai = new T.MeshLambertMaterial({ color: '#2f6f66' }), da = new T.MeshLambertMaterial({ color: '#b8b0a2' }), g = new T.Group();
+    const hop = (m: T.Material, w: number, h: number, d: number, x: number, y: number) => { const q = new T.Mesh(new T.BoxGeometry(w, h, d), m); q.position.set(x, y, 0); q.castShadow = q.receiveShadow = true; g.add(q); };
+    for (const x of [-4.6, 4.6]) { hop(da, 1.1, 0.7, 1.1, x, 0.35); hop(go, 0.62, 5, 0.62, x, 3.2); hop(mai, 1.7, 0.22, 1.7, x, 5.8); this.w.d.world.collision.addCircle(BAN_BE.x + x, BAN_BE.z + z, 0.6, Y + 6, Y - 1); }
+    hop(go, 9, 0.32, 0.4, 0, 4.1); hop(go, 9, 0.32, 0.4, 0, 5.75); hop(mai, 8.4, 0.24, 1.7, 0, 6.35); hop(mai, 6.8, 0.24, 1.1, 0, 6.6);
+    const v = document.createElement('canvas'); v.width = 1024; v.height = 192; const c = v.getContext('2d')!;
+    c.fillStyle = '#5c1a14'; c.fillRect(0, 0, 1024, 192); c.strokeStyle = '#e8c36a'; c.lineWidth = 8; c.strokeRect(12, 12, 1000, 168);
+    c.fillStyle = '#ffe3a0'; c.font = '700 112px "Be Vietnam Pro", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Phố Bạn Bè', 512, 102);
+    const anh = new T.CanvasTexture(v); anh.colorSpace = T.SRGBColorSpace; anh.anisotropy = 4; const bien = new T.MeshLambertMaterial({ map: anh });
+    for (const k of [0, 1]) { const q = new T.Mesh(new T.PlaneGeometry(6.9, 1.3), bien); q.position.set(0, 4.93, k ? -0.12 : 0.12); q.rotation.y = k * Math.PI; g.add(q); }
+    g.position.set(BAN_BE.x, Y, BAN_BE.z + z); this.group.add(g);
   }
 
   things(): Thing[] {
@@ -115,7 +129,7 @@ export class PhoBanBe implements TroNho {
       if (gan < 3 && n.vayLuc < -14) n.vayLuc = 3.04;
       // Đủ nét chỉ cho vài người gần nhất; ra xa thêm một đoạn mới đổi lại, khỏi nhấp nháy.
       const moi = n.moi-- > 0, net = moi || (ro < toiDa && xa < (this.ro.has(n) ? 11.5 : 10)); if (net) { ro++; this.ro.add(n); } else this.ro.delete(n);
-      const thay = this.frustum.intersectsSphere(this.ball.set(V.set(v.x, Y + 0.9, v.z), 1.4)); n.net(net, moi || xa < 18); n.dem(night.value); n.o.visible = moi || thay || xa < 18; if (n.o.visible) n.chay(dt, xa, net, cam.position);
+      const thay = this.frustum.intersectsSphere(this.ball.set(V.set(v.x, Y + 0.9, v.z), 1.4)); n.net(net, moi || xa < 18); n.dem(night.value); n.o.visible = moi || ((thay || xa < 18) && !(Math.hypot(cam.position.x - v.x, cam.position.z - v.z) < 0.55 && cam.position.y < Y + 2.1)); // máy quay lọt vào người thì giấu người đó if (n.o.visible) n.chay(dt, xa, net, cam.position);
     }
     void time;
   }

@@ -6,6 +6,9 @@ import { SO_NGUOI, choNguoi, tepNguoi } from '../shared/ban-be';
 const KHO = (import.meta.env.VITE_KHO_NGUOI as string | undefined) ?? 'https://pub-d199a8e463fb4e8d94cffe11ce76c03b.r2.dev/game-nguoi-that/v1/';
 const kep = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
+/** Lên card rồi thì bỏ bản trong bộ nhớ máy: 29 người là gần nửa GB. Để riêng ở ngoài, viết trong hàm đọc tệp thì nó giữ luôn cả tệp. */
+const boBanMay = (t: T.CompressedTexture) => { t.onUpdate = () => { for (const q of t.mipmaps!) q.data = new Uint8Array(0); t.onUpdate = null; }; };
+
 /** Ảnh trong tệp đã nén sẵn kiểu DXT, card dùng thẳng không phải giải nén. */
 const docDXT = (nghieng: number) => (p: GLTFParser) => {
   const j = p.json as { images: { bufferView: number }[]; textures: { source: number }[] }, kho = new Map<number, Promise<T.Texture>>();
@@ -15,12 +18,12 @@ const docDXT = (nghieng: number) => (p: GLTFParser) => {
     for (let l = 0, o = 128; l < n; l++) { const s = Math.ceil(w / 4) * Math.ceil(h / 4) * k; m.push({ data: new Uint8Array(d, o, s), width: w, height: h }); o += s; w = Math.max(1, w >> 1); h = Math.max(1, h >> 1); }
     const t = new T.CompressedTexture(m, W, H, nam ? T.RGBA_S3TC_DXT5_Format : T.RGB_S3TC_DXT1_Format);
     t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = nghieng; t.needsUpdate = true;
-    // Lên card rồi thì bỏ bản trong bộ nhớ máy: 29 người là gần nửa GB.
-    t.onUpdate = () => { for (const q of m) q.data = new Uint8Array(0); }; return t as T.Texture;
+    boBanMay(t); return t as T.Texture;
   };
   return { name: 'BLENDERAI_dds', loadTexture: (i: number) => { const s = j.textures[i].source; if (!kho.has(s)) kho.set(s, doc(s)); return kho.get(s)!.then((t) => { p.associations.set(t, { textures: i } as never); return t; }); } };
 };
 
+const BAO = new T.Sphere(new T.Vector3(0, 0.9, 0), 1.3);
 const A = new T.Vector3(), B = new T.Vector3(), Q = new T.Quaternion();
 type Dang = 'dung' | 'di' | 'vay';
 /** Tắt vẽ nhưng vẫn đổ bóng. */
@@ -55,7 +58,8 @@ export class NguoiThat {
       if (!(h instanceof T.Mesh)) return;
       const m = h.material as T.MeshStandardMaterial, ten = m.name.split('.')[0]; dinh += h.geometry.getAttribute('position').count;
       h.frustumCulled = false; h.receiveShadow = true;
-      if (h instanceof T.SkinnedMesh) { if (khung && khung.bones.length === h.skeleton.bones.length && khung.bones.every((b, k) => b === h.skeleton.bones[k])) h.skeleton = khung; else khung ??= h.skeleton; }
+      // Cho sẵn khối bao: để three.js tự tính theo xương thì mỗi người mất cả chục ms lúc mới tới.
+      if (h instanceof T.SkinnedMesh) { h.boundingSphere = BAO.clone(); if (khung && khung.bones.length === h.skeleton.bones.length && khung.bones.every((b, k) => b === h.skeleton.bones[k])) h.skeleton = khung; else khung ??= h.skeleton; }
       if (ten === 'Xa') { this.gon = h; this.gonGoc = m; h.castShadow = true; } else { this.ky.push(h); h.castShadow = false; }
       if (!m.userData.xong) {
         m.userData.xong = true; m.color.multiplyScalar(0.8); m.metalness = Math.min(m.metalness, 0.35);

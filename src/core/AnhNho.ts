@@ -32,12 +32,16 @@ export class AnhNho {
     renderer.copyFramebufferToTexture(this.chep);
     this.vat.uniforms.t.value = this.chep; this.vat.uniforms.k.value.set((l * 16) / w, (l * 9) / h);
     const bong = renderer.shadowMap.needsUpdate; renderer.shadowMap.needsUpdate = false;
-    renderer.setRenderTarget(this.nho); renderer.render(this.canh, this.may); renderer.setRenderTarget(null);
-    renderer.shadowMap.needsUpdate = bong;
-    const d = new Uint8ClampedArray(W * H * 4);
-    void renderer.readRenderTargetPixelsAsync(this.nho, 0, 0, W, H, d as unknown as Uint8Array).then(() => {
-      const v = document.createElement('canvas'); v.width = W; v.height = H; v.getContext('2d')!.putImageData(new ImageData(d, W, H), 0, 0);
+    renderer.setRenderTarget(this.nho); renderer.render(this.canh, this.may);
+    // Card chép ảnh vào vùng đệm lúc nào xong thì xong; hỏi thăm liên tục cũng làm trò chơi đứng chờ, nên hẹn một lúc sau mới lấy.
+    const gl = renderer.getContext() as WebGL2RenderingContext, dem = gl.createBuffer(), d = new Uint8ClampedArray(W * H * 4);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, dem); gl.bufferData(gl.PIXEL_PACK_BUFFER, d.byteLength, gl.STREAM_READ);
+    gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    renderer.setRenderTarget(null); renderer.shadowMap.needsUpdate = bong;
+    setTimeout(() => {
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, dem); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, d); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.deleteBuffer(dem);
+      const v = document.createElement('canvas'); v.width = W; v.height = H; v.getContext('2d', { willReadFrequently: true })!.putImageData(new ImageData(d, W, H), 0, 0);
       v.toBlob((b) => { const s = b ? URL.createObjectURL(b) : ''; for (const f of xong) f(s); }, 'image/jpeg', 0.8);
-    }).catch(() => { for (const f of xong) f(''); });
+    }, 500);
   }
 }
