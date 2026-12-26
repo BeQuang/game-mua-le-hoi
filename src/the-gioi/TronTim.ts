@@ -11,8 +11,6 @@ import type { TheGioi } from './TheGioi';
 
 /** Một món đồ đứng yên hoặc một người đang giả làm đồ. */
 interface Do { i: number; x: number; z: number; ry: number; y: number; mesh: T.Object3D; uot: number; nguoi: boolean; lo: number; rung: number; di: { x: number; z: number; t: number } | null; doi: number; can: Circle; p?: Person }
-/** Lượt chơi với bạn bè: số lượt lớn nhất là lượt đang chơi. */
-export interface TronBan { n: number; vai: number; do: number }
 const HOP = new T.Box3();
 
 export function dungDo(i: number): T.Group {

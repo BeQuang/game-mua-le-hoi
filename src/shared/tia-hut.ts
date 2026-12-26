@@ -1,4 +1,3 @@
-import { bigHeight } from './dia-hinh.ts';
 
 /** Luật của trò Đưa thú về chuồng: lái đĩa bay, bật tia hút nhấc thú đi lạc rồi thả vào chuồng. Không dùng Three.js. */
 export const BAI = { x: -430, z: -56 }, CHUONG = { x: -402, z: -54, r: 8 }, GIAY = 150, DIA_BAY_DIEM = 80;
@@ -18,4 +17,3 @@ export const trongChuong = (x: number, z: number) => Math.hypot(x - CHUONG.x, z 
 export const diemThu = (ve: readonly number[], con: number) => ve.reduce((s, i) => s + THU_LAC[i].diem, 0) + (ve.length === THU_LAC.length ? Math.round(Math.max(0, con) / 5) : 0);
 /** Rơi chậm xuống đất trong tia: trả về độ cao mới. */
 export const haXuong = (y: number, san: number, dt: number) => Math.max(san, y - (y - san > 3 ? 7 : 3.2) * dt);
-export const sanBai = () => bigHeight(BAI.x, BAI.z);
