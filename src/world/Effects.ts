@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { CAO_VU_TRU } from '../shared/mat-trang';
 import type { Spot } from '../data/map-thu-nghiem';
 
 const COLORS = ['#ff4d4d', '#ffd23f', '#59e3a7', '#6cb6ff', '#ff8ad4', '#ffffff'].map((c) => new T.Color(c));
@@ -65,6 +66,7 @@ export class Effects {
     }
     this.updateSparks(dt);
 
+    this.petals.visible = center.y < CAO_VU_TRU; // trên Mặt Trăng không có hoa bay
     const p = this.petals.geometry.getAttribute('position');
     for (let i = 0; i < PETALS; i++) {
       const fall = (time * (0.5 + (i % 5) * 0.08) + i * 0.37) % 7;
