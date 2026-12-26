@@ -3,6 +3,7 @@ import { BIRDS } from '../data/rong';
 import { SEA } from '../data/the-gioi';
 import { THA_GIAY, THU, thuOf, type Thu, type ThuId } from '../data/thu-cung';
 import type { Thing } from '../village/Village';
+import { coMau } from '../core/models';
 import { soloMesh } from '../world/DaiLuc';
 import type { World } from '../world/World';
 import { pick } from './chung';
@@ -23,7 +24,7 @@ export class ConThu {
   private hop = 0;
   constructor(id: ThuId) {
     this.spec = thuOf(id)!;
-    this.legs = this.spec.chan.map((p) => { const m = soloMesh(`thu-${id}-chan`); m.position.set(...p); return m; });
+    this.legs = this.spec.chan.map((p) => { const sau = `thu-${id}-chan-sau`, m = soloMesh(p[2] < 0 && coMau(sau) ? sau : `thu-${id}-chan`); m.position.set(...p); return m; });
     this.tail = soloMesh(`thu-${id}-duoi`); this.tail.position.set(...this.spec.duoi);
     this.body.add(soloMesh(`thu-${id}-than`), this.tail);
     this.root.add(this.body, ...this.legs);

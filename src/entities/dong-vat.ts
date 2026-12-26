@@ -28,7 +28,7 @@ export class Animal extends T.Group {
     if (kind === 'trau' || kind === 'cho') {
       const big = kind === 'trau', len = big ? 0.75 : 0.34;
       for (const x of [-1, 1]) for (const z of [-1, 1]) {
-        const m = new Builder().model(big ? 'trau-chan' : 'cho-chan', {}, { long: color }).build();
+        const m = new Builder().model(`${big ? 'trau' : 'cho'}-chan${z < 0 ? '-sau' : ''}`, {}, { long: color }).build();
         m.position.set(x * (big ? 0.32 : 0.09), len, z * (big ? 0.65 : 0.22));
         this.legs.push(m);
         this.add(m);
