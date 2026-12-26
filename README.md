@@ -88,7 +88,6 @@ Dùng VS Code thì mở folder này rồi gõ `npm ci`, sau đó `npm run dev`. 
 | `src/world/` | Địa hình, nhà, phố làng, đồ trang trí Tết, bầu trời, pháo hoa. `ThienNhien.ts` là cây cỏ, núi, bướm; `MatDat.ts` là mặt đất, gạch lát, mặt nước |
 | `src/core/` | Phím chuột, máy quay, âm thanh, đọc mô hình (`models.ts`), bộ gộp mô hình (`Builder.ts`) |
 | `src/systems/` | Lưu game, lịch âm dương |
-| `ban-thu-web/index.html` | Bản chơi thử đầu tiên với đủ 12 mùa hội, dùng để tham khảo (cần mạng) |
 
 ## Đặt mô hình mới vào map
 

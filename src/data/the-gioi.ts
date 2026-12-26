@@ -4,7 +4,6 @@
  * Sửa số ở đây là đất, đường, cầu tự tính lại; chỗ nào đường băng qua nước thì tự thành cầu.
  */
 import { QUY_HOACH, nuaLo } from './quy-hoach.ts';
-import type { Spot } from './map-thu-nghiem.ts';
 
 /** Nửa cạnh thế giới và cỡ ô lưới độ cao. */
 export const HALF = 1200;
@@ -209,7 +208,6 @@ export const LINKS_BIG: Link[] = [
 export const RUNWAY = { x0: 350, x1: 690, z: -268, w: 16 };
 /** Đường băng thứ hai, song song phía bắc sân gôn. */
 export const RUNWAY2 = { x0: 386, x1: 684, z: -390, w: 16 };
-export const inRect = (p: Spot, r: { x0: number; x1: number; z0: number; z1: number }) => p.x > r.x0 && p.x < r.x1 && p.z > r.z0 && p.z < r.z1;
 
 /** Nơi đáng ghé: hiện trên bản đồ. `bus`: có trạm xe buýt để đi nhanh. */
 export type PlaceIcon = 'dinh' | 'buyt' | 'gara' | 'sung' | 'benh-vien' | 'cong-an' | 'xang' | 'may-bay' | 'tau' | 'thuyen' | 'chua' | 'thap' | 'bien' | 'nui' | 'cho' | 'nha';

@@ -84,7 +84,6 @@ export const diemRo = (r: Ro) => Math.min(100, r.diem);
 
 // ===== MÁNG TRƯỢT VÁN =====
 export const MANG = { r: 3.2, day: 1.5, giay: 60 }, CUNG = MANG.day + (MANG.r * Math.PI) / 2;
-export type Tro = 'xoay' | 'lat' | 'nam';
 export interface Truot { /** Quãng dọc mặt máng tính từ giữa, dương là phía +z. */ u: number; v: number; /** Đang bay: cao so với mép, tốc độ đứng, bên nào. */ bay: { y: number; vy: number; ben: 1 | -1; T: number; t: number } | null; xoay: number; lat: number; nam: number; muc: { xoay: number; lat: number; nam: boolean }; diem: number; t: number; te: number; chuoi: number; cuoi: string; bay2: number; cao: number; xong: boolean; dap: number }
 export const moiTruot = (): Truot => ({ u: CUNG - 0.05, v: -0.4, bay: null, xoay: 0, lat: 0, nam: 0, muc: { xoay: 0, lat: 0, nam: false }, diem: 0, t: 0, te: 0, chuoi: 0, cuoi: '', bay2: 0, cao: 0, xong: false, dap: 0 });
 /** Cao độ và góc nghiêng mặt máng ở quãng u. */
