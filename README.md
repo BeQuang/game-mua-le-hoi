@@ -103,7 +103,7 @@ Game chỉ tải khi người chơi tới gần và bỏ khỏi bộ nhớ khi �
 
 ## Đo tốc độ trên máy
 
-`node do-hieu-nang.mjs` mở một Chrome ẩn, tới tám vùng, vừa chạy vừa xoay góc nhìn và in số hình/giây, số lần vẽ, bộ nhớ. Thêm `1` hoặc `0` ở cuối để đo mức đồ hoạ vừa hoặc nhẹ. Đặt biến `KIEU=lai` hay `KIEU=bay` để đo lúc lái xe và bay, `NOI=het` để đo mọi vùng, `SOI=Làng` để xem việc gì chiếm thời gian trong khung bị khựng.
+`node do-hieu-nang.mjs` mở một Chrome ẩn, tới tám vùng, vừa chạy vừa xoay góc nhìn và in số hình/giây, số lần vẽ, bộ nhớ. Thêm `1` hoặc `0` ở cuối để đo mức đồ hoạ vừa hoặc nhẹ. Đặt biến `KIEU=lai`, `KIEU=bay` hay `KIEU=chung` để đo lúc lái xe, bay, chơi chung 16 người, `NOI=het` để đo mọi vùng, `SOI=Làng` để xem việc gì chiếm thời gian trong khung bị khựng.
 
 ## Địa danh và chất liệu
 

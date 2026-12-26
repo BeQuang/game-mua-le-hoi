@@ -1,5 +1,5 @@
 // Đo tốc độ khung hình trên máy đang dùng: node do-hieu-nang.mjs [mức 0-2] [rộng] [cao]
-// KIEU=lai: lái ô tô theo đường nhựa; KIEU=bay: bay trực thăng qua các vùng; NOI=het: chạy bộ ở mọi vùng thay vì tám vùng chính.
+// KIEU=lai: lái ô tô theo đường nhựa; KIEU=bay: bay trực thăng qua các vùng; KIEU=chung: 15 người bạn giả vào phòng, chạy và lái xe quanh mình; NOI=het: chạy bộ ở mọi vùng thay vì tám vùng chính.
 // Mở Chrome ẩn với hồ sơ tạm, đứng ở từng vùng, vừa chạy vừa xoay góc nhìn một vòng trong 6 giây, in số hình/giây và bộ nhớ. Không đụng tới Chrome đang mở.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -8,12 +8,12 @@ import { join } from 'node:path';
 import { createServer } from 'vite';
 
 const [muc = 2, rong = 1920, cao = 1080] = process.argv.slice(2).map(Number);
-const NOI = { 'Làng': [0, 20], 'Sài Gòn': [305, -50], 'Tân Sơn Nhất': [500, -262], 'Hội An': [-250, 30], 'Huế': [812, -630], 'Mỹ Sơn': [-228, -236], 'Lý Sơn': [440, -975], 'Nha Trang': [-835, 60] };
-const NOI_THEM = { 'Sa Pa': [-30, -330], 'Mộc Châu': [215, -300], 'Cần Thơ': [-360, 10], 'Vũng Tàu': [-300, 250], 'Mẫu Sơn': [60, -745], 'Buôn Ma Thuột': [-620, -300], 'Mũi Né': [-595, 420], 'Cảng Hải Phòng': [640, -5], 'Phú Quốc': [625, 500], 'Tuyên Quang': [172, 700], 'Hoà Lạc': [650, 780], 'Cổ Loa': [-480, -700], 'Cúc Phương': [-790, -690], 'Cát Bà': [-345, 810], 'Thủ Thiêm': [930, -20] };
+const NOI = { 'Làng': [0, 20], 'Sài Gòn': [305, -50], 'Tân Sơn Nhất': [500, -262], 'Hội An': [246, 285], 'Huế': [812, -630], 'Mỹ Sơn': [-228, -236], 'Lý Sơn': [440, -975], 'Nha Trang': [-835, 60] };
+const NOI_THEM = { 'Sa Pa': [-30, -330], 'Mộc Châu': [215, -300], 'Cần Thơ': [-250, 30], 'Vũng Tàu': [-300, 250], 'Mẫu Sơn': [60, -745], 'Buôn Ma Thuột': [-620, -300], 'Mũi Né': [-595, 420], 'Cảng Hải Phòng': [640, -5], 'Phú Quốc': [625, 500], 'Tuyên Quang': [172, 700], 'Hoà Lạc': [650, 780], 'Cổ Loa': [-480, -700], 'Cúc Phương': [-790, -690], 'Cát Bà': [-345, 810], 'Thủ Thiêm': [930, -20] };
 // Lái và bay: đi từ điểm này sang điểm kia với tốc độ đều, để các lần đo giống nhau.
 const LAI = { 'Làng → Sài Gòn': [[60, 40], [355, -50]], 'Sài Gòn → Tân Sơn Nhất': [[355, -50], [520, -200]], 'Hội An → Sài Gòn': [[240, 250], [305, -50]], 'Quanh Mỹ Sơn': [[-330, -130], [-150, -300]] };
 const BAY = { 'Làng → Huế': [[0, 60], [812, -700]], 'Huế → Mẫu Sơn': [[812, -700], [60, -740]], 'Mẫu Sơn → Mỹ Sơn': [[60, -740], [-245, -265]], 'Mỹ Sơn → Hội An': [[-245, -265], [270, 290]] };
-const kieu = process.env.KIEU ?? 'chay', chang = kieu === 'lai' ? LAI : kieu === 'bay' ? BAY : process.env.NOI === 'het' ? NOI_THEM : NOI;
+const kieu = process.env.KIEU ?? 'chay', chang = kieu === 'lai' ? LAI : kieu === 'bay' ? BAY : kieu === 'chung' ? { 'Cả phòng vào Làng': NOI['Làng'], 'Làng, 16 người': NOI['Làng'], 'Sài Gòn, 16 người': NOI['Sài Gòn'], 'Hội An, 16 người': NOI['Hội An'] } : process.env.NOI === 'het' ? NOI_THEM : NOI;
 const chrome = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', `${process.env.LOCALAPPDATA}/Google/Chrome/Application/chrome.exe`,
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome'].find((f) => f && existsSync(f));
 if (!chrome) throw new Error('Không thấy Chrome hay Edge. Đặt biến CHROME là đường dẫn tới chrome.exe.');
@@ -51,7 +51,7 @@ try {
       this.ws.send(JSON.stringify({ id: 1, method: 'Tracing.start', params: { transferMode: 'ReportEvents', bufferUsageReportingInterval: 0, traceConfig: { recordMode: 'recordAsMuchAsPossible', includedCategories: ['blink.user_timing', 'v8', 'devtools.timeline', 'disabled-by-default-v8.gc', 'gpu', 'gpu.angle', 'toplevel'] } } })); await nghi(500); },
     async tat() { const p = new Promise((r) => { this.xong = r; }); this.ws.send(JSON.stringify({ id: 2, method: 'Tracing.end' })); await p; this.ws.close(); return this.sk; } };
   await goi('Emulation.setDeviceMetricsOverride', { width: rong, height: cao, deviceScaleFactor: 1, mobile: false });
-  await goi('Page.navigate', { url: 'http://localhost:5199/?tho' });
+  await goi('Page.navigate', { url: `http://localhost:5199/?tho${kieu === 'chung' ? '&chung' : ''}` });
   const dau = Date.now();
   while (!(await chay('!!window.game').catch(() => false))) { if (Date.now() - dau > 240000) throw new Error('Game không mở được sau 4 phút'); await nghi(500); }
   console.log('Mở game:', ((Date.now() - dau) / 1000).toFixed(1), 'giây');
@@ -60,12 +60,12 @@ try {
   const bang = [];
   for (const [ten, diem] of Object.entries(chang)) {
     if (process.env.SOI && !process.env.SOI.split(',').includes(ten)) continue;
-    const [x, z] = kieu === 'chay' ? diem : diem[0];
+    const [x, z] = kieu === 'lai' || kieu === 'bay' ? diem[0] : diem;
     if (process.env.SOI) await ghi.bat();
     bang.push({ noi: ten, ...await chay(`(async () => {
       game.wide.warp(${x}, ${z}); const cho = (ms) => new Promise((r) => setTimeout(r, ms)); await cho(4000);
       const t = [], goc = game.view.yaw, kieu = '${kieu}', W = game.wide; let chay = true, xe, duong, dai;
-      if (kieu !== 'chay') {
+      if (kieu === 'lai' || kieu === 'bay') {
         const [, den] = ${JSON.stringify(diem)}; duong = [[${x}, ${z}], den];
         if (kieu === 'lai') { W.pinTo({ x: den[0], z: den[1] }); await cho(1500); if (W.route) duong = W.route.line.map((p) => Array.isArray(p) ? p : [p.x, p.z]); }
         xe = W.xe.add(kieu === 'lai' ? 'xe-con' : 'truc-thang', ...duong[0], 0); W.enter(xe);
@@ -73,7 +73,13 @@ try {
       }
       const di = (m) => { let i = 0; while (i < dai.length - 1 && m > dai[i]) m -= dai[i++]; const [a, b] = [duong[i], duong[i + 1]], k = Math.min(1, m / (dai[i] || 1)), px = a[0] + (b[0] - a[0]) * k, pz = a[1] + (b[1] - a[1]) * k, B = xe.body;
         Object.assign(B, { x: px, z: pz, heading: dai[i] ? Math.atan2(b[0] - a[0], b[1] - a[1]) : B.heading, v: 26, y: kieu === 'bay' ? 45 + Math.max(0, game.world.height(px, pz)) : game.world.floor(px, pz, B.y + 3) }); };
-      const nhip = (n) => { t.push(n); if (kieu === 'chay') game.view.yaw = goc + (n - t[0]) / 6000 * Math.PI * 2; else di((n - t[0]) / 1000 * (kieu === 'lai' ? 26 : 40)); if (chay) requestAnimationFrame(nhip); };
+      if (kieu === 'chung' && !window.banGia) {
+        document.getElementById('joinname').value = 'Đo máy'; document.getElementById('joinroom').value = 'do-may'; document.getElementById('joinform').requestSubmit(); await cho(1000);
+        const c = new BroadcastChannel('lang-mua-hoi-do-may'); window.banGia = setInterval(() => { const g = performance.now() / 1000, q = game.player.pos;
+          for (let i = 0; i < 15; i++) { const a = i * 0.42 + g * (i % 3 ? 0.35 : 0.8), r = i % 3 ? 5 + i * 0.7 : 14 + i * 0.5, px = q.x + Math.sin(a) * r, pz = q.z + Math.cos(a) * r;
+            c.postMessage({ id: 'gia' + i, data: { n: 'Bạn ' + (i + 1), j: i, p: [px, game.world.floor(px, pz, q.y + 1), pz, a + Math.PI / 2, 0, 0, 0], a: i % 3 ? '' : 'xe', x: i % 3 ? null : [['xe-con', 'xe-tay-ga', 'xe-jeep'][i % 9 / 3], '#c2242c'], o: ['ba-ba', 'ao-dai', 'thuong'][i % 3], h: '' } }); } }, 90);
+      }
+      const nhip = (n) => { t.push(n); if (!xe) game.view.yaw = goc + (n - t[0]) / 6000 * Math.PI * 2; else di((n - t[0]) / 1000 * (kieu === 'lai' ? 26 : 40)); if (chay) requestAnimationFrame(nhip); };
       const phim = (k) => ['KeyW', 'ShiftLeft'].forEach((code) => window.dispatchEvent(new KeyboardEvent(k, { code, bubbles: true }))); if (!xe) phim('keydown'); requestAnimationFrame(nhip); await cho(xe ? Math.min(20000, dai.reduce((a, b) => a + b, 0) / (kieu === 'lai' ? 26 : 40) * 1000) : 6000); chay = false; phim('keyup');
       if (xe) { W.leave(); W.xe.remove(xe); W.pin = W.route = null; }
             window.khung = t; const d = t.slice(1).map((v, i) => v - t[i]).sort((a, b) => a - b), tb = d.reduce((a, b) => a + b, 0) / d.length;
