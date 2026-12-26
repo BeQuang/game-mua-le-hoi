@@ -37,6 +37,8 @@ await loadModels();
 const sound = new Sound();
 const ui = new UI({ interact: () => interact(), mute: () => toggleSound() });
 const renderer = new T.WebGLRenderer({ canvas: ui.canvas, antialias: true, powerPreference: 'high-performance' });
+// Bản phát hành khỏi hỏi card về lỗi dịch: câu hỏi đó bắt trò chơi đứng chờ ở lần vẽ đầu của mỗi vật liệu.
+renderer.debug.checkShaderErrors = import.meta.env.DEV;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.autoUpdate = false; // vòng lặp vẽ tự ra lệnh, hai khung hình một lần
 renderer.toneMapping = T.ACESFilmicToneMapping;

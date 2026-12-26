@@ -32,6 +32,15 @@ const CHI_BONG = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false 
 /** Bóng của lọn tóc theo từng sợi, không in thành ô vuông. */
 const BONG_TOC = new T.MeshDepthMaterial(); BONG_TOC.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <alphatest_fragment>', 'if (diffuseColor.a < 0.55) discard;'); };
 
+/** Có người xuất ra vật liệu thường, có người ra loại đầy đủ. Đưa hết về loại đầy đủ (nhìn y hệt) để mọi người dùng chung chương trình vẽ,
+ *  khỏi phải dịch thêm giữa lúc đang dạo. */
+function chungLoai(m: T.MeshStandardMaterial): T.MeshStandardMaterial {
+  if (m.type !== 'MeshStandardMaterial') return m;
+  const v = (m.userData.day ??= new T.MeshPhysicalMaterial()) as T.MeshPhysicalMaterial; if (v.userData.sanSang) return v;
+  const { day, ...con } = m.userData; m.userData = con; T.MeshStandardMaterial.prototype.copy.call(v, m); v.defines = { STANDARD: '', PHYSICAL: '' }; m.userData = { day }; v.userData.sanSang = true;
+  return v;
+}
+
 /** Một người thật: thân đủ nét cho lúc đứng gần, thân gọn cho lúc đứng xa, đi lại, vẫy tay, chớp mắt, liếc, mỉm cười, nói. */
 export class NguoiThat {
   readonly o = new T.Group();
@@ -49,14 +58,15 @@ export class NguoiThat {
   private don = 0; private t: number; private chop = 1 + Math.random() * 3; private liec = 0; private mieng = 0; private cuoi = 0; private gan = 0; private nhip = 7 + Math.random() * 7;
   /** Vị trí hiện tại, góc trên vòng dạo. */
   goc: number; huong: number; v = 0; vayLuc = 0;
-  /** Mấy khung đầu vẽ đủ nét dù đứng xa, để hình nằm sẵn trên card trước khi khách lại gần. */
-  moi = 4;
+  /** Mấy khung đầu vẽ đủ nét dù đứng xa, mỗi khung một phần, để hình nằm sẵn trên card trước khi khách lại gần mà không dồn vào một khung. */
+  moi = 0;
   constructor(readonly i: number, readonly goi: T.Group, clips: T.AnimationClip[]) {
     const c = choNguoi(i); this.goc = c.goc; this.huong = c.huong; this.t = i * 3.7; this.o.add(goi);
     let khung: T.Skeleton | undefined, dinh = 0;
     goi.traverse((h) => {
       if (h.name === 'head') this.dau = h;
       if (!(h instanceof T.Mesh)) return;
+      h.material = chungLoai(h.material as T.MeshStandardMaterial);
       const m = h.material as T.MeshStandardMaterial, ten = m.name.split('.')[0]; dinh += h.geometry.getAttribute('position').count;
       h.frustumCulled = false; h.receiveShadow = true;
       // Cho sẵn khối bao: để three.js tự tính theo xương thì mỗi người mất cả chục ms lúc mới tới.
@@ -75,12 +85,12 @@ export class NguoiThat {
     if (!this.gon) for (const h of this.ky) h.castShadow = true;
     this.dinh = dinh; this.tron = new T.AnimationMixer(goi);
     for (const [k, ten] of [['dung', 'Dung tho'], ['di', 'Di bo'], ['vay', 'Vay tay']] as const) { const q = clips.find((x) => x.name === ten); if (q) this.dt[k] = this.tron.clipAction(q); }
-    this.doi('dung'); this.tron.update(i * 0.37); this.net(false, false);
+    this.moi = this.ky.length + 1; this.doi('dung'); this.tron.update(i * 0.37); this.net(false, false);
   }
   private doi(k: Dang) { const a = this.dt[k]; if (!a || this.dang === k) return; if (this.dang) this.dt[this.dang]?.fadeOut(0.25); this.dang = k; a.reset().fadeIn(0.25).play(); }
   /** `ro` là vẽ đủ nét; `bong` là có đổ bóng. Đủ nét thì bóng vẫn lấy từ thân gọn cho nhẹ. */
   net(ro: boolean, bong: boolean) {
-    if (!this.gon) return; for (const h of this.ky) h.visible = ro;
+    if (!this.gon) return; this.ky.forEach((h, k) => { h.visible = ro && (this.moi <= 0 || k === this.moi - 1); });
     this.gon.material = ro ? CHI_BONG : this.gonGoc!; this.gon.visible = !ro || bong; this.gon.castShadow = bong;
   }
   /** Đêm xuống thì hắt thêm chút ánh đèn phố lên người, khỏi đen thui. */
