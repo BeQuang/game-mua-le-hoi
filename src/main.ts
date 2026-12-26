@@ -465,7 +465,7 @@ renderer.setAnimationLoop((now) => {
   // Bóng đổ vẽ lại cả làng thêm một lần nữa, nên chỉ làm ở khung hình lẻ, mắt không nhận ra.
   // Đếm khung phải tách riêng: tắt bóng đổ thì `needsUpdate` cứ là true, gộp vào `||=` là bộ đếm đứng yên.
   khung++; if (khung & 1) renderer.shadowMap.needsUpdate = true;
-  if (nong) { nong = false; lamNong(renderer, scene, view.camera); last = performance.now(); }
+  if (nong) { nong = false; lamNong(renderer, scene, view.camera); void anhNho.xin().then((a) => URL.revokeObjectURL(a)); last = performance.now(); }
   renderer.render(scene, view.camera); anhNho.sauKhung(renderer);
   // Lúc màn hình mở đầu còn che: dịch sẵn vật liệu ở luồng phụ, xong thì vẽ thử mọi vật một lần.
   if (khung === 3) void renderer.compileAsync(scene, view.camera).then(() => { nong = true; });
