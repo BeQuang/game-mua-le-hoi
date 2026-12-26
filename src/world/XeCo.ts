@@ -101,8 +101,9 @@ export class Xe {
     const lx = Math.max(-s.half, Math.min(s.half, dx * cos - dz * sin)), lz = Math.max(-s.long, Math.min(s.long, dx * sin + dz * cos)), nl = Math.hypot(lx / s.half, lz / s.long) || 1, nx = -lx / s.half / nl, nz = -lz / s.long / nl;
     const P = g.getAttribute('position') as T.BufferAttribute, N = g.getAttribute('normal') as T.BufferAttribute, C = g.getAttribute('color') as T.BufferAttribute, o = this.goc.position, R = Math.min(1.5, 0.6 + luc * 0.035) * (s.half < 0.7 ? 0.6 : 1), sau = Math.min(0.5, 0.06 + luc * 0.022) * (s.half < 0.7 ? 0.5 : 1);
     for (let i = 0; i < P.count; i++) {
-      const ox = o[i * 3], oy = o[i * 3 + 1], oz = o[i * 3 + 2], d = Math.hypot(ox - lx, (oy - 0.75) * 0.6, oz - lz);
-      if (d > R) continue;
+      const ox = o[i * 3], oy = o[i * 3 + 1], oz = o[i * 3 + 2], ex = ox - lx, ey = (oy - 0.75) * 0.6, ez = oz - lz, d2 = ex * ex + ey * ey + ez * ez;
+      if (d2 > R * R) continue; // so bình phương trước: phần lớn đỉnh nằm ngoài chỗ móp
+      const d = Math.sqrt(d2);
       // Các đỉnh trùng chỗ phải dời như nhau, nên độ nhăn tính từ toạ độ gốc.
       const nhan = 0.65 + 0.35 * Math.sin(ox * 23.1 + oy * 31.7 + oz * 17.3), k = (1 - d / R) * sau * nhan, gioi = 0.55 * (s.half < 0.7 ? 0.5 : 1);
       let mx = P.getX(i) - ox + nx * k, my = P.getY(i) - oy - k * 0.22, mz = P.getZ(i) - oz + nz * k; const l = Math.hypot(mx, my, mz);

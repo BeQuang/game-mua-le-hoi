@@ -411,7 +411,7 @@ export class DaiLuc {
     this.spun = time; this.falls.uTime.value = time;
     this.beam.visible = dark > 0.5;
     this.beam.rotation.y = time * 0.7;
-    for (const t of this.tufts) t.update(at, this.reach);
+    this.tufts.some((t) => t.update(at, this.reach)); // mỗi khung chỉ một loại cỏ được trồng tiếp
     this.lo.update(at, light);
     this.shine(camera.position);
   }
@@ -447,19 +447,40 @@ class Tufts {
   private x = 1e9;
   private z = 1e9;
   private old = 1;
+  /** Hàng đang trồng dở, số bụi đã trồng và bản nháp; trồng xong cả lượt mới chép sang bản đang vẽ. */
+  private hang = Infinity;
+  private n = 0;
+  private nhap: Float32Array;
   constructor(name: string, private gap: number, private radius: number, private what: 'co' | 'lua') {
     const n = Math.ceil((Math.PI * radius * radius) / gap / gap) + 40, base = markedGeometry(name);
     this.mesh = new T.InstancedMesh(base, GRASS, n);
     this.mesh.frustumCulled = false;
     this.mesh.receiveShadow = true;
     this.mesh.count = 0;
+    this.mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    this.nhap = new Float32Array(n * 16);
   }
-  update(at: T.Vector3, reach: number) {
-    if (Math.hypot(at.x - this.x, at.z - this.z) < 5 && reach === this.old) return;
-    this.x = at.x; this.z = at.z; this.old = reach;
-    const g = this.gap / Math.sqrt(Math.max(0.3, reach)), r = this.radius, e = this.mesh.instanceMatrix.array as Float32Array, max = this.mesh.instanceMatrix.count;
-    let n = 0;
-    for (let j = Math.floor((at.z - r) / g); j <= (at.z + r) / g; j++) for (let i = Math.floor((at.x - r) / g); i <= (at.x + r) / g; i++) {
+  /** Trồng lại cả lượt tốn tới vài chục mili giây lúc máy bận, nên chia ra: mỗi khung chừng một mili giây, cỏ cũ vẫn đứng yên cho tới lúc xong. Trả về `true` khi còn dở. */
+  update(at: T.Vector3, reach: number): boolean {
+    const xa = Math.hypot(at.x - this.x, at.z - this.z);
+    if (this.hang === Infinity) {
+      if (xa < 5 && reach === this.old) return false;
+      this.x = at.x; this.z = at.z; this.old = reach; this.n = 0; this.hang = this.dau();
+    } else if (xa > this.radius) { this.x = at.x; this.z = at.z; this.old = reach; this.n = 0; this.hang = this.dau(); }
+    const cuoi = (this.z + this.radius) / this.o(), het = xa > this.radius ? Infinity : performance.now() + 1;
+    do this.trong(this.hang++); while (this.hang <= cuoi && performance.now() < het);
+    if (this.hang <= cuoi) return true;
+    const e = this.mesh.instanceMatrix; this.hang = Infinity; this.mesh.count = this.n;
+    (e.array as Float32Array).set(this.nhap.subarray(0, this.n * 16)); e.clearUpdateRanges(); e.addUpdateRange(0, this.n * 16); e.needsUpdate = true; return false;
+  }
+  /** Cạnh một ô trồng, thưa ra khi giảm tầm nhìn. */
+  private o() { return this.gap / Math.sqrt(Math.max(0.3, this.old)); }
+  private dau() { return Math.floor((this.z - this.radius) / this.o()); }
+  /** Trồng một hàng ô theo chiều x. */
+  private trong(j: number) {
+    const at = { x: this.x, z: this.z }, g = this.o(), r = this.radius, e = this.nhap, max = this.mesh.instanceMatrix.count;
+    let n = this.n;
+    for (let i = Math.floor((at.x - r) / g); i <= (at.x + r) / g; i++) {
       const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453, a = s - Math.floor(s), s2 = Math.sin(i * 269.5 + j * 183.3) * 43758.5453, b = s2 - Math.floor(s2), x = (i + a) * g, z = (j + b) * g;
       const d = Math.hypot(x - at.x, z - at.z);
       if (n >= max || d > r || inVillage(x, z)) continue;
@@ -478,7 +499,6 @@ class Tufts {
       e.set([c, 0, -q, 0, 0, k, 0, 0, q, 0, c, 0, x, y - 0.03, z, 1], n * 16);
       n++;
     }
-    this.mesh.count = n;
-    this.mesh.instanceMatrix.needsUpdate = true;
+    this.n = n;
   }
 }
