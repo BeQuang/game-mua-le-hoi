@@ -25,3 +25,11 @@ export function lamNong(renderer: T.WebGLRenderer, scene: T.Scene, camera: T.Cam
     renderer.setScissorTest(false); for (const f of tra) f(); renderer.shadowMap.needsUpdate = true;
   }
 }
+
+/** Dịch trước vật liệu của `goc` và chờ xong hẳn. `compileAsync` chỉ chờ chương trình cuối của mỗi vật liệu; vật trong suốt hai mặt có hai chương trình,
+ *  cái kia chưa xong mà đem vẽ là đứng hình vài trăm mili giây. */
+export async function dichXong(renderer: T.WebGLRenderer, goc: T.Object3D, camera: T.Camera, canh: T.Scene) {
+  await renderer.compileAsync(goc, camera, canh);
+  const han = performance.now() + 15000, chua = () => renderer.info.programs?.some((p) => !(p as unknown as { isReady(): boolean }).isReady());
+  while (chua() && performance.now() < han) await new Promise((r) => setTimeout(r, 25));
+}

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { GLTFLoader, type GLTFParser } from 'three/addons/loaders/GLTFLoader.js';
+import { dichXong } from '../core/LamNong';
 import { SO_NGUOI, choNguoi, tepNguoi } from '../shared/ban-be';
 
 /** Kho mô hình trên mạng; máy chủ chơi chung thì tự chuyển tiếp ở đường `nguoi-that/`. */
@@ -141,7 +142,7 @@ export class KhoNguoi {
       // Đưa ảnh lên card mỗi khung một tấm và dịch chương trình vẽ ở luồng phụ, để người mới tới không làm khựng.
       g.scene.traverse((h) => { if (h instanceof T.Mesh) for (const t of Object.values(h.material as T.Material)) if (t instanceof T.Texture) anh.add(t); });
       for (const t of anh) { renderer.initTexture(t); await new Promise((r) => setTimeout(r, 20)); }
-      for (const ro of [true, false]) { n.net(ro, true); await renderer.compileAsync(n.o, camera, scene); }
+      for (const ro of [true, false]) { n.net(ro, true); await dichXong(renderer, n.o, camera, scene); }
       if (luot !== this.luot) return n.bo();
       this.co.set(i, n); them(n);
     }).catch((e) => { console.warn('Không tải được nhân vật', e); const h = (this.hut.get(i) ?? 0) + 1; this.hut.set(i, h); this.cho = performance.now() + 1500 * h; if (h > 2) this.loi = 'Chưa tải được đủ nhân vật, kiểm tra mạng rồi vào lại nha.'; }).finally(() => { this.dang = false; });

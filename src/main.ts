@@ -3,7 +3,7 @@ import { AnhNho } from './core/AnhNho';
 import { boQuaAn } from './core/BoQuaAn';
 import { FollowCamera } from './core/FollowCamera';
 import { Input } from './core/Input';
-import { lamNong } from './core/LamNong';
+import { dichXong, lamNong } from './core/LamNong';
 import { loadModels } from './core/models';
 import { Sound } from './core/Sound';
 import { FESTIVALS } from './data/festivals';
@@ -468,7 +468,7 @@ renderer.setAnimationLoop((now) => {
   if (nong) { nong = false; lamNong(renderer, scene, view.camera); void anhNho.xin().then((a) => URL.revokeObjectURL(a)); last = performance.now(); }
   renderer.render(scene, view.camera); anhNho.sauKhung(renderer);
   // Lúc màn hình mở đầu còn che: dịch sẵn vật liệu ở luồng phụ, xong thì vẽ thử mọi vật một lần.
-  if (khung === 3) void renderer.compileAsync(scene, view.camera).then(() => { nong = true; });
+  if (khung === 3) void dichXong(renderer, scene, view.camera, scene).then(() => { nong = true; });
 });
 
 // Chỉ có khi phát triển: gõ `game` trong Console để thử nhanh.
