@@ -21,6 +21,9 @@ import { addWorldCollision, layout, paddy, ruongToi, type Item } from '../shared
 import { buildRoads } from './DuongLon';
 import { VUC } from '../data/lan-bien';
 import { LoDat } from './LoDat';
+import { night } from './dem';
+import { laHang } from '../shared/pho-hang';
+import { PhoHang, monLe } from './ThuongHieu';
 import { vanChung, vanDat, vanNha } from './ChatLieu';
 import { detailTexture, waterMaterial } from './MatDat';
 import { nhoLa, tanLa } from './TanLa';
@@ -93,7 +96,7 @@ function groundTone(x: number, z: number, y: number, slope: number, out: T.Color
 }
 
 /** Vật liệu nhà cửa: `iTint` tô tường và sơn, `aGlow` là cửa sổ, bóng đèn sáng về đêm. */
-export const night = { value: 0 };
+export { night };
 /** Cúp điện cả phố: mọi ô cửa và đèn đường quanh người chơi tắt ngóm. */
 export const cupDien = { on: false };
 export const townMaterial = () => vanNha(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), night);
@@ -207,6 +210,7 @@ export class DaiLuc {
   private beam!: T.Mesh;
   private tufts: Tufts[];
   private lo = new LoDat();
+  private pho: PhoHang;
   private duong: T.Group;
   /** Vệt sáng dưới chân đèn đường và trước đầu xe lúc trời tối. */
   private pools!: T.InstancedMesh;
@@ -230,7 +234,9 @@ export class DaiLuc {
     }
     this.duong = buildRoads(collision); this.group.add(this.duong, this.lo.group);
     const by = new Map<string, Item[]>();
-    for (const i of layout().items) by.set(i.m, [...(by.get(i.m) ?? []), i]);
+    const hang: Item[] = [];
+    for (const i of layout().items) if (laHang(i.m)) hang.push(i); else by.set(i.m, [...(by.get(i.m) ?? []), i]);
+    this.pho = new PhoHang(hang); this.group.add(this.pho.group);
     for (const [name, items] of by) { const k = new Kind(name, items, !!items[0].plant || name === 'cay-da-cuoi'); this.kinds.push(k); this.named.set(name, { k, items }); this.group.add(...k.tam); }
     this.sea = waterMaterial('#6fded0', '#1f86b0', 1);
     this.group.add(this.water());
@@ -240,7 +246,7 @@ export class DaiLuc {
     for (const t of this.tufts) this.group.add(t.mesh);
   }
 
-  hide(item: Item, off: boolean) { const q = this.named.get(item.m); if (q) q.k.hide(q.items.indexOf(item), off); }
+  hide(item: Item, off: boolean) { if (laHang(item.m)) return this.pho.hide(item, off); const q = this.named.get(item.m); if (q) q.k.hide(q.items.indexOf(item), off); }
   private low(x: number, z: number) { return Math.abs(x - this.map.center.x) < 72 && Math.abs(z - this.map.center.z) < 72; }
 
   /** Một mảnh đất; `skip` là bỏ bớt mấy ô lưới, 1 là mịn nhất. Viền gập xuống để che khe giữa hai mức mịn. */
@@ -400,6 +406,7 @@ export class DaiLuc {
     // Ngoài 600 m sương đã che kín.
     for (const m of this.duong.children as T.Mesh[]) { const b = m.geometry.boundingSphere!; m.visible = b.center.distanceTo(camera.position) - b.radius < 600; }
     for (const k of this.kinds) k.update(camera.position, this.frustum, this.reach, this.ball);
+    this.pho.update(camera.position, this.frustum, this.reach, this.ball);
     for (const s of this.spin) s.mesh.rotation[s.axis] += s.speed * dt;
     this.flag.rotation.y = Math.sin(time * 1.3) * 0.12;
     this.flag.scale.z = 1 + Math.sin(time * 5) * 0.5;
@@ -429,6 +436,7 @@ export function soMesh(name: string, n: number, tint: (i: number) => string = ()
   return m;
 }
 export function soloMesh(name: string, tint = '#ffffff') {
+  if (laHang(name)) return monLe(name);
   const base = markedGeometry(name), g = new T.BufferGeometry(), n = base.getAttribute('position').count, c = new T.Color(tint), t = new Float32Array(n * 3);
   for (const [k, a] of Object.entries(base.attributes)) g.setAttribute(k, a);
   g.setIndex(base.index);

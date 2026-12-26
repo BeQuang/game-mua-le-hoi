@@ -31,6 +31,7 @@ import { PARKED } from '../data/xe.ts';
 import { QUY_HOACH } from '../data/quy-hoach.ts';
 import type { Canh, DatCanh } from './canh/chung.ts';
 import { DAT_CANH } from './canh/index.ts';
+import { laHang, thayPho } from './pho-hang.ts';
 import { NHA_ONG, SON_THUNG, VOI_PHO, oDiaDanh } from './canh/sai-gon.ts';
 
 /** Một vật đặt trong thế giới. `box`/`round` là vật cản; `tint` tô màu tường, sơn. */
@@ -433,6 +434,7 @@ function build(): Layout {
     put(m, x, z, turn, { s: 0.9 + size, plant: true, round: m === 'co-thu' ? 1.5 : m === 'tre-nhe' ? 0.7 : 0.35, y: y - 0.1 });
     taken.add(x, z, 1);
   }
+  thayPho(items);
   return { items, spots };
 }
 
@@ -465,7 +467,7 @@ export function addWorldCollision(c: Collision) {
   for (const l of QUY_HOACH) if (l.mau) c.addBox(l.x, l.z, l.w * 0.9, l.d * 0.9, l.ry, bigHeight(l.x, l.z) + (l.cao ?? 8));
   for (const i of layout().items) {
     if (i.box) c.addBox(i.x, i.z, i.box[0], i.box[1], i.ry, i.y + i.box[2], false, i.day === undefined ? undefined : i.y + i.day);
-    if (i.round) { const q = c.addCircle(i.x, i.z, i.round * (i.m.startsWith('nui') ? 1 : i.s), i.y + (i.plant ? 6 : i.m === 'nt-hai-dang' ? 24 : i.m.startsWith('nui') ? 36 * i.s : 8)); if (NHE[i.m] && i.round < 5) q.soft = { item: i, speed: NHE[i.m][0], drag: NHE[i.m][1], gone: false }; }
+    if (i.round) { const q = c.addCircle(i.x, i.z, i.round * (i.m.startsWith('nui') ? 1 : i.s), i.y + (i.plant ? 6 : i.m === 'nt-hai-dang' ? 24 : i.m.startsWith('nui') ? 36 * i.s : 8)); const nhe = NHE[laHang(i.m) ? 'quay-via-he' : i.m]; if (nhe && i.round < 5) q.soft = { item: i, speed: nhe[0], drag: nhe[1], gone: false }; }
   }
   // Trụ cầu cạn và lan can sân ga của đường sắt trên cao.
   const { tru, ga } = duongSat();

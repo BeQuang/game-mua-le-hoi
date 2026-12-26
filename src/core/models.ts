@@ -1,5 +1,6 @@
 import * as T from 'three';
 import packed from '../assets/lang-mua-hoi.bin?inline';
+import { taiHang } from '../world/ThuongHieu';
 import { lopTheoO, soLop, taiChatLieu } from '../world/ChatLieu';
 
 /** Địa danh từng vùng, mỗi nhóm một file để sửa nhóm nào thì gói lại nhóm đó. */
@@ -37,7 +38,7 @@ interface Head {
 /** Gọi một lần trước khi dựng cảnh. */
 export async function loadModels() {
   if (models.size) return;
-  await Promise.all([taiChatLieu(), docGoi(packed, true), ...CANH.map((g) => docGoi(g))]);
+  await Promise.all([taiChatLieu(), taiHang(), docGoi(packed, true), ...CANH.map((g) => docGoi(g))]);
 }
 /** Nhà cửa trong kho chung gộp mọi thứ vào ô `goc`: nhìn màu và hướng mặt mà đoán đâu là mái ngói, vách vôi, cột gỗ. */
 const NHA = /^(nha-|dinh|chua|tiem-|cho-|cong-(lang|chao|an|te))/, MAI_TRANH = /^nha-(la|rong|san|dai|trinh)/, SAN_THUONG = /^nha-(ong|pho)/;
