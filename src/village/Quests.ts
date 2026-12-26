@@ -19,7 +19,7 @@ interface Deps { world: World; state: PlayerState; run: (c: Command) => boolean;
 export const NAMES: Partial<Record<Who, string>> = { ...Object.fromEntries([...RESIDENTS, ...KEEPERS].map((p) => [p.id, p.name])), meo: 'Con Mướp', toi: 'Bạn tự hỏi' };
 export const GIFT_NAMES = Object.fromEntries(GOODS.filter((g) => g.gift).map((g) => [g.gift, g.name])) as Record<GiftId, string>;
 
-const bang = (() => {
+export const bang = (() => {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const g = c.getContext('2d')!;

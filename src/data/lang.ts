@@ -73,6 +73,8 @@ export const STAMPS: { id: string; name: string; hint: string }[] = [
   { id: 'nam-viec', name: 'Làm xong năm việc', hint: 'Tìm người có dấu ! trên đầu' },
   { id: 'ban-than', name: 'Thân với một người (6 tim)', hint: 'Hỏi thăm, giúp việc, tặng quà' },
   { id: 'sam-nha', name: 'Sắm ba món cho nhà', hint: 'Bàn trà trong nhà của bạn' },
+  { id: 'ca-chep', name: 'Thả cá chép tiễn ông Táo', hint: 'Bà Mận bên bờ ao' },
+  { id: 'mua-lan', name: 'Đánh trống cho lân múa', hint: 'Anh Lực lân ở sân đình' },
 ];
 export const STAMP_PRIZE = 30;
 
@@ -139,7 +141,7 @@ export const RESIDENTS: ResidentData[] = [
   { id: 'chi-hoa', name: 'Chị Hoa', pace: 1.9, look: { outfit: 'ao-dai', top: '#5fa8d3', bottom: '#fbf7ee', accent: '#ffffff', hair: 'dai' }, day: [[7, 'pho-2'], [9, 'dinh-2'], [12, 'cf-3'], [15, 'th-2'], [17, 'san-2'], [20.5, 'nha-4']] },
   { id: 'chu-dung', name: 'Chú Dũng', pace: 1.8, look: { top: '#c9a24b', bottom: '#4a4038' }, day: [[5, 'ben-1'], [11.5, 'pho-2'], [13, 'cf-4'], [15, 'ben-1'], [20, 'cf-2'], [22.5, 'nha-3']] },
   { id: 'ong-tin', name: 'Ông Tín', pace: 1.2, look: { outfit: 'ngu-than', top: '#54413a', bottom: '#f5f1e6', accent: '#d8c08a', hat: 'khan', beard: true }, day: [[6, 'cf-2'], [10, 'dinh-3'], [13, 'ao-2'], [17, 'san-1'], [20, 'nha-5']] },
-  { id: 'be-na', name: 'Bé Na', pace: 2.5, scale: 0.68, look: { top: '#ff8ad4', bottom: '#5c4a8a', hair: 'dai' }, day: [[7, 'th-2'], [9, 'bong-1'], [12, 'th-2'], [14, 'ao-1'], [17, 'pho-lang'], [19.5, 'nha-5']] },
+  { id: 'be-na', name: 'Bé Na', pace: 2.5, scale: 0.68, look: { top: '#ff8ad4', bottom: '#5c4a8a', hair: 'be' }, day: [[7, 'th-2'], [9, 'bong-1'], [12, 'th-2'], [14, 'ao-1'], [17, 'pho-lang'], [19.5, 'nha-5']] },
   { id: 'anh-phuc', name: 'Anh Phúc', pace: 2, look: { top: '#f1f1ec', bottom: '#2b4a6b' }, day: [[6.5, 'ben-2'], [10, 'xe-1'], [12, 'cf-1'], [14, 'cho-3'], [16.5, 'net-3'], [21, 'cf-3'], [23.5, 'nha-1']] },
   // Ba người hay đi dạo, cứ một giờ lại đổi chỗ cho phố luôn có người qua lại.
   { id: 'co-thu', name: 'Cô Thu', pace: 1.7, look: { outfit: 'ba-ba', top: '#d9688a', bottom: '#1e1b22', accent: '#ffe3ec', hair: 'dai' }, day: stroll(6.2, 21.5, ['dao-1', 'dao-6', 'dao-2'], 'nha-4') },

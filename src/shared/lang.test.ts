@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CHATTER, DELIVERIES, GOODS, KEEPERS, LINKS, NET, NODES, RESIDENTS, STAMPS, STAMP_PRIZE, STOPS } from '../data/lang.ts';
+import { HOSTS } from '../data/hoi.ts';
 import { MAP_THU_NGHIEM as MAP } from '../data/map-thu-nghiem.ts';
 import { VILLAGERS } from '../data/tet.ts';
 import { VIEC } from '../data/viec.ts';
@@ -16,13 +17,17 @@ const collision = buildCollision(MAP), t = MAP.tet;
 for (const [s, r] of [[t.pot, 1.15], [t.table, 1.3], [t.wood, 1], [t.jar, 0.75], [t.stall, 1.2], [t.pole, 0.3]] as const) collision.addCircle(s.x, s.z, r);
 for (const s of t.blossoms) collision.addCircle(s.x, s.z, 0.4 * s.s);
 for (let k = 0; k < 10; k++) { const a = ((k + 0.5) / 10) * Math.PI * 2; collision.addCircle(Math.sin(a) * 9.4, Math.cos(a) * 9.4, 0.12); }
+// Hội làng: hai người chủ trì, trống và bàn thờ, như trong `festival/Festival.ts`.
+for (const h of HOSTS) collision.addCircle(h.x, h.z, 0.45);
+collision.addCircle(-5.9, 0.4, 0.6);
+collision.addCircle(HOSTS[0].x - 0.9, HOSTS[0].z - 2.1, 0.75);
 
 const rich = () => { const s = newPlayer('a'); s.coins = 200; return s; };
 const placeOf = (id?: string) => MAP.places.find((p) => p.id === id);
 const at = (s: { x: number; z: number; place?: string }) => { const p = placeOf(s.place); return p ? toWorld(p, s.x, s.z) : s; };
 const blockedAt = (x: number, z: number, r: number) => { const [a, b] = collision.resolve(x, z, r); return Math.hypot(a - x, b - z) > 1e-6; };
 
-/** Loang từ điểm xuất phát bằng đúng luật di chuyển của người chơi. */
+/** Loang từ điểm xuất phát bằng đúng luật di chuyển của người chơi, chỉ đi bộ trong đảo làng (không bơi, không qua cầu). */
 const reached = (() => {
   const seen = new Set<string>(), key = (x: number, z: number) => `${Math.round(x * 2)},${Math.round(z * 2)}`, start = spawnBody(MAP), queue = [start];
   seen.add(key(start.x, start.z));
@@ -31,6 +36,7 @@ const reached = (() => {
     for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const n = { ...b };
       for (let i = 0; i < 10; i++) stepBody(n, { dx, dz, run: false, jump: false }, 0.5 / TUNING.walk / 6, MAP, collision);
+      if (n.swim || Math.hypot(n.x, n.z - 14) > 71) continue;
       const k = key(n.x, n.z);
       if (!seen.has(k)) { seen.add(k); queue.push(n); }
     }
@@ -45,6 +51,8 @@ test('đi bộ tới được mọi hàng quán, chỗ giao phở, điểm làm 
   for (const q of VIEC) for (const step of Object.values(q.steps)) for (const [x, z] of step.points ?? []) assert.ok(nearest({ x, z }) < 1, `${q.title}: không tới được ${x}, ${z}`);
   assert.ok(nearest(at({ place: 'nha-minh', x: 2.4, z: 0.6 })) < 1.5, 'không tới được bàn sắm đồ');
   for (const [x, z] of t.leaves) assert.ok(nearest({ x, z }) < 1.5, `không hái được lá ở ${x}, ${z}`);
+  for (const h of HOSTS) assert.ok(nearest(h) < 1.5, `không gặp được ${h.name}`);
+  assert.ok(nearest(MAP.pond) < 1, 'không lội được ra giữa ao');
   for (const v of VILLAGERS) assert.ok(nearest(v) < 1, `không gặp được ${v.name}`);
   for (const p of MAP.places) assert.ok(nearest(toWorld(p, 0, 1)) < 1, `không vào được ${p.name}`);
   assert.ok(nearest({ x: 0, z: 80 }) < 1, 'không ra được cuối bến');
@@ -136,6 +144,7 @@ test('câu cá, bán cá, tiệm net và đủ dấu trong sổ tay', () => {
   assert.equal(s.coins - c, netPrize(12) - NET.price);
   for (let i = 0; i < 3; i++) { apply(s, { type: 'nhan-giao', to: 'ut' }); apply(s, { type: 'giao-xong' }); }
   for (const id of ['nt-tranh', 'nt-sach', 'nt-den']) assert.ok(apply(s, { type: 'mua-mon', id }));
+  v.stamps.push('ca-chep', 'mua-lan');
   v.finished = 5;
   v.friends.minh = 6;
   apply(s, { type: 'ngu' });

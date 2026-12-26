@@ -42,9 +42,10 @@ export class PhoLang {
     outdoors(b, lamps, map);
     windows(lamps, map);
     for (const p of map.places) {
-      b.at(p.x, y, p.z, p.ry, () => shell(b, p));
-      screens.at(p.x, y, p.z, p.ry, () => b.at(p.x, y, p.z, p.ry, () => interior(b, screens, p.id)));
-      this.group.add(this.top(p, y));
+      // Mỗi tiệm một mesh, tiệm nào khuất thì khỏi vẽ.
+      const own = new Builder();
+      screens.at(p.x, y, p.z, p.ry, () => own.at(p.x, y, p.z, p.ry, () => { shell(own, p); interior(own, screens, p.id); }));
+      this.group.add(own.build(), this.top(p, y));
     }
     const lit = lamps.build(), on = screens.build();
     lit.material = this.lamp;
@@ -52,8 +53,8 @@ export class PhoLang {
     lit.castShadow = on.castShadow = on.receiveShadow = false;
     // Biển cổng làng, hai mặt.
     for (const s of [0, Math.PI]) {
-      const m = this.addSign('LÀNG MÙA HỘI', '#8b2318', 5, 0.75);
-      m.position.set(map.gate.x + Math.sin(s) * 0.32, y + 4.7, map.gate.z + Math.cos(s) * 0.32);
+      const m = this.addSign('LÀNG MÙA HỘI', '#8b2318', 3.9, 0.56);
+      m.position.set(map.gate.x + Math.sin(s) * 1.15, y + 4.2, map.gate.z + Math.cos(s) * 1.15);
       m.rotation.y = s;
       this.group.add(m);
     }

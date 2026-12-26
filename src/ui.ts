@@ -101,8 +101,8 @@ export class UI {
       text.textContent = o.name;
       small.textContent = o.note;
       text.append(small);
-      const b = this.button(s.outfit === o.id ? 'Đang mặc' : owned ? 'Mặc' : `${PRICES[o.id]} xu`, () => act(o.id, owned));
-      b.disabled = s.outfit === o.id || (!owned && spendable(s) < PRICES[o.id]);
+      const b = this.button(s.outfit === o.id && !s.rong.tu.mac ? 'Đang mặc' : owned ? 'Mặc' : `${PRICES[o.id]} xu`, () => act(o.id, owned));
+      b.disabled = (s.outfit === o.id && !s.rong.tu.mac) || (!owned && spendable(s) < PRICES[o.id]);
       li.append(text, b);
       return li;
     }));

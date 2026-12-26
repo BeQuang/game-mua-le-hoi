@@ -15,13 +15,10 @@ export class Chicken extends T.Group {
   constructor(private home: Spot, private world: World) {
     super();
     const b = new Builder();
-    b.ball('#b5482a', 0, 0.42, 0, 0.2, 0.2, 0.29).ball('#d9822b', 0, 0.62, 0.22, 0.11, 0.17, 0.11).ball('#d9822b', 0, 0.76, 0.27, 0.095);
-    b.box('#e0202a', 0, 0.88, 0.27, 0.03, 0.1, 0.15).box('#e0202a', 0, 0.66, 0.36, 0.05, 0.08, 0.03).add(new T.ConeGeometry(0.035, 0.1, 5), '#f2b632', { y: 0.76, z: 0.4, rx: Math.PI / 2 });
-    for (const s of [-1, 1]) b.box('#1a1212', 0.085 * s, 0.79, 0.31, 0.02, 0.03, 0.03).ball('#8f3a20', 0.19 * s, 0.44, -0.02, 0.05, 0.13, 0.2);
-    ['#1f4d3a', '#2c6b4f', '#163a2c'].forEach((c, k) => b.gem(c, { x: (k - 1) * 0.07, y: 0.62, z: -0.33, sx: 0.04, sy: 0.27, sz: 0.1, rx: -0.6 - k * 0.12 }));
+    b.model('ga-trong');
     this.add(b.build());
     this.legs = [-0.08, 0.08].map((x) => {
-      const lb = new Builder().tube('#f2b632', 0, -0.13, 0, 0.018, 0.018, 0.26, 5).box('#f2b632', 0, -0.26, 0.04, 0.09, 0.02, 0.12), m = lb.build();
+      const m = new Builder().model('ga-chan').build();
       m.position.set(x, 0.27, 0);
       this.add(m);
       return m;

@@ -3,13 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Làng Mùa Hội</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='11' ry='9' fill='%23d8372b'/%3E%3Cpath d='M11 6h10M11 26h10M16 2v4M16 26v4' stroke='%23ffd34d' stroke-width='3'/%3E%3C/svg%3E" />
+    <title>Rong Ruổi</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <canvas id="c" tabindex="0"></canvas>
     <section id="quest">
-      <h1>Làng Mùa Hội</h1>
+      <h1>Rong Ruổi</h1>
       <p id="season"></p>
       <p id="task" aria-live="polite"></p>
       <p id="job" hidden></p>
@@ -18,6 +19,7 @@
     <div id="top">
       <p id="clock"></p>
       <p id="coins"></p>
+      <button id="phimnut" class="small">Phím tắt (K)</button>
       <button id="book" class="small">Sổ tay (B)</button>
       <button id="mute" class="small"></button>
     </div>
@@ -28,7 +30,7 @@
       <p><span>Bánh chín</span><b class="bar" id="cooked"><i></i></b></p>
       <p id="boilnote"></p>
     </section>
-    <p id="keys">WASD đi · Shift chạy · Space nhảy · E tương tác · F xe đạp · B sổ tay · N bản đồ · kéo chuột xoay · lăn chuột zoom · M tắt tiếng · R về điểm xuất phát</p>
+    <p id="keys"></p>
     <p id="toast" role="status" hidden></p>
     <button id="hint" hidden></button>
     <section id="talk" class="panel" hidden><h2 id="who"></h2><p id="say"></p><div id="choices" class="row"></div></section>
@@ -44,7 +46,62 @@
       <ul id="goods"></ul>
       <button id="closeshop">Đóng</button>
     </section>
-    <canvas id="minimap" aria-label="Bản đồ làng, bấm để phóng to"></canvas>
+    <canvas id="minimap" aria-label="Bản đồ nhỏ, bấm để mở bản đồ lớn"></canvas>
+    <section id="worldmap" hidden>
+      <canvas id="worldcanvas" aria-label="Bản đồ thế giới"></canvas>
+      <h2>Bản đồ</h2>
+      <p>Bấm để ghim điểm đến · lăn chuột để phóng · kéo để di chuyển</p>
+      <div class="row"><button id="unpin" class="small" hidden>Bỏ ghim</button><button id="closemap" class="small">Đóng (N)</button></div>
+    </section>
+    <section id="modau" hidden aria-label="Màn hình mở đầu">
+      <h1>Rong Ruổi</h1>
+      <p id="modaunote"></p>
+      <div><button id="vaochoi">Bắt đầu chơi</button><button id="xemphim">Bay một vòng thế giới</button><button id="modautro">Chọn trò chơi</button><button id="modauphim">Xem phím tắt</button><button id="choiban">Chơi với bạn bè</button></div>
+    </section>
+    <section id="phim" hidden aria-label="Phim giới thiệu"><div id="phimchu"><b id="phimten"></b><span id="phimnote"></span></div><button id="boquaphim" class="small">Bỏ qua (Enter)</button><i id="phimden"></i></section>
+    <section id="phimtat" class="panel" hidden aria-label="Phím tắt và cách chơi">
+      <header><h2>Phím tắt và cách chơi</h2><button id="phimdong" class="small">Đóng (K)</button></header>
+      <div id="phimnhom"></div>
+      <button id="phimnhac" class="small"></button>
+    </section>
+    <section id="phone" hidden aria-label="Điện thoại">
+      <header><b id="phonetime"></b><span id="phonenote"></span></header>
+      <p id="phonetask"></p>
+      <div id="apps"></div>
+      <button id="closephone" class="small">Cất điện thoại (T)</button>
+    </section>
+    <section id="camera" hidden>
+      <i></i><p id="aimname"></p>
+      <div class="row"><button id="shutter">Chụp (Enter)</button><button id="camclose" class="small">Cất máy (C)</button></div>
+    </section>
+    <figure id="polaroid" hidden><img id="snap" alt="Ảnh vừa chụp" /><figcaption id="snapname"></figcaption></figure>
+    <div id="flash"></div>
+    <div id="chapter" hidden><small></small><b></b><span></span></div>
+    <i id="cross"></i>
+    <canvas id="dance" width="300" height="440" hidden></canvas>
+    <div id="wanted" aria-label="Mức truy nã" hidden><b></b><span role="status"></span><i></i></div>
+    <p id="trip" hidden></p>
+    <p id="speed" hidden><b></b> <span></span></p>
+    <div id="blindfold"><p id="blindtell"></p></div>
+    <div id="reel" hidden><i>Căng dây</i><b></b><i>Kéo cá vào</i><s></s></div>
+    <p id="nitro" hidden>Ni-tơ</p>
+    <p id="ben" hidden>Độ bền</p>
+    <p id="hoi" hidden>Hơi thở</p>
+    <div id="region" hidden><b></b><span></span></div>
+    <section id="picker" class="panel" hidden><h2></h2><p></p><ul class="goods"></ul><button>Đóng (Esc)</button></section>
+    <section id="tu" hidden></section>
+    <div id="canphim" hidden><b></b><i>Chiếu lại · E để bỏ qua</i></div>
+    <section id="join" class="panel" hidden>
+      <h2>Chơi chung với bạn bè</h2>
+      <p id="joinnote"></p>
+      <form id="joinform">
+        <label>Tên của bạn <input id="joinname" maxlength="16" autocomplete="off" /></label>
+        <label>Tên phòng <input id="joinroom" maxlength="24" autocomplete="off" /></label>
+        <div class="row"><button>Vào phòng</button><button type="button" id="joinclose">Để sau</button></div>
+      </form>
+    </section>
+    <ul id="chatlog" aria-live="polite"></ul>
+    <input id="chatbox" maxlength="90" placeholder="Nhắn cho cả phòng, Enter để gửi" aria-label="Tin nhắn" autocomplete="off" hidden />
     <p id="status" hidden></p>
     <p id="bubble0" class="bubble" hidden></p>
     <p id="bubble1" class="bubble" hidden></p>
@@ -65,6 +122,8 @@
       <p id="rep"></p>
       <ul id="friends"></ul>
       <p id="bookfish"></p>
+      <h3>Thế giới ngoài làng</h3>
+      <ul id="bookworld"></ul>
       <button id="closebook">Đóng (B)</button>
     </section>
     <section id="arcade" class="panel" hidden>
@@ -73,6 +132,13 @@
       <canvas id="screen"></canvas>
       <p id="arcadeend" hidden></p>
       <button id="leavearcade">Rời máy (Esc)</button>
+    </section>
+    <section id="drum" hidden>
+      <h2 id="drumname"></h2>
+      <p><b id="drumscore"></b> <span id="drumcombo" role="status"></span></p>
+      <canvas id="drumlane" aria-label="Nốt trống rơi xuống, tới vạch thì gõ J, K hoặc L"></canvas>
+      <div id="drumpads"></div>
+      <button id="quitdrum" class="small">Nghỉ (Esc)</button>
     </section>
     <div id="pass" role="status" hidden><b>Xong việc!</b><span></span><i></i></div>
     <p id="big" hidden></p>
